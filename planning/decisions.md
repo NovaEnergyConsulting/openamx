@@ -1,5 +1,35 @@
 # Planning Decisions
 
+## V0.22 Sprint 137 Planning (2026-11-29)
+
+- Architect-prepared S137 documentation is recorded in
+  `planning/sprints/0137-v22-generated-typescript-spec-example/`.
+- S136 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. Preserve the six unrelated
+  full Extension Host Windows cleanup/path-case failures and the outer
+  Electrobun/non-Windows residuals; do not convert worker/VSIX evidence into
+  broader platform claims.
+- S137 follows accepted S134/S135 contracts and owns mixed-block graph
+  emission, generated/core parity, the additive V0.22 specification, and
+  example 17. Generated source remains code generation only and is never
+  evaluated by the transpiler.
+- Preparation authorizes planning only; it does not authorize implementation,
+  release activity, or platform claims.
+
+## V0.22 Sprint 136 Product-Owner Closeout (2026-11-29)
+
+- The Product Owner ACCEPTED/CLOSED S136 WITH RECORDED RESIDUALS on
+  2026-11-29. Accept mixed-language parity on core/CLI and desktop worker,
+  and complete multi-file static-only VS Code diagnostics at the evidence
+  scope in `planning/sprints/0136-v22-evaluation-surfaces-editor-diagnostics/builder-evidence.md`.
+- Preserve the full Extension Host suite's six Windows cleanup/path-case
+  failures; all focused S136 tests pass. The outer Electrobun package and
+  desktop app typecheck were not run; evidence is Windows x64 only. The
+  unrelated final-status modification to `src/renderer/diagramBrowserRuntime.ts`
+  was left untouched.
+- S137 generated-TypeScript/specification/example work and S138 integrated
+  acceptance remain outstanding. No release, publication, deployment,
+  distribution, or platform certification authority follows.
+
 ## V0.22 Sprint 136 Product-Owner Closeout (2026-11-29)
 
 - **Product Owner disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.** On

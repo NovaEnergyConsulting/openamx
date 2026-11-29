@@ -1,5 +1,25 @@
 # Planning State
 
+## V0.22 Sprint 137 Preparation (2026-11-29)
+
+- Architect-prepared planning packet:
+  `planning/sprints/0137-v22-generated-typescript-spec-example/`.
+- S136 was ACCEPTED/CLOSED WITH RECORDED RESIDUALS on 2026-11-29. Its focused
+  core/CLI, desktop-worker, Extension Host and isolated VSIX evidence is
+  accepted at the recorded scope. Preserve the six unrelated full Extension
+  Host Windows cleanup/path-case failures and the unverified outer Electrobun
+  app/non-Windows residuals.
+- S137 depends on accepted S134/S135 and owns graph emitter support for exact
+  `ts` blocks, generated/core parity, `docs/language-spec-v0.22.md`, and
+  `examples/17_TypeScript_Blocks.amx`. It remains independent of S136 in the
+  master sequence; S136 is now closed.
+- Packet preparation is not S137 implementation authorization. Historical
+  V0.20 specification and behavior remain unchanged; no release, publication,
+  distribution, or platform certification authority follows.
+- S136 Builder evidence noted an unrelated final-status modification to
+  `src/renderer/diagramBrowserRuntime.ts` that was left untouched. Preserve
+  any such user-owned change if it remains present; it is outside S137 scope.
+
 ## V0.22 Sprint 136 Product-Owner Closeout (2026-11-29)
 
 - **Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.** On 2026-11-29,
