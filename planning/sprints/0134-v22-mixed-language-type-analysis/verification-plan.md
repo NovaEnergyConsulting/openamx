@@ -2,11 +2,13 @@
 
 ## Status and Authorization
 
-Architect-prepared candidate. S133 Builder evidence reports implementation
-complete and focused checks passing; Product Owner disposition is pending.
-Obtain that disposition and separate exact S134 authorization before source
-changes or verification. Resolve and record the compiler dependency decision
-before wiring TypeScript into runtime preflight.
+S133 was ACCEPTED/CLOSED WITH RECORDED RESIDUALS by the Product Owner on
+2026-11-29. S134 was separately authorized on 2026-11-29 against baseline
+`797d94a3a7408ced64612d15c65e8e18f3aa0796` on `feat/create-V0.22.0`; see
+`builder-evidence.md` for the worktree, allowlist, commands, preservation,
+retry, and disposition details. TypeScript `^5.9.3` is approved as a root
+production dependency in S134; S135 retains Bun/runtime and packaged-worker
+compatibility verification.
 
 ## Baseline and Preservation
 

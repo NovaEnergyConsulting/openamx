@@ -2,11 +2,11 @@
 
 ## Document Status
 
-Architect-prepared sprint packet. Sprint 133 Builder evidence records its
-implementation and focused checks complete; Product Owner disposition is
-pending. S134 execution requires separate confirmation that S133 satisfies
-the dependency, plus exact S134 authorization. This packet authorizes
-planning only.
+Sprint 133 was ACCEPTED/CLOSED WITH RECORDED RESIDUALS by the Product Owner
+on 2026-11-29. Sprint 134 was separately authorized on 2026-11-29 against
+baseline `797d94a3a7408ced64612d15c65e8e18f3aa0796` on
+`feat/create-V0.22.0`; full authorization details are recorded in
+`builder-evidence.md`.
 
 ## Goal
 
@@ -79,19 +79,14 @@ Do not execute TypeScript in S134.
 - Release, publication, distribution, app identity, or platform certification
   work; V0.21 residuals remain unchanged.
 
-## Blocking Dependency-Sequence Decision
+## Resolved Dependency-Sequence Decision
 
-The current evaluator calls `checkDocument` before evaluating AMX statements.
-If the TypeScript compiler API is added to that preflight path, the compiler
-must be available in production CLI/evaluation installs; it is currently a
-root development dependency. The V22 master plan currently assigns production
-compiler availability to S135. Before implementation, the Product Owner must
-resolve this sequencing conflict. The recommended path is to move the root
-TypeScript dependency to production in S134 and amend the master-plan
-ownership, while S135 verifies Bun/runtime/package compatibility. Do not wire
-a dev-only compiler import into a production evaluation path. If the decision
-is to defer runtime integration, amend S134 acceptance and S135 dependency
-explicitly; do not claim the pre-execution guarantee is complete in S134.
+The Product Owner resolved the sequencing conflict on 2026-11-29 by approving
+TypeScript `^5.9.3` as a root production dependency in S134 and amending the
+V0.22 master plan accordingly. S135 retains verification of Bun/runtime and
+packaged CLI/desktop availability. The compiler API may now be integrated
+into `checkDocument` preflight; no production path may rely on a dev-only
+compiler package.
 
 ## Candidate Change Surface
 

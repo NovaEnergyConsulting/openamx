@@ -1,18 +1,20 @@
 # Planning Decisions
 
-## V0.22 Sprint 134 Planning (2026-11-29)
+## V0.22 Sprint 134 Product-Owner Closeout (2026-11-29)
 
-- Architect-prepared Sprint 134 documentation is recorded in
+- **Product Owner disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.**
+  S134 is closed for its authorized source-ordered static analysis and
+  diagnostics scope. The Builder evidence and raw attempts remain preserved in
   `planning/sprints/0134-v22-mixed-language-type-analysis/`.
-- S133 Builder evidence reports implementation and focused checks complete,
-  but Product Owner disposition remains pending. S134 execution has an
-  explicit dependency-acceptance gate.
-- The S134 contract proposes source-ordered mixed analysis, a conservative
-  AMX-compatible TypeScript type map, and original-source diagnostics. It
-  records the compiler-package timing conflict with the V22 master plan for
-  explicit resolution before implementation.
-- Preparation authorizes planning only; it does not authorize implementation,
-  release activity, or platform claims.
+- Accept the ratified AMX/TypeScript visibility and type map, original-source
+  compiler diagnostics, binding mutability/collision checks, rejection of
+  unsupported constructs, and pre-S135 evaluator guard. TypeScript `^5.9.3`
+  is promoted to a root production dependency; S135 verifies Bun/runtime and
+  packaged CLI/desktop availability.
+- Residuals remain assigned to S135 runtime execution/validation, S136 editor
+  integration, S137 generated-TypeScript/specification/examples, and S138
+  integrated acceptance. No release, publication, deployment, distribution,
+  or platform certification authority follows.
 
 ## V0.22 Sprint 133 Builder Implementation (2026-11-29)
 
@@ -20,8 +22,10 @@
   final focused parser (70/0), root no-emit typecheck, editor diagnostics, and
   diff check as passing. The initial parser-test failure and retries remain
   preserved in S133 raw artifacts.
-- Product Owner disposition remains pending. Do not represent the Builder
-  recommendation or these checks as Product Owner acceptance.
+- The Product Owner ACCEPTED/CLOSED S133 WITH RECORDED RESIDUALS on
+  2026-11-29. S133 parser/fence behavior satisfies S134's dependency gate;
+  preserve its raw attempts and retain its out-of-scope TypeScript analysis
+  and runtime work as the S134/S135 handoff.
 
 ## V0.22 Sprint 133 Planning Packet (2026-11-29)
 

@@ -13,6 +13,7 @@
         "pdfmake": "0.3.11",
         "sanitize-html": "2.17.0",
         "sharp": "^0.35.5",
+        "typescript": "^5.9.3",
         "yaml": "^2.9.1",
       },
       "devDependencies": {
@@ -21,7 +22,6 @@
         "@types/sanitize-html": "2.16.0",
         "jszip": "3.10.1",
         "pdfjs-dist": "6.3.289",
-        "typescript": "^5.9.3",
       },
     },
   },

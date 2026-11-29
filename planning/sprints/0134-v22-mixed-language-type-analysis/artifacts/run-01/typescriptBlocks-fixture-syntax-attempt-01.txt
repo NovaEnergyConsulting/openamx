@@ -1,0 +1,21 @@
+Captured from the initial focused-test terminal output after the run. The test output is preserved here; the PowerShell wrapper formatting is not included.
+
+bun test v1.4.5 (a7733435c)
+
+tests\typescriptBlocks.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+121 |       const document = parseDocumentText(`\\`\\`\\`ts\n${body}\n\\`\\`\\``);
+                                                   ^
+error: Unexpected escaped backslash '\'
+    at C:\Users\gamez\Programming\openamx\tests\typescriptBlocks.test.ts:121:46
+-------------------------------
+
+
+ 0 pass
+ 1 fail
+ 1 error
+Ran 1 test across 1 file. [47.00ms]
+
+Command exited with code 1

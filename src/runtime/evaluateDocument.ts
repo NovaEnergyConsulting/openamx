@@ -2,6 +2,7 @@ import { OpenAmxDocument } from '../ast/types';
 import { Environment } from './environment';
 import { evaluateStatements } from './evaluateExpression';
 import { checkDocument } from '../typechecker/checkDocument';
+import { AmxError } from '../diagnostics/errors';
 
 /**
  * Evaluate an OpenAmxDocument in source order.
@@ -20,6 +21,16 @@ export function evaluateDocument(
 /** Evaluate executable blocks once and return their shared final environment. */
 export function evaluateDocumentEnvironment(doc: OpenAmxDocument, file?: string): Environment {
   const checked = checkDocument(doc, file);
+  const typescriptNode = doc.nodes.find(node => node.type === 'typescriptCodeBlock');
+  if (typescriptNode?.type === 'typescriptCodeBlock') {
+    throw new AmxError({
+      code: 'AMX3022',
+      message: 'TypeScript execution is not supported until Sprint 135',
+      file,
+      line: typescriptNode.source.line,
+      column: typescriptNode.source.column
+    });
+  }
   const env = new Environment(new Map(), new Map(), {
     dimensions: checked.dimensions,
     units: checked.units,

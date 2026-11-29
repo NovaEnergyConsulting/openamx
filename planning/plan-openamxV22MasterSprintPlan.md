@@ -4,7 +4,7 @@
 
 OpenAMX documents currently execute exact `amx` fenced blocks in source order using one shared AMX environment. V0.22 adds synchronous TypeScript (`ts`) blocks to the same document execution model. Earlier bindings must be visible to later blocks in either language, and supported variables created in TypeScript must become available to later AMX blocks.
 
-The recommended execution host is the existing Bun-backed core runtime. Use Bun's built-in `Bun.Transpiler` to lower TypeScript to JavaScript and the TypeScript compiler API for full diagnostics. Bun's transpiler does not perform semantic type checking, resolve modules, or execute the transformed code. TypeScript is currently a root development dependency; full document-time diagnostics require it to be available at runtime and in packaged CLI/desktop builds. Confirm the minimum Bun version and exact TypeScript version required by the accepted implementation before pinning the contract.
+The recommended execution host is the existing Bun-backed core runtime. Use Bun's built-in `Bun.Transpiler` to lower TypeScript to JavaScript and the TypeScript compiler API for full diagnostics. Bun's transpiler does not perform semantic type checking, resolve modules, or execute the transformed code. By Product Owner decision on 2026-11-29, TypeScript `^5.9.3` becomes a root production dependency in S134 so document-time diagnostics can run in production preflight. S135 verifies the minimum Bun version and compiler availability in packaged CLI/desktop builds.
 
 Add a dedicated raw-source TypeScript block node and source-ordered mixed-language type analysis. Require explicit TypeScript annotations for top-level `const`/`let` data values crossing into AMX, map only supported AMX-compatible types, and preserve AMX mutability rules for assignments to existing bindings. Type-check the complete document before executing any block; at runtime validate values crossing the bridge and stop evaluation on a block failure.
 
@@ -89,6 +89,7 @@ Continue after V0.21 Sprint 132, which was accepted and closed with recorded res
 - Add source-ordered document analysis that tracks AMX bindings, prior TypeScript outputs, inputs, and imported values at each block.
 - Integrate the TypeScript compiler API for full diagnostics and generate type declarations representing only currently visible bindings.
 - Require explicit annotations on exposed top-level TypeScript data bindings; map the supported subset to AMX types and feed declarations into later AMX checks.
+- Promote TypeScript to a root production dependency and ratify the initial mixed-language type map so the compiler-backed preflight is available before S135.
 - Define name collisions, redeclarations, mutability, nullable and collection/record mappings, unsupported types, and runtime validation requirements.
 - Reject imports, package resolution, async functions, top-level await, unsupported outputs, and invalid AMX/TS assignments with source-located diagnostics.
 - Verify the entire document before runtime execution; a type error in any later block must prevent all earlier blocks from executing.
@@ -100,7 +101,7 @@ Continue after V0.21 Sprint 132, which was accepted and closed with recorded res
 - Implement an explicit per-block value bridge for visible bindings, annotated outputs, and permitted reassignment. Preserve AMX mutability and imported-binding constraints.
 - Validate runtime values against declared AMX-compatible types and reject function/opaque/non-data outputs rather than exposing them to AMX.
 - Map syntax, execution, and validation failures to the original `ts` block and stop evaluation without claiming rollback of prior effects.
-- Make the TypeScript compiler available as a production runtime dependency where diagnostics run; confirm the selected TypeScript version and minimum Bun version, including desktop worker/package availability.
+- Verify the S134 production TypeScript dependency and confirm the selected compiler version and minimum Bun version, including desktop worker/package availability.
 - Add runtime tests for AMX-to-TS reads, TS-to-AMX outputs, mutable binding updates, source order, static-error no-execution behavior, runtime failures, and output validation.
 
 ### Sprint 136: Evaluation Surfaces and Editor Diagnostics (depends on Sprint 135)
@@ -159,7 +160,7 @@ Continue after V0.21 Sprint 132, which was accepted and closed with recorded res
 - A TypeScript-to-AMX binding is a data contract, not an isolation boundary. TypeScript may have host capabilities and side effects. V0.22 makes no sandbox, untrusted-code, or hard CPU/memory guarantee.
 - `ts` matching is planned as exact, trimmed, lowercase, and backtick-fenced to mirror existing `amx` parsing; confirm delimiter and whitespace details in Sprint 133.
 - TypeScript types are erased at runtime, so the bridge must validate output and reassigned values against the supported AMX type contract.
-- TypeScript is currently a root development dependency and the root Bun engine range begins at `>=1.0.0`. S134/S135 must determine the required production compiler package and minimum Bun API version and verify CLI/desktop packaging.
+- The Product Owner moved TypeScript `^5.9.3` to root production dependencies in S134. The root Bun engine range begins at `>=1.0.0`; S135 must determine the minimum Bun API version and verify CLI/desktop packaging.
 - V0.21 Sprint 132 and V0.21.0 were accepted/closed with recorded residuals on 2026-11-28. Those residuals remain in `planning/state.md`; this plan neither resolves nor expands them.
 - This plan authorizes implementation planning only. Release publication, public-host operations, app identity changes, and platform certification remain separately controlled.
 

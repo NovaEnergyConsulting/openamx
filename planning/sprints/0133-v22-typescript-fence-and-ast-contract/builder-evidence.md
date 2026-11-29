@@ -87,5 +87,8 @@ Do not replace an earlier raw result with a later pass.
 	scope and does not process this node.
 - Builder recommendation: Sprint 133 implementation and parser contract are
 	complete; hand the finalized contract to S134.
-- Product Owner disposition (record separately): pending.
+- Product Owner disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS on
+	2026-11-29. Accepted scope is the fence/AST contract and its recorded
+	verification; mixed-language analysis/runtime remain S134/S135 work. Raw
+	parser attempts and Builder results above are unchanged.
 - Release/platform authority: None follows from this sprint.

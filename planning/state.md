@@ -1,23 +1,21 @@
 # Planning State
 
-## V0.22 Sprint 134 Preparation (2026-11-29)
+## V0.22 Sprint 134 Product-Owner Closeout (2026-11-29)
 
-- Architect-prepared planning packet:
-  `planning/sprints/0134-v22-mixed-language-type-analysis/`.
-- S133 Builder evidence records the fence/AST implementation complete, focused
-  parser tests passing (70/0), root no-emit typecheck passing, and diff checks
-  passing. Preserve its initial parser failure and retries in the raw
-  artifacts. Product Owner disposition remains pending; S134 execution must
-  not treat Builder completion as acceptance of its dependency.
-- S134 is scoped to source-ordered static analysis and diagnostics. It does
-  not implement TypeScript execution, which remains S135 scope.
-- The packet flags that the TypeScript compiler API will participate in the
-  evaluator's pre-execution check while root TypeScript is currently a dev
-  dependency. Resolve the S134/S135 runtime-dependency sequencing with the
-  Product Owner before wiring that API into a production evaluation path.
-- Packet preparation is not S134 implementation authorization. No release,
-  publication, deployment, distribution, or platform certification authority
-  follows.
+- The Product Owner ACCEPTED/CLOSED S134 WITH RECORDED RESIDUALS on
+  2026-11-29. Builder implementation and verification are recorded in
+  `planning/sprints/0134-v22-mixed-language-type-analysis/builder-evidence.md`;
+  raw first failures and retries remain preserved under `artifacts/run-01/`.
+- Source-ordered static analysis, TS compiler diagnostics with original source
+  locations, supported output mapping/mutability, collision/restriction checks,
+  and the pre-S135 no-execution guard are complete. TypeScript `^5.9.3` is a
+  root production dependency per the approved sequencing decision.
+- Residuals: S135 owns TypeScript execution, runtime value validation, minimum
+  Bun API selection, and packaged CLI/desktop worker compatibility. S136 owns
+  editor integration; S137 owns generated TypeScript, specification, and
+  examples. S138 retains integrated acceptance and V0.22 closeout.
+- No release, publication, deployment, distribution, or platform
+  certification authority follows from S134.
 
 ## V0.22 Sprint 133 Builder Implementation (2026-11-29)
 
@@ -30,8 +28,10 @@
   `planning/sprints/0133-v22-typescript-fence-and-ast-contract/artifacts/run-01/`.
   The first failure was a test expectation for adjacent nodes; it was corrected
   without changing parser behavior.
-- Product Owner disposition is pending. This state records Builder evidence,
-  not acceptance or closeout. No release or platform authority follows.
+- The Product Owner ACCEPTED/CLOSED S133 WITH RECORDED RESIDUALS on
+  2026-11-29. The parser/fence scope is accepted; mixed-language analysis and
+  runtime behavior were handed to S134/S135. No release or platform authority
+  follows.
 
 ## V0.21 Sprint 131 Product-Owner Closeout (2026-11-28)
 

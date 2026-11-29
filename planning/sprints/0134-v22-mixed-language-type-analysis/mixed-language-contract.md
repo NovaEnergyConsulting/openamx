@@ -2,10 +2,8 @@
 
 ## Status
 
-Architect proposal for Sprint 134. Confirm the type map and dependency
-sequence with the Product Owner before implementation. Once accepted, this
-document is the normative analysis contract for S134 and the type/validation
-handoff to S135.
+Ratified by the Product Owner on 2026-11-29. This is the normative analysis
+contract for S134 and the type/validation handoff to S135.
 
 ## Source-Ordered Visibility
 
@@ -20,6 +18,9 @@ handoff to S135.
 - AMX bindings declared with mutable AMX semantics are assignable from a
   TypeScript block. Inputs, imported bindings, and TypeScript `const` outputs
   are read-only to later blocks. TypeScript `let` outputs remain mutable.
+- Array mutability follows binding mutability in later blocks: mutable AMX/TS
+  `let` bindings expose mutable arrays, while inputs/imports and TS `const`
+  outputs expose recursively read-only arrays.
 - A block's local functions, classes, aliases, and other helpers are not
   exported to later blocks. Only supported top-level data outputs cross the
   document boundary.
@@ -53,35 +54,50 @@ handoff to S135.
   Bun/Node globals, package types, or ambient project declarations by
   accident.
 
-## Candidate Type Map
+## Ratified Type Map
 
-The recommended initial subset is intentionally closed. Unsupported types
-must diagnose instead of being widened to `any` or implicitly coerced.
+The initial subset is intentionally closed. Unsupported types diagnose
+instead of being widened to `any` or implicitly coerced. AMX record and enum
+identity is retained in the synthetic TypeScript view; no structural coercion
+between distinct named AMX records or enums is allowed.
 
 | TypeScript annotation | AMX type | Conditions and S135 validation obligation |
 | --- | --- | --- |
 | `number` | `Number` | Runtime value must be finite; no coercion from strings/booleans |
-| `string` | `String` | `DateTime` is not inferred from arbitrary strings |
+| `string` | `String` | `DateTime` is never inferred from ordinary strings |
 | `boolean` | `Boolean` | Exact boolean value |
 | `T[]` / `Array<T>` | `T[]` | Mutable arrays only; recursively supported element type |
 | `T \| null` | Nullable `T` | Exactly one supported base type plus `null`; reject `undefined` |
-| Visible AMX record name | Named AMX record | Synthesize field/parent shape for static checking; S135 validates record fields and values |
-| Visible AMX enum name | Named AMX enum | Synthesize declared members; S135 validates enum identity/member value |
-| `DateTime` branded alias | AMX `DateTime` | Only if the accepted S134 declaration design preserves identity; runtime string must satisfy the AMX RFC 3339 rule |
+| Visible AMX record name | Named AMX record | Use effective inherited fields, reject optional/unsupported fields, and retain nominal identity; S135 validates record fields and values |
+| Visible AMX enum name | Named AMX enum | Use declared member names and resolved literal values in a nominal enum; S135 validates enum identity/member value |
+| AMX `DateTime` binding | Branded TypeScript string | Visible for reads/assignments without widening to `string`; S135 validates reassignment against the AMX RFC 3339 rule. DateTime outputs are rejected in S134. |
 
 The implementation must not map anonymous object types to records by shape,
 map ordinary `string` to `DateTime`, map numeric values to measurements, or
-expose functions/classes/symbols/opaque values. Tuples, readonly arrays,
-`any`, `unknown`, `undefined`, unsupported unions/intersections, and
-unresolved names are rejected for outputs. A local helper may use additional
-TypeScript constructs if compiler diagnostics succeed and it does not cross
-the bridge; module syntax and asynchronous constructs remain rejected.
+expose functions/classes/symbols/opaque values. Measurements and records
+containing unsupported fields are not exposed to TypeScript. DateTime outputs,
+including record outputs containing DateTime fields, are rejected in S134.
+Tuples, readonly arrays, `any`, `unknown`, `undefined`, unsupported
+unions/intersections, optional record fields, and unresolved names are
+rejected for outputs. A local helper may use additional TypeScript constructs
+if compiler diagnostics succeed and it does not cross the bridge; module
+syntax and asynchronous constructs remain rejected.
 
-Before implementation, record an explicit decision for record optionality,
-inherited fields, enum member representation, and `DateTime` branding. The
-recommended rule is to reject every unsupported annotation on a top-level
-`const`/`let`, while allowing unannotated block-local declarations that do
-not cross into AMX.
+Product Owner decisions: optional record fields are unsupported; inherited
+fields use the effective AMX declaration fields; enums preserve named identity
+and resolved member values; existing AMX DateTime bindings use a branded
+string representation, while DateTime outputs are rejected. Only explicitly
+annotated supported top-level `const`/`let` outputs cross into AMX; unannotated
+top-level declarations and local helpers remain local to the TS block.
+
+Synthetic record declarations use a unique-symbol brand per AMX record name
+and expose fields as read-only; constructing a record output in TypeScript
+requires an explicit assertion to its named AMX type. Synthetic enum
+declarations preserve the AMX member names and resolved literal values. S135
+must provide the corresponding immutable enum value object at runtime and
+validate output enum identity/member values. Record output validation remains
+recursive and checks the declared AMX shape; DateTime-bearing record outputs
+are excluded until the DateTime bridge is accepted.
 
 ## Diagnostic and Preflight Behavior
 

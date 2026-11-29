@@ -3,6 +3,7 @@ import { moduleError, staticError } from '../diagnostics/errors';
 import { physicalValue } from '../runtime/measurement';
 import type { DimensionMetadata, DimensionUnitRegistry, UnitMetadata } from './dimensionTypes';
 import { fieldRegistry, setDeclaringRegistry } from './declarationRegistry';
+import { checkTypeScriptBlock } from './typescriptAnalysis';
 
 export type CheckedType =
   | { kind: 'named'; name: string }
@@ -310,6 +311,8 @@ export function checkDocument(doc: OpenAmxDocument, file?: string, context?: Mod
   const moduleIdentity = context?.moduleIdentity ?? file ?? '<memory>';
   const immutableNames = new Set<string>([...(context?.bindings?.keys() ?? []), ...(context?.functions?.keys() ?? []), ...(context?.types?.keys() ?? []), ...(context?.enums?.keys() ?? []), ...(context?.dimensions?.keys() ?? []), ...(context?.units?.keys() ?? [])]);
   const inputNames = new Set<string>();
+  const typescriptOutputNames = new Set<string>();
+  const typescriptConstNames = new Set<string>();
   const exportedTypes = new Map<string, TypeDeclarationNode>();
   const exportedEnums = new Map<string, EnumDeclarationNode>();
   const exportedFunctions = new Map<string, FunctionDeclarationNode>();
@@ -1727,6 +1730,7 @@ export function checkDocument(doc: OpenAmxDocument, file?: string, context?: Mod
         return;
       }
       case 'variableDeclaration': {
+        if (typescriptOutputNames.has(statement.name)) fail('AMX3005', `Binding '${statement.name}' collides with a prior TypeScript output`, statement.source);
         if (types.has(statement.name) || enums.has(statement.name) || functions.has(statement.name) || views.has(statement.name) || dimensions.has(statement.name) || units.has(statement.name)) fail('AMX3005', `Binding '${statement.name}' conflicts with another declaration`, statement.source);
         if (inputNames.has(statement.name)) fail('AMX3005', `Binding '${statement.name}' conflicts with an input`, statement.source);
         if (immutableNames.has(statement.name)) moduleError('AMX5002', `Cannot redeclare imported binding '${statement.name}'`, statement.source, file);
@@ -1740,6 +1744,7 @@ export function checkDocument(doc: OpenAmxDocument, file?: string, context?: Mod
         return;
       }
       case 'assignmentStatement': case 'compoundAssignmentStatement': {
+        if (typescriptConstNames.has(statement.name)) fail('AMX3005', `Cannot assign to immutable TypeScript const '${statement.name}'`, statement.source);
         if (views.has(statement.name)) fail('AMX3005', `Cannot assign to immutable visualization '${statement.name}'`, statement.source);
         if (inputNames.has(statement.name)) fail('AMX3005', `Cannot assign to immutable input '${statement.name}'`, statement.source);
         if (immutableNames.has(statement.name)) moduleError('AMX5002', `Cannot assign to imported binding '${statement.name}'`, statement.source, file);
@@ -1836,6 +1841,25 @@ export function checkDocument(doc: OpenAmxDocument, file?: string, context?: Mod
   let sawOtherItem = false;
   checkInheritanceCycles();
   for (const node of doc.nodes) {
+    if (node.type === 'typescriptCodeBlock') {
+      const outputs = checkTypeScriptBlock(node, {
+        bindings,
+        immutableNames,
+        types,
+        enums,
+        isNameVisible: hasName
+      }, file);
+      for (const output of outputs) {
+        if (hasName(output.name)) fail('AMX3005', `TypeScript output '${output.name}' collides with a visible declaration`, output.source);
+        bindings.set(output.name, output.type);
+        typescriptOutputNames.add(output.name);
+        if (!output.mutable) {
+          immutableNames.add(output.name);
+          typescriptConstNames.add(output.name);
+        }
+      }
+      continue;
+    }
     if (node.type !== 'executableCodeBlock') continue;
     for (const statement of node.statements) {
       if (statement.type === 'importDeclaration') {
