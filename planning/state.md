@@ -1,18 +1,37 @@
 # Planning State
 
-## V0.22 Sprint 133 Preparation (2026-11-29)
+## V0.22 Sprint 134 Preparation (2026-11-29)
 
 - Architect-prepared planning packet:
-  `planning/sprints/0133-v22-typescript-fence-and-ast-contract/`.
-- Scope is the `ts` fence and AST contract only. The standalone
-  `fence-contract.md` records matching, delimiter, raw-body, source-location,
-  unclosed-fence, and inert-narrative invariants for Sprint 134.
-- Sprint 132 and V0.21.0 were accepted/closed with recorded residuals on
-  2026-11-28. Sprint 133 implementation and verification are not authorized
-  by packet preparation; obtain separate exact Product Owner authorization.
-- No product source was changed while preparing this packet. No release,
+  `planning/sprints/0134-v22-mixed-language-type-analysis/`.
+- S133 Builder evidence records the fence/AST implementation complete, focused
+  parser tests passing (70/0), root no-emit typecheck passing, and diff checks
+  passing. Preserve its initial parser failure and retries in the raw
+  artifacts. Product Owner disposition remains pending; S134 execution must
+  not treat Builder completion as acceptance of its dependency.
+- S134 is scoped to source-ordered static analysis and diagnostics. It does
+  not implement TypeScript execution, which remains S135 scope.
+- The packet flags that the TypeScript compiler API will participate in the
+  evaluator's pre-execution check while root TypeScript is currently a dev
+  dependency. Resolve the S134/S135 runtime-dependency sequencing with the
+  Product Owner before wiring that API into a production evaluation path.
+- Packet preparation is not S134 implementation authorization. No release,
   publication, deployment, distribution, or platform certification authority
   follows.
+
+## V0.22 Sprint 133 Builder Implementation (2026-11-29)
+
+- Builder evidence records the dedicated `typescriptCodeBlock` AST node,
+  exact fence matching, raw-body/source-coordinate preservation, and
+  source-located unclosed-fence errors as implemented on the authorized
+  branch. Focused parser tests passed 70/0 on the final run; root no-emit
+  typecheck, editor diagnostics, and diff check passed.
+- Preserve parser attempt 1 (69 passed, 1 failed) and both retries in
+  `planning/sprints/0133-v22-typescript-fence-and-ast-contract/artifacts/run-01/`.
+  The first failure was a test expectation for adjacent nodes; it was corrected
+  without changing parser behavior.
+- Product Owner disposition is pending. This state records Builder evidence,
+  not acceptance or closeout. No release or platform authority follows.
 
 ## V0.21 Sprint 131 Product-Owner Closeout (2026-11-28)
 

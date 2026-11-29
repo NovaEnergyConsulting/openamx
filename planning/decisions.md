@@ -1,5 +1,28 @@
 # Planning Decisions
 
+## V0.22 Sprint 134 Planning (2026-11-29)
+
+- Architect-prepared Sprint 134 documentation is recorded in
+  `planning/sprints/0134-v22-mixed-language-type-analysis/`.
+- S133 Builder evidence reports implementation and focused checks complete,
+  but Product Owner disposition remains pending. S134 execution has an
+  explicit dependency-acceptance gate.
+- The S134 contract proposes source-ordered mixed analysis, a conservative
+  AMX-compatible TypeScript type map, and original-source diagnostics. It
+  records the compiler-package timing conflict with the V22 master plan for
+  explicit resolution before implementation.
+- Preparation authorizes planning only; it does not authorize implementation,
+  release activity, or platform claims.
+
+## V0.22 Sprint 133 Builder Implementation (2026-11-29)
+
+- The S133 Builder evidence records the implementation as complete and the
+  final focused parser (70/0), root no-emit typecheck, editor diagnostics, and
+  diff check as passing. The initial parser-test failure and retries remain
+  preserved in S133 raw artifacts.
+- Product Owner disposition remains pending. Do not represent the Builder
+  recommendation or these checks as Product Owner acceptance.
+
 ## V0.22 Sprint 133 Planning Packet (2026-11-29)
 
 - Architect-prepared Sprint 133 documentation is recorded in
