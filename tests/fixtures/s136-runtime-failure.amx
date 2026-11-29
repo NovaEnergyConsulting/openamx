@@ -1,0 +1,9 @@
+# S136 Runtime Stop
+
+```ts
+throw "S136_RUNTIME_SENTINEL";
+```
+
+```ts
+throw "S136_LATER_RUNTIME_SENTINEL";
+```

@@ -1,6 +1,30 @@
 # Planning Decisions
 
+## V0.22 Sprint 136 Product-Owner Closeout (2026-11-29)
+
+- **Product Owner disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.** On
+  2026-11-29, the Product Owner stated, “This sprint is accepted and can be
+  closed.” Accept the implementation and Builder evidence recorded in
+  `planning/sprints/0136-v22-evaluation-surfaces-editor-diagnostics/builder-evidence.md`.
+- Accept core/CLI and desktop-worker evaluation parity using the S135 shared
+  loader, plus editor publication of all static diagnostics grouped by file
+  URI. The extension remains Node-hosted and static-only. No S134/S135
+  language/runtime semantics or root TypeScript dependency decisions changed.
+- Preserve raw attempts, focused test results, worker/VSIX artifacts, and
+  hashes under S136 `artifacts/run-01/`. The focused S136 checks passed; the
+  full Extension Host suite retains 6 Windows cleanup/path-case failures.
+- Residuals: outer Electrobun app build and desktop app typecheck were not
+  run; evidence is Windows x64 only; other platforms and Bun versions below
+  1.4.4 remain unverified. The unrelated final worktree modification to
+  `src/renderer/diagramBrowserRuntime.ts` was not changed by S136 and remains
+  for owner review.
+- S137 and S138 remain open. No release, publication, deployment,
+  distribution, or platform certification authority follows.
+
 ## V0.22 Sprint 136 Planning (2026-11-29)
+
+- This section preserves the original planning-only packet authority; the
+  accepted closeout above records the subsequent authorization and disposition.
 
 - Architect-prepared S136 documentation is recorded in
   `planning/sprints/0136-v22-evaluation-surfaces-editor-diagnostics/`.

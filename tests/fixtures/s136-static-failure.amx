@@ -1,0 +1,6 @@
+# S136 Static Preflight
+
+```ts
+throw "S136_STATIC_SENTINEL";
+const invalid: number = "not a number";
+```

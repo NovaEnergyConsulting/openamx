@@ -33,6 +33,49 @@ afterEach(async () => {
 });
 
 describe('Sprint 017 CLI outputs', () => {
+  it('matches the shared S136 evaluation fixture through run and render', async () => {
+    const directory = await createDirectory();
+    const evaluation = await write(directory, 'evaluation.amx', await Bun.file(new URL('./fixtures/s136-evaluation.amx', import.meta.url)).text());
+    const core = await loadEntryModule(evaluation);
+    const run = await runCli('run', evaluation);
+    expect(run.exitCode).toBe(0);
+    expect(JSON.parse(run.stdout)).toEqual(core.env.toObject());
+
+    const dataOutput = join(directory, 'parity.json');
+    const exported = await runCli('run', evaluation, '--output', `parityValue=${dataOutput}`);
+    expect(exported.exitCode).toBe(0);
+    expect(JSON.parse(await Bun.file(dataOutput).text())).toBe(15);
+
+    const htmlOutput = join(directory, 'evaluation.html');
+    const rendered = await runCli('render', evaluation, '--out', htmlOutput);
+    expect(rendered.exitCode).toBe(0);
+    expect(await Bun.file(htmlOutput).text()).toContain('The evaluated result is 15.');
+  });
+
+  it('preserves S136 static preflight and stop-on-runtime-error diagnostics through CLI run', async () => {
+    const directory = await createDirectory();
+    const staticSource = await Bun.file(new URL('./fixtures/s136-static-failure.amx', import.meta.url)).text();
+    const staticEntry = await write(directory, 'static-failure.amx', staticSource);
+    const staticResult = await runCli('run', staticEntry);
+    const staticLine = staticSource.split('\n').findIndex(line => line.includes('const invalid')) + 1;
+    expect(staticResult.exitCode).not.toBe(0);
+    expect(staticResult.stdout).toBe('');
+    expect(staticResult.stderr).toContain('TS2322');
+    expect(staticResult.stderr).toContain(`Line: ${staticLine}`);
+    expect(staticResult.stderr).not.toContain('S136_STATIC_SENTINEL');
+
+    const runtimeSource = await Bun.file(new URL('./fixtures/s136-runtime-failure.amx', import.meta.url)).text();
+    const runtimeEntry = await write(directory, 'runtime-failure.amx', runtimeSource);
+    const runtimeResult = await runCli('run', runtimeEntry);
+    const runtimeLine = runtimeSource.split('\n').findIndex(line => line.includes('S136_RUNTIME_SENTINEL')) + 1;
+    expect(runtimeResult.exitCode).not.toBe(0);
+    expect(runtimeResult.stdout).toBe('');
+    expect(runtimeResult.stderr).toContain('AMX3025');
+    expect(runtimeResult.stderr).toContain(`Line: ${runtimeLine}`);
+    expect(runtimeResult.stderr).toContain('S136_RUNTIME_SENTINEL');
+    expect(runtimeResult.stderr).not.toContain('S136_LATER_RUNTIME_SENTINEL');
+  });
+
   it('rejects invalid untyped programs before CLI execution and output', async () => {
     const directory = await createDirectory();
     const entry = await write(directory, 'invalid.amx', '```amx\nlet value = "three" + 1\n```\n');

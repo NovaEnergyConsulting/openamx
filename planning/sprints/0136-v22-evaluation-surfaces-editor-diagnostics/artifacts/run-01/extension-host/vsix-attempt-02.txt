@@ -1,0 +1,8 @@
+S136 isolated VSIX attempt 02
+Command: node planning/sprints/0136-v22-evaluation-surfaces-editor-diagnostics/artifacts/run-01/extension-host/package-vsix.mjs
+VSCE invocation: node C:\Users\gamez\Programming\openamx\vscode-extension\node_modules\@vscode\vsce\vsce package --no-dependencies --no-git --out C:\Users\gamez\Programming\openamx\planning\sprints\0136-v22-evaluation-surfaces-editor-diagnostics\artifacts\run-01\openamx-vscode-0.21.1.vsix
+CWD: C:\Users\gamez\Programming\openamx\planning\sprints\0136-v22-evaluation-surfaces-editor-diagnostics\artifacts\run-01\extension-host\extension
+Raw result: exit 1
+error: unknown option '--no-git'
+
+VSCE 3.9.2 help contains no --no-git option. No VSIX was written.

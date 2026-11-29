@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseDocumentText } from "../src/parser/parseDocument";
@@ -83,6 +83,37 @@ describe("Sprint 134 TypeScript analysis", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  it("matches the shared S136 value and failure fixtures at the core evaluator", () => {
+    const evaluationUrl = new URL("./fixtures/s136-evaluation.amx", import.meta.url);
+    const staticUrl = new URL("./fixtures/s136-static-failure.amx", import.meta.url);
+    const runtimeUrl = new URL("./fixtures/s136-runtime-failure.amx", import.meta.url);
+    const evaluationSource = readFileSync(evaluationUrl, "utf8");
+    const staticSource = readFileSync(staticUrl, "utf8");
+    const runtimeSource = readFileSync(runtimeUrl, "utf8");
+
+    expect(evaluateDocument(parseDocumentText(evaluationSource), evaluationUrl.pathname)).toEqual({
+      prior: 5,
+      doubled: 10,
+      finalValue: 15,
+      parityValue: 15
+    });
+
+    let staticFailure: unknown;
+    try { evaluateDocument(parseDocumentText(staticSource), staticUrl.pathname); }
+    catch (error) { staticFailure = error; }
+    const staticLine = staticSource.split("\n").findIndex(line => line.includes("const invalid")) + 1;
+    expect(staticFailure).toMatchObject({ code: "TS2322", line: staticLine });
+    expect((staticFailure as Error).message).not.toContain("S136_STATIC_SENTINEL");
+
+    let runtimeFailure: unknown;
+    try { evaluateDocument(parseDocumentText(runtimeSource), runtimeUrl.pathname); }
+    catch (error) { runtimeFailure = error; }
+    const runtimeLine = runtimeSource.split("\n").findIndex(line => line.includes("S136_RUNTIME_SENTINEL")) + 1;
+    expect(runtimeFailure).toMatchObject({ code: "AMX3025", line: runtimeLine });
+    expect((runtimeFailure as Error).message).toContain("S136_RUNTIME_SENTINEL");
+    expect((runtimeFailure as Error).message).not.toContain("S136_LATER_RUNTIME_SENTINEL");
   });
 
   it("bridges imported values, imported enums, and file-backed inputs", async () => {

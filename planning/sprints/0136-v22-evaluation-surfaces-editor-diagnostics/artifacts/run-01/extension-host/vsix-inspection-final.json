@@ -1,0 +1,41 @@
+{
+  "command": "node C:\\Users\\gamez\\Programming\\openamx\\vscode-extension\\node_modules\\@vscode\\vsce\\vsce package --no-dependencies --out C:\\Users\\gamez\\Programming\\openamx\\planning\\sprints\\0136-v22-evaluation-surfaces-editor-diagnostics\\artifacts\\run-01\\openamx-vscode-0.21.1-s136-final.vsix",
+  "cwd": "C:\\Users\\gamez\\AppData\\Local\\Temp\\openamx-s136-vsix-qZSdmS\\extension",
+  "nodeVersion": "v24.13.1",
+  "extensionVersion": "0.21.1",
+  "vsixPath": "C:\\Users\\gamez\\Programming\\openamx\\planning\\sprints\\0136-v22-evaluation-surfaces-editor-diagnostics\\artifacts\\run-01\\openamx-vscode-0.21.1-s136-final.vsix",
+  "vsixBytes": 1941329,
+  "vsixSha256": "b77c2d84d3b539e361ba26c3197439e37f9b116832aedb9ae231d9135a9c42a0",
+  "bundleBytes": 10517090,
+  "bundleSha256": "79d9440dd3a68d22e91fea65453d1a70029d143324e7feb7b030fb221fe69c7f",
+  "compilerIncluded": true,
+  "archiveFiles": [
+    "[Content_Types].xml",
+    "extension.vsixmanifest",
+    "extension/LICENSE.md",
+    "extension/amx.tmGrammar.json",
+    "extension/dist/extension.js",
+    "extension/icon.png",
+    "extension/language-configuration.json",
+    "extension/package.json",
+    "extension/readme.md"
+  ]
+}
+
+ INFO  Files included in the VSIX:
+openamx-vscode-0.21.1-s136-final.vsix
+├─ [Content_Types].xml 
+├─ extension.vsixmanifest 
+└─ extension/
+   ├─ LICENSE.md [34.1 KB]
+   ├─ amx.tmGrammar.json [20.09 KB]
+   ├─ icon.png [184.82 KB]
+   ├─ language-configuration.json [0.48 KB]
+   ├─ package.json [1.81 KB]
+   ├─ readme.md [3.99 KB]
+   └─ dist/
+      └─ extension.js [10.03 MB]
+
+The file extension/dist/extension.js is large (10.03 MB)
+
+ DONE  Packaged: C:\Users\gamez\Programming\openamx\planning\sprints\0136-v22-evaluation-surfaces-editor-diagnostics\artifacts\run-01\openamx-vscode-0.21.1-s136-final.vsix (9 files, 1.85 MB)

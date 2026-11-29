@@ -1,0 +1,24 @@
+S136 isolated VSIX attempt 01
+Command: node planning/sprints/0136-v22-evaluation-surfaces-editor-diagnostics/artifacts/run-01/extension-host/package-vsix.mjs
+CWD: C:\Users\gamez\Programming\openamx
+Node: v24.13.0
+Raw result:
+
+file:///C:/Users/gamez/Programming/openamx/planning/sprints/0136-v22-evaluation-surfaces-editor-diagnostics/artifacts/run-01/extension-host/package-vsix.mjs:22
+  if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+             ^^
+
+SyntaxError: Unexpected identifier 'as'
+    at compileSourceTextModule (node:internal/modules/esm/utils:318:16)
+    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:111:18)
+    at #translate (node:internal/modules/esm/loader:473:12)
+    at afterLoad (node:internal/modules/esm/loader:312:28)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:221:31)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:538:36)
+    at afterResolve (node:internal/modules/esm/loader:612:38)
+    at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:519:36)
+    at TracingChannel.tracePromise (node:diagnostics_channel:350:14)
+
+Node.js v24.13.0
+
+Disposition: packaging did not start; no VSIX was written.

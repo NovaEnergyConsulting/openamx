@@ -1,6 +1,39 @@
 # Planning State
 
+## V0.22 Sprint 136 Product-Owner Closeout (2026-11-29)
+
+- **Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.** On 2026-11-29,
+  the Product Owner stated, “This sprint is accepted and can be closed.” The
+  Builder implementation and raw verification evidence are recorded in
+  `planning/sprints/0136-v22-evaluation-surfaces-editor-diagnostics/builder-evidence.md`
+  and `artifacts/run-01/`.
+- Accept shared S135 behavior across core/CLI and desktop worker evaluation,
+  including mixed-language values, report outputs, full static preflight,
+  source-located diagnostics, and stop-on-runtime-error. No S134/S135 type or
+  runtime semantics changed.
+- Accept static-only VS Code diagnostics: all `AmxError.diagnostics` entries
+  are grouped by file URI; stale multi-file results and shared entry ownership
+  are covered; exact `ts` diagnostics do not execute TypeScript. The isolated
+  VSIX includes the TypeScript compiler bundle.
+- Focused root, desktop-worker, and Extension Host S136 tests pass. The full
+  Extension Host suite remains 26 passed / 6 failed due recorded Windows
+  path-case and temporary-directory cleanup failures outside S136.
+- Residuals: the outer Electrobun app and desktop app typecheck were not run;
+  only Windows x64 was exercised; Bun versions below 1.4.4 and non-Windows
+  targets remain unverified. S135's root engine declaration remains
+  `>=1.0.0`.
+- Final worktree status also lists `src/renderer/diagramBrowserRuntime.ts`
+  modified, although it was absent from the initial clean status and was left
+  untouched by S136. Preserve it for owner review.
+- S137 generated-TypeScript/specification/example work and S138 integrated
+  V0.22 acceptance remain open. No release, publication, deployment,
+  distribution, or platform certification authority follows from this
+  disposition.
+
 ## V0.22 Sprint 136 Preparation (2026-11-29)
+
+- This section preserves the preparation snapshot; the accepted closeout above
+  supersedes its planning-only status.
 
 - Architect-prepared planning packet:
   `planning/sprints/0136-v22-evaluation-surfaces-editor-diagnostics/`.

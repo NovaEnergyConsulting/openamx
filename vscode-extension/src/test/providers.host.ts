@@ -3,10 +3,12 @@ import * as fs from 'fs/promises';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { AmxError } from '../../../src/diagnostics/errors';
 import { INITIAL, Registry } from 'vscode-textmate';
 import { loadWASM, OnigScanner, OnigString } from 'vscode-oniguruma';
 import { parseDocumentText } from '../../../src/parser/parseDocument';
 import { analyzeEditorDocument } from '../providers/moduleAnalysis';
+import { clearDiagnosticsForDocument, createDiagnostics, publishErrorDiagnostics } from '../providers/diagnostics';
 import { declarationRange, tokenRange } from '../providers/symbolRanges';
 
 suite('OpenAMX providers', () => {
@@ -1374,6 +1376,133 @@ suite('OpenAMX providers', () => {
     } finally {
       await fs.rm(directory, { recursive: true, force: true });
     }
+  });
+
+  test('publishes every TypeScript diagnostic in imported files and preserves other entry owners', async () => {
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'openamx-mixed-diagnostics-'));
+    const dependencyPath = path.join(directory, 'dependency.amx');
+    const firstEntryPath = path.join(directory, 'first.amx');
+    const secondEntryPath = path.join(directory, 'second.amx');
+    const dependencyText = [
+      '```amx',
+      'export let marker: Number = 1',
+      '```',
+      '```ts',
+      'const first: number = "bad"',
+      'const second: boolean = 2',
+      'const unsupported: any = 1',
+      '```'
+    ].join('\n');
+    const entryText = '```amx\nimport { marker } from "./dependency.amx"\nlet result: Number = marker\n```';
+    await fs.writeFile(dependencyPath, dependencyText, 'utf8');
+    await fs.writeFile(firstEntryPath, entryText, 'utf8');
+    await fs.writeFile(secondEntryPath, entryText, 'utf8');
+
+    try {
+      const dependencyUri = vscode.Uri.file(dependencyPath);
+      const dependency = await vscode.workspace.openTextDocument(dependencyUri);
+      await vscode.window.showTextDocument(dependency);
+      const firstEntry = await vscode.workspace.openTextDocument(vscode.Uri.file(firstEntryPath));
+      await vscode.window.showTextDocument(firstEntry);
+      const secondEntry = await vscode.workspace.openTextDocument(vscode.Uri.file(secondEntryPath));
+      await vscode.window.showTextDocument(secondEntry);
+
+      const diagnostics = await waitForDiagnostics(dependencyUri, true);
+      assert.equal(diagnostics.length, 3);
+      assert.deepEqual(diagnostics.map(item => String(item.code)).sort(), ['AMX3023', 'TS2322', 'TS2322']);
+      assert.deepEqual(diagnostics.map(item => item.range.start.line).sort(), [4, 5, 6]);
+      assert.ok(diagnostics.every(item => item.source === 'OpenAMX' && item.message.length > 0));
+      assert.ok(diagnostics.every(item => item.range.end.character > item.range.start.character));
+
+      await vscode.window.showTextDocument(firstEntry);
+      await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+      await vscode.window.showTextDocument(dependency);
+      await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+      assert.equal((await waitForDiagnostics(dependencyUri, true)).length, 3);
+
+      const reopenedDependency = await vscode.workspace.openTextDocument(dependencyUri);
+      const correctedText = dependencyText
+        .replace('const first: number = "bad"', 'const first: number = 1')
+        .replace('const second: boolean = 2', 'const second: boolean = true')
+        .replace('const unsupported: any = 1', 'const supported: number = 1');
+      const edit = new vscode.WorkspaceEdit();
+      edit.replace(dependencyUri, new vscode.Range(new vscode.Position(0, 0), reopenedDependency.positionAt(reopenedDependency.getText().length)), correctedText);
+      assert.ok(await vscode.workspace.applyEdit(edit));
+      assert.equal((await waitForDiagnostics(dependencyUri, false)).length, 0);
+    } finally {
+      await fs.rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  test('groups diagnostics by file URI and clears only the closing entry owner', async () => {
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'openamx-multi-file-diagnostics-'));
+    const firstEntryPath = path.join(directory, 'first.amx');
+    const secondEntryPath = path.join(directory, 'second.amx');
+    const dependencyPath = path.join(directory, 'dependency.amx');
+    const source = '```amx\nlet value: Number = 1\n```';
+    await fs.writeFile(firstEntryPath, source, 'utf8');
+    await fs.writeFile(secondEntryPath, source, 'utf8');
+    await fs.writeFile(dependencyPath, source, 'utf8');
+    const collection = createDiagnostics();
+
+    try {
+      const firstEntry = await vscode.workspace.openTextDocument(vscode.Uri.file(firstEntryPath));
+      const secondEntry = await vscode.workspace.openTextDocument(vscode.Uri.file(secondEntryPath));
+      await vscode.workspace.openTextDocument(vscode.Uri.file(dependencyPath));
+      const firstIssue = { code: 'TS2322', message: 'entry diagnostic', file: firstEntryPath, line: 2, column: 5 };
+      const sharedIssue = { code: 'AMX3023', message: 'shared dependency diagnostic', file: dependencyPath, line: 2, column: 5 };
+      const secondIssue = { code: 'AMX3024', message: 'second entry diagnostic', file: dependencyPath, line: 2, column: 8 };
+
+      publishErrorDiagnostics(collection, firstEntry, new AmxError(firstIssue, [firstIssue, sharedIssue]));
+      publishErrorDiagnostics(collection, secondEntry, new AmxError(secondIssue, [secondIssue]));
+
+      const firstUri = vscode.Uri.file(firstEntryPath);
+      const dependencyUri = vscode.Uri.file(dependencyPath);
+      assert.equal(collection.get(firstUri)?.length, 1);
+      assert.deepEqual(collection.get(dependencyUri)?.map(item => item.message).sort(), [
+        'second entry diagnostic',
+        'shared dependency diagnostic'
+      ]);
+
+      clearDiagnosticsForDocument(collection, firstEntry);
+      assert.equal(collection.get(firstUri)?.length ?? 0, 0);
+      assert.deepEqual(collection.get(dependencyUri)?.map(item => item.message), ['second entry diagnostic']);
+      clearDiagnosticsForDocument(collection, secondEntry);
+      assert.equal(collection.get(dependencyUri)?.length ?? 0, 0);
+    } finally {
+      collection.dispose();
+      await fs.rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  test('keeps nonmatching TypeScript fences inert and never executes an exact-ts throw during analysis', async () => {
+    const content = [
+      '```TS',
+      'const invalid: number = "upper-case"',
+      '```',
+      '```typescript',
+      'const invalid: number = "long-label"',
+      '```',
+      '```tsx',
+      'const invalid: number = "tsx"',
+      '```',
+      '~~~ts',
+      'const invalid: number = "tilde"',
+      '~~~',
+      '```ts extra',
+      'const invalid: number = "extra-token"',
+      '```',
+      '```ts',
+      'throw "S136_EXTENSION_SENTINEL"',
+      '```'
+    ].join('\n');
+    const document = await vscode.workspace.openTextDocument({ language: 'amx', content });
+    await vscode.window.showTextDocument(document);
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const diagnostics = vscode.languages.getDiagnostics(document.uri);
+    assert.equal(diagnostics.length, 0, JSON.stringify(diagnostics.map(item => ({
+      code: item.code, message: item.message, range: item.range
+    }))));
   });
 
   test('publishes source-located V0.3 type errors and clears them after an unsaved edit', async () => {

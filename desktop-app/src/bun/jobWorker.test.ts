@@ -4,7 +4,141 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import JSZip from "jszip";
 import { createTypeScriptGraphResult, isBoundedTypeScriptGraphResult, MAX_TRANSPILE_GRAPH_BYTES, MAX_TRANSPILE_MODULES, type WorkerJobMessage, type WorkerJobRequest } from "./jobProtocol";
+
+async function runWorkerRequest(request: WorkerJobRequest): Promise<WorkerJobMessage> {
+	const worker = new Worker(new URL("./jobWorker.ts", import.meta.url).href);
+	let timeout: ReturnType<typeof setTimeout> | undefined;
+	try {
+		return await Promise.race([
+			new Promise<WorkerJobMessage>((resolve, reject) => {
+				worker.addEventListener("message", event => {
+					const message = event.data as WorkerJobMessage;
+					if (message.kind === "complete" || message.kind === "failed") resolve(message);
+				});
+				worker.addEventListener("error", event => reject(new Error(event.message)), { once: true });
+				worker.postMessage(request);
+			}),
+			new Promise<never>((_, reject) => {
+				timeout = setTimeout(() => reject(new Error(`Worker ${request.operation} job timed out.`)), 15000);
+			})
+		]);
+	} finally {
+		if (timeout) clearTimeout(timeout);
+		worker.terminate();
+	}
+}
+
+function readS136Fixture(name: string): string {
+	return readFileSync(new URL(`../../../tests/fixtures/${name}`, import.meta.url), "utf8");
+}
+
+test("desktop worker matches S136 fixture values for evaluation-dependent jobs", async () => {
+	const root = mkdtempSync(join(tmpdir(), "openamx-s136-worker-values-"));
+	const entryPath = join(root, "report.amx");
+	const source = readS136Fixture("s136-evaluation.amx");
+	writeFileSync(entryPath, source);
+	let jobId = 1360;
+	const request = (operation: WorkerJobRequest["operation"]): WorkerJobRequest => ({
+		kind: "start", jobId: jobId++, operation, entryPath, entryText: source,
+		projectRoot: root, sourceOverlay: [], inputMappings: [], validation: "aggregate",
+		...(operation === "html" ? { htmlDestinationPath: join(root, "report.html") } : {}),
+		...(operation === "pdf" ? { pdfDestinationPath: join(root, "report.pdf") } : {}),
+		...(operation === "docx" ? { docxDestinationPath: join(root, "report.docx") } : {}),
+		...(operation === "export-data" ? { dataOutput: { name: "parityValue", format: "json" as const } } : {})
+	});
+
+	try {
+		const run = await runWorkerRequest(request("run"));
+		expect(run.kind).toBe("complete");
+		if (run.kind !== "complete" || run.result.kind !== "run") throw new Error("Expected worker run result.");
+		expect(run.result.summary.values).toEqual([
+			{ name: "prior", value: 5 },
+			{ name: "doubled", value: 10 },
+			{ name: "finalValue", value: 15 },
+			{ name: "parityValue", value: 15 }
+		]);
+
+		const preview = await runWorkerRequest(request("preview"));
+		expect(preview.kind).toBe("complete");
+		if (preview.kind !== "complete" || preview.result.kind !== "preview") throw new Error("Expected worker preview result.");
+		expect(preview.result.html).toContain("The evaluated result is 15.");
+
+		const html = await runWorkerRequest(request("html"));
+		expect(html.kind).toBe("complete");
+		if (html.kind !== "complete" || html.result.kind !== "export" || html.result.format !== "html") throw new Error("Expected worker HTML result.");
+		expect(html.result.data).toContain("The evaluated result is 15.");
+
+		const exported = await runWorkerRequest(request("export-data"));
+		expect(exported.kind).toBe("complete");
+		if (exported.kind !== "complete" || exported.result.kind !== "export" || exported.result.format !== "json") throw new Error("Expected worker data export.");
+		expect(JSON.parse(exported.result.data)).toBe(15);
+
+		const discovered = await runWorkerRequest(request("discover-outputs"));
+		expect(discovered.kind).toBe("complete");
+		if (discovered.kind !== "complete" || discovered.result.kind !== "output-discovery") throw new Error("Expected worker output discovery.");
+		expect(discovered.result.outputs.map(output => output.name)).toContain("parityValue");
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+});
+
+test("desktop worker serializes S136 mixed-language PDF and DOCX reports", async () => {
+	const root = mkdtempSync(join(tmpdir(), "openamx-s136-worker-reports-"));
+	const entryPath = join(root, "report.amx");
+	const source = readS136Fixture("s136-evaluation.amx");
+	writeFileSync(entryPath, source);
+	const base = { kind: "start" as const, entryPath, entryText: source, projectRoot: root, sourceOverlay: [], inputMappings: [], validation: "aggregate" as const };
+
+	try {
+		const pdf = await runWorkerRequest({ ...base, jobId: 1365, operation: "pdf", pdfDestinationPath: join(root, "report.pdf") });
+		expect(pdf.kind).toBe("complete");
+		if (pdf.kind !== "complete" || pdf.result.kind !== "export" || pdf.result.format !== "pdf") throw new Error("Expected worker PDF report.");
+		const pdfDocument = await getDocument({ data: new Uint8Array(pdf.result.data), useSystemFonts: true, disableFontFace: true }).promise;
+		const pdfText = (await pdfDocument.getPage(1)).getTextContent();
+		expect((await pdfText).items.map(item => "str" in item ? item.str : "").join(" ")).toContain("15");
+
+		const docx = await runWorkerRequest({ ...base, jobId: 1366, operation: "docx", docxDestinationPath: join(root, "report.docx") });
+		expect(docx.kind).toBe("complete");
+		if (docx.kind !== "complete" || docx.result.kind !== "export" || docx.result.format !== "docx") throw new Error("Expected worker DOCX report.");
+		const archive = await JSZip.loadAsync(docx.result.data);
+		const documentXml = await archive.file("word/document.xml")?.async("string") ?? "";
+		expect(documentXml).toContain("15");
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+});
+
+test("desktop worker preserves S136 preflight and first runtime failure locations", async () => {
+	const root = mkdtempSync(join(tmpdir(), "openamx-s136-worker-failures-"));
+	const entryPath = join(root, "failure.amx");
+	const staticSource = readS136Fixture("s136-static-failure.amx");
+	const runtimeSource = readS136Fixture("s136-runtime-failure.amx");
+	writeFileSync(entryPath, staticSource);
+	const base = { kind: "start" as const, jobId: 1367, entryPath, projectRoot: root, sourceOverlay: [], inputMappings: [], validation: "aggregate" as const };
+
+	try {
+		const staticFailure = await runWorkerRequest({ ...base, operation: "run", entryText: staticSource });
+		expect(staticFailure.kind).toBe("failed");
+		if (staticFailure.kind !== "failed") throw new Error("Expected static preflight failure.");
+		const staticLine = staticSource.split("\n").findIndex(line => line.includes("const invalid")) + 1;
+		expect(staticFailure.diagnostics[0]).toMatchObject({ code: "TS2322", line: staticLine });
+		expect(staticFailure.diagnostics[0].message).not.toContain("S136_STATIC_SENTINEL");
+		expect(staticFailure.diagnostics[0].file?.toLowerCase()).toBe(entryPath.toLowerCase());
+
+		const runtimeFailure = await runWorkerRequest({ ...base, jobId: 1368, operation: "run", entryText: runtimeSource });
+		expect(runtimeFailure.kind).toBe("failed");
+		if (runtimeFailure.kind !== "failed") throw new Error("Expected runtime failure.");
+		const runtimeLine = runtimeSource.split("\n").findIndex(line => line.includes("S136_RUNTIME_SENTINEL")) + 1;
+		expect(runtimeFailure.diagnostics[0]).toMatchObject({ code: "AMX3025", line: runtimeLine });
+		expect(runtimeFailure.diagnostics[0].message).toContain("S136_RUNTIME_SENTINEL");
+		expect(runtimeFailure.diagnostics[0].message).not.toContain("S136_LATER_RUNTIME_SENTINEL");
+		expect(runtimeFailure.diagnostics[0].file?.toLowerCase()).toBe(entryPath.toLowerCase());
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+});
 
 test("trusted worker runs AMX and returns bounded path-free progress and result", async () => {
 	const root = mkdtempSync(join(tmpdir(), "openamx-job-worker-"));

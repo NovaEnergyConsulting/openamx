@@ -70,6 +70,21 @@ Narrative after
     expect(imageNames).toHaveLength(1);
   });
 
+  it('includes the S136 evaluated TypeScript result in DOCX output', async () => {
+    const directory = await fixtureDirectory();
+    const input = join(directory, 's136.amx');
+    const output = join(directory, 's136.docx');
+    await Bun.write(input, await Bun.file(new URL('./fixtures/s136-evaluation.amx', import.meta.url)).text());
+
+    const result = await runCli('export', 'docx', input, '--out', output);
+    expect(result.exitCode).toBe(0);
+    const archive = await JSZip.loadAsync(await Bun.file(output).arrayBuffer());
+    const documentXml = await archive.file('word/document.xml')?.async('string') ?? '';
+    const text = documentXml.replace(/<[^>]+>/g, ' ');
+    expect(text).toContain('The evaluated result is');
+    expect(text).toContain('15');
+  });
+
   it('serializes local links relative to the validated final DOCX directory', async () => {
     const directory = await fixtureDirectory();
     const sourceDirectory = join(directory, 'source');

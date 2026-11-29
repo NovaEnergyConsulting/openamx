@@ -77,6 +77,20 @@ Narrative after
     expect(text.indexOf('Static offline figure')).toBeLessThan(text.indexOf('Narrative after'));
   });
 
+  it('includes the S136 evaluated TypeScript result in PDF output', async () => {
+    const directory = await fixtureDirectory();
+    const input = join(directory, 's136.amx');
+    const output = join(directory, 's136.pdf');
+    await Bun.write(input, await Bun.file(new URL('./fixtures/s136-evaluation.amx', import.meta.url)).text());
+
+    const result = await runCli('export', 'pdf', input, '--out', output);
+    expect(result.exitCode).toBe(0);
+    const pages = await textByPage(new Uint8Array(await Bun.file(output).arrayBuffer()));
+    const text = pages.join(' ');
+    expect(text).toContain('The evaluated result is');
+    expect(text).toContain('15');
+  });
+
   it('materializes local PDF links relative to the validated final output directory', async () => {
     const directory = await fixtureDirectory();
     const sourceDirectory = join(directory, 'source');

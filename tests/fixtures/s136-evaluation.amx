@@ -1,0 +1,17 @@
+# S136 Evaluation Surface
+
+The evaluated result is {{ finalValue }}.
+
+```amx
+let prior: Number = 4
+```
+
+```ts
+prior += 1;
+const doubled: number = prior * 2;
+```
+
+```amx
+let finalValue: Number = doubled + prior
+export let parityValue: Number = finalValue
+```
