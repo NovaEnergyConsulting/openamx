@@ -1,9 +1,10 @@
-import { ChartDeclarationNode, ChartFieldOptionNode, ChartSeriesOptionNode, DiagramContentNode, DiagramDeclarationNode, DiagramElementNode, DiagramPropertyNode, DimensionDeclarationNode, EnumDeclarationNode, ExportNamesDeclarationNode, FunctionDeclarationNode, InputDeclarationNode, OpenAmxDocument, RecordFieldNode, SourceLocation, StatementNode, TableDeclarationNode, TypeDeclarationNode, TypeReferenceNode, UnitDeclarationNode, V02ExpressionNode, VisualizationOptionNode } from '../ast/types';
+import { ChartDeclarationNode, ChartFieldOptionNode, ChartSeriesOptionNode, DiagramContentNode, DiagramDeclarationNode, DiagramElementNode, DiagramPropertyNode, DimensionDeclarationNode, EnumDeclarationNode, ExportNamesDeclarationNode, FunctionDeclarationNode, InputDeclarationNode, OpenAmxDocument, RecordFieldNode, SourceLocation, StatementNode, TableDeclarationNode, TypeDeclarationNode, TypeReferenceNode, TypeScriptCodeBlockNode, UnitDeclarationNode, V02ExpressionNode, VisualizationOptionNode } from '../ast/types';
 import { moduleError, staticError } from '../diagnostics/errors';
 import { physicalValue } from '../runtime/measurement';
 import type { DimensionMetadata, DimensionUnitRegistry, UnitMetadata } from './dimensionTypes';
 import { fieldRegistry, setDeclaringRegistry } from './declarationRegistry';
 import { checkTypeScriptBlock } from './typescriptAnalysis';
+import type { TypeScriptOutputBinding } from './typescriptAnalysis';
 
 export type CheckedType =
   | { kind: 'named'; name: string }
@@ -36,6 +37,28 @@ export interface ModuleCheckResult {
   dimensions: Map<string, DimensionMetadata>;
   units: Map<string, UnitMetadata>;
   baseUnits: Map<string, UnitMetadata>;
+}
+
+export interface TypeScriptRuntimeBindingPlan {
+  name: string;
+  type: CheckedType;
+  mutable: boolean;
+  origin: 'amx' | 'input' | 'import' | 'typescript-const' | 'typescript-let';
+  source?: SourceLocation;
+}
+
+export interface TypeScriptBlockRuntimePlan {
+  nodeIndex: number;
+  node: TypeScriptCodeBlockNode;
+  visibleBindings: TypeScriptRuntimeBindingPlan[];
+  visibleTypes: ReadonlyMap<string, TypeDeclarationNode>;
+  visibleEnums: ReadonlyMap<string, EnumDeclarationNode>;
+  outputs: TypeScriptOutputBinding[];
+}
+
+export interface CheckedDocumentWithRuntimePlan {
+  result: ModuleCheckResult;
+  typescriptBlocks: ReadonlyMap<number, TypeScriptBlockRuntimePlan>;
 }
 
 const named = (name: string): CheckedType => ({ kind: 'named', name });
@@ -300,9 +323,26 @@ function literalListLength(expression: V02ExpressionNode): number | undefined {
 }
 
 export function checkDocument(doc: OpenAmxDocument, file?: string, context?: ModuleCheckContext): ModuleCheckResult {
+  return checkDocumentInternal(doc, file, context).result;
+}
+
+export function checkDocumentWithRuntimePlan(
+  doc: OpenAmxDocument,
+  file?: string,
+  context?: ModuleCheckContext
+): CheckedDocumentWithRuntimePlan {
+  return checkDocumentInternal(doc, file, context);
+}
+
+function checkDocumentInternal(
+  doc: OpenAmxDocument,
+  file?: string,
+  context?: ModuleCheckContext
+): CheckedDocumentWithRuntimePlan {
   const types = new Map<string, TypeDeclarationNode>(context?.types ?? []);
   const enums = new Map<string, EnumDeclarationNode>(context?.enums ?? []);
   let bindings = new Map<string, CheckedType>(context?.bindings ?? []);
+  const bindingSources = new Map<string, SourceLocation>();
   const functions = new Map<string, FunctionDeclarationNode>(context?.functions ?? []);
   const dimensions = new Map<string, DimensionMetadata>(context?.dimensions ?? []);
   const units = new Map<string, UnitMetadata>(context?.units ?? []);
@@ -313,6 +353,7 @@ export function checkDocument(doc: OpenAmxDocument, file?: string, context?: Mod
   const inputNames = new Set<string>();
   const typescriptOutputNames = new Set<string>();
   const typescriptConstNames = new Set<string>();
+  const typescriptRuntimePlans = new Map<number, TypeScriptBlockRuntimePlan>();
   const exportedTypes = new Map<string, TypeDeclarationNode>();
   const exportedEnums = new Map<string, EnumDeclarationNode>();
   const exportedFunctions = new Map<string, FunctionDeclarationNode>();
@@ -1592,6 +1633,7 @@ export function checkDocument(doc: OpenAmxDocument, file?: string, context?: Mod
           fail('AMX3005', `Input '${statement.name}' collides with another declaration`, statement.source);
         }
         bindings.set(statement.name, resolve(statement.annotation));
+        if (statement.source) bindingSources.set(statement.name, statement.source);
         immutableNames.add(statement.name);
         inputNames.add(statement.name);
         return;
@@ -1740,6 +1782,7 @@ export function checkDocument(doc: OpenAmxDocument, file?: string, context?: Mod
         if (target) requireType(actual, target, statement.expression.source ?? statement.source);
         const finalType = target ?? actual;
         bindings.set(statement.name, finalType);
+        if (statement.source) bindingSources.set(statement.name, statement.source);
         if (statement.exported) exportedBindings.set(statement.name, finalType);
         return;
       }
@@ -1840,8 +1883,21 @@ export function checkDocument(doc: OpenAmxDocument, file?: string, context?: Mod
   let sawInput = false;
   let sawOtherItem = false;
   checkInheritanceCycles();
-  for (const node of doc.nodes) {
+  for (let nodeIndex = 0; nodeIndex < doc.nodes.length; nodeIndex++) {
+    const node = doc.nodes[nodeIndex];
     if (node.type === 'typescriptCodeBlock') {
+      const visibleBindings: TypeScriptRuntimeBindingPlan[] = [...bindings].map(([name, type]) => ({
+        name,
+        type,
+        mutable: !immutableNames.has(name),
+        origin: inputNames.has(name) ? 'input'
+          : typescriptConstNames.has(name) ? 'typescript-const'
+            : typescriptOutputNames.has(name) ? 'typescript-let'
+              : context?.bindings?.has(name) ? 'import' : 'amx',
+        source: bindingSources.get(name)
+      }));
+      const visibleTypes = new Map(types);
+      const visibleEnums = new Map(enums);
       const outputs = checkTypeScriptBlock(node, {
         bindings,
         immutableNames,
@@ -1852,12 +1908,21 @@ export function checkDocument(doc: OpenAmxDocument, file?: string, context?: Mod
       for (const output of outputs) {
         if (hasName(output.name)) fail('AMX3005', `TypeScript output '${output.name}' collides with a visible declaration`, output.source);
         bindings.set(output.name, output.type);
+        bindingSources.set(output.name, output.source);
         typescriptOutputNames.add(output.name);
         if (!output.mutable) {
           immutableNames.add(output.name);
           typescriptConstNames.add(output.name);
         }
       }
+      typescriptRuntimePlans.set(nodeIndex, {
+        nodeIndex,
+        node,
+        visibleBindings,
+        visibleTypes,
+        visibleEnums,
+        outputs
+      });
       continue;
     }
     if (node.type !== 'executableCodeBlock') continue;
@@ -1876,7 +1941,7 @@ export function checkDocument(doc: OpenAmxDocument, file?: string, context?: Mod
     }
   }
 
-  return {
+  const result: ModuleCheckResult = {
     exportedTypes,
     exportedEnums,
     exportedFunctions,
@@ -1888,4 +1953,5 @@ export function checkDocument(doc: OpenAmxDocument, file?: string, context?: Mod
     units,
     baseUnits: new Map(baseUnits)
   };
+  return { result, typescriptBlocks: typescriptRuntimePlans };
 }

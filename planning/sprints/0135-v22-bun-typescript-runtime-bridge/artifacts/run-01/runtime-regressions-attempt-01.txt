@@ -1,0 +1,315 @@
+bun test v1.4.5 (a7733435c)
+
+..\tests\parser.test.ts:
+✓ parseFrontMatter > returns empty metadata and full body when no front matter present [0.19ms]
+✓ parseFrontMatter > parses simple front matter with multiple keys [4.82ms]
+✓ parseFrontMatter > handles empty front matter block (--- ... --- with no keys) [0.08ms]
+✓ parseFrontMatter > reports error for missing closing --- delimiter [0.07ms]
+✓ parseFrontMatter > reports error for malformed YAML content [1.72ms]
+✓ parseStatements > parses source-located types, annotations, constructors, access and null only inside amx fences [2.67ms]
+✓ parseStatements > parses record parents and override fields with token locations [0.10ms]
+✓ parseStatements > parses enum declarations, literal members, exports and original token locations [0.16ms]
+✓ parseStatements > reports malformed enum member syntax at the original token location [0.21ms]
+✓ parseStatements > parses declarations with original-document source locations [0.08ms]
+✓ parseStatements > AFF-PRECEDENCE-01 parses affine operators with exact declaration operator sources [0.14ms]
+✓ parseStatements > does not treat a semicolon as a statement separator [0.08ms]
+✓ parseStatements > parses assignments, ranges, and expression-form loops with source locations [0.43ms]
+✓ parseStatements > parses for-expressions nested inside ordinary expression positions [0.16ms]
+✓ parseStatements > preserves original locations on statements nested in loop bodies [0.13ms]
+✓ parseStatements > parses nested multiline records, lists and parenthesized expressions with trailing commas [0.52ms]
+✓ parseStatements > rejects constructor colons and missing separators as AMX3006 while preserving annotation colons [0.24ms]
+✓ parseStatements > reports equivalent multiline constructor source locations for LF and CRLF [0.13ms]
+✓ parseStatements > reports equivalent locations for incomplete multiline constructors [0.12ms]
+✓ parseStatements > requires returns only in expression loops and rejects nested/control-flow forms [0.93ms]
+✓ V0.9 string parsing > decodes the approved escapes in either quote style [0.19ms]
+✓ V0.9 string parsing > parses full AMX expressions with nested delimiters and embedded quotes [0.20ms]
+✓ V0.9 string parsing > decodes string escapes in literal match cases [0.59ms]
+✓ V0.9 string parsing > uses AMX3006 for unknown, incomplete, multiline, and malformed string syntax [0.25ms]
+✓ V0.9 string parsing > maps interpolation parse diagnostics to original LF and CRLF source positions [2.12ms]
+✓ Sprint 015 function, import, and export parsing > parses a source-located function declaration with typed parameters and an expression body [0.51ms]
+✓ Sprint 015 function, import, and export parsing > anchors function parameter and type locations to their exact signature tokens [0.47ms]
+✓ Sprint 015 function, import, and export parsing > parses a multi-line function body containing a braced match expression [0.12ms]
+✓ Sprint 015 function, import, and export parsing > parses statement bodies with ordered statements and both brace locations [0.42ms]
+✓ Sprint 015 function, import, and export parsing > permits returns through statement loops without changing expression-loop context [0.38ms]
+✓ Sprint 015 function, import, and export parsing > parses every approved function statement form in source order [0.29ms]
+✓ Sprint 015 function, import, and export parsing > keeps expression-loop and braced-if returns inside their expression nodes [0.25ms]
+✓ Sprint 015 function, import, and export parsing > keeps braces in quoted strings inside a statement body [0.21ms]
+✓ Sprint 015 function, import, and export parsing > preserves function-body loop-control prohibitions [0.22ms]
+✓ Sprint 015 function, import, and export parsing > reports the approved malformed, unclosed, and trailing-token diagnostics [0.16ms]
+✓ Sprint 015 function, import, and export parsing > rejects prohibited body statements at their keyword with the approved message [0.39ms]
+✓ Sprint 015 function, import, and export parsing > preserves function-body locations through fenced LF and CRLF documents [0.30ms]
+✓ Sprint 015 function, import, and export parsing > parses named local imports with per-name and path source locations [0.15ms]
+✓ Sprint 015 function, import, and export parsing > parses export prefixes on type, function, and let declarations while preserving keyword-aligned source columns [0.16ms]
+✓ Sprint 015 function, import, and export parsing > ends an expression-bodied function before a following record constructor [0.21ms]
+✓ Sprint 015 function, import, and export parsing > rejects fn, import, and export declarations inside loop bodies [0.12ms]
+✓ Sprint 016 logical input parsing > parses source-located input declarations with scalar, nullable, list, and record types [0.17ms]
+✓ match expression parsing > retains literal cases, their order, default placement, and original-document locations [0.25ms]
+✓ match expression parsing > accepts a default-only match and matches nested inside calls, branches, and loops [0.41ms]
+✓ match expression parsing > parses record constructors directly in match arms with source locations [0.15ms]
+✓ match expression parsing > rejects missing or duplicate defaults and malformed arms with locations [0.37ms]
+✓ V0.4 visualization parsing > parses a typed table and later show in executable fences with original locations [0.66ms]
+✓ V0.4 visualization parsing > parses record and scalar chart option forms in source order [0.32ms]
+✓ V0.4 visualization parsing > parses showTable expressions for every chart kind with exact source locations [0.25ms]
+✓ V0.4 visualization parsing > retains duplicate showTable nodes and preserves CRLF UTF-16 expression locations [0.22ms]
+✓ V0.4 visualization parsing > rejects malformed showTable forms with AMX3006 and exact primary locations [0.19ms]
+✓ V0.4 visualization parsing > rejects malformed forms and preserves placement violations for static checking [0.23ms]
+✓ parseDocument (file orchestration) > retains nested match locations inside an executable block loop [4.57ms]
+✓ parseDocument (file orchestration) > parses in-memory text with the same front matter, blocks, and original locations [1.94ms]
+✓ parseDocument (file orchestration) > keeps bare declarations as narrative and parses declarations only in amx fences [1.87ms]
+✓ parseDocument (file orchestration) > throws clear error for malformed front matter when parsing document [1.20ms]
+✓ parseDocument (file orchestration) > preserves source order, front matter, interpolation, and narrative around executable blocks [1.44ms]
+✓ parseDocument (file orchestration) > recognizes only an exact trimmed, case-sensitive amx info string [1.29ms]
+✓ parseDocument (file orchestration) > does not recognize short fences or openers indented by four spaces [2.49ms]
+✓ parseDocument (file orchestration) > keeps amx-looking text inside ordinary fences opaque, including unclosed fences [1.21ms]
+✓ parseDocument (file orchestration) > requires a valid closer and reports unclosed executable fence at its opener [2.73ms]
+✓ parseDocument (file orchestration) > accepts up to three leading spaces and preserves CRLF narrative bytes [1.40ms]
+✓ parseDocument (file orchestration) > preserves exact TypeScript fence bodies, source positions, and mixed-node order [0.24ms]
+✓ parseDocument (file orchestration) > keeps non-matching fences narrative and enforces TypeScript delimiter rules [0.75ms]
+✓ parseDocument (file orchestration) > keeps TypeScript-looking text inside ordinary fences inert and supports empty bodies [0.06ms]
+✓ Sprint 075 braced if fixtures > parses IF-V01 through IF-V06 into distinct legacy, expression, and statement forms [1.63ms]
+✓ Sprint 075 braced if fixtures > locates the missing expression else in IF-I01 [0.52ms]
+✓ V0.18 diagram content parsing > preserves recursive mixed content, source order, and control locations [1.18ms]
+✓ V0.18 diagram content parsing > rejects direct and conditional-mediated nested loops at the inner for token [0.39ms]
+✓ V0.18 diagram content parsing > uses the approved syntax diagnostic for malformed controls and unsupported content [0.24ms]
+
+..\tests\evaluator.test.ts:
+✓ S122 shared operation value adapters > routes generated values through existing AMX operator semantics [1.24ms]
+✓ Sprint 014 activated checking and records > implements EN-V01 through EN-V03 with primitive values and implicit numbering [1.34ms]
+✓ Sprint 014 activated checking and records > rejects EN-I01 through EN-I07 with the approved diagnostics and fixture locations [1.54ms]
+✓ Sprint 014 activated checking and records > rejects duplicate string enum values [0.29ms]
+✓ Sprint 014 activated checking and records > rejects EN-I08 forward enum references at the receiver and preserves source order [0.25ms]
+✓ Sprint 014 activated checking and records > materializes defaults, nullable omissions and nested records in declaration order with fresh copies [0.78ms]
+✓ Sprint 014 activated checking and records > implements RI-V01 through RI-V03 with transitive, ordered effective fields and complete overrides [0.78ms]
+✓ Sprint 014 activated checking and records > keeps the approved effective-field order across multiple parents and child-only fields [0.42ms]
+✓ Sprint 014 activated checking and records > rejects RI-I04 through RI-I06, RI-I08, and RI-I09 at the fixture source locations [1.27ms]
+✓ Sprint 014 activated checking and records > reports approved RI-I01, RI-I02, RI-I03, and RI-I07 diagnostics at fixture locations [1.13ms]
+✓ Sprint 014 activated checking and records > evaluates canonical nested multiline record constructors without changing field values [0.62ms]
+✓ Sprint 014 activated checking and records > narrows a nullable record only within the checked if branch [0.70ms]
+✓ Sprint 014 activated checking and records > checks operators, conditions, loops, match, standard library, bindings and DateTime [1.12ms]
+✓ Sprint 014 activated checking and records > rejects each static category before evaluation, with source and file [1.45ms]
+✓ Sprint 014 activated checking and records > checks all blocks before evaluation, including inferred and previously unchecked expressions [0.84ms]
+✓ Sprint 014 activated checking and records > evaluates checked double-quoted AMX expressions and keeps single quotes literal [1.14ms]
+✓ Sprint 014 activated checking and records > rejects unknown or invalid interpolation expressions before evaluation [0.44ms]
+✓ Sprint 016 logical input checking > makes inputs typed, immutable, and source-order constrained [0.69ms]
+✓ Sprint 016 logical input checking > validates typed computed bindings through direct document evaluation [0.40ms]
+✓ Sprint 021 visualization checking > activates checking and accepts a typed record table shown after its declaration [0.44ms]
+✓ Sprint 021 visualization checking > typechecks and selects a direct record constructor in a match arm [0.27ms]
+✓ Sprint 021 visualization checking > captures ordered immutable show snapshots without changing plain-object bindings [0.70ms]
+✓ Sprint 021 visualization checking > reports scalar chart label/value length mismatches at the labels option [0.54ms]
+✓ Sprint 021 visualization checking > emits a typed scalar chart snapshot with its labels in statement order [0.59ms]
+✓ Sprint 021 visualization checking > resolves showTable once per emission and snapshots reassigned bindings independently [0.51ms]
+✓ Sprint 021 visualization checking > emits literal showTable values for bar, column, line, and scatter charts [0.52ms]
+✓ Sprint 021 visualization checking > checks showTable with exact Boolean typing and ordinary diagnostics [3.04ms]
+✓ Sprint 021 visualization checking > accepts the contracted typed table and chart data shapes [0.57ms]
+✓ Sprint 021 visualization checking > rejects invalid visualization shapes, options, fields, and source order [1.44ms]
+✓ evaluator - match expressions > selects number, negative, decimal, string, and boolean cases without coercion [0.44ms]
+✓ evaluator - match expressions > uses first matching case even when default appears first or between cases [0.12ms]
+✓ evaluator - match expressions > evaluates the scrutinee once and only the selected branch [0.45ms]
+✓ evaluator - match expressions > composes with arithmetic, boolean scrutinees, nesting, declarations and loop results [0.47ms]
+✓ evaluator - literals > evaluates number literal [0.23ms]
+✓ evaluator - literals > evaluates decimal number literal [0.12ms]
+✓ evaluator - literals > evaluates string literal [0.11ms]
+✓ evaluator - literals > evaluates boolean literals [0.08ms]
+✓ evaluator - arithmetic > evaluates simple addition [0.08ms]
+✓ evaluator - arithmetic > evaluates subtraction, multiplication, division [0.08ms]
+✓ evaluator - arithmetic > evaluates modulo [0.05ms]
+✓ evaluator - arithmetic > evaluates power (right-associative) [0.07ms]
+✓ evaluator - arithmetic > evaluates unary minus [0.08ms]
+✓ evaluator - precedence and parentheses > respects operator precedence (* before +) [0.15ms]
+✓ evaluator - precedence and parentheses > parentheses override precedence [0.10ms]
+✓ evaluator - precedence and parentheses > mixed precedence with power and unary [0.14ms]
+✓ evaluator - variable references and order > allows reference to previously declared variable [0.19ms]
+✓ evaluator - variable references and order > rejects a forward reference during static checking [0.20ms]
+✓ evaluator - variable references and order > rejects an undefined variable during static checking with its location [0.15ms]
+✓ evaluator - document evaluation > evaluates document in source order and returns final context [0.31ms]
+✓ evaluator - document evaluation > ignores narrative nodes during evaluation [0.09ms]
+✓ evaluator - document evaluation > shares mutations between executable blocks and ignores bare declarations [0.18ms]
+✓ evaluator - document evaluation > evaluates ranges, loops, and match across later executable blocks [0.34ms]
+✓ evaluator - comparisons > evaluates all six comparison operators [0.16ms]
+✓ evaluator - comparisons > compares after arithmetic [0.09ms]
+✓ evaluator - logicals > evaluates and / or / not [0.13ms]
+✓ evaluator - logicals > rejects non-Boolean logical operands before evaluation [0.10ms]
+✓ evaluator - conditionals > selects consequent when test is truthy [0.07ms]
+✓ evaluator - conditionals > selects alternate when test is falsy [0.06ms]
+✓ evaluator - conditionals > supports nested expressions in branches [0.15ms]
+✓ evaluator - list literals > evaluates simple list literal [0.09ms]
+✓ evaluator - list literals > evaluates a homogeneous list with mixed expressions [0.16ms]
+✓ evaluator - list literals > supports empty list [0.10ms]
+✓ evaluator - standard library > sum computes numeric sum of list [0.12ms]
+✓ evaluator - standard library > min / max return extremes [0.18ms]
+✓ evaluator - standard library > mean computes arithmetic average [0.12ms]
+✓ evaluator - standard library > round supports optional digits [0.13ms]
+✓ evaluator - standard library > abs, sqrt, pow work [0.21ms]
+✓ evaluator - standard library > stdlib functions accept variables holding lists [0.12ms]
+✓ evaluator - stdlib errors > statically rejects a non-list standard-library argument [0.14ms]
+✓ evaluator - stdlib errors > statically rejects an empty list with no inferable standard-library element type [0.12ms]
+✓ evaluator - stdlib errors > statically rejects a standard-library call with the wrong arity [0.12ms]
+✓ evaluator - stdlib errors > sqrt of negative produces AMX2005 [0.29ms]
+✓ evaluator - precedence mixing > comparisons lower than arithmetic [0.11ms]
+✓ evaluator - precedence mixing > and/or lower than comparisons [0.12ms]
+✓ evaluator - precedence mixing > conditional has lowest precedence [0.80ms]
+✓ evaluator - full document integration > evaluates document mixing arithmetic, comparisons, lists, calls, conditionals [0.28ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > updates repeated declarations and applies assignment and += to existing bindings [0.15ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > Sprint 075 braced if fixtures > evaluates IF-V01 through IF-V06 with local expression returns and scoped branches [2.49ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > Sprint 075 braced if fixtures > keeps conditional returns local inside expression loops [0.53ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > Sprint 075 braced if fixtures > reports IF-I01 through IF-I05 at the fixture-defined locations [1.48ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > Sprint 075 braced if fixtures > preserves return restrictions outside expression-local and loop contexts [0.15ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > uses AMX1004 with source locations for undefined writes [0.29ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > evaluates ascending, descending, and equal inclusive ranges distinctly from lists [0.14ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > rejects non-finite and non-integer range bounds with locations [0.20ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > runs statement loops over lists and ranges with shared side effects [0.15ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > restores a shadowed binding after a braced branch [0.24ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > collects one expression-loop return per iteration and runs later statements [0.13ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > returns an empty list for an empty expression loop [0.11ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > evaluates an expression loop inside a function argument [0.09ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > restores a shadowed iterator after success and evaluation failure [0.16ms]
+✓ evaluator - Sprint 008 mutation, ranges, and loops > rejects non-list loop values with a source-located diagnostic [0.08ms]
+✓ evaluator - Sprint 097 statement-body functions > returns from a nested statement conditional at the function boundary [0.78ms]
+✓ evaluator - Sprint 097 statement-body functions > returns from statement loops and runs fallback returns only for empty lists [0.24ms]
+✓ evaluator - Sprint 097 statement-body functions > restores a loop iterator that shadows a function parameter [0.24ms]
+✓ evaluator - Sprint 097 statement-body functions > keeps outer function locals visible and restores nested shadows [0.25ms]
+✓ evaluator - Sprint 097 statement-body functions > keeps parameter assignment inside the isolated call frame [0.12ms]
+✓ evaluator - Sprint 097 statement-body functions > does not expose branch locals after their lexical block [0.15ms]
+✓ evaluator - Sprint 097 statement-body functions > updates repeated let declarations in the same function scope [0.16ms]
+✓ evaluator - Sprint 097 statement-body functions > keeps braced-if expression returns local to the expression [0.25ms]
+✓ evaluator - Sprint 097 statement-body functions > raises the allocated diagnostic at statement-body fallthrough [0.18ms]
+✓ evaluator - Sprint 097 statement-body functions > recursively copies nested list parameters [0.33ms]
+✓ evaluator - Sprint 097 statement-body functions > copies repeated list arguments independently per parameter [0.13ms]
+✓ evaluator - Sprint 097 statement-body functions > returns mutated local lists directly [0.21ms]
+✓ evaluator - Sprint 097 statement-body functions > does not execute statements after a function return [0.11ms]
+✓ evaluator - Sprint 097 statement-body functions > propagates runtime failures from a statement-body function [0.13ms]
+✓ evaluator - Sprint 097 statement-body functions > validates the runtime result of a statement-body function [0.17ms]
+✓ evaluator - Sprint 097 statement-body functions > copies nullable list parameters and preserves null [0.21ms]
+✓ evaluator - Sprint 097 statement-body functions > keeps non-array list elements opaque during recursive copying [0.26ms]
+✓ evaluator - Sprint 118 affine diagnostics > reports AFF operator/call diagnostics at exact source locations [1.84ms]
+✓ evaluator - Sprint 118 affine diagnostics > preserves AFF-SQRT-01 and S118-CHECKER-FINITE-01 static anchors [0.52ms]
+
+..\tests\modules.test.ts:
+✓ S122 transpiler runtime boundary > routes operators, interpolation, list operations, and builtins through public helpers [0.92ms]
+✓ S122 transpiler runtime boundary > matches AMX arithmetic, comparison, measurement, range, and list diagnostics [1.57ms]
+✓ S122 transpiler runtime boundary > exercises every public standard-library builtin and its domain diagnostics [0.99ms]
+✓ S122 transpiler runtime boundary > validates recursive values, exact enum primitives, defaults, and JSON Pointer paths [1.37ms]
+✓ S122 transpiler runtime boundary > preserves measurement builtin units and source diagnostics [0.87ms]
+✓ S122 transpiler runtime boundary > validates exact recursive measurement inputs and descriptor boundaries [0.53ms]
+✓ S122 transpiler runtime boundary > provides typed scalar and enum input checks with source-path errors [0.17ms]
+✓ S122 transpiler runtime boundary > validates measurement shape and preserves conversion and physical equality [0.12ms]
+✓ S122 transpiler runtime boundary > constructs distinct frozen table, chart, and declaration-time diagram DTOs [0.50ms]
+✓ S122 transpiler runtime boundary > detaches view snapshots and exposes structured diagram data beside legacy DTOs [0.50ms]
+✓ Sprint 015 pure functions > calls typed functions, including nested standard-library and earlier-function calls [5.82ms]
+✓ Sprint 015 pure functions > rejects a function body that captures a document binding [2.18ms]
+✓ Sprint 015 pure functions > rejects a recursive function call [2.22ms]
+✓ Sprint 015 pure functions > rejects a forward call to a function declared later [2.20ms]
+✓ Sprint 015 pure functions > rejects a for expression inside a function body [1.62ms]
+✓ Sprint 015 pure functions > rejects a function name that shadows a standard-library function [2.02ms]
+✓ Sprint 015 pure functions > rejects invalid arity and argument types on a user function call [3.75ms]
+✓ Sprint 015 modules, imports, and exports > resolves nested imports within an explicitly selected project root [12.39ms]
+✓ Sprint 015 modules, imports, and exports > evaluates an imported type, function, and value, deterministically once, and isolates unrelated module bindings [3.18ms]
+✓ Sprint 015 modules, imports, and exports > imports and evaluates an exported statement-bodied function [3.13ms]
+✓ Sprint 015 modules, imports, and exports > implements RI-V04 for an imported and exported record parent [3.76ms]
+✓ Sprint 015 modules, imports, and exports > implements EN-V04 for an imported and exported enum with primitive member values [3.15ms]
+✓ Sprint 015 modules, imports, and exports > validates file-backed input values against an imported enum [15.91ms]
+✓ Sprint 015 modules, imports, and exports > validates imported numeric enums in file-backed JSON and CSV inputs [9.21ms]
+✓ Sprint 015 modules, imports, and exports > rejects EN-I09 when an imported enum is not exported [4.57ms]
+✓ Sprint 015 modules, imports, and exports > rejects RI-I10 when an imported record parent is not exported [3.58ms]
+✓ Sprint 015 modules, imports, and exports > statically rejects an invalid untyped imported module before loading its exports [3.35ms]
+✓ Sprint 015 modules, imports, and exports > preserves AMX3006 for legacy constructor syntax through file-backed module loading [1.67ms]
+✓ Sprint 015 modules, imports, and exports > evaluates a diamond dependency graph once and shares the same exported value by reference [4.45ms]
+✓ Sprint 015 modules, imports, and exports > prefers contained unsaved imported modules and leaves their files unchanged [4.10ms]
+✓ Sprint 015 modules, imports, and exports > uses saved dependency text when no overlay is supplied and rejects outside overlay paths [6.75ms]
+✓ Sprint 015 modules, imports, and exports > inspects mapped data in memory against imported types without evaluating AMX or writing files [4.87ms]
+✓ Sprint 015 modules, imports, and exports > discovers eligible explicit outputs through unsaved imports without loading inputs or evaluating [3.71ms]
+✓ Sprint 015 modules, imports, and exports > rejects assignment to and redeclaration of an immutable imported binding [4.19ms]
+✓ Sprint 015 modules, imports, and exports > rejects a missing export name with AMX5002 [2.76ms]
+✓ Sprint 015 modules, imports, and exports > rejects a duplicate imported name and an import/local name collision with AMX5002 [4.46ms]
+✓ Sprint 015 modules, imports, and exports > rejects invalid import paths (absolute, backslash, missing relative prefix, wrong extension, outside entry root) [7.08ms]
+✓ Sprint 015 modules, imports, and exports > rejects a direct import cycle with AMX5003 and reports the ordered cycle [3.31ms]
+✓ Sprint 015 modules, imports, and exports > rejects an unavailable module path with AMX5001 [2.04ms]
+✓ Sprint 015 opt-in Asset Management library > keeps the six library types absent from the core environment until explicitly imported [2.36ms]
+71 | export function syntaxError(message: string, source?: SourceLocation, file?: string): never {
+72 |   throw new AmxError({ code: 'AMX3006', message, file, line: source?.line, column: source?.column });
+73 | }
+74 | 
+75 | export function moduleError(code: 'AMX5001' | 'AMX5002' | 'AMX5003', message: string, source?: SourceLocation, file?: string): never {
+76 |   throw new AmxError({ code, message, file, line: source?.line, column: source?.column });
+                 ^
+AmxError: Module './libraries/asset-management.amx' could not be found
+       file: "C:\\Users\\gamez\\Programming\\openamx\\desktop-app\\openamx-test-root-1795955176122-6p48wk01qi9.amx",
+       line: undefined,
+     column: undefined,
+ declarationSource: undefined,
+ fieldSource: undefined,
+ diagnostics: undefined,
+       code: "AMX5001"
+
+      at moduleError (C:\Users\gamez\Programming\openamx\src\diagnostics\errors.ts:76:13)
+      at realpathOrFail (C:\Users\gamez\Programming\openamx\src\runtime\moduleLoader.ts:167:5)
+      at visit (C:\Users\gamez\Programming\openamx\src\runtime\moduleLoader.ts:295:26)
+      at loadEntryModule (C:\Users\gamez\Programming\openamx\src\runtime\moduleLoader.ts:378:9)
+      at C:\Users\gamez\Programming\openamx\tests\modules.test.ts:966:27
+✗ Sprint 015 opt-in Asset Management library > imports and constructs the six approved Asset Management schemas from the real library file [2.70ms]
+✓ Sprint 016 entry inputs and CLI mappings > runs current entry text through local imports and JSON/CSV validation without writing it [4.20ms]
+✓ Sprint 016 entry inputs and CLI mappings > keeps current-buffer validation diagnostics located in the unsaved source [3.58ms]
+✓ Sprint 016 entry inputs and CLI mappings > enforces entry-root containment for imports from current-buffer text [2.60ms]
+✓ Sprint 016 entry inputs and CLI mappings > validates and injects JSON inputs before entry evaluation [2.34ms]
+✓ Sprint 016 entry inputs and CLI mappings > reports unknown, duplicate, and missing mappings as AMX4001 in stable order [3.25ms]
+✓ Sprint 016 entry inputs and CLI mappings > orders failures by input declarations rather than CLI mapping order [3.83ms]
+✓ Sprint 016 entry inputs and CLI mappings > prevents evaluation when an input is invalid and rejects inputs in imported modules [4.76ms]
+✓ Sprint 016 entry inputs and CLI mappings > validates computed typed records in declaration order and honors fail-fast [3.18ms]
+✓ Sprint 016 entry inputs and CLI mappings > does not expose input file paths to expressions or pure functions [2.01ms]
+1114 |     const entry = await write(dir, "entry.amx", "```amx\ninput first: Number\ninput second: Number\nlet total: Number = first + second\n```\n");
+1115 |     const command = Bun.spawnSync([
+1116 |       process.execPath, 'run', 'src/cli.ts', 'run', entry,
+1117 |       '--input', `first=${dir}/first=one.json`, '--input', `second=${dir}/second.json`, '--validation', 'fail-fast'
+1118 |     ]);
+1119 |     expect(command.exitCode).toBe(0);
+                                    ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (C:\Users\gamez\Programming\openamx\tests\modules.test.ts:1119:30)
+✗ Sprint 016 entry inputs and CLI mappings > accepts repeated CLI --input options and preserves no-output run JSON [23.06ms]
+1128 |     const htmlPath = `${dir}/rendered.html`;
+1129 |     const render = Bun.spawnSync([
+1130 |       process.execPath, 'run', 'src/cli.ts', 'render', typedEntry, '--out', htmlPath,
+1131 |       '--input', `amount=${dir}/amount.json`, '--validation', 'aggregate'
+1132 |     ]);
+1133 |     expect(render.exitCode).toBe(0);
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (C:\Users\gamez\Programming\openamx\tests\modules.test.ts:1133:29)
+✗ Sprint 016 entry inputs and CLI mappings > supports render inputs and keeps V0.2 no-input run behavior [20.23ms]
+1147 |     const command = Bun.spawnSync([
+1148 |       process.execPath, 'run', 'src/cli.ts', 'render', entry, '--out', htmlPath,
+1149 |       '--input', `amount=${dir}/invalid.json`
+1150 |     ]);
+1151 |     expect(command.exitCode).not.toBe(0);
+1152 |     expect(new TextDecoder().decode(command.stderr)).toContain('AMX4003');
+                                                            ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "AMX4003"
+Received: "error: Module not found \"src/cli.ts\"\n"
+
+      at <anonymous> (C:\Users\gamez\Programming\openamx\tests\modules.test.ts:1152:54)
+✗ Sprint 016 entry inputs and CLI mappings > does not write rendered HTML when input validation fails [20.55ms]
+✓ Sprint 021 module visualization boundaries > returns entry view emissions without adding view names to the binding object [5.74ms]
+✓ Sprint 021 module visualization boundaries > rejects view declarations in imported modules [2.99ms]
+
+4 tests failed:
+✗ Sprint 015 opt-in Asset Management library > imports and constructs the six approved Asset Management schemas from the real library file [2.70ms]
+✗ Sprint 016 entry inputs and CLI mappings > accepts repeated CLI --input options and preserves no-output run JSON [23.06ms]
+✗ Sprint 016 entry inputs and CLI mappings > supports render inputs and keeps V0.2 no-input run behavior [20.23ms]
+✗ Sprint 016 entry inputs and CLI mappings > does not write rendered HTML when input validation fails [20.55ms]
+
+ 231 pass
+ 4 fail
+ 1032 expect() calls
+Ran 235 tests across 3 files. [787.00ms]
+
+Command exited with code 1

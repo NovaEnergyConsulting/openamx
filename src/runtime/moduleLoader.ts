@@ -12,8 +12,9 @@ import {
   TypeDeclarationNode
 } from '../ast/types';
 import { parseDocument, parseDocumentText } from '../parser/parseDocument';
-import { checkDocument, CheckedType, ModuleCheckResult } from '../typechecker/checkDocument';
-import { evaluateStatements } from './evaluateExpression';
+import { checkDocumentWithRuntimePlan, CheckedType, ModuleCheckResult, TypeScriptBlockRuntimePlan } from '../typechecker/checkDocument';
+import { evaluateDocumentNodes, prepareTypeScriptBlocks } from './typescriptBridge';
+import type { PreparedTypeScriptBlocks } from './typescriptBridge';
 import { Environment } from './environment';
 import { AmxError, moduleError, staticError, throwInputErrors, type AmxDiagnostic } from '../diagnostics/errors';
 import { describeInputSchema, loadInputValues, validateInputText, type InputSchema, type InputTextFormat, ValidationMode } from './inputData';
@@ -35,6 +36,7 @@ interface ModuleRecord {
   canonicalPath: string;
   doc: OpenAmxDocument;
   checkResult: ModuleCheckResult;
+  typescriptBlocks: ReadonlyMap<number, TypeScriptBlockRuntimePlan>;
   importedTypes: Map<string, TypeDeclarationNode>;
   importedEnums: Map<string, EnumDeclarationNode>;
   importedEnumSources: Map<string, string>;
@@ -341,7 +343,7 @@ export async function loadEntryModule(entryPath: string, options: ModuleLoadOpti
       }
     }
 
-    const checkResult: ModuleCheckResult = checkDocument(doc, canonicalPath, {
+    const checked = checkDocumentWithRuntimePlan(doc, canonicalPath, {
       types: importedTypes,
       enums: importedEnums,
       functions: importedFunctions,
@@ -354,7 +356,20 @@ export async function loadEntryModule(entryPath: string, options: ModuleLoadOpti
     });
 
     visiting.pop();
-    const record: ModuleRecord = { canonicalPath, doc, checkResult, importedTypes, importedEnums, importedEnumSources, importedFunctions, importedBindings, importedBindingSources, importedDimensions, importedUnits };
+    const record: ModuleRecord = {
+      canonicalPath,
+      doc,
+      checkResult: checked.result,
+      typescriptBlocks: checked.typescriptBlocks,
+      importedTypes,
+      importedEnums,
+      importedEnumSources,
+      importedFunctions,
+      importedBindings,
+      importedBindingSources,
+      importedDimensions,
+      importedUnits
+    };
     resolved.set(canonicalPath, record);
     evaluationOrder.push(canonicalPath);
     return record;
@@ -444,6 +459,12 @@ export async function loadEntryModule(entryPath: string, options: ModuleLoadOpti
     entryEnums
   );
 
+  const preparedTypeScript = new Map<string, PreparedTypeScriptBlocks>();
+  for (const canonicalPath of evaluationOrder) {
+    const record = resolved.get(canonicalPath)!;
+    preparedTypeScript.set(canonicalPath, prepareTypeScriptBlocks(record.typescriptBlocks, canonicalPath));
+  }
+
   const evaluatedEnvironments = new Map<string, Environment>();
   for (const canonicalPath of evaluationOrder) {
     const record = resolved.get(canonicalPath)!;
@@ -471,13 +492,13 @@ export async function loadEntryModule(entryPath: string, options: ModuleLoadOpti
     if (canonicalPath === realEntry) {
       for (const [name, value] of inputValues) env.set(name, value);
     }
-    for (let nodeIndex = 0; nodeIndex < record.doc.nodes.length; nodeIndex++) {
-      const node = record.doc.nodes[nodeIndex];
-      if (node.type === 'executableCodeBlock') {
-        env.currentDocumentNodeIndex = nodeIndex;
-        evaluateStatements(node.statements, env, canonicalPath);
-      }
-    }
+    evaluateDocumentNodes(
+      record.doc,
+      env,
+      canonicalPath,
+      record.typescriptBlocks,
+      preparedTypeScript.get(canonicalPath)!
+    );
     evaluatedEnvironments.set(canonicalPath, env);
   }
 

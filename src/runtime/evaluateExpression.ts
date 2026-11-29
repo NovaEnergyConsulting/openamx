@@ -31,7 +31,7 @@ import { fieldRegistry } from '../typechecker/declarationRegistry';
 import { canonicalUnit, composeUnits, isAffineUnit, isMeasurement, measurement, measurementDisplayValue, measurementPhysicalValue, powerUnit, sqrtMeasurement, unitFromMetadata, type MeasurementUnit, type MeasurementValue } from './measurement';
 import { createDiagramModel } from './diagramModel';
 
-function validateRuntimeValue(
+export function validateRuntimeValue(
   value: unknown,
   expected: CheckedType,
   env: Environment,
@@ -40,6 +40,7 @@ function validateRuntimeValue(
   valuePath: string
 ): void {
   const diagnostics: ReturnType<typeof inputError>[] = [];
+  const activeValues = new WeakSet<object>();
   const report = (message: string, target: CheckedType, actual: unknown, dataPath: string, fieldSource?: SourceLocation): void => {
     const diagnostic = inputError('AMX4003', message, {
       file,
@@ -63,11 +64,66 @@ function validateRuntimeValue(
       return;
     }
     if (target.kind === 'list') {
-      if (!Array.isArray(actual)) {
+      let isArray: boolean;
+      try {
+        isArray = Array.isArray(actual);
+      } catch {
         report('Expected a list value', target, actual, dataPath, fieldSource);
         return;
       }
-      actual.forEach((item, index) => visit(item, target.element, `${dataPath}[${index}]`, fieldSource));
+      if (!isArray) {
+        report('Expected a list value', target, actual, dataPath, fieldSource);
+        return;
+      }
+      const array = actual as unknown[];
+      let prototype: object | null;
+      try {
+        prototype = Object.getPrototypeOf(array);
+      } catch {
+        report('Expected a plain list value', target, actual, dataPath, fieldSource);
+        return;
+      }
+      if (prototype !== Array.prototype) {
+        report('Expected a plain list value', target, actual, dataPath, fieldSource);
+        return;
+      }
+      if (activeValues.has(array)) {
+        report('Cyclic values are not supported', target, actual, dataPath, fieldSource);
+        return;
+      }
+      activeValues.add(array);
+      try {
+        for (let index = 0; index < array.length; index++) {
+          let descriptor: PropertyDescriptor | undefined;
+          try {
+            descriptor = Object.getOwnPropertyDescriptor(array, String(index));
+          } catch {
+            report('Expected a plain list value', target, actual, `${dataPath}[${index}]`, fieldSource);
+            continue;
+          }
+          if (!descriptor || !('value' in descriptor) || descriptor.enumerable !== true) {
+            report('Expected a dense data list', target.element, descriptor ? 'accessor' : 'missing', `${dataPath}[${index}]`, fieldSource);
+            continue;
+          }
+          visit(descriptor.value, target.element, `${dataPath}[${index}]`, fieldSource);
+        }
+        let keys: PropertyKey[];
+        try {
+          keys = Reflect.ownKeys(array);
+        } catch {
+          report('Expected a plain list value', target, actual, dataPath, fieldSource);
+          return;
+        }
+        for (const key of keys) {
+          if (key === 'length') continue;
+          const index = typeof key === 'string' ? Number(key) : Number.NaN;
+          if (!Number.isSafeInteger(index) || index < 0 || index >= array.length || String(index) !== key) {
+            report('Unsupported list property', target, actual, `${dataPath}.${String(key)}`, fieldSource);
+          }
+        }
+      } finally {
+        activeValues.delete(array);
+      }
       return;
     }
     if (target.kind === 'measurement') {
@@ -99,23 +155,83 @@ function validateRuntimeValue(
       if (typeof actual !== 'boolean') report('Expected a Boolean value', target, actual, dataPath, fieldSource);
       return;
     }
+    const enumeration = env.enumDeclarations.get(target.name);
+    if (enumeration) {
+      const values = enumeration.resolvedValues ?? [];
+      if ((typeof actual !== 'number' && typeof actual !== 'string') || !values.includes(actual)) {
+        report(`Expected a member value of enum '${target.name}'`, target, actual, dataPath, fieldSource);
+      }
+      return;
+    }
     const declaration = env.recordTypes.get(target.name);
-    if (!declaration || typeof actual !== 'object' || actual === null || Array.isArray(actual)) {
+    let isArray: boolean;
+    try {
+      isArray = Array.isArray(actual);
+    } catch {
+      report(`Expected a plain ${target.name} record`, target, actual, dataPath, fieldSource);
+      return;
+    }
+    if (!declaration || typeof actual !== 'object' || actual === null || isArray) {
       report(`Expected a ${target.name} record`, target, actual, dataPath, fieldSource);
       return;
     }
+    let prototype: object | null;
+    try {
+      prototype = Object.getPrototypeOf(actual);
+    } catch {
+      report(`Expected a plain ${target.name} record`, target, actual, dataPath, fieldSource);
+      return;
+    }
+    if (prototype !== Object.prototype && prototype !== null) {
+      report(`Expected a plain ${target.name} record`, target, actual, dataPath, fieldSource);
+      return;
+    }
+    if (activeValues.has(actual)) {
+      report('Cyclic values are not supported', target, actual, dataPath, fieldSource);
+      return;
+    }
+    activeValues.add(actual);
     const record = actual as Record<string, unknown>;
     const fieldNames = new Set(declaration.fields.map(field => field.name));
-    for (const field of declaration.fields) {
-      const fieldScope = fieldRegistry(field, env.dimensionRegistry);
-      if (!Object.prototype.hasOwnProperty.call(record, field.name)) {
-        report(`Missing computed field '${field.name}'`, checkedType(field.annotation, fieldScope), 'missing', `${dataPath}.${field.name}`, field.source);
-      } else {
-        visit(record[field.name], checkedType(field.annotation, fieldScope), `${dataPath}.${field.name}`, field.source);
+    try {
+      let keys: PropertyKey[];
+      try {
+        keys = Reflect.ownKeys(record);
+      } catch {
+        report(`Expected a plain ${target.name} record`, target, actual, dataPath, fieldSource);
+        return;
       }
-    }
-    for (const name of Object.keys(record).filter(name => !fieldNames.has(name)).sort()) {
-      report(`Unknown computed field '${name}'`, target, record[name], `${dataPath}.${name}`, fieldSource);
+      for (const field of declaration.fields) {
+        const fieldScope = fieldRegistry(field, env.dimensionRegistry);
+        let descriptor: PropertyDescriptor | undefined;
+        try {
+          descriptor = Object.getOwnPropertyDescriptor(record, field.name);
+        } catch {
+          report(`Expected a plain data field '${field.name}'`, checkedType(field.annotation, fieldScope), 'accessor', `${dataPath}.${field.name}`, field.source);
+          continue;
+        }
+        if (!descriptor) {
+          report(`Missing computed field '${field.name}'`, checkedType(field.annotation, fieldScope), 'missing', `${dataPath}.${field.name}`, field.source);
+        } else if (!('value' in descriptor) || descriptor.enumerable !== true) {
+          report(`Expected a plain data field '${field.name}'`, checkedType(field.annotation, fieldScope), 'accessor', `${dataPath}.${field.name}`, field.source);
+        } else {
+          visit(descriptor.value, checkedType(field.annotation, fieldScope), `${dataPath}.${field.name}`, field.source);
+        }
+      }
+      for (const key of keys) {
+        if (typeof key !== 'string' || !fieldNames.has(key)) {
+          let actualValue: unknown = 'unsupported property';
+          try {
+            const descriptor = Object.getOwnPropertyDescriptor(record, key);
+            if (descriptor && 'value' in descriptor) actualValue = descriptor.value;
+          } catch {
+            actualValue = 'unavailable property';
+          }
+          report(`Unknown computed field '${String(key)}'`, target, actualValue, `${dataPath}.${String(key)}`, fieldSource);
+        }
+      }
+    } finally {
+      activeValues.delete(actual);
     }
   };
   visit(value, expected, valuePath);

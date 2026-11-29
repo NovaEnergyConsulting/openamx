@@ -1,0 +1,14 @@
+Command: temporary harness launched the compiled root CLI with cached `bun.exe <cli.js> render <entry.amx> --out <temp/report.html>`.
+Build artifact: `planning/sprints/0135-v22-bun-typescript-runtime-bridge/artifacts/run-01/root-cli-dist/cli.js`.
+Bun: 1.4.4 (Hutch-managed `windows-x64` toolchain).
+Fixture: prior AMX scalar -> TS `result = prior * 2` -> later AMX `final = result + 1`.
+Raw status: PASS, exit 0; temporary HTML was created and the fixture directory was removed.
+
+Raw output:
+{
+  "bun": "1.4.4",
+  "exitCode": 0,
+  "stdout": "Rendered to C:\\Users\\gamez\\AppData\\Local\\Temp\\openamx-s135-cli144-MQkIUN\\report.html\n",
+  "stderr": "",
+  "outputExists": true
+}

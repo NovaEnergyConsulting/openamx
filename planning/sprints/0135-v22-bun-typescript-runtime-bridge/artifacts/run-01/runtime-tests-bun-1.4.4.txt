@@ -1,0 +1,10 @@
+Command: `C:\Users\gamez\.hutch\toolchains\bun\1.4.4\windows-x64\bun.exe test tests/typescriptBlocks.test.ts`
+Raw status: PASS, 21 pass, 0 fail, 66 expectations.
+
+Raw output:
+bun test v1.4.4 (38afee6c8)
+
+21 pass
+0 fail
+66 expect() calls
+Ran 21 tests across 1 file. [7.44s]

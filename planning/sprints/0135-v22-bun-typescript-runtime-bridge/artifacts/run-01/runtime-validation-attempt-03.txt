@@ -1,0 +1,17 @@
+Command: `bun test tests/typescriptBlocks.test.ts`
+Bun: 1.4.5
+Raw status: FAIL, 18 pass, 1 fail, 56 expectations.
+
+Raw failure:
+Expected value: ObjectContaining { code: "AMX4003", file: "invalid-record.amx", dataPath: "point.extra" }
+Received value: AmxError: Unknown computed field 'extra'
+  file: "invalid-record.amx"
+  line: 7
+  column: 7
+  code: "AMX4003"
+  diagnostics: [{ code: "AMX4003", dataPath: "point.extra", ... }]
+
+18 pass
+1 fail
+56 expect() calls
+Ran 19 tests across 1 file. [6.11s]

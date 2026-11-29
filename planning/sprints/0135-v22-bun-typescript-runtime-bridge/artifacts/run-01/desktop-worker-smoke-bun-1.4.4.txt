@@ -1,0 +1,28 @@
+Worker artifact: `planning/sprints/0135-v22-bun-typescript-runtime-bridge/artifacts/run-01/jobWorker-1.4.4.js`
+Build input: `desktop-app/src/bun/jobWorker.ts`
+Build target: `bun`
+Bun: 1.4.4 (Hutch-managed `windows-x64` toolchain)
+Artifact size: 17,917,807 bytes
+SHA-256: 9D47498A9BF36C387A3BEC29946BD50DC272E871ACDA7859CFB9E4F411522B8A
+Bundle inspection: includes `node_modules/typescript/lib/typescript.js` and `createProgram`.
+
+Command: local worker smoke harness piped to cached `bun.exe run -`; no external URLs or network.
+Raw result:
+{
+  "bun": "1.4.4",
+  "response": {
+    "kind": "complete",
+    "jobId": 1,
+    "result": {
+      "kind": "run",
+      "summary": {
+        "values": [
+          { "name": "prior", "value": 4 },
+          { "name": "result", "value": 8 },
+          { "name": "final", "value": 9 }
+        ]
+      },
+      "diagnostics": []
+    }
+  }
+}

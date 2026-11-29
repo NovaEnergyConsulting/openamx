@@ -1,0 +1,18 @@
+Command: `bun test tests/typescriptBlocks.test.ts`
+Bun: 1.4.5
+Raw status: FAIL, 20 pass, 1 fail, 65 expectations.
+
+Raw failure:
+Expected value: ObjectContaining { code: "AMX3025", file: "runtime-error.amx", line: 3 }
+Received value: AmxError: TypeScript execution failed: failed
+  file: "runtime-error.amx"
+  line: 2
+  column: 1
+  code: "AMX3025"
+
+20 pass
+1 fail
+65 expect() calls
+Ran 21 tests across 1 file. [7.05s]
+
+Interpretation: the runtime contract permits the TS body origin when precise transformed-source mapping is unavailable; Bun 1.4.5 probe emitted no inline source map for transformSync.

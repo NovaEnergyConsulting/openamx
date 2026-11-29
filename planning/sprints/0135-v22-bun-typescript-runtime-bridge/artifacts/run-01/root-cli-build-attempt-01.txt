@@ -1,0 +1,11 @@
+Command: `bun node_modules/typescript/bin/tsc --project tsconfig.json --outDir planning/sprints/0135-v22-bun-typescript-runtime-bridge/artifacts/run-01/root-cli-dist --declaration false --declarationMap false --sourceMap false`
+Invocation directory: `desktop-app` (persistent terminal location after worker build command).
+Raw status: FAIL, exit 1. This resolved the desktop tsconfig, not root tsconfig.
+
+Raw output:
+../src/typechecker/typescriptAnalysis.ts:205:3 - error TS6133: 'file' is declared but its value is never read.
+
+205   file?: string
+      ~~~~
+
+Found 1 error in ../src/typechecker/typescriptAnalysis.ts, starting at: ../src/typechecker/typescriptAnalysis.ts:205

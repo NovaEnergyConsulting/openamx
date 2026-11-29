@@ -1,22 +1,292 @@
 import { describe, expect, it } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { parseDocumentText } from "../src/parser/parseDocument";
-import { evaluateDocument } from "../src/runtime/evaluateDocument";
-import { checkDocument, type CheckedType, type ModuleCheckContext } from "../src/typechecker/checkDocument";
+import { evaluateDocument, evaluateDocumentEnvironment } from "../src/runtime/evaluateDocument";
+import { loadEntryModule } from "../src/runtime/moduleLoader";
+import { checkDocument, checkDocumentWithRuntimePlan, type CheckedType, type ModuleCheckContext } from "../src/typechecker/checkDocument";
 
 describe("Sprint 134 TypeScript analysis", () => {
-  it("rejects TypeScript evaluation before running a document until S135", () => {
+  it("captures source-ordered runtime plans without changing the module result shape", () => {
+    const context: ModuleCheckContext = {
+      bindings: new Map<string, CheckedType>([["provided", { kind: "named", name: "Number" }]])
+    };
+    const document = parseDocumentText([
+      "```amx",
+      "type Point {",
+      "  x: Number",
+      "}",
+      "enum Status = {",
+      "  READY,",
+      "  CLOSED",
+      "}",
+      "let count: Number = 1",
+      "```",
+      "```ts",
+      "const label: string = String(count + provided);",
+      "let next: number = count + 1;",
+      "```"
+    ].join("\n"));
+
+    const checked = checkDocumentWithRuntimePlan(document, "runtime-plan.amx", context);
+    const plan = checked.typescriptBlocks.get(1)!;
+    expect(plan.nodeIndex).toBe(1);
+    expect(plan.visibleBindings).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: "count", mutable: true, origin: "amx", type: { kind: "named", name: "Number" } }),
+      expect.objectContaining({ name: "provided", mutable: false, origin: "import", type: { kind: "named", name: "Number" } })
+    ]));
+    expect(plan.visibleTypes.has("Point")).toBe(true);
+    expect(plan.visibleEnums.has("Status")).toBe(true);
+    expect(plan.outputs.map(output => [output.name, output.mutable])).toEqual([
+      ["label", false],
+      ["next", true]
+    ]);
+    expect("typescriptBlocks" in checked.result).toBe(false);
+  });
+
+  it("executes TypeScript in source order and exposes outputs to later AMX blocks", () => {
     const document = parseDocumentText([
       "```amx",
       "let prior: Number = 1",
       "```",
       "```ts",
-      "const result: number = prior;",
+      "prior = prior + 1;",
+      "const result: number = prior + 1;",
+      "```",
+      "```amx",
+      "let final: Number = result",
       "```"
     ].join("\n"));
 
-    expect(() => evaluateDocument(document, "mixed.amx")).toThrow(expect.objectContaining({
-      code: "AMX3022",
-      file: "mixed.amx"
+    expect(evaluateDocument(document, "mixed.amx")).toEqual({ prior: 2, result: 3, final: 3 });
+  });
+
+  it("runs TypeScript through the module loader after graph preflight", async () => {
+    const root = mkdtempSync(join(tmpdir(), "openamx-s135-"));
+    const entryPath = join(root, "entry.amx");
+    writeFileSync(entryPath, [
+      "```amx",
+      "let prior: Number = 3",
+      "```",
+      "```ts",
+      "const result: number = prior * 2;",
+      "```",
+      "```amx",
+      "let final: Number = result + prior",
+      "```"
+    ].join("\n"));
+
+    try {
+      const loaded = await loadEntryModule(entryPath, { importRoot: root });
+      expect(loaded.env.toObject()).toEqual({ prior: 3, result: 6, final: 9 });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("bridges imported values, imported enums, and file-backed inputs", async () => {
+    const root = mkdtempSync(join(tmpdir(), "openamx-s135-imports-"));
+    const libraryPath = join(root, "library.amx");
+    const entryPath = join(root, "entry.amx");
+    const inputPath = join(root, "multiplier.json");
+    writeFileSync(libraryPath, [
+      "```amx",
+      "export enum Status = {",
+      "  ACTIVE,",
+      "  CLOSED",
+      "}",
+      "export let provided: Number = 5",
+      "```"
+    ].join("\n"));
+    writeFileSync(entryPath, [
+      "```amx",
+      "import { provided, Status } from \"./library.amx\"",
+      "input multiplier: Number",
+      "```",
+      "```ts",
+      "const status: Status = Status.ACTIVE;",
+      "const result: number = provided * multiplier;",
+      "```",
+      "```amx",
+      "let final: Number = result + Status.ACTIVE",
+      "```"
+    ].join("\n"));
+    writeFileSync(inputPath, "3");
+
+    try {
+      const loaded = await loadEntryModule(entryPath, {
+        importRoot: root,
+        inputMappings: [`multiplier=${inputPath}`]
+      });
+      expect(loaded.env.toObject()).toEqual({ provided: 5, multiplier: 3, status: 1, result: 15, final: 16 });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("writes back mutable AMX lists and TypeScript let outputs across blocks", () => {
+    const document = parseDocumentText([
+      "```amx",
+      "let values: Number[] = [1]",
+      "```",
+      "```ts",
+      "values.push(2);",
+      "let count: number = values.length;",
+      "```",
+      "```ts",
+      "count += 3;",
+      "```",
+      "```amx",
+      "let total: Number = count + len(values)",
+      "```"
+    ].join("\n"));
+
+    expect(evaluateDocument(document, "mutation.amx")).toEqual({ values: [1, 2], count: 5, total: 7 });
+  });
+
+  it("validates runtime outputs and locates TypeScript exceptions at the source body", () => {
+    const invalidOutput = parseDocumentText([
+      "```ts",
+      "const value: number = 'not a number' as unknown as number;",
+      "```"
+    ].join("\n"));
+    expect(() => evaluateDocument(invalidOutput, "invalid-output.amx")).toThrow(expect.objectContaining({
+      code: "AMX4003",
+      file: "invalid-output.amx",
+      line: 2
+    }));
+
+    const marker = "__openamxS135StopOnFailure";
+    const globalValues = globalThis as unknown as Record<string, unknown>;
+    try {
+      const runtimeFailure = parseDocumentText([
+        "```ts",
+        `(globalThis as unknown as Record<string, unknown>)[${JSON.stringify(marker)}] = 'before';`,
+        "throw new Error('failed');",
+        "```",
+        "```ts",
+        `(globalThis as unknown as Record<string, unknown>)[${JSON.stringify(marker)}] = 'after';`,
+        "```"
+      ].join("\n"));
+      expect(() => evaluateDocument(runtimeFailure, "runtime-error.amx")).toThrow(expect.objectContaining({
+        code: "AMX3025",
+        file: "runtime-error.amx",
+        line: 2
+      }));
+      expect(globalValues[marker]).toBe("before");
+    } finally {
+      delete globalValues[marker];
+    }
+  });
+
+  it("supplies immutable enum objects and validates enum, record, and dense-array outputs", () => {
+    const validEnum = parseDocumentText([
+      "```amx",
+      "enum Status = {",
+      "  ACTIVE,",
+      "  CLOSED",
+      "}",
+      "```",
+      "```ts",
+      "const status: Status = Status.ACTIVE;",
+      "const enumObjectFrozen: boolean = Object.isFrozen(Status);",
+      "```"
+    ].join("\n"));
+    expect(evaluateDocument(validEnum, "enum.amx")).toEqual({ status: 1, enumObjectFrozen: true });
+
+    const invalidEnum = parseDocumentText([
+      "```amx",
+      "enum Status = {",
+      "  ACTIVE,",
+      "  CLOSED",
+      "}",
+      "```",
+      "```ts",
+      "const status: Status = 99 as Status;",
+      "```"
+    ].join("\n"));
+    expect(() => evaluateDocument(invalidEnum, "invalid-enum.amx")).toThrow(expect.objectContaining({
+      code: "AMX4003",
+      file: "invalid-enum.amx",
+      line: 8
+    }));
+
+    const invalidRecord = parseDocumentText([
+      "```amx",
+      "type Point {",
+      "  x: Number",
+      "}",
+      "```",
+      "```ts",
+      "const point: Point = { x: 1, extra: 2 } as unknown as Point;",
+      "```"
+    ].join("\n"));
+    expect(() => evaluateDocument(invalidRecord, "invalid-record.amx")).toThrow(expect.objectContaining({
+      code: "AMX4003",
+      file: "invalid-record.amx",
+      diagnostics: expect.arrayContaining([expect.objectContaining({ dataPath: "point.extra" })])
+    }));
+
+    const accessorRecord = parseDocumentText([
+      "```amx",
+      "type Point {",
+      "  x: Number",
+      "}",
+      "```",
+      "```ts",
+      "const point: Point = Object.defineProperty({ x: 1 }, 'extra', { get() { throw new Error('getter ran'); } }) as unknown as Point;",
+      "```"
+    ].join("\n"));
+    expect(() => evaluateDocument(accessorRecord, "accessor-record.amx")).toThrow(expect.objectContaining({
+      code: "AMX4003",
+      file: "accessor-record.amx"
+    }));
+
+    const sparseArray = parseDocumentText([
+      "```ts",
+      "const values: number[] = new Array(1) as number[];",
+      "```"
+    ].join("\n"));
+    expect(() => evaluateDocument(sparseArray, "sparse-array.amx")).toThrow(expect.objectContaining({
+      code: "AMX4003",
+      file: "sparse-array.amx",
+      diagnostics: expect.arrayContaining([expect.objectContaining({ dataPath: "values[0]" })])
+    }));
+
+    const immutableOutput = parseDocumentText([
+      "```ts",
+      "const values: number[] = [1];",
+      "```"
+    ].join("\n"));
+    const env = evaluateDocumentEnvironment(immutableOutput, "immutable-output.amx");
+    expect(env.isImmutable(env.get("values"))).toBe(true);
+
+    const constAlias = parseDocumentText([
+      "```amx",
+      "let source: Number[] = [1]",
+      "```",
+      "```ts",
+      "const fixed: number[] = source;",
+      "```"
+    ].join("\n"));
+    const aliasEnv = evaluateDocumentEnvironment(constAlias, "const-alias.amx");
+    expect(aliasEnv.get("fixed")).not.toBe(aliasEnv.get("source"));
+    expect(aliasEnv.isImmutable(aliasEnv.get("fixed"))).toBe(true);
+    expect(aliasEnv.isImmutable(aliasEnv.get("source"))).toBe(false);
+
+    const invalidDateTime = parseDocumentText([
+      "```amx",
+      'let timestamp: DateTime = "2026-01-01T00:00:00Z"',
+      "```",
+      "```ts",
+      'timestamp = "not-a-date" as DateTime;',
+      "```"
+    ].join("\n"));
+    expect(() => evaluateDocument(invalidDateTime, "invalid-datetime.amx")).toThrow(expect.objectContaining({
+      code: "AMX4003",
+      file: "invalid-datetime.amx",
+      line: 2
     }));
   });
 

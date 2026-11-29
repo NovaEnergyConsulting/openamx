@@ -1,17 +1,23 @@
 # Planning Decisions
 
-## V0.22 Sprint 135 Planning (2026-11-29)
+## V0.22 Sprint 135 Product-Owner Closeout (2026-11-29)
 
-- Architect-prepared Sprint 135 documentation is recorded in
-  `planning/sprints/0135-v22-bun-typescript-runtime-bridge/`.
-- S134 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. Its Builder evidence and
-  ratified mixed-language type contract define the static-analysis input and
-  runtime validation obligations for S135.
-- Root TypeScript `^5.9.3` production dependency status was approved and
-  implemented in S134. S135 owns Bun API/minimum-version validation and
-  actual CLI/desktop worker packaging proof.
-- Preparation authorizes planning only; it does not authorize implementation,
-  release activity, or platform claims.
+- **Product Owner disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.**
+  Accept the Builder's S135 implementation and verification recorded in
+  `planning/sprints/0135-v22-bun-typescript-runtime-bridge/builder-evidence.md`.
+- Accept synchronous source-ordered TypeScript execution through the Bun
+  runtime bridge, full static/transpilation preflight, supported-value
+  transfer, recursive runtime validation, enum objects, and stop-on-first
+  runtime failure without rollback claims. The public module check result and
+  S134's AMX value representations remain unchanged.
+- Preserve root production TypeScript `^5.9.3`; package and engine metadata
+  were not changed. Bun 1.4.4 and 1.4.5 were exercised, but 1.4.4 is only the
+  oldest locally available tested version. The historical API minimum and
+  compatibility below 1.4.4 remain unverified. The outer Electrobun container
+  and non-Windows targets were not built.
+- S136 editor integration, S137 generated-TypeScript/specification/examples,
+  and S138 integrated V0.22 acceptance remain open. No release, publication,
+  deployment, distribution, or platform certification authority follows.
 
 ## V0.22 Sprint 134 Product-Owner Closeout (2026-11-29)
 

@@ -1,23 +1,30 @@
 # Planning State
 
-## V0.22 Sprint 135 Preparation (2026-11-29)
+## V0.22 Sprint 135 Product-Owner Closeout (2026-11-29)
 
-- Architect-prepared planning packet:
-  `planning/sprints/0135-v22-bun-typescript-runtime-bridge/`.
-- S134 was ACCEPTED/CLOSED WITH RECORDED RESIDUALS on 2026-11-29. Its
-  source-ordered static analyzer, compiler diagnostics/source mapping,
-  supported type contract, and pre-S135 `AMX3022` execution guard are the
-  accepted input to S135.
-- S135 covers the synchronous Bun TypeScript runtime bridge, per-block value
-  transfer, runtime validation, source-located runtime failures, and
-  compiler/Bun packaging compatibility evidence. Editor integration remains
-  S136; generated TypeScript/specification/examples remain S137.
-- TypeScript `^5.9.3` is already a root production dependency per accepted
-  S134. S135 must verify it in the actual CLI and packaged desktop worker
-  paths; do not silently revise the S134 dependency decision.
-- Packet preparation is not S135 implementation authorization. No release,
-  publication, deployment, distribution, or platform certification authority
-  follows.
+- The Product Owner ACCEPTED/CLOSED S135 WITH RECORDED RESIDUALS on
+  2026-11-29. Implementation, verification, raw first failures/retries, and
+  package evidence are recorded in
+  `planning/sprints/0135-v22-bun-typescript-runtime-bridge/builder-evidence.md`
+  and its `artifacts/run-01/` directory.
+- The synchronous Bun TypeScript bridge, source-ordered value transfer,
+  recursive runtime validation, enum value objects, and runtime failure
+  locations are implemented. The `AMX3022` pre-execution rejection is no
+  longer used for prepared TS blocks. Root `typescript ^5.9.3` and package
+  metadata were preserved.
+- Focused runtime tests passed 21/0 on Bun 1.4.4 and 1.4.5; parser/evaluator/
+  module regressions passed 235/0; root no-emit typecheck and diff check passed.
+  Root CLI smoke passed on both Bun versions. The generated desktop job worker
+  bundle included TypeScript and passed a local mixed-language request on
+  Windows x64.
+- Residuals: Bun 1.4.4 is the oldest locally available tested version, not a
+  historically established minimum; root `engines.bun` remains `>=1.0.0` and
+  earlier versions are unverified. The outer Electrobun application package
+  and non-Windows targets were not built or verified. S136 owns editor
+  integration; S137 owns generated TypeScript/specification/examples; S138
+  owns integrated V0.22 acceptance and closeout.
+- No release, publication, deployment, distribution, or platform
+  certification authority follows from S135.
 
 ## V0.22 Sprint 134 Product-Owner Closeout (2026-11-29)
 

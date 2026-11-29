@@ -1,0 +1,25 @@
+Command: `bun test tests/typescriptBlocks.test.ts`
+Bun: 1.4.5
+Raw status: FAIL, 15 pass, 1 fail, 44 expectations.
+
+Raw output excerpt:
+
+tests\\typescriptBlocks.test.ts:
+224 |     }
+225 | 
+226 |     if (/^\\s*type\\b/.test(rawLine)) {
+227 |       if (context.allowFor === false) throw new Error(`Type declarations cannot occur in loops at ${source.line}:${source.column}`);
+228 |       const header = rawLine.match(/^\\s*type\\s+([A-Za-z][A-Za-z0-9_]*)(?:\\s+extends\\s+([A-Za-z][A-Za-z0-9_]*(?:\\s*,\\s*[A-Za-z][A-Za-z0-9_]*)*))?\\s*\\{\\s*$/);
+229 |       if (!header) throw new Error(`Invalid type declaration at ${source.line}:${source.column}`);
+                                                                                                      ^
+error: Invalid type declaration at 2:1
+      at parseStatements (C:\\Users\\gamez\\Programming\\openamx\\src\\parser\\parseStatements.ts:229:97)
+      at parseDocumentBody (C:\\Users\\gamez\\Programming\\openamx\\src\\parser\\parseDocument.ts:91:26)
+      at parseDocumentText (C:\\Users\\gamez\\Programming\\openamx\\src\\parser\\parseDocument.ts:32:17)
+      at <anonymous> (C:\\Users\\gamez\\Programming\\openamx\\tests\\typescriptBlocks.test.ts:11:22)
+✗ Sprint 134 TypeScript analysis > captures source-ordered runtime plans without changing the module result shape [2.12ms]
+
+15 pass
+1 fail
+44 expect() calls
+Ran 16 tests across 1 file. [5.39s]
