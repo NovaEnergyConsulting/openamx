@@ -1,5 +1,24 @@
 # Planning State
 
+## V0.22 Sprint 135 Preparation (2026-11-29)
+
+- Architect-prepared planning packet:
+  `planning/sprints/0135-v22-bun-typescript-runtime-bridge/`.
+- S134 was ACCEPTED/CLOSED WITH RECORDED RESIDUALS on 2026-11-29. Its
+  source-ordered static analyzer, compiler diagnostics/source mapping,
+  supported type contract, and pre-S135 `AMX3022` execution guard are the
+  accepted input to S135.
+- S135 covers the synchronous Bun TypeScript runtime bridge, per-block value
+  transfer, runtime validation, source-located runtime failures, and
+  compiler/Bun packaging compatibility evidence. Editor integration remains
+  S136; generated TypeScript/specification/examples remain S137.
+- TypeScript `^5.9.3` is already a root production dependency per accepted
+  S134. S135 must verify it in the actual CLI and packaged desktop worker
+  paths; do not silently revise the S134 dependency decision.
+- Packet preparation is not S135 implementation authorization. No release,
+  publication, deployment, distribution, or platform certification authority
+  follows.
+
 ## V0.22 Sprint 134 Product-Owner Closeout (2026-11-29)
 
 - The Product Owner ACCEPTED/CLOSED S134 WITH RECORDED RESIDUALS on

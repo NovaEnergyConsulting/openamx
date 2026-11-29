@@ -1,5 +1,18 @@
 # Planning Decisions
 
+## V0.22 Sprint 135 Planning (2026-11-29)
+
+- Architect-prepared Sprint 135 documentation is recorded in
+  `planning/sprints/0135-v22-bun-typescript-runtime-bridge/`.
+- S134 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. Its Builder evidence and
+  ratified mixed-language type contract define the static-analysis input and
+  runtime validation obligations for S135.
+- Root TypeScript `^5.9.3` production dependency status was approved and
+  implemented in S134. S135 owns Bun API/minimum-version validation and
+  actual CLI/desktop worker packaging proof.
+- Preparation authorizes planning only; it does not authorize implementation,
+  release activity, or platform claims.
+
 ## V0.22 Sprint 134 Product-Owner Closeout (2026-11-29)
 
 - **Product Owner disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.**
