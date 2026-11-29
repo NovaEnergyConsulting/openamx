@@ -1,5 +1,26 @@
 # Planning State
 
+## V0.22 Sprint 136 Preparation (2026-11-29)
+
+- Architect-prepared planning packet:
+  `planning/sprints/0136-v22-evaluation-surfaces-editor-diagnostics/`.
+- S135 was ACCEPTED/CLOSED WITH RECORDED RESIDUALS on 2026-11-29. Its
+  synchronous Bun bridge, runtime validation, Windows x64 root CLI and
+  desktop-worker evidence are accepted at the recorded scope.
+- S136 focuses on shared evaluation behavior across core/CLI and desktop
+  preview/render/jobs, plus Node-hosted VS Code diagnostics without extension
+  execution. The existing VS Code publisher currently receives an
+  `AmxError` that may contain multiple diagnostics but publishes only one;
+  S136 plans to surface the complete diagnostic set across affected files.
+- Residuals carried forward: S135 did not rebuild the outer Electrobun app,
+  verify non-Windows targets, or establish a historical minimum Bun version.
+  S136 must record its actual package/host evidence without claiming broader
+  certification. S137 owns generated TypeScript/specification/examples;
+  S138 owns integrated acceptance and V0.22 closeout.
+- Packet preparation is not S136 implementation authorization. No release,
+  publication, deployment, distribution, or platform certification authority
+  follows.
+
 ## V0.22 Sprint 135 Product-Owner Closeout (2026-11-29)
 
 - The Product Owner ACCEPTED/CLOSED S135 WITH RECORDED RESIDUALS on

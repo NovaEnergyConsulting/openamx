@@ -1,5 +1,37 @@
 # Planning Decisions
 
+## V0.22 Sprint 136 Planning (2026-11-29)
+
+- Architect-prepared S136 documentation is recorded in
+  `planning/sprints/0136-v22-evaluation-surfaces-editor-diagnostics/`.
+- S135 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. Its source-ordered runtime
+  bridge and Windows x64 root CLI/desktop-worker evidence define S136's input;
+  the unbuilt outer Electrobun package, non-Windows hosts, and earlier Bun
+  versions remain unverified.
+- S136 will test shared core/CLI and desktop job evaluation, and extend
+  Node-hosted VS Code diagnostics to publish all mixed-language diagnostics
+  without executing TypeScript. The packet does not move S137 transpiler/spec
+  work or S138 integrated closeout into S136.
+- Preparation authorizes planning only; it does not authorize implementation,
+  release activity, or platform claims.
+
+## V0.22 Sprint 135 Product-Owner Closeout (2026-11-29)
+
+- The Product Owner ACCEPTED/CLOSED S135 WITH RECORDED RESIDUALS on
+  2026-11-29. The synchronous Bun bridge, source-order value transfer,
+  recursive validation, enum objects, and runtime failure locations are
+  accepted at the recorded Builder evidence scope.
+- Windows x64 evidence covers root Bun 1.4.5, Hutch-managed Bun 1.4.4, root
+  TypeScript 5.9.3, the local root CLI, and a generated desktop job-worker
+  bundle. The outer Electrobun container and other OS/architecture targets
+  remain unverified; Bun versions older than 1.4.4 remain unverified and the
+  root engine declaration remains `>=1.0.0`.
+- Preserve raw S135 failures/retries under
+  `planning/sprints/0135-v22-bun-typescript-runtime-bridge/artifacts/run-01/`.
+  S136 owns editor integration and evaluation-surface follow-through; S137
+  owns generated TypeScript/specification/examples; S138 owns integrated
+  acceptance. No release or platform authority follows.
+
 ## V0.22 Sprint 135 Product-Owner Closeout (2026-11-29)
 
 - **Product Owner disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.**
