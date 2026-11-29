@@ -1,5 +1,37 @@
 # Planning Decisions
 
+## V0.22 Sprint 138 Planning (2026-11-30)
+
+- Architect-prepared S138 integrated acceptance/closeout documentation is
+  recorded in `planning/sprints/0138-v22-integrated-acceptance-closeout/`.
+- S137 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. Preserve the reported
+  `adjusted` VS Code diagnostic mismatch in example 17, missing invalid/cast
+  output parity coverage, and the explicit limit on TypeScript feature
+  coverage. S138 must verify or disposition each; packet preparation does not
+  silently resolve them.
+- S135/S136 residuals remain: Windows x64-only runtime/package evidence,
+  Bun versions below 1.4.4 unverified and root engine still `>=1.0.0`, outer
+  Electrobun package unverified, non-Windows targets unverified, and six
+  unrelated S136 full Extension Host Windows cleanup/path-case failures.
+- S138 planning requires an isolated artifact root and preservation of
+  historical S123/S127 paths after the S137 recovery. No release, publication,
+  deployment, distribution, or platform-certification authority follows.
+
+## V0.22 Sprint 137 Product-Owner Closeout (2026-11-30)
+
+- The Product Owner ACCEPTED/CLOSED S137 WITH RECORDED RESIDUALS on
+  2026-11-30. Accept source-ordered generated graph emission, the additive
+  V0.22 specification/example, and valid-fixture core/generated parity at the
+  exact scope in S137 Builder evidence.
+- Preserve raw attempts and the isolated final 138/0 focused suite. The first
+  combined run touched S123/S127 artifact paths; those paths were restored/
+  removed under explicit amendment. S138 must direct all transpiler test
+  outputs to a unique artifact root.
+- Residuals: the editor `get_errors` view reports `adjusted` unknown in
+  example 17; invalid/cast TS output runtime-validation parity is untested;
+  no complete TypeScript coverage claim. S135/S136 runtime, package, host and
+  test residuals remain unchanged. No release or platform authority follows.
+
 ## V0.22 Sprint 137 Product-Owner Closeout (2026-11-30)
 
 - The Product Owner ACCEPTED/CLOSED S137 WITH RECORDED RESIDUALS on

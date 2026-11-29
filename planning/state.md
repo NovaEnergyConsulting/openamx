@@ -1,5 +1,28 @@
 # Planning State
 
+## V0.22 Sprint 138 Preparation (2026-11-30)
+
+- Architect-prepared integrated acceptance packet:
+  `planning/sprints/0138-v22-integrated-acceptance-closeout/`.
+- S137 was ACCEPTED/CLOSED WITH RECORDED RESIDUALS on 2026-11-30. Its
+  source-ordered generated emission, focused generated/core parity, additive
+  V0.22 specification, and example 17 are accepted at the recorded scope.
+- S138 is the V0.22 integrated acceptance and closeout gate across parser,
+  checker, runtime, core/CLI, desktop, extension, generated TypeScript,
+  packaging/toolchain evidence, and user-facing docs/example.
+- Carry S137 residuals: extension language-service `get_errors` reports
+  `adjusted` unknown in example 17 despite core/generated parity; invalid or
+  cast-output runtime validation parity was not exercised; full TS feature
+  coverage is not claimed. S135/S136 Windows x64, Bun floor, outer desktop
+  package and Extension Host suite residuals remain unless directly resolved.
+- Use a unique S138 artifact root and set
+  `OPENAMX_S123_ARTIFACT_ROOT` when running transpiler regressions; S137's
+  initial unisolated test run touched S123/S127 artifact paths, which were
+  restored/removed under explicit authorization. Do not write to those
+  historical paths during S138.
+- Packet preparation is planning only. No corrective source change, release,
+  publication, distribution, or platform certification is authorized here.
+
 ## V0.22 Sprint 137 Product-Owner Closeout (2026-11-30)
 
 - **Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.** On 2026-11-30,
