@@ -1,5 +1,18 @@
 # Planning Decisions
 
+## V0.22 Sprint 133 Planning Packet (2026-11-29)
+
+- Architect-prepared Sprint 133 documentation is recorded in
+  `planning/sprints/0133-v22-typescript-fence-and-ast-contract/`.
+- The packet follows the V0.22 master plan: an exact, trimmed, case-sensitive
+  lowercase `ts` info string on backtick fences, a dedicated raw-source AST
+  node with original locations, and no AMX statement parsing of TypeScript.
+  The detailed opener/closer, body-preservation, and source-location contract
+  is in the sprint's `fence-contract.md`.
+- S132/V0.21 closeout is accepted with recorded residuals. This packet is
+  planning only; implementation and verification require separate exact
+  Product Owner authorization. No release or platform authority follows.
+
 ## V0.21 Sprint 132 Product-Owner Closeout (2026-11-28)
 
 - **Product Owner disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.** The

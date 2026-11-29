@@ -1,5 +1,19 @@
 # Planning State
 
+## V0.22 Sprint 133 Preparation (2026-11-29)
+
+- Architect-prepared planning packet:
+  `planning/sprints/0133-v22-typescript-fence-and-ast-contract/`.
+- Scope is the `ts` fence and AST contract only. The standalone
+  `fence-contract.md` records matching, delimiter, raw-body, source-location,
+  unclosed-fence, and inert-narrative invariants for Sprint 134.
+- Sprint 132 and V0.21.0 were accepted/closed with recorded residuals on
+  2026-11-28. Sprint 133 implementation and verification are not authorized
+  by packet preparation; obtain separate exact Product Owner authorization.
+- No product source was changed while preparing this packet. No release,
+  publication, deployment, distribution, or platform certification authority
+  follows.
+
 ## V0.21 Sprint 131 Product-Owner Closeout (2026-11-28)
 
 - The Product Owner ACCEPTED/CLOSED S131 WITH RECORDED RESIDUALS on
