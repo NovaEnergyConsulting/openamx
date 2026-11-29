@@ -1,0 +1,18 @@
+import { deepStrictEqual } from 'node:assert/strict';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadEntryModule } from '../../../../../../src/runtime/moduleLoader.ts';
+import { run } from './generated/main.ts';
+const directory = dirname(fileURLToPath(import.meta.url));
+const sentinel = globalThis as unknown as { __openamxS137Sentinel: number };
+sentinel.__openamxS137Sentinel = 0;
+const amx = await loadEntryModule(join(directory, "source/main.amx"));
+if (sentinel.__openamxS137Sentinel !== 3) throw new Error("Core execution sentinel mismatch");
+sentinel.__openamxS137Sentinel = 0;
+const generated = run({});
+if (sentinel.__openamxS137Sentinel !== 3) throw new Error("Generated execution sentinel mismatch");
+deepStrictEqual(Object.keys(generated.exports).sort(), ["exportedPoint", "result"]);
+deepStrictEqual(generated.exports, { result: amx.env.get("result"), exportedPoint: amx.env.get("exportedPoint") });
+deepStrictEqual(generated.exports.result, 26);
+deepStrictEqual(generated.exports.exportedPoint, { x: 6, y: 2 });
+console.log(JSON.stringify({ exports: generated.exports, sentinel: sentinel.__openamxS137Sentinel }));

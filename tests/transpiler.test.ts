@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'bun:test';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import { safeNarrativeComments } from '../src/transpiler/source';
 import { transpileDocument } from '../src/transpiler';
+import { prepareGraph } from '../src/transpiler/graph';
+import * as ts from 'typescript';
 
 describe('transpiler source comments', () => {
   it('encodes prose as inert one-line comments across source separators', () => {
@@ -35,6 +37,287 @@ describe('transpiler source comments', () => {
     });
     expect(result).toMatchObject({ ok: false, diagnostics: [{ code: 'AMX3002', file: 'entry.amx' }] });
     expect(result.ok && 'modules' in result).toBe(false);
+  });
+
+  it('carries checked TypeScript block plans through graph preparation', () => {
+    const graph = prepareGraph('entry', [{
+      moduleId: 'entry', sourcePath: 'entry.amx', outputPath: 'entry.ts', resolvedImports: [],
+      sourceText: [
+        '```amx',
+        'let prior: Number = 1',
+        '```',
+        '```ts',
+        'const added: number = prior + 1',
+        '```',
+        '```amx',
+        'let later: Number = 2',
+        'export let result: Number = added + later',
+        '```'
+      ].join('\n')
+    }]);
+
+    expect(graph.entry.check.exportedBindings.has('result')).toBe(true);
+    expect(graph.entry.typescriptBlocks.get(1)).toMatchObject({
+      nodeIndex: 1,
+      visibleBindings: [{ name: 'prior', mutable: true }],
+      outputs: [{ name: 'added', mutable: false, type: { kind: 'named', name: 'Number' } }]
+    });
+    expect(graph.entry.typescriptBlocks.get(1)?.visibleBindings.some(binding => binding.name === 'later')).toBe(false);
+  });
+
+  it('emits mixed TypeScript blocks in source order with mutable bridge writeback', () => {
+    const sourceText = [
+      '```amx',
+      'let prior: Number = 1',
+      '```',
+      '```ts',
+      'prior = prior + 2',
+      'const doubled: number = prior * 2',
+      '```',
+      '```amx',
+      'export let result: Number = prior + doubled',
+      '```'
+    ].join('\n');
+    const result = transpileDocument({
+      entryModuleId: 'entry',
+      modules: [{
+        moduleId: 'entry', sourcePath: 'entry.amx', outputPath: 'entry.ts', sourceText, resolvedImports: []
+      }]
+    });
+
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+    const code = result.modules[0].code;
+    const rawBody = 'prior = prior + 2\nconst doubled: number = prior * 2';
+    const tsPosition = code.indexOf(rawBody);
+    const writebackPosition = code.indexOf(' = ', tsPosition);
+    const followingAmxPosition = code.lastIndexOf(' = ', tsPosition + rawBody.length + 500);
+    expect(tsPosition).toBeGreaterThan(0);
+    expect(code).toContain('let prior: number =');
+    expect(code).toContain('const doubled: number =');
+    expect(code).toContain('result: number;');
+    expect(code).not.toContain('doubled: number;\n}>;');
+    expect(writebackPosition).toBeGreaterThan(tsPosition);
+    expect(followingAmxPosition).toBeGreaterThan(writebackPosition);
+  });
+
+  it('strict-compiles and runs a mixed graph against core without executing during transpilation', async () => {
+    const modelSource = [
+      '```amx',
+      'export type Coordinate {',
+      '  x: Number',
+      '  y: Number',
+      '}',
+      'export type LabeledCoordinate extends Coordinate {',
+      '  override x: Number',
+      '  label: String',
+      '}',
+      'export enum Status = {',
+      '  READY = 1',
+      '  FAILED = 2',
+      '}',
+      'export let seed: Number = 4',
+      '```',
+      '```ts',
+      '(globalThis as unknown as { __openamxS137Sentinel: number }).__openamxS137Sentinel += 1',
+      'const localHelper = 1',
+      'const internalValue: number = seed + Status.READY',
+      'const values: (number | null)[] = [internalValue, null]',
+      '```',
+      '```amx',
+      'export let shared: Number = internalValue',
+      'export let firstValue: Number? = values[1]',
+      'export let nullableValue: Number? = values[2]',
+      '```'
+    ].join('\n');
+    const entrySource = [
+      '```amx',
+      'import { Coordinate, LabeledCoordinate, Status, firstValue, nullableValue, shared } from "./model.amx"',
+      'let running: Number = shared',
+      '```',
+      '```ts',
+      '(globalThis as unknown as { __openamxS137Sentinel: number }).__openamxS137Sentinel += 1',
+      'const localHelper = 1',
+      'const firstItem: number | null = firstValue',
+      'const nullableItem: number | null = nullableValue',
+      'running = running + (firstItem === null ? 0 : firstItem)',
+      'running = running + (nullableItem === null ? 0 : nullableItem)',
+      'running = running + Status.READY',
+      'const point: LabeledCoordinate = { x: running, y: 2, label: "origin" } as LabeledCoordinate',
+      'let derived: number = point.x + running + localHelper',
+      '```',
+      '```ts',
+      '(globalThis as unknown as { __openamxS137Sentinel: number }).__openamxS137Sentinel += 1',
+      'const localHelper = 1',
+      'running = running + 1',
+      'derived = derived + running + localHelper',
+      '```',
+      '```amx',
+      'export let result: Number = derived + running',
+      'export let exportedPoint: LabeledCoordinate = point',
+      'export let arrayResult: Number? = firstValue',
+      'export let nullableResult: Number? = nullableValue',
+      '```'
+    ].join('\n');
+    const modules = [
+      {
+        moduleId: 'entry', sourcePath: 'project/main.amx', outputPath: 'generated/main.ts',
+        sourceText: entrySource,
+        resolvedImports: [{ importPath: './model.amx', moduleId: 'model' }]
+      },
+      {
+        moduleId: 'model', sourcePath: 'project/model.amx', outputPath: 'generated/model.ts',
+        sourceText: modelSource, resolvedImports: []
+      }
+    ];
+    const sentinel = '__openamxS137Sentinel';
+    const globalValues = globalThis as unknown as Record<string, unknown>;
+    const previousSentinel = Object.getOwnPropertyDescriptor(globalThis, sentinel);
+    Object.defineProperty(globalThis, sentinel, { configurable: true, writable: true, value: 0 });
+    let result: ReturnType<typeof transpileDocument>;
+    try {
+      result = transpileDocument({ entryModuleId: 'entry', modules });
+      expect(globalValues[sentinel]).toBe(0);
+    } finally {
+      if (previousSentinel) Object.defineProperty(globalThis, sentinel, previousSentinel);
+      else delete globalValues[sentinel];
+    }
+
+    expect(result!).toMatchObject({ ok: true });
+    if (!result!.ok) return;
+
+    const artifactRoot = join(process.cwd(), 'planning', 'sprints', '0137-v22-generated-typescript-spec-example', 'artifacts', 'run-01');
+    await mkdir(artifactRoot, { recursive: true });
+    const fixtureDirectory = await mkdtemp(join(artifactRoot, 'parity-attempt-'));
+    const sourceDirectory = join(fixtureDirectory, 'source');
+    const generatedDirectory = join(fixtureDirectory, 'generated');
+    await mkdir(sourceDirectory, { recursive: true });
+    await mkdir(generatedDirectory, { recursive: true });
+    await Bun.write(join(sourceDirectory, 'main.amx'), entrySource);
+    await Bun.write(join(sourceDirectory, 'model.amx'), modelSource);
+    for (const module of result!.modules) {
+      const target = join(fixtureDirectory, module.outputPath);
+      await mkdir(dirname(target), { recursive: true });
+      await Bun.write(target, module.code);
+    }
+
+    const compilerOptions: ts.CompilerOptions = {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      strict: true,
+      skipLibCheck: true,
+      noEmit: true,
+      allowImportingTsExtensions: true,
+      types: []
+    };
+    const generatedPaths = result!.modules.map(module => join(fixtureDirectory, module.outputPath));
+    const program = ts.createProgram(generatedPaths, compilerOptions);
+    const compilerHost: ts.FormatDiagnosticsHost = {
+      getCanonicalFileName: path => path,
+      getCurrentDirectory: () => process.cwd(),
+      getNewLine: () => '\n'
+    };
+    const compilerDiagnostics = ts.getPreEmitDiagnostics(program);
+    const compilerOutput = ts.formatDiagnosticsWithColorAndContext(compilerDiagnostics, compilerHost);
+    await Bun.write(join(fixtureDirectory, 'strict-compile.log'), compilerOutput || 'PASS\n');
+    expect(compilerDiagnostics.map(diagnostic => diagnostic.code)).toEqual([]);
+
+    const projectSpecifier = relative(fixtureDirectory, process.cwd()).split(sep).join('/');
+    const runner = join(fixtureDirectory, 'parity.ts');
+    await Bun.write(runner, [
+      "import { deepStrictEqual } from 'node:assert/strict';",
+      "import { dirname, join } from 'node:path';",
+      "import { fileURLToPath } from 'node:url';",
+      `import { loadEntryModule } from '${projectSpecifier}/src/runtime/moduleLoader.ts';`,
+      "import { run } from './generated/main.ts';",
+      'const directory = dirname(fileURLToPath(import.meta.url));',
+      'const sentinel = globalThis as unknown as { __openamxS137Sentinel: number };',
+      'sentinel.__openamxS137Sentinel = 0;',
+      'const amx = await loadEntryModule(join(directory, "source/main.amx"));',
+      'if (sentinel.__openamxS137Sentinel !== 3) throw new Error("Core execution sentinel mismatch");',
+      'sentinel.__openamxS137Sentinel = 0;',
+      'const generated = run({});',
+      'if (sentinel.__openamxS137Sentinel !== 3) throw new Error("Generated execution sentinel mismatch");',
+      'deepStrictEqual(Object.keys(generated.exports).sort(), ["arrayResult", "exportedPoint", "nullableResult", "result"]);',
+      'deepStrictEqual(generated.exports, { result: amx.env.get("result"), exportedPoint: amx.env.get("exportedPoint"), arrayResult: amx.env.get("arrayResult"), nullableResult: amx.env.get("nullableResult") });',
+      'deepStrictEqual(generated.exports.result, 48);',
+      'deepStrictEqual(generated.exports.exportedPoint, { x: 11, y: 2, label: "origin" });',
+      'deepStrictEqual(generated.exports.arrayResult, 5);',
+      'deepStrictEqual(generated.exports.nullableResult, null);',
+      'console.log(JSON.stringify({ exports: generated.exports, sentinel: sentinel.__openamxS137Sentinel }));',
+      ''
+    ].join('\n'));
+    const execution = Bun.spawnSync([process.execPath, runner], {
+      cwd: fixtureDirectory,
+      stdout: 'pipe',
+      stderr: 'pipe'
+    });
+    const stdout = Buffer.from(execution.stdout).toString('utf8');
+    const stderr = Buffer.from(execution.stderr).toString('utf8');
+    await Bun.write(join(fixtureDirectory, 'parity.stdout.log'), stdout);
+    await Bun.write(join(fixtureDirectory, 'parity.stderr.log'), stderr);
+    await Bun.write(join(fixtureDirectory, 'parity.exit-code.txt'), `${execution.exitCode}\n`);
+    expect(execution.exitCode).toBe(0);
+    expect(stdout).toContain('"sentinel":3');
+  });
+
+  it('checks, evaluates, compiles, and compares example 17', async () => {
+    const examplePath = join(process.cwd(), 'examples', '17_TypeScript_Blocks.amx');
+    const sourceText = await readFile(examplePath, 'utf8');
+    const core = await Bun.spawnSync([process.execPath, '-e', [
+      `import { loadEntryModule } from ${JSON.stringify(join(process.cwd(), 'src', 'runtime', 'moduleLoader.ts'))};`,
+      `const result = await loadEntryModule(${JSON.stringify(examplePath)});`,
+      'console.log(JSON.stringify({ result: result.env.get("finalScore") }));'
+    ].join('\n')], { cwd: process.cwd(), stdout: 'pipe', stderr: 'pipe' });
+    expect(core.exitCode).toBe(0);
+    expect(Buffer.from(core.stdout).toString('utf8')).toContain('"result":20');
+
+    const result = transpileDocument({
+      entryModuleId: 'entry',
+      modules: [{
+        moduleId: 'entry', sourcePath: 'examples/17_TypeScript_Blocks.amx',
+        outputPath: '17_TypeScript_Blocks.ts', sourceText, resolvedImports: []
+      }]
+    });
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+
+    const artifactRoot = join(process.cwd(), 'planning', 'sprints', '0137-v22-generated-typescript-spec-example', 'artifacts', 'run-01');
+    const fixtureDirectory = await mkdtemp(join(artifactRoot, 'example-17-attempt-'));
+    const generatedPath = join(fixtureDirectory, '17_TypeScript_Blocks.ts');
+    await Bun.write(generatedPath, result.modules[0].code);
+    const program = ts.createProgram([generatedPath], {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      strict: true,
+      skipLibCheck: true,
+      noEmit: true,
+      allowImportingTsExtensions: true,
+      types: []
+    });
+    const diagnostics = ts.getPreEmitDiagnostics(program);
+    await Bun.write(join(fixtureDirectory, 'strict-compile.log'), diagnostics.length
+      ? ts.formatDiagnosticsWithColorAndContext(diagnostics, {
+        getCanonicalFileName: path => path,
+        getCurrentDirectory: () => process.cwd(),
+        getNewLine: () => '\n'
+      })
+      : 'PASS\n');
+    expect(diagnostics.map(diagnostic => diagnostic.code)).toEqual([]);
+
+    const generated = await Bun.spawnSync([process.execPath, '-e', [
+      `import { run } from ${JSON.stringify(generatedPath)};`,
+      'console.log(JSON.stringify(run({}).exports));'
+    ].join('\n')], { cwd: fixtureDirectory, stdout: 'pipe', stderr: 'pipe' });
+    const generatedOutput = Buffer.from(generated.stdout).toString('utf8');
+    const generatedError = Buffer.from(generated.stderr).toString('utf8');
+    await Bun.write(join(fixtureDirectory, 'parity.stdout.log'), generatedOutput);
+    await Bun.write(join(fixtureDirectory, 'parity.stderr.log'), generatedError);
+    await Bun.write(join(fixtureDirectory, 'parity.exit-code.txt'), `${generated.exitCode}\n`);
+    expect(generated.exitCode).toBe(0);
+    expect(generatedOutput).toContain('"finalScore":20');
   });
 
   it('attaches source identity to parser failures', () => {

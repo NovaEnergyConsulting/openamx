@@ -1,0 +1,12 @@
+COMMAND: bun test tests/transpiler.test.ts
+CWD: C:\Users\gamez\Programming\openamx
+EXIT: 1
+
+Failure:
+Expected to contain: "\"result\":18"
+Received: "{\"result\":20}\n"
+
+Suite summary: 18 pass, 1 fail, 83 expectations.
+Cause: the example's arithmetic expectation was incorrect; core evaluation
+produced the correct final score of 20. The example explanation and parity
+assertions were corrected from 18 to 20.

@@ -19,6 +19,7 @@ import {
   type V02ExpressionNode
 } from '../ast/types';
 import type { CheckedType } from '../typechecker/checkDocument';
+import type { TypeScriptBlockRuntimePlan } from '../typechecker/checkDocument';
 import { fieldRegistry } from '../typechecker/declarationRegistry';
 import type { DimensionUnitRegistry } from '../typechecker/dimensionTypes';
 import { rawFrontMatterComments, safeNarrativeComments } from './source';
@@ -78,6 +79,7 @@ class ModuleEmitter {
   private readonly inputs: Extract<StatementNode, { type: 'inputDeclaration' }>[];
   private readonly sourceFile: string;
   private readonly expressionLoopReturns: string[] = [];
+  private readonly readonlyTypeName: string;
 
   constructor(
     private readonly module: PreparedModule,
@@ -109,6 +111,12 @@ class ModuleEmitter {
       }
     }
     for (const statement of module.statements) this.collectMutationTargets(statement);
+    for (const plan of module.typescriptBlocks.values()) {
+      for (const binding of plan.visibleBindings) {
+        if (binding.mutable) this.mutationTargets.add(binding.name);
+      }
+    }
+    this.readonlyTypeName = this.uniqueInternalName('tsReadonly');
   }
 
   private name(value: string): string {
@@ -249,6 +257,124 @@ class ModuleEmitter {
 
   private castExpression(code: string, type: CheckedType): string {
     return `(${code} as unknown as ${this.typeScriptType(type)})`;
+  }
+
+  private uniqueInternalName(base: string): string {
+    const sourceNames = new Set([
+      ...this.localTypes.keys(),
+      ...this.recordTypes.keys(),
+      ...this.enumTypes.keys(),
+      ...this.functions.keys(),
+      ...this.viewDefinitions.keys()
+    ]);
+    let candidate = base;
+    while (sourceNames.has(candidate)
+      || [...this.module.typescriptBlocks.values()].some(plan => plan.node.content.includes(`${this.prefix}${candidate}`))) {
+      candidate += '_';
+    }
+    return `${this.prefix}${candidate}`;
+  }
+
+  private bridgeTypeScriptType(
+    type: CheckedType,
+    plan: TypeScriptBlockRuntimePlan,
+    nodeIndex: number,
+    readonlyArrays = false,
+    seenRecords = new Set<string>()
+  ): string | undefined {
+    if (type.kind === 'list' || type.kind === 'nullable') {
+      const element = this.bridgeTypeScriptType(type.element, plan, nodeIndex, readonlyArrays, seenRecords);
+      if (!element) return undefined;
+      if (type.kind === 'nullable') return `${element} | null`;
+      return readonlyArrays ? `ReadonlyArray<${element}>` : `(${element})[]`;
+    }
+    if (type.kind !== 'named') return undefined;
+    if (type.name === 'Number') return 'number';
+    if (type.name === 'String') return 'string';
+    if (type.name === 'Boolean') return 'boolean';
+    if (type.name === 'DateTime') return 'DateTime';
+    if (plan.visibleEnums.has(type.name)) return type.name;
+    if (plan.visibleTypes.has(type.name)
+      && this.bridgeRecordTypeSupported(type.name, plan, nodeIndex, seenRecords)) return type.name;
+    return undefined;
+  }
+
+  private bridgeRecordTypeSupported(
+    name: string,
+    plan: TypeScriptBlockRuntimePlan,
+    nodeIndex: number,
+    seen: ReadonlySet<string> = new Set()
+  ): boolean {
+    const declaration = plan.visibleTypes.get(name);
+    if (!declaration || declaration.fields.some(field => field.optional) || seen.has(name)) return false;
+    const nextSeen = new Set(seen).add(name);
+    return declaration.fields.every(field => this.bridgeTypeScriptType(
+      this.checkedTypeForReference(field.annotation, field), plan, nodeIndex, true, nextSeen
+    ) !== undefined);
+  }
+
+  private bridgeTypeAliases(plan: TypeScriptBlockRuntimePlan, nodeIndex: number, depth: number): string[] {
+    const indent = '  '.repeat(depth);
+    const lines = [
+      `${indent}type DateTime = string & { readonly ${quote(`${this.prefix}dateTime_${nodeIndex}`)}: true };`
+    ];
+    for (const [name, declaration] of plan.visibleTypes) {
+      if (!this.bridgeRecordTypeSupported(name, plan, nodeIndex)) continue;
+      const fields = declaration.fields.map(field => {
+        const type = this.bridgeTypeScriptType(
+          this.checkedTypeForReference(field.annotation, field), plan, nodeIndex, true, new Set([name])
+        );
+        if (!type) throw new LoweringFailure(`Missing TypeScript bridge type for field '${name}.${field.name}'`, field.source?.line, field.source?.column);
+        return `readonly ${quote(field.name)}: ${type};`;
+      });
+      fields.push(`readonly ${quote(`${this.prefix}record_${nodeIndex}_${hash(name)}`)}: true;`);
+      lines.push(`${indent}type ${name} = { ${fields.join(' ')} };`);
+    }
+    for (const [name, declaration] of plan.visibleEnums) {
+      const values = declaration.resolvedValues ?? [];
+      if (values.length !== declaration.members.length) continue;
+      const valueName = this.name(name);
+      const brand = quote(`${this.prefix}enum_${nodeIndex}_${hash(name)}`);
+      lines.push(`${indent}type ${name} = (typeof ${valueName}[keyof typeof ${valueName}]) & { readonly ${brand}: true };`);
+      const members = declaration.members.map(member => `readonly ${quote(member.name)}: ${name};`).join(' ');
+      lines.push(`${indent}const ${name} = ${valueName} as unknown as { ${members} };`);
+    }
+    return lines;
+  }
+
+  private emitTypeScriptBlock(plan: TypeScriptBlockRuntimePlan, depth: number): string[] {
+    const nodeIndex = plan.nodeIndex;
+    const indent = '  '.repeat(depth);
+    const innerIndent = '  '.repeat(depth + 1);
+    const resultName = this.uniqueInternalName(`ts_${nodeIndex}_result`);
+    const mutableBindings = plan.visibleBindings.filter(binding => binding.mutable
+      && this.bridgeTypeScriptType(binding.type, plan, nodeIndex) !== undefined);
+    const outputBindings = plan.outputs.filter(output =>
+      this.bridgeTypeScriptType(output.type, plan, nodeIndex, !output.mutable) !== undefined);
+    const declarations = plan.visibleBindings.flatMap(binding => {
+      const type = this.bridgeTypeScriptType(binding.type, plan, nodeIndex, !binding.mutable);
+      if (!type) return [];
+      const keyword = binding.mutable ? 'let' : 'const';
+      return [`${innerIndent}${keyword} ${binding.name}: ${type} = ${this.name(binding.name)} as unknown as ${type};`];
+    });
+    const returnedBindings = mutableBindings.map(binding => `${quote(binding.name)}: ${binding.name}`);
+    const returnedOutputs = outputBindings.map(output => `${quote(output.name)}: ${output.name}`);
+    const body = [
+      `${indent}const ${resultName} = (() => {`,
+      ...this.bridgeTypeAliases(plan, nodeIndex, depth + 1),
+      ...declarations,
+      plan.node.content,
+      `${innerIndent}return { ${[...returnedBindings, ...returnedOutputs].join(', ')} };`,
+      `${indent}})();`
+    ].join('\n');
+    const writebacks = mutableBindings.map(binding =>
+      `${indent}${this.name(binding.name)} = ${resultName}[${quote(binding.name)}] as unknown as ${this.typeScriptType(binding.type)};`);
+    const outputDeclarations = outputBindings.map(output => {
+      const type = this.typeScriptType(output.type);
+      const outerType = output.mutable ? type : `${this.readonlyTypeName}<${type}>`;
+      return `${indent}${output.mutable ? 'let' : 'const'} ${this.name(output.name)}: ${outerType} = ${resultName}[${quote(output.name)}] as unknown as ${outerType};`;
+    });
+    return [body, ...writebacks, ...outputDeclarations];
   }
 
   private expression(expression: V02ExpressionNode, expected?: CheckedType): string {
@@ -706,11 +832,16 @@ class ModuleEmitter {
     code.push(...rawFrontMatterComments(this.module.input.sourceText));
 
     const runtimeStatements: string[] = [];
-    for (const node of this.module.document.nodes) {
+    for (let nodeIndex = 0; nodeIndex < this.module.document.nodes.length; nodeIndex++) {
+      const node = this.module.document.nodes[nodeIndex];
       if (node.type === 'narrative') runtimeStatements.push(...safeNarrativeComments(node.content).map(line => `  ${line}`));
       else if (node.type === 'variableDeclaration') runtimeStatements.push(...this.emitStatement(node, 1));
       else if (node.type === 'executableCodeBlock') {
         for (const statement of node.statements) runtimeStatements.push(...this.emitStatement(statement, 1));
+      } else if (node.type === 'typescriptCodeBlock') {
+        const plan = this.module.typescriptBlocks.get(nodeIndex);
+        if (!plan) throw new LoweringFailure('Missing checked TypeScript runtime plan', node.source?.line, node.source?.column);
+        runtimeStatements.push(...this.emitTypeScriptBlock(plan, 1));
       }
     }
 
@@ -777,6 +908,9 @@ class ModuleEmitter {
       ...staticImports,
       `import { amxAdd1Based as __amxAdd1Based, amxAttach as __amxAttach, amxBinary as __amxBinary, amxBuiltin as __amxBuiltin, amxChartView as __amxChartView, amxConvert as __amxConvert, amxCopyListArgument as __amxCopyListArgument, amxDiagramView as __amxDiagramView, amxFormatValue as __amxFormatValue, amxGet1Based as __amxGet1Based, amxIsType as __amxIsType, amxIterate as __amxIterate, amxPhysicalValue as __amxPhysicalValue, amxRange as __amxRange, amxRemove1Based as __amxRemove1Based, amxTableView as __amxTableView, amxUnary as __amxUnary, validateAMXValue as __amxValidateValue, AMXInputError as __AMXInputError, AMXRuntimeError as __AMXRuntimeError, type AMXBuiltinName as __AMXBuiltinName, type AMXDiagramPrimitiveElement as __AMXDiagramPrimitiveElement, type AMXInputDescriptor as __AMXInputDescriptor, type AMXMeasurement as __AMXMeasurement, type AMXMeasurementInput as __AMXMeasurementInput, type AMXRunResult as __AMXRunResult, type AMXRuntimeContext as __AMXRuntimeContext, type AMXShownView as __AMXShownView, type AMXUnitDescriptor as __AMXUnitDescriptor, type AMXValue as __AMXValue, type AMXViewData as __AMXViewData } from 'openamx/transpiler-runtime';`,
       ...declarationCode,
+      ...(this.module.typescriptBlocks.size ? [
+        `type ${this.readonlyTypeName}<T> = T extends readonly (infer U)[] ? ReadonlyArray<${this.readonlyTypeName}<U>> : T extends object ? { readonly [K in keyof T]: ${this.readonlyTypeName}<T[K]> } : T;`
+      ] : []),
       ...functionCode,
       `const __amxUnits: readonly __AMXUnitDescriptor[] = [${unitDescriptors.join(', ')}];`,
       `const __amxRuntime: __AMXRuntimeContext = { file: ${quote(this.sourceFile)}, unitDescriptors: __amxUnits };`,

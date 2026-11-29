@@ -1,6 +1,31 @@
 # Planning Decisions
 
+## V0.22 Sprint 137 Product-Owner Closeout (2026-11-30)
+
+- The Product Owner ACCEPTED/CLOSED S137 WITH RECORDED RESIDUALS on
+  2026-11-30, stating, “This sprint is accepted and can be closed.” Accept
+  the implementation and Builder evidence in
+  `planning/sprints/0137-v22-generated-typescript-spec-example/builder-evidence.md`
+  at its recorded scope.
+- Accept source-ordered mixed-block graph emission, internal checked runtime
+  plan handoff, scoped visibility/mutation bridges, generated strict compile
+  and parity for covered fixtures, and the additive V0.22 spec/example. Public
+  checker/transpiler results and explicit AMX export boundaries are unchanged;
+  transpilation remains code generation only.
+- Preserve the VS Code `get_errors` diagnostic mismatch for `adjusted` in
+  example 17, uncovered invalid/cast-output runtime parity, and incomplete
+  TypeScript coverage as S138 residuals. S135/S136 package, Bun-version,
+  Windows test, and platform residuals remain unchanged.
+- Preserve the restored S123 fixture baseline and removed S127 generated
+  outputs after the explicitly authorized artifact recovery. The final focused
+  test run used the isolated S137 artifact root. Historical V0.20 files and
+  accepted S133-S136 evidence remain unchanged.
+- S138 integrated V0.22 acceptance remains open. No release, publication,
+  deployment, distribution, or platform certification authority follows.
+
 ## V0.22 Sprint 137 Planning (2026-11-29)
+
+This planning-only snapshot is superseded by the accepted S137 closeout above.
 
 - Architect-prepared S137 documentation is recorded in
   `planning/sprints/0137-v22-generated-typescript-spec-example/`.
@@ -12,8 +37,9 @@
   emission, generated/core parity, the additive V0.22 specification, and
   example 17. Generated source remains code generation only and is never
   evaluated by the transpiler.
-- Preparation authorizes planning only; it does not authorize implementation,
-  release activity, or platform claims.
+- At preparation time, implementation was not authorized. The later S137
+  authorization and closeout do not authorize release activity or platform
+  claims.
 
 ## V0.22 Sprint 136 Product-Owner Closeout (2026-11-29)
 

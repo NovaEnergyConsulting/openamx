@@ -64,3 +64,13 @@ example are present. S138 retains integrated acceptance and closeout.
 - S137 hands S138 the approved spec/example, tested fixture matrix, parity
   results, and remaining residuals. No release or publication authority
   follows from this sprint.
+
+## Product Owner Closeout (2026-11-30)
+
+**Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.** The Product Owner
+stated, “This sprint is accepted and can be closed.” Accept the implementation
+and Builder evidence at the recorded scope. Preserve the VS Code diagnostic
+mismatch for `adjusted` in example 17, the untested invalid/cast-output parity,
+and the incomplete TypeScript coverage as S138 residuals. S135/S136 package,
+runtime-version, test, and platform residuals remain unchanged. This closeout
+does not imply S138 acceptance, release authority, or platform certification.

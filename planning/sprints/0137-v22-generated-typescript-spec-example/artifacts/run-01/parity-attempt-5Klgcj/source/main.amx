@@ -1,0 +1,27 @@
+```amx
+import { Coordinate, LabeledCoordinate, Status, firstValue, nullableValue, shared } from "./model.amx"
+let running: Number = shared
+```
+```ts
+(globalThis as unknown as { __openamxS137Sentinel: number }).__openamxS137Sentinel += 1
+const localHelper = 1
+const firstItem: number | null = firstValue
+const nullableItem: number | null = nullableValue
+running = running + (firstItem === null ? 0 : firstItem)
+running = running + (nullableItem === null ? 0 : nullableItem)
+running = running + Status.READY
+const point: LabeledCoordinate = { x: running, y: 2, label: "origin" } as LabeledCoordinate
+let derived: number = point.x + running + localHelper
+```
+```ts
+(globalThis as unknown as { __openamxS137Sentinel: number }).__openamxS137Sentinel += 1
+const localHelper = 1
+running = running + 1
+derived = derived + running + localHelper
+```
+```amx
+export let result: Number = derived + running
+export let exportedPoint: LabeledCoordinate = point
+export let arrayResult: Number? = firstValue
+export let nullableResult: Number? = nullableValue
+```

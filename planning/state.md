@@ -1,6 +1,34 @@
 # Planning State
 
+## V0.22 Sprint 137 Product-Owner Closeout (2026-11-30)
+
+- **Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.** On 2026-11-30,
+  the Product Owner stated, “This sprint is accepted and can be closed.” The
+  Builder implementation and verification are recorded in
+  `planning/sprints/0137-v22-generated-typescript-spec-example/builder-evidence.md`
+  and its `artifacts/run-01/` directory.
+- Accept generated TypeScript graph emission, the additive V0.22 specification
+  and example, and focused generated/core parity at the scope recorded in the
+  Builder evidence. The checked runtime plan remains internal; public module
+  check/transpiler result contracts and explicit AMX export boundaries are
+  unchanged. Graph transpilation remains code generation only.
+- Preserve the evidence residual that VS Code `get_errors` reports `adjusted`
+  as unknown in example 17 although core and generated compile/parity checks
+  pass. Invalid/cast output runtime-validation parity and complete TypeScript
+  feature coverage were not established; S138 owns integrated acceptance.
+- S135's Bun-version/engine, outer Electrobun, and non-Windows residuals and
+  S136's six unrelated Extension Host Windows cleanup/path-case failures and
+  package/platform residuals remain unchanged.
+- Historical V0.20 specification/example files and accepted S133-S136
+  evidence remain unchanged. The S123/S127 artifact paths touched by an
+  initial unisolated test run were restored/removed under explicit
+  authorization; the final focused suite used an isolated S137 artifact root.
+- No release, publication, deployment, distribution, or platform
+  certification authority follows from this disposition.
+
 ## V0.22 Sprint 137 Preparation (2026-11-29)
+
+This preparation snapshot is superseded by the accepted S137 closeout above.
 
 - Architect-prepared planning packet:
   `planning/sprints/0137-v22-generated-typescript-spec-example/`.
@@ -13,9 +41,9 @@
   `ts` blocks, generated/core parity, `docs/language-spec-v0.22.md`, and
   `examples/17_TypeScript_Blocks.amx`. It remains independent of S136 in the
   master sequence; S136 is now closed.
-- Packet preparation is not S137 implementation authorization. Historical
-  V0.20 specification and behavior remain unchanged; no release, publication,
-  distribution, or platform certification authority follows.
+- At preparation time, the packet did not authorize implementation.
+  Historical V0.20 specification and behavior remain unchanged; no release,
+  publication, distribution, or platform certification authority follows.
 - S136 Builder evidence noted an unrelated final-status modification to
   `src/renderer/diagramBrowserRuntime.ts` that was left untouched. Preserve
   any such user-owned change if it remains present; it is outside S137 scope.

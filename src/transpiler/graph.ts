@@ -10,8 +10,9 @@ import type {
 import { AmxError, moduleError } from '../diagnostics/errors';
 import { parseDocumentText } from '../parser/parseDocument';
 import {
-  checkDocument,
+  checkDocumentWithRuntimePlan,
   type CheckedType,
+  type TypeScriptBlockRuntimePlan,
   type ModuleCheckResult
 } from '../typechecker/checkDocument';
 import type { DimensionMetadata, UnitMetadata } from '../typechecker/dimensionTypes';
@@ -24,6 +25,7 @@ export interface PreparedModule {
   readonly statements: readonly StatementNode[];
   readonly imports: ReadonlyMap<string, PreparedModule>;
   readonly check: ModuleCheckResult;
+  readonly typescriptBlocks: ReadonlyMap<number, TypeScriptBlockRuntimePlan>;
   readonly importSpecifiers: ReadonlyMap<string, string>;
 }
 
@@ -194,7 +196,7 @@ export function prepareGraph(entryModuleId: string, modules: readonly TranspileS
     }
 
     const imported = importedContext(record!.input, record!.statements, dependencies);
-    const check = checkDocument(record!.document, record!.input.sourcePath, {
+    const checked = checkDocumentWithRuntimePlan(record!.document, record!.input.sourcePath, {
       ...imported,
       baseUnits: sharedBaseUnits,
       moduleIdentity: record!.input.outputPath,
@@ -206,7 +208,8 @@ export function prepareGraph(entryModuleId: string, modules: readonly TranspileS
       statements: record!.statements,
       imports: dependencies,
       importSpecifiers: specifiers,
-      check
+      check: checked.result,
+      typescriptBlocks: checked.typescriptBlocks
     };
     prepared.set(moduleId, module);
     states.set(moduleId, 'visited');

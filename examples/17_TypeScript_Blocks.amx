@@ -1,0 +1,40 @@
+---
+title: TypeScript Blocks
+---
+
+# TypeScript Blocks
+
+An AMX value can flow into a TypeScript block. An explicitly annotated
+TypeScript `let` can then be updated by AMX and used in a named output.
+
+```amx
+let base: Number = 4
+```
+
+```ts
+let adjusted: number = base + 3
+adjusted += 1
+```
+
+```amx
+adjusted += 2
+export let finalScore: Number = adjusted * 2
+```
+
+The final score is `20`: TypeScript makes `adjusted` equal to `8`, then AMX
+updates it to `10` before calculating the output.
+
+## Transpile the graph
+
+From the repository root:
+
+```sh
+bun run src/cli.ts transpile examples/17_TypeScript_Blocks.amx --out-dir ./typescript-output
+```
+
+This command generates TypeScript source only. Compile and execute generated
+modules as separate, explicit steps; transpilation does not run either the
+AMX document or its generated TypeScript.
+
+See the [V0.22 TypeScript blocks specification](../docs/language-spec-v0.22.md)
+and [V0.20 graph transpilation example](16_TypeScript_Transpilation.amx).
