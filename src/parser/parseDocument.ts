@@ -67,33 +67,45 @@ function parseDocumentBody(body: string, startLine: number) {
     }
 
     const fence = opening[2];
-    const isExecutable = fence[0] === '`' && opening[3].trim() === 'amx';
+    const infoString = opening[3].trim();
+    const isExecutable = fence[0] === '`' && infoString === 'amx';
+    const isTypeScript = fence[0] === '`' && infoString === 'ts';
     const closingIndex = findClosingFence(lines, index + 1, fence);
 
-    if (!isExecutable) {
+    if (!isExecutable && !isTypeScript) {
       index = closingIndex === -1 ? lines.length : closingIndex + 1;
       continue;
     }
 
     const openerLocation = { line: startLine + index, column: opening[1].length + 1 };
     if (closingIndex === -1) {
-      throw new Error(`Unclosed amx fence at ${openerLocation.line}:${openerLocation.column}`);
+      const language = isExecutable ? 'amx' : 'ts';
+      throw new Error(`Unclosed ${language} fence at ${openerLocation.line}:${openerLocation.column}`);
     }
 
     flushNarrative(line.start, index === 0 ? 0 : narrativeLineIndex(lines, narrativeStart));
     const contentStart = line.nextStart;
     const contentEnd = lines[closingIndex].start;
     const content = body.slice(contentStart, contentEnd);
-    const statements = parseStatements(content, {
-      line: startLine + index + 1,
-      column: 1
-    });
-    nodes.push({
-      type: 'executableCodeBlock',
-      content,
-      statements,
-      source: openerLocation
-    });
+    if (isExecutable) {
+      const statements = parseStatements(content, {
+        line: startLine + index + 1,
+        column: 1
+      });
+      nodes.push({
+        type: 'executableCodeBlock',
+        content,
+        statements,
+        source: openerLocation
+      });
+    } else {
+      nodes.push({
+        type: 'typescriptCodeBlock',
+        content,
+        source: openerLocation,
+        contentSource: { line: startLine + index + 1, column: 1 }
+      });
+    }
 
     index = closingIndex + 1;
     narrativeStart = lines[closingIndex].nextStart;

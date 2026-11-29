@@ -1034,6 +1034,62 @@ Narrative {{ outside }} and {{ inside }}.
     expect((doc.nodes[0] as NarrativeNode).content).toBe("Heading\r\n");
     expect((doc.nodes[2] as NarrativeNode).content).toBe("After\r\n");
   });
+
+  it("preserves exact TypeScript fence bodies, source positions, and mixed-node order", () => {
+    const source = "Before\r\n```amx\r\nlet value = 1\r\n```\r\nMiddle\r\n  ``` ts \r\n  const text = 1;\r\n\r\n  ````\r\n```ts\n\n```\nAfter";
+    const doc = parseDocumentText(source);
+    expect(doc.nodes.map(node => node.type)).toEqual([
+      "narrative", "executableCodeBlock", "narrative", "typescriptCodeBlock",
+      "typescriptCodeBlock", "narrative"
+    ]);
+    expect(doc.nodes[3]).toEqual({
+      type: "typescriptCodeBlock",
+      content: "  const text = 1;\r\n\r\n",
+      source: { line: 6, column: 3 },
+      contentSource: { line: 7, column: 1 }
+    });
+    expect(doc.nodes[4]).toEqual({
+      type: "typescriptCodeBlock",
+      content: "\n",
+      source: { line: 10, column: 1 },
+      contentSource: { line: 11, column: 1 }
+    });
+    expect((doc.nodes[0] as NarrativeNode).content).toBe("Before\r\n");
+    expect((doc.nodes[2] as NarrativeNode).content).toBe("Middle\r\n");
+    expect((doc.nodes[5] as NarrativeNode).content).toBe("After");
+  });
+
+  it("keeps non-matching fences narrative and enforces TypeScript delimiter rules", () => {
+    const source = [
+      "```TS\nupper\n```", "```typescript\nalias\n```", "```ts extra\nlabel\n```",
+      "~~~ts\ntilde\n~~~", "``ts\nshort\n``", "    ```ts\nindented\n    ```"
+    ].join("\n");
+    expect(parseDocumentText(source).nodes).toEqual([{ type: "narrative", content: source, source: { line: 1, column: 1 } }]);
+
+    expect(parseDocumentText("   ```ts\nbody\n   ````\n").nodes[0]).toMatchObject({
+      type: "typescriptCodeBlock", content: "body\n", source: { line: 1, column: 4 }
+    });
+    expect(parseDocumentText("---\ntitle: Fence\n---\n ````ts \nbody\n```` \n").nodes[0]).toEqual({
+      type: "typescriptCodeBlock", content: "body\n", source: { line: 4, column: 2 },
+      contentSource: { line: 5, column: 1 }
+    });
+    for (const closer of ["``", "~~~", "``` trailing"]) {
+      expect(() => parseDocumentText(`\`\`\`ts\nbody\n${closer}\n`)).toThrow("Unclosed ts fence at 1:1");
+    }
+    expect(() => parseDocumentText("---\ntitle: Fence\n---\n ```ts\nbody"))
+      .toThrow("Unclosed ts fence at 4:2");
+  });
+
+  it("keeps TypeScript-looking text inside ordinary fences inert and supports empty bodies", () => {
+    const ordinary = "~~~markdown\n```ts\nconst hidden = 1;\n```\n~~~";
+    expect(parseDocumentText(ordinary).nodes).toEqual([
+      { type: "narrative", content: ordinary, source: { line: 1, column: 1 } }
+    ]);
+    expect(parseDocumentText("```ts\n```\n").nodes[0]).toEqual({
+      type: "typescriptCodeBlock", content: "", source: { line: 1, column: 1 },
+      contentSource: { line: 2, column: 1 }
+    });
+  });
 });
 
 describe("Sprint 075 braced if fixtures", () => {

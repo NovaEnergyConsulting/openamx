@@ -555,7 +555,14 @@ export interface ExecutableCodeBlockNode {
   source?: SourceLocation;
 }
 
-export type DocumentNode = NarrativeNode | VariableDeclarationNode | ExecutableCodeBlockNode;
+export interface TypeScriptCodeBlockNode {
+  type: 'typescriptCodeBlock';
+  content: string;
+  source: SourceLocation;
+  contentSource: SourceLocation;
+}
+
+export type DocumentNode = NarrativeNode | VariableDeclarationNode | ExecutableCodeBlockNode | TypeScriptCodeBlockNode;
 
 export interface OpenAmxDocument {
   metadata: Record<string, unknown>;
