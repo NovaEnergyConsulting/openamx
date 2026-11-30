@@ -1,0 +1,12 @@
+{
+  "core": {
+    "kind": "rejected",
+    "code": "AMX4003",
+    "line": 10
+  },
+  "generated": {
+    "kind": "rejected",
+    "code": "AMX4003",
+    "line": 10
+  }
+}

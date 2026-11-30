@@ -1,0 +1,27 @@
+import { Environment } from './environment';
+import { checkDocumentWithRuntimePlan } from '../typechecker/checkDocument';
+import { evaluateDocumentNodes, prepareTypeScriptBlocks } from './typescriptBridge';
+/**
+ * Evaluate an OpenAmxDocument in source order.
+ * - Only executable code-block statements are processed.
+ * - All blocks share one environment and execute in document order.
+ * - Narrative nodes and legacy top-level declarations are ignored.
+ * Returns a plain object map of final variable bindings.
+ */
+export function evaluateDocument(doc, file) {
+    return evaluateDocumentEnvironment(doc, file).toObject();
+}
+/** Evaluate executable blocks once and return their shared final environment. */
+export function evaluateDocumentEnvironment(doc, file) {
+    const checked = checkDocumentWithRuntimePlan(doc, file);
+    const prepared = prepareTypeScriptBlocks(checked.typescriptBlocks, file);
+    const env = new Environment(new Map(), new Map(), {
+        dimensions: checked.result.dimensions,
+        units: checked.result.units,
+        baseUnits: checked.result.baseUnits
+    });
+    for (const [name, type] of checked.result.bindingTypes)
+        env.bindingTypes.set(name, type);
+    evaluateDocumentNodes(doc, env, file, checked.typescriptBlocks, prepared);
+    return env;
+}

@@ -127,6 +127,10 @@ class ModuleEmitter {
     return `{ file: ${quote(this.sourceFile)}${source ? `, line: ${source.line}, column: ${source.column}` : ''} }`;
   }
 
+  private validationContext(source: SourceLocation | undefined, inputPath: string): string {
+    return `{ ...${this.sourceContext(source)}, inputPath: ${quote(inputPath)} }`;
+  }
+
   private checkedTypeForReference(reference: TypeReferenceNode, owner?: RecordFieldNode | TypeDeclarationNode): CheckedType {
     if (reference.type === 'listType') return { kind: 'list', element: this.checkedTypeForReference(reference.element!, owner) };
     if (reference.type === 'nullableType') return { kind: 'nullable', element: this.checkedTypeForReference(reference.element!, owner) };
@@ -313,6 +317,19 @@ class ModuleEmitter {
     ) !== undefined);
   }
 
+  private checkedTypeDescriptor(type: CheckedType, source?: SourceLocation): string {
+    if (type.kind === 'list') {
+      return `{ kind: 'list', element: ${this.checkedTypeDescriptor(type.element, source)} }`;
+    }
+    if (type.kind === 'nullable') {
+      return `{ kind: 'nullable', value: ${this.checkedTypeDescriptor(type.element, source)} }`;
+    }
+    if (type.kind === 'named') {
+      return this.inputDescriptor({ type: 'namedType', name: type.name }, new Set(), this.module.check, false);
+    }
+    throw new LoweringFailure('TypeScript bridge value has no AMX runtime descriptor', source?.line, source?.column);
+  }
+
   private bridgeTypeAliases(plan: TypeScriptBlockRuntimePlan, nodeIndex: number, depth: number): string[] {
     const indent = '  '.repeat(depth);
     const lines = [
@@ -367,6 +384,10 @@ class ModuleEmitter {
       `${innerIndent}return { ${[...returnedBindings, ...returnedOutputs].join(', ')} };`,
       `${indent}})();`
     ].join('\n');
+    const outputValidation = outputBindings.map(output =>
+      `${indent}__amxValidateValue<${this.typeScriptType(output.type)}>(${resultName}[${quote(output.name)}], ${this.checkedTypeDescriptor(output.type, output.source)}, ${this.validationContext(output.source, output.name)});`);
+    const mutableValidation = mutableBindings.map(binding =>
+      `${indent}__amxValidateValue<${this.typeScriptType(binding.type)}>(${resultName}[${quote(binding.name)}], ${this.checkedTypeDescriptor(binding.type, binding.source)}, ${this.validationContext(binding.source, binding.name)});`);
     const writebacks = mutableBindings.map(binding =>
       `${indent}${this.name(binding.name)} = ${resultName}[${quote(binding.name)}] as unknown as ${this.typeScriptType(binding.type)};`);
     const outputDeclarations = outputBindings.map(output => {
@@ -374,7 +395,7 @@ class ModuleEmitter {
       const outerType = output.mutable ? type : `${this.readonlyTypeName}<${type}>`;
       return `${indent}${output.mutable ? 'let' : 'const'} ${this.name(output.name)}: ${outerType} = ${resultName}[${quote(output.name)}] as unknown as ${outerType};`;
     });
-    return [body, ...writebacks, ...outputDeclarations];
+    return [body, ...outputValidation, ...mutableValidation, ...writebacks, ...outputDeclarations];
   }
 
   private expression(expression: V02ExpressionNode, expected?: CheckedType): string {
@@ -692,10 +713,11 @@ class ModuleEmitter {
   private inputDescriptor(
     reference: TypeReferenceNode,
     seen = new Set<string>(),
-    registry: DimensionUnitRegistry = this.module.check
+    registry: DimensionUnitRegistry = this.module.check,
+    includeDefaults = true
   ): string {
-    if (reference.type === 'listType') return `{ kind: 'list', element: ${this.inputDescriptor(reference.element!, seen, registry)} }`;
-    if (reference.type === 'nullableType') return `{ kind: 'nullable', value: ${this.inputDescriptor(reference.element!, seen, registry)} }`;
+    if (reference.type === 'listType') return `{ kind: 'list', element: ${this.inputDescriptor(reference.element!, seen, registry, includeDefaults)} }`;
+    if (reference.type === 'nullableType') return `{ kind: 'nullable', value: ${this.inputDescriptor(reference.element!, seen, registry, includeDefaults)} }`;
     const name = reference.name!;
     if (name === 'Number') return `{ kind: 'number' }`;
     if (name === 'String') return `{ kind: 'string' }`;
@@ -717,10 +739,10 @@ class ModuleEmitter {
       const nested = new Set(seen).add(name);
       const fields = declaration.fields.map(field => {
         const fieldScope = fieldRegistry(field, registry) ?? registry;
-        const defaultValue = field.defaultExpression
+        const defaultValue = includeDefaults && field.defaultExpression
           ? `, defaultValue: () => ${this.expression(field.defaultExpression, this.checkedTypeForReference(field.annotation, field))}`
           : '';
-        return `{ name: ${quote(field.name)}, descriptor: ${this.inputDescriptor(field.annotation, nested, fieldScope)}${field.optional ? ', optional: true' : ''}${defaultValue} }`;
+        return `{ name: ${quote(field.name)}, descriptor: ${this.inputDescriptor(field.annotation, nested, fieldScope, includeDefaults)}${field.optional ? ', optional: true' : ''}${defaultValue} }`;
       });
       return `{ kind: 'record', recordName: ${quote(name)}, fields: [${fields.join(', ')}] }`;
     }

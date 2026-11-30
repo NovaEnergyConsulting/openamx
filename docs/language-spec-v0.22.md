@@ -91,6 +91,11 @@ blocks. Block-local helpers remain scoped. Only explicitly exported AMX
 declarations cross an AMX module boundary; TypeScript locals are never
 implicitly exported.
 
+When a generated module is explicitly executed, TypeScript outputs and mutable
+writebacks are validated against their supported AMX types before becoming
+visible to later generated blocks. A validation failure stops that module run;
+earlier mutations and host side effects are not rolled back.
+
 Graph collection, checking, lowering, and output writing are code generation
 only. They do not execute AMX or TypeScript source, lower TypeScript through
 Bun, or run generated JavaScript. Consumers may separately compile and run the

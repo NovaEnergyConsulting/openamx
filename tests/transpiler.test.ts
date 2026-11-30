@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'bun:test';
 import { mkdir, mkdtemp, readFile } from 'node:fs/promises';
-import { dirname, join, relative, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { safeNarrativeComments } from '../src/transpiler/source';
 import { transpileDocument } from '../src/transpiler';
 import { prepareGraph } from '../src/transpiler/graph';
+import { loadEntryModule } from '../src/runtime/moduleLoader';
 import * as ts from 'typescript';
+
+function transpilerTestArtifactRoot(): string {
+  const configuredRoot = process.env.OPENAMX_S123_ARTIFACT_ROOT;
+  return configuredRoot
+    ? resolve(process.cwd(), configuredRoot)
+    : join(process.cwd(), 'node_modules', '.cache', 'openamx-transpiler-tests');
+}
 
 describe('transpiler source comments', () => {
   it('encodes prose as inert one-line comments across source separators', () => {
@@ -186,7 +194,7 @@ describe('transpiler source comments', () => {
     expect(result!).toMatchObject({ ok: true });
     if (!result!.ok) return;
 
-    const artifactRoot = join(process.cwd(), 'planning', 'sprints', '0137-v22-generated-typescript-spec-example', 'artifacts', 'run-01');
+    const artifactRoot = transpilerTestArtifactRoot();
     await mkdir(artifactRoot, { recursive: true });
     const fixtureDirectory = await mkdtemp(join(artifactRoot, 'parity-attempt-'));
     const sourceDirectory = join(fixtureDirectory, 'source');
@@ -262,6 +270,129 @@ describe('transpiler source comments', () => {
     expect(stdout).toContain('"sentinel":3');
   });
 
+  it('validates generated TypeScript outputs and mutable writebacks against core', async () => {
+    const cases = [
+      {
+        name: 'non-finite-number',
+        source: ['```ts', 'const value: number = Infinity;', '```', '```amx', 'export let result: Number = value', '```']
+      },
+      {
+        name: 'cast-scalar',
+        source: ['```ts', "const value: number = 'not-a-number' as unknown as number;", '```', '```amx', 'export let result: Number = value', '```']
+      },
+      {
+        name: 'nullable-element',
+        source: ['```ts', "let value: number | null = 'not-a-number' as unknown as number | null;", '```', '```amx', 'export let result: Number? = value', '```']
+      },
+      {
+        name: 'nested-array',
+        source: ['```ts', 'let values: number[][] = [[1]];', "values[0] = ['not-a-number'] as unknown as number[];", '```', '```amx', 'export let result: Number = len(values)', '```']
+      },
+      {
+        name: 'inherited-record-extra-field',
+        source: ['```amx', 'type Identity {', '  id: String', '}', 'type Point extends Identity {', '  x: Number', '}', '```', '```ts', 'const point: Point = { id: "P-1", x: 1, extra: true } as unknown as Point;', '```', '```amx', 'export let result: Number = 1', '```']
+      },
+      {
+        name: 'invalid-enum-member',
+        source: ['```amx', 'enum Status = {', '  OPEN = 1,', '  CLOSED = 2', '}', '```', '```ts', 'const status: Status = 99 as Status;', '```', '```amx', 'export let result: Number = 1', '```']
+      },
+      {
+        name: 'datetime-reassignment',
+        source: ['```amx', 'let timestamp: DateTime = "2026-01-01T00:00:00Z"', '```', '```ts', 'timestamp = "not-a-date" as DateTime;', '```', '```amx', 'export let result: Number = 1', '```']
+      }
+    ];
+    const fixtureRoot = join(transpilerTestArtifactRoot(), 'runtime-validation-parity');
+    await mkdir(fixtureRoot, { recursive: true });
+    const sentinelName = '__openamxS138ValidationSentinel';
+    const globalValues = globalThis as unknown as Record<string, unknown>;
+
+    for (const testCase of cases) {
+      const fixtureDirectory = await mkdtemp(join(fixtureRoot, `${testCase.name}-`));
+      const sourceText = `${[
+        ...testCase.source,
+        '```ts',
+        `(globalThis as unknown as { ${sentinelName}: boolean }).${sentinelName} = true;`,
+        '```'
+      ].join('\n')}\n`;
+      const sourcePath = join(fixtureDirectory, `${testCase.name}.amx`);
+      await Bun.write(sourcePath, sourceText);
+
+      let coreOutcome: { kind: string; code?: string; line?: number; laterBlockRan?: boolean };
+      globalValues[sentinelName] = false;
+      try {
+        await loadEntryModule(sourcePath, { importRoot: fixtureDirectory });
+        coreOutcome = { kind: 'accepted', laterBlockRan: globalValues[sentinelName] === true };
+      } catch (error) {
+        const diagnostic = error as { code?: string; line?: number };
+        coreOutcome = {
+          kind: 'rejected', code: diagnostic.code, line: diagnostic.line,
+          laterBlockRan: globalValues[sentinelName] === true
+        };
+      } finally {
+        delete globalValues[sentinelName];
+      }
+      expect(coreOutcome.kind).toBe('rejected');
+      expect(coreOutcome.code).toBe('AMX4003');
+      expect(coreOutcome.laterBlockRan).toBe(false);
+
+      const graph = transpileDocument({
+        entryModuleId: 'entry',
+        modules: [{
+          moduleId: 'entry', sourcePath, outputPath: 'generated/main.ts', sourceText, resolvedImports: []
+        }]
+      });
+      expect(graph).toMatchObject({ ok: true });
+      if (!graph.ok) continue;
+
+      const generatedDirectory = join(fixtureDirectory, 'generated');
+      await mkdir(generatedDirectory, { recursive: true });
+      const generatedPath = join(generatedDirectory, 'main.ts');
+      await Bun.write(generatedPath, graph.modules[0].code);
+      const program = ts.createProgram([generatedPath], {
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.ESNext,
+        moduleResolution: ts.ModuleResolutionKind.Bundler,
+        strict: true,
+        skipLibCheck: true,
+        noEmit: true,
+        allowImportingTsExtensions: true,
+        types: []
+      });
+      const compilerDiagnostics = ts.getPreEmitDiagnostics(program);
+      await Bun.write(join(fixtureDirectory, 'strict-compile.log'), compilerDiagnostics.length
+        ? ts.formatDiagnosticsWithColorAndContext(compilerDiagnostics, {
+          getCanonicalFileName: path => path,
+          getCurrentDirectory: () => process.cwd(),
+          getNewLine: () => '\n'
+        })
+        : 'PASS\n');
+      expect(compilerDiagnostics.map(diagnostic => diagnostic.code)).toEqual([]);
+
+      const runnerPath = join(fixtureDirectory, 'run-generated.ts');
+      await Bun.write(runnerPath, [
+        'import { run } from "./generated/main.ts";',
+        `const globalValues = globalThis as unknown as { ${sentinelName}: boolean };`,
+        `globalValues.${sentinelName} = false;`,
+        `try { run({}); console.log(JSON.stringify({ kind: "accepted", laterBlockRan: globalValues.${sentinelName} })); }`,
+        `catch (error) { const item = error as { code?: string; line?: number; diagnostic?: { code?: string; line?: number } }; const diagnostic = item.diagnostic ?? item; console.log(JSON.stringify({ kind: "rejected", code: diagnostic.code, line: diagnostic.line, laterBlockRan: globalValues.${sentinelName} })); }`,
+        ''
+      ].join('\n'));
+      const execution = Bun.spawnSync([process.execPath, runnerPath], {
+        cwd: fixtureDirectory,
+        stdout: 'pipe',
+        stderr: 'pipe'
+      });
+      const generatedStdout = Buffer.from(execution.stdout).toString('utf8');
+      const generatedStderr = Buffer.from(execution.stderr).toString('utf8');
+      await Bun.write(join(fixtureDirectory, 'generated.stdout.log'), generatedStdout);
+      await Bun.write(join(fixtureDirectory, 'generated.stderr.log'), generatedStderr);
+      expect(execution.exitCode).toBe(0);
+      const generatedOutcome = JSON.parse(generatedStdout.trim());
+      await Bun.write(join(fixtureDirectory, 'parity.json'), `${JSON.stringify({ core: coreOutcome, generated: generatedOutcome }, null, 2)}\n`);
+      expect(generatedOutcome).toEqual(coreOutcome);
+    }
+  });
+
   it('checks, evaluates, compiles, and compares example 17', async () => {
     const examplePath = join(process.cwd(), 'examples', '17_TypeScript_Blocks.amx');
     const sourceText = await readFile(examplePath, 'utf8');
@@ -283,7 +414,7 @@ describe('transpiler source comments', () => {
     expect(result).toMatchObject({ ok: true });
     if (!result.ok) return;
 
-    const artifactRoot = join(process.cwd(), 'planning', 'sprints', '0137-v22-generated-typescript-spec-example', 'artifacts', 'run-01');
+    const artifactRoot = transpilerTestArtifactRoot();
     const fixtureDirectory = await mkdtemp(join(artifactRoot, 'example-17-attempt-'));
     const generatedPath = join(fixtureDirectory, '17_TypeScript_Blocks.ts');
     await Bun.write(generatedPath, result.modules[0].code);
@@ -633,9 +764,7 @@ describe('transpiler source comments', () => {
     expect(typesCode).toContain(`__AMXMeasurementInput<${JSON.stringify(JSON.stringify(['units.ts', 'Length']))}>`);
     expect(entryCode.split('\n').filter(line => line.includes('1 + 1')).every(line => line.trimStart().startsWith('//'))).toBe(true);
 
-    const artifactRoot = process.env.OPENAMX_S123_ARTIFACT_ROOT
-      ? join(process.cwd(), process.env.OPENAMX_S123_ARTIFACT_ROOT)
-      : join(process.cwd(), 'planning', 'sprints', '0123-v20-core-document-ast-emitter', 'artifacts', 'run-01');
+    const artifactRoot = transpilerTestArtifactRoot();
     const fixtureDirectory = join(artifactRoot, 'fixtures');
     await mkdir(fixtureDirectory, { recursive: true });
     await Bun.write(join(fixtureDirectory, 'main.amx'), source);
@@ -769,9 +898,7 @@ describe('transpiler source comments', () => {
         .toBe(module.code);
     }
 
-    const artifactRoot = process.env.OPENAMX_S123_ARTIFACT_ROOT
-      ? join(process.cwd(), process.env.OPENAMX_S123_ARTIFACT_ROOT)
-      : join(process.cwd(), 'planning', 'sprints', '0127-v20-measurement-type-identity-correction', 'artifacts', 'run-01');
+    const artifactRoot = transpilerTestArtifactRoot();
     const fixtureDirectory = join(artifactRoot, 'measurement-identity');
     const sourceDirectory = join(fixtureDirectory, 'source');
     await mkdir(join(sourceDirectory, 'libraries'), { recursive: true });
@@ -834,9 +961,7 @@ describe('transpiler source comments', () => {
     expect(result).toMatchObject({ ok: true });
     if (!result.ok) return;
 
-    const artifactRoot = process.env.OPENAMX_S123_ARTIFACT_ROOT
-      ? join(process.cwd(), process.env.OPENAMX_S123_ARTIFACT_ROOT)
-      : join(process.cwd(), 'planning', 'sprints', '0127-v20-measurement-type-identity-correction', 'artifacts', 'run-01');
+    const artifactRoot = transpilerTestArtifactRoot();
     const fixtureDirectory = join(artifactRoot, 'measurement-identity-retained');
     const sourceDirectory = join(fixtureDirectory, 'source');
     await mkdir(join(sourceDirectory, 'libraries'), { recursive: true });

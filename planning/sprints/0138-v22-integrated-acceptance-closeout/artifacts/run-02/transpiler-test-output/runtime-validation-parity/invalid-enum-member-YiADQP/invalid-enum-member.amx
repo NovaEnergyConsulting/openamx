@@ -1,0 +1,15 @@
+```amx
+enum Status = {
+  OPEN = 1,
+  CLOSED = 2
+}
+```
+```ts
+const status: Status = 99 as Status;
+```
+```amx
+export let result: Number = 1
+```
+```ts
+(globalThis as unknown as { __openamxS138ValidationSentinel: boolean }).__openamxS138ValidationSentinel = true;
+```

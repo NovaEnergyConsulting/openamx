@@ -1,0 +1,6 @@
+```ts
+let value: number | null = 'not-a-number' as unknown as number | null;
+```
+```amx
+export let result: Number? = value
+```

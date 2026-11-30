@@ -1,0 +1,7 @@
+```ts
+let values: number[][] = [[1]];
+values[0] = ['not-a-number'] as unknown as number[];
+```
+```amx
+export let result: Number = len(values)
+```

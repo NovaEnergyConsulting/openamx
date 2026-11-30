@@ -131,3 +131,83 @@ pass.
 - Product Owner disposition: pending and separate; do not mark V0.22 closed.
 - Release/publication/distribution authority: None.
 - Platform certification: None; only Windows x64 evidence was collected.
+
+## Run-02 Corrective Implementation and Verification
+
+This addendum supersedes the run-01 blocker disposition for generated/core
+runtime-validation parity and transpiler artifact isolation. Run-01 raw logs,
+including the initial S123/S127 artifact audit and the four S137 directories,
+remain unchanged.
+
+### Authorization and Baseline
+
+- Product Owner instruction on 2026-11-30: “I agree with your
+  recommendations. Make a plan to implement them and then execute the plan.”
+- Run-02 baseline: `77d585976ce6793b38e083fe74a6a1fe9ce6824c`, branch
+  `feat/create-V0.22.0`. This commit added planning/evidence artifacts only;
+  comparison with `9280d15a4246af950c097e70ba7670f48988b50d` found no product
+  source changes.
+- The four S137 attempt directories from run-01 were tracked in this baseline
+  and were preserved. No deletion, restoration, or relocation was performed.
+- Run-02 evidence root:
+  `planning/sprints/0138-v22-integrated-acceptance-closeout/artifacts/run-02/`.
+- Transpiler environment:
+  `OPENAMX_S123_ARTIFACT_ROOT=planning/sprints/0138-v22-integrated-acceptance-closeout/artifacts/run-02/transpiler-test-output`.
+- Toolchain: root Bun `1.4.5`, cached Hutch-managed Bun `1.4.4`, TypeScript
+  `5.9.3`, Node `v24.13.1`, Windows x64. VS Code/Extension Host evidence
+  remains the direct run-01 1.143.1 evidence; extension source/bundle was not
+  changed in run-02.
+
+### Changed Files
+
+| Path | Change |
+| --- | --- |
+| `src/transpiler/emit.ts` | Validate generated TS outputs and mutable writebacks with `__amxValidateValue` before publishing bridge state. Preserve values/identity by discarding the validator's normalized return. Use source context and value path; omit AMX input defaults for TS record outputs. |
+| `tests/transpiler.test.ts` | Route every generated fixture through one `OPENAMX_S123_ARTIFACT_ROOT` helper; default non-S138 runs to ignored `node_modules/.cache/openamx-transpiler-tests`. Add seven generated/core invalid-value parity cases and later-block stop sentinels. |
+| `docs/language-spec-v0.22.md` | Clarify generated-module runtime validation, stop-on-failure, and no-rollback behavior. |
+| Run-02 `artifacts/` | Raw logs, isolated CLI/worker outputs, generated fixtures, and path/hash audits. |
+
+### Verification Results
+
+| Check | Command / CWD | Result |
+| --- | --- | --- |
+| Previously direct S137-writing tests | `bun test --timeout=15000 --test-name-pattern 'strict-compiles and runs a mixed graph|checks, evaluates, compiles, and compares example 17' tests/transpiler.test.ts`; repo root; override set to run-02 | PASS, 2/0. Outputs landed under run-02. |
+| Generated/core validation matrix | `bun test --timeout=60000 --test-name-pattern 'validates generated TypeScript outputs and mutable writebacks against core' tests/transpiler.test.ts`; repo root; override set | PASS, 1/0, 49 expectations. Seven cases: non-finite number, cast scalar, nullable element, nested array, inherited record with extra field, invalid enum member, DateTime reassignment. Each strict-compiles, rejects with `AMX4003` at the same line in core/generated, and leaves a subsequent TS sentinel false. |
+| Focused parser/checker/runtime/transpiler/golden/graph/module suite | `bun test --timeout=60000 tests/transpiler.test.ts tests/transpilerGolden.test.ts tests/transpilerGraph.test.ts tests/parser.test.ts tests/typescriptBlocks.test.ts tests/modules.test.ts`; repo root; override set | PASS, 194/0, 937 expectations. |
+| Root typecheck | `bun node_modules/typescript/bin/tsc --noEmit -p tsconfig.json`; repo root | PASS, exit 0. |
+| CLI/report/data matrix | `bun test --timeout=15000 tests/outputCli.test.ts tests/pdfCli.test.ts tests/docxCli.test.ts tests/reportIdentityCli.test.ts`; repo root | PASS, 26/0, 156 expectations. |
+| Desktop worker/jobs | `bun test desktop-app/src/bun/jobWorker.test.ts`; repo root | PASS, 14/0, 86 expectations. |
+| Updated isolated CLI | Root TypeScript compile to `run-02/isolated/root-cli/app`; CLI transpiled example 17 to `run-02/isolated/generated-cli` | PASS. Generated example-17 module contains `__amxValidateValue`; generated code was not executed in this CLI smoke. |
+| Updated worker bundle | `bun build desktop-app/src/bun/jobWorker.ts --target=bun --outfile=<run-02>` under Bun 1.4.5 and cached Bun 1.4.4 | PASS for both, 17.93 MB each. Actual worker protocol smoke under each runtime returns generated validator code and a throwing TS sentinel; source execution is false. |
+| S123/S127/S137 protected-path audit | Pre/post inventories of those artifact trees | PASS. All 2,434 files match path, byte count, and SHA-256. Pre-manifest `protected-baseline.csv` and final `protected-after-all-tests.csv` have SHA-256 `CBFAB608608CC4FEFB2A8EE96BB82D63A05E793DEFBAE28317B75B43F56CAD92`. |
+| Whitespace | `git diff --check`; repo root | PASS, no output. |
+
+### Artifact Hashes
+
+Recorded in `artifacts/run-02/artifact-hashes.csv`:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Isolated root CLI `cli.js` | `41E397B22C7A4C4A298DD15C0500EE9E049FF953769E5AD4ABFD44B622E8459B` |
+| Bun 1.4.5 worker bundle | `3C8A525F34701008DC2FAD0F80333231DFD0C70ED9AD02D0CECD971C2F8840EA` |
+| Bun 1.4.4 worker bundle | `3C8A525F34701008DC2FAD0F80333231DFD0C70ED9AD02D0CECD971C2F8840EA` |
+| Generated example-17 CLI module | `0F64CFFE10920F7307FDCF2A68728822324E3157A7FD5434792DE87866672F3D` |
+
+### Residuals and Recommendation
+
+- The run-01 `adjusted` editor discrepancy was resolved at the tested
+  Extension Host scope: example 17 had no OpenAMX diagnostics. The Extension
+  Host remains static-only. Its run-01 focused tests and isolated VSIX evidence
+  remain applicable because the extension was not changed.
+- Complete TypeScript compatibility is not claimed. Bun versions below
+  1.4.4, root engine values below the tested range, the outer Electrobun app,
+  installed-app behavior, and non-Windows targets remain unverified. The six
+  unrelated S136 full Extension Host failures remain historical residuals.
+- **Builder recommendation: IMPLEMENTED; RECOMMEND CLOSEOUT WITH RECORDED
+  RESIDUALS.** The generated/core validation mismatch is resolved for the
+  seven cases directly tested, and the transpiler test harness now keeps its
+  artifacts outside protected historical sprint paths. Product Owner
+  disposition remains separate and pending. Do not mark V0.22 closed on
+  Builder evidence alone.
+- Release, publication, distribution, and platform-certification authority:
+  none.

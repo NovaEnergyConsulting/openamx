@@ -1,0 +1,9 @@
+```ts
+const value: number = 'not-a-number' as unknown as number;
+```
+```amx
+export let result: Number = value
+```
+```ts
+(globalThis as unknown as { __openamxS138ValidationSentinel: boolean }).__openamxS138ValidationSentinel = true;
+```

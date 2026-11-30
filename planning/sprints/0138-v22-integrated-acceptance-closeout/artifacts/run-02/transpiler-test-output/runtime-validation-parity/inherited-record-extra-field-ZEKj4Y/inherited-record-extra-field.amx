@@ -1,0 +1,14 @@
+```amx
+type Identity {
+  id: String
+}
+type Point extends Identity {
+  x: Number
+}
+```
+```ts
+const point: Point = { id: "P-1", x: 1, extra: true } as unknown as Point;
+```
+```amx
+export let result: Number = 1
+```
