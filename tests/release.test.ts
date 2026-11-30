@@ -1160,7 +1160,7 @@ describe("explicit GitHub release publication", () => {
 });
 
 describe("CLI npm package", () => {
-	const cliManifest = () => createCliPackageManifest({ version: "1.2.3", description: "d", dependencies: { cac: "^6.7.14" }, engines: { bun: ">=1.0.0" } });
+	const cliManifest = () => createCliPackageManifest({ version: "1.2.3", description: "d", dependencies: { cac: "^6.7.14" }, engines: { bun: ">=1.4.4" } });
 	const cliTarball = (overrides: { files?: Record<string, string>; manifest?: Record<string, unknown> } = {}) => {
 		const files: Record<string, string> = {
 			"package/package.json": JSON.stringify({ ...cliManifest(), ...overrides.manifest }),
@@ -1179,7 +1179,8 @@ describe("CLI npm package", () => {
 		expect(manifest.name).toBe(CLI_PACKAGE_NAME);
 		expect(manifest.version).toBe("1.2.3");
 		expect(manifest.bin).toEqual({ openamx: "./dist/cli.js" });
-		expect(manifest.engines).toEqual({ bun: ">=1.0.0" });
+		expect(manifest.engines).toEqual({ bun: ">=1.4.4" });
+		expect(createCliPackageManifest({ version: "1.2.3" }).engines).toEqual({ bun: ">=1.4.4" });
 		expect(manifest.publishConfig).toEqual({ access: "public" });
 		expect(manifest).not.toHaveProperty("scripts");
 		expect(manifest).not.toHaveProperty("devDependencies");

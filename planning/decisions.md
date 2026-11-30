@@ -10,9 +10,10 @@
   coverage. S138 must verify or disposition each; packet preparation does not
   silently resolve them.
 - S135/S136 residuals remain: Windows x64-only runtime/package evidence,
-  Bun versions below 1.4.4 unverified and root engine still `>=1.0.0`, outer
-  Electrobun package unverified, non-Windows targets unverified, and six
-  unrelated S136 full Extension Host Windows cleanup/path-case failures.
+  Bun versions below 1.4.4 remain unverified; the root engine floor was raised
+  to `>=1.4.4` in the S138 follow-up. The outer Electrobun package remains
+  unverified, non-Windows targets remain unverified, and six unrelated S136
+  full Extension Host Windows cleanup/path-case failures remain recorded.
 - S138 planning requires an isolated artifact root and preservation of
   historical S123/S127 paths after the S137 recovery. No release, publication,
   deployment, distribution, or platform-certification authority follows.

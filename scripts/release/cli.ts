@@ -59,7 +59,7 @@ export function createCliPackageManifest(root: RootManifest): CliPackageManifest
 		bin: { openamx: "./dist/cli.js" },
 		files: ["dist", "COMMERCIAL-LICENSE.md"],
 		dependencies: { ...(root.dependencies ?? {}) },
-		engines: { bun: root.engines?.bun ?? ">=1.0.0" },
+		engines: { bun: root.engines?.bun ?? ">=1.4.4" },
 		license: "SEE LICENSE IN LICENSE.md",
 		repository: { type: "git", url: CLI_REPOSITORY_URL },
 		publishConfig: { access: "public" },

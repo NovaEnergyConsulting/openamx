@@ -4,7 +4,7 @@ This runbook describes the implemented V0.8 local release workflow. A package bu
 
 ## Prerequisites and Limits
 
-Use a clean clone of the reviewed full source commit. Install Git, Bun (1.0 or newer), Node.js, Hutch, and the repository's locked dependencies. `release:check` also probes `vsce`; the extension build uses the repository-local `vscode-extension/node_modules/.bin/vsce` when present. Install the root, desktop, and extension dependencies with their frozen lockfiles:
+Use a clean clone of the reviewed full source commit. Install Git, Bun (1.4.4 or newer), Node.js, Hutch, and the repository's locked dependencies. `release:check` also probes `vsce`; the extension build uses the repository-local `vscode-extension/node_modules/.bin/vsce` when present. Install the root, desktop, and extension dependencies with their frozen lockfiles:
 
 ```sh
 bun install --frozen-lockfile

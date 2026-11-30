@@ -160,7 +160,7 @@ Continue after V0.21 Sprint 132, which was accepted and closed with recorded res
 - A TypeScript-to-AMX binding is a data contract, not an isolation boundary. TypeScript may have host capabilities and side effects. V0.22 makes no sandbox, untrusted-code, or hard CPU/memory guarantee.
 - `ts` matching is planned as exact, trimmed, lowercase, and backtick-fenced to mirror existing `amx` parsing; confirm delimiter and whitespace details in Sprint 133.
 - TypeScript types are erased at runtime, so the bridge must validate output and reassigned values against the supported AMX type contract.
-- The Product Owner moved TypeScript `^5.9.3` to root production dependencies in S134. The root Bun engine range begins at `>=1.0.0`; S135 must determine the minimum Bun API version and verify CLI/desktop packaging.
+- The Product Owner moved TypeScript `^5.9.3` to root production dependencies in S134. The root Bun engine was initially `>=1.0.0`; S135 directly exercised Bun 1.4.4 and 1.4.5, and the S138 follow-up raises the declared root minimum to `>=1.4.4`. Earlier Bun versions remain unverified and outside the declared range; this does not certify the outer desktop package or other platforms.
 - V0.21 Sprint 132 and V0.21.0 were accepted/closed with recorded residuals on 2026-11-28. Those residuals remain in `planning/state.md`; this plan neither resolves nor expands them.
 - This plan authorizes implementation planning only. Release publication, public-host operations, app identity changes, and platform certification remain separately controlled.
 

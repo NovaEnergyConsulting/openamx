@@ -74,7 +74,7 @@ domain rules.
    does not resolve remote packages or remote data. A local `.amx` module is
    imported by a relative path ending in `.amx`; modules expose only explicitly
    exported declarations.
-5. If the CLI is not installed, the supported CLI uses Bun 1.0 or newer:
+5. If the CLI is not installed, the supported CLI uses Bun 1.4.4 or newer:
    install Bun using its official instructions, then install OpenAMX with
    `bun add -g @nova-energy/openamx`. Do not assume Node.js or Deno can run it.
    The desktop app bundles its runtime and does not require Bun. V0.21 desktop

@@ -64,7 +64,7 @@ Release builds are unsigned, so your operating system may show a warning.
 ### CLI
 
 The CLI is published to npm as `@nova-energy/openamx` and runs on
-[Bun](https://bun.sh/) 1.0 or newer. Node.js and Deno are not supported.
+[Bun](https://bun.sh/) 1.4.4 or newer. Node.js and Deno are not supported.
 
 1. Install Bun using the instructions at [bun.sh](https://bun.sh/).
 2. Install OpenAMX:

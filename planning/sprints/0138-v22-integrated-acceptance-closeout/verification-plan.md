@@ -99,8 +99,9 @@ Use `integrated-matrix.md` and the S137 example/parity fixtures. At minimum:
   Electrobun package and from an installed application.
 - Inspect the isolated VSIX bundle for TypeScript compiler presence and
   verify the extension host loads the packaged entry.
-- Root `engines.bun` remains `>=1.0.0`, but S135 directly tested only Bun
-  1.4.4/1.4.5. Do not claim earlier versions or other OS/architectures.
+- Root `engines.bun` is `>=1.4.4`, matching the oldest directly tested Bun
+  version. Earlier versions and other OS/architectures remain unverified; do
+  not claim their support.
 - Record any outer app/non-Windows package lane as `NOT AUTHORIZED`,
   `BLOCKED/UNAVAILABLE`, or `NOT RUN` unless directly built and exercised.
 

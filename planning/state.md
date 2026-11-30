@@ -22,6 +22,10 @@
   historical paths during S138.
 - Packet preparation is planning only. No corrective source change, release,
   publication, distribution, or platform certification is authorized here.
+- Follow-up on 2026-11-30: root `package.json` and the generated CLI package
+  manifest now declare Bun `>=1.4.4`, aligned with the oldest directly
+  exercised runtime. This does not resolve the outer Electrobun,
+  installed-app, non-Windows, or complete-TypeScript-coverage residuals.
 
 ## V0.22 Sprint 137 Product-Owner Closeout (2026-11-30)
 

@@ -200,8 +200,9 @@ Recorded in `artifacts/run-02/artifact-hashes.csv`:
   Host remains static-only. Its run-01 focused tests and isolated VSIX evidence
   remain applicable because the extension was not changed.
 - Complete TypeScript compatibility is not claimed. Bun versions below
-  1.4.4, root engine values below the tested range, the outer Electrobun app,
-  installed-app behavior, and non-Windows targets remain unverified. The six
+  1.4.4 remain unverified and are outside the declared root range. The outer
+  Electrobun app, installed-app behavior, and non-Windows targets remain
+  unverified. The six
   unrelated S136 full Extension Host failures remain historical residuals.
 - **Builder recommendation: IMPLEMENTED; RECOMMEND CLOSEOUT WITH RECORDED
   RESIDUALS.** The generated/core validation mismatch is resolved for the
@@ -211,3 +212,18 @@ Recorded in `artifacts/run-02/artifact-hashes.csv`:
   Builder evidence alone.
 - Release, publication, distribution, and platform-certification authority:
   none.
+
+## Bun Minimum Version Follow-up
+
+- On 2026-11-30, the Product Owner requested the root package Bun minimum be
+  updated to 1.4.4. `package.json` and the generated CLI manifest fallback now
+  declare `>=1.4.4`; README, release runbook, and bundled authoring guidance
+  match.
+- `bun test --timeout=15000 --test-name-pattern 'CLI npm package'
+  tests/release.test.ts` passed 6/0 with 30 expectations, including the
+  generated-manifest fallback. Root package JSON parsing confirms the engine
+  value. No dependency or lockfile change was required.
+- This updates the current package contract only. Historical S135-S138
+  run-01 evidence remains unchanged and describes the metadata at the time of
+  those runs. Bun below 1.4.4 remains unverified and outside the declared
+  engine range.
