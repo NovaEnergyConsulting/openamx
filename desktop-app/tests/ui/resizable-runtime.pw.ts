@@ -54,7 +54,7 @@ test("App.vue splitters preserve bounded three-panel geometry and keyboard opera
 	expect(geometry.panels[2]!.width / geometry.panelTrackWidth * 100).toBeLessThanOrEqual(65);
 	await expect(contextHandle).toHaveAttribute("aria-valuetext", `${Math.round(geometry.panels[1]!.width / geometry.panelTrackWidth * 100)} percent editor width`);
 
-	await page.getByRole("button", { name: "Project actions" }).focus();
+	await page.getByRole("button", { name: "Project Files" }).focus();
 	let explorerHandleReached = false;
 	for (let index = 0; index < 20 && !explorerHandleReached; index++) {
 		await page.keyboard.press("Tab");

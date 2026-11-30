@@ -34,7 +34,7 @@ Call log:
   - button "Commands"
   - complementary "Project explorer":
     - text: PROJECT 2/4
-    - button "Project actions"
+    - button "Project Files"
     - textbox "Search project files":
       - /placeholder: Search files
     - paragraph: Root Folder

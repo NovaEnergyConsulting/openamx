@@ -153,7 +153,7 @@ onUnmounted(() => window.removeEventListener("pointerdown", onWindowPointerDown,
 <template>
 	<aside class="explorer" aria-label="Project explorer">
 		<div class="section-heading"><span>PROJECT</span><span :aria-label="`${folders.length} folders, ${files.length} files`">{{ folders.length }}/{{ files.length }}</span></div>
-		<div class="explorer-actions"><button class="explorer-actions-trigger" type="button" aria-haspopup="menu" :aria-expanded="menu?.kind === 'actions'" @click="showActions">Project actions</button></div>
+		<div class="explorer-actions"><button class="explorer-actions-trigger" type="button" aria-haspopup="menu" :aria-expanded="menu?.kind === 'actions'" @click="showActions">Project Files</button></div>
 		<input id="project-search" v-model="search" aria-label="Search project files" placeholder="Search files">
 		<div v-for="[folder, entries] in groupedFiles" :key="folder">
 			<p v-if="folder === '.'" class="folder" @dragover="allowFolderDrop" @drop="dropFileOnFolder($event, '.')">Root Folder</p>
@@ -164,7 +164,7 @@ onUnmounted(() => window.removeEventListener("pointerdown", onWindowPointerDown,
 		</div>
 		<p v-if="!files.length && !folders.length" class="muted">No supported project files yet.</p>
 		<p v-else-if="!groupedFiles.length" class="muted">No matching files or folders.</p>
-		<div v-if="menu" class="explorer-menu" :style="menuStyle" :aria-label="menu.kind === 'actions' ? 'Project actions' : `${menu.path} actions`" role="menu" @keydown="onMenuKeydown">
+		<div v-if="menu" class="explorer-menu" :style="menuStyle" :aria-label="menu.kind === 'actions' ? 'Project Files' : `${menu.path} actions`" role="menu" @keydown="onMenuKeydown">
 			<template v-if="menu.kind === 'actions'">
 				<button type="button" role="menuitem" aria-haspopup="menu" :aria-expanded="newSubmenuOpen" @click="newSubmenuOpen = !newSubmenuOpen">New</button>
 				<div v-if="newSubmenuOpen" class="explorer-submenu" role="menu" aria-label="New project item">

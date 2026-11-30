@@ -40,7 +40,7 @@ Call log:
           - generic [ref=e23]:
             - generic [ref=e24]: PROJECT
             - generic "0 folders, 7 files" [ref=e25]: 0/7
-          - button "Project actions" [ref=e27] [cursor=pointer]
+          - button "Project Files" [ref=e27] [cursor=pointer]
           - textbox "Search project files" [ref=e28]:
             - /placeholder: Search files
           - generic [ref=e29]:
@@ -200,8 +200,8 @@ Call log:
   176 | test("create, duplicate, and move operations initialize each resulting AMX document once", async ({ page }) => {
   177 | 	await openProject(page);
   178 | 	await expectInitializedIdentity(page, "/sprint042-browser-fixture/report.amx", "3");
-  179 | 	await page.locator(".explorer").getByRole("button", { name: "Project actions" }).click();
-  180 | 	await page.getByRole("menu", { name: "Project actions" }).getByRole("menuitem", { name: "New", exact: true }).click();
+  179 | 	await page.locator(".explorer").getByRole("button", { name: "Project Files" }).click();
+  180 | 	await page.getByRole("menu", { name: "Project Files" }).getByRole("menuitem", { name: "New", exact: true }).click();
   181 | 	page.once("dialog", dialog => dialog.accept("created.amx"));
   182 | 	await page.getByRole("menu", { name: "New project item" }).getByRole("menuitem", { name: "AMX file" }).click();
   183 | 	await expect.poll(async () => (await snapshot(page)).activePath).toBe("/sprint042-browser-fixture/created.amx");

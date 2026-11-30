@@ -40,7 +40,7 @@ Call log:
           - generic [ref=e23]:
             - generic [ref=e24]: PROJECT
             - generic "0 folders, 5 files" [ref=e25]: 0/5
-          - button "Project actions" [ref=e27] [cursor=pointer]
+          - button "Project Files" [ref=e27] [cursor=pointer]
           - textbox "Search project files" [ref=e28]:
             - /placeholder: Search files
           - generic [ref=e29]:

@@ -37,8 +37,8 @@ test("explorer counts, menus, and project-scoped native actions", async ({ page 
 	await expect(count).toHaveText("2/4");
 	await search.fill("");
 
-	await explorer.getByRole("button", { name: "Project actions" }).click();
-	const actionsMenu = page.getByRole("menu", { name: "Project actions" });
+	await explorer.getByRole("button", { name: "Project Files" }).click();
+	const actionsMenu = page.getByRole("menu", { name: "Project Files" });
 	await expect(actionsMenu.getByRole("menuitem", { name: "Manage Trash" })).toBeVisible();
 	await actionsMenu.getByRole("menuitem", { name: "New", exact: true }).click();
 	const newMenu = page.getByRole("menu", { name: "New project item" });
@@ -83,8 +83,8 @@ test("create, duplicate, and move menu actions reconcile success and failure", a
 	await openWorkflowFixture(page);
 	const explorer = page.locator(".explorer");
 	const actions = async () => {
-		await explorer.getByRole("button", { name: "Project actions" }).click();
-		return page.getByRole("menu", { name: "Project actions" });
+		await explorer.getByRole("button", { name: "Project Files" }).click();
+		return page.getByRole("menu", { name: "Project Files" });
 	};
 
 	const csvMenu = await actions();
@@ -175,7 +175,7 @@ test("file delete requires impact confirmation and Trash stays recoverable", asy
 		{ operation: "deleteProjectFile", path: "report.amx", confirmOutboundImports: true }
 	]);
 
-	await explorer.getByRole("button", { name: "Project actions" }).click();
+	await explorer.getByRole("button", { name: "Project Files" }).click();
 	await page.getByRole("menuitem", { name: "Manage Trash" }).click();
 	const trash = page.getByRole("dialog", { name: "Manage Trash" });
 	await expect(trash.getByText("report.amx")).toBeVisible();
@@ -198,9 +198,9 @@ test("Trash restore reconciles successful and rejected items", async ({ page }) 
 	await page.getByRole("menu", { name: "data.csv actions" }).getByRole("menuitem", { name: "Delete to Trash" }).click();
 	await expect(data).toHaveCount(0);
 
-	const projectActions = explorer.getByRole("button", { name: "Project actions" });
+	const projectActions = explorer.getByRole("button", { name: "Project Files" });
 	await projectActions.click();
-	await page.getByRole("menu", { name: "Project actions" }).getByRole("menuitem", { name: "New", exact: true }).click();
+	await page.getByRole("menu", { name: "Project Files" }).getByRole("menuitem", { name: "New", exact: true }).click();
 	await acceptPrompt(page, () => page.getByRole("menu", { name: "New project item" }).getByRole("menuitem", { name: "CSV file" }).click(), "restore-fail.csv");
 	await expect(explorer.locator(".file").filter({ hasText: "restore-fail.csv" })).toBeVisible();
 	const failFile = explorer.locator(".file").filter({ hasText: "restore-fail.csv" });
@@ -209,7 +209,7 @@ test("Trash restore reconciles successful and rejected items", async ({ page }) 
 	await expect(failFile).toHaveCount(0);
 
 	await projectActions.click();
-	await page.getByRole("menu", { name: "Project actions" }).getByRole("menuitem", { name: "Manage Trash" }).click();
+	await page.getByRole("menu", { name: "Project Files" }).getByRole("menuitem", { name: "Manage Trash" }).click();
 	const trash = page.getByRole("dialog", { name: "Manage Trash" });
 	const failedRestoreItem = trash.locator(".trash-items li").filter({ hasText: "restore-fail.csv" });
 	await failedRestoreItem.getByRole("button", { name: "Restore" }).click();
