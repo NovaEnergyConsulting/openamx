@@ -227,3 +227,20 @@ Recorded in `artifacts/run-02/artifact-hashes.csv`:
   run-01 evidence remains unchanged and describes the metadata at the time of
   those runs. Bun below 1.4.4 remains unverified and outside the declared
   engine range.
+
+## Product-Owner Closeout
+
+- On 2026-11-30, the Product Owner stated: “I have checked this
+  implementation. This sprint and the new version can be accepted and
+  closed.” **Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS for S138 and
+  V0.22.**
+- Accept the S138 run-02 generated/core runtime-validation parity cases, the
+  transpiler artifact isolation correction, and the root/generated CLI Bun
+  minimum `>=1.4.4` at the evidence scope recorded above.
+- Retain residuals: full TypeScript compatibility is not claimed; Bun below
+  1.4.4, outer Electrobun and installed-app behavior, and non-Windows targets
+  remain unverified. Preserve the six unrelated S136 full Extension Host
+  failures. The four S137 run-01 incident directories remain preserved and
+  hash-identical to their run-02 baseline.
+- This closeout is not release, publication, deployment, distribution, or
+  platform-certification authority.

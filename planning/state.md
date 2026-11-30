@@ -1,5 +1,24 @@
 # Planning State
 
+## V0.22 Sprint 138 Product-Owner Closeout (2026-11-30)
+
+- **Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS for S138 and V0.22.**
+  The Product Owner stated: “I have checked this implementation. This sprint
+  and the new version can be accepted and closed.”
+- Accept generated/core runtime-validation parity for the seven cases exercised
+  in S138 run-02, test artifact isolation, and the declared Bun minimum
+  `>=1.4.4` at the Builder evidence scope in
+  `planning/sprints/0138-v22-integrated-acceptance-closeout/builder-evidence.md`.
+- Preserve limitations: complete TypeScript compatibility is not claimed;
+  Bun versions below 1.4.4, the outer Electrobun app, installed-app behavior,
+  and non-Windows targets remain unverified. The six unrelated S136 full
+  Extension Host Windows cleanup/path-case failures remain recorded.
+- S123, S127, and S137 run-01 historical artifacts match the S138 run-02
+  before/after audits. The four committed S137 directories from the run-01
+  incident were preserved unchanged.
+- No release, publication, deployment, distribution, or platform
+  certification authority follows from this closeout.
+
 ## V0.22 Sprint 138 Preparation (2026-11-30)
 
 - Architect-prepared integrated acceptance packet:

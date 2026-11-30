@@ -1,5 +1,21 @@
 # Planning Decisions
 
+## V0.22 Sprint 138 Product-Owner Closeout (2026-11-30)
+
+- **Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS for S138 and V0.22.**
+  The Product Owner stated: “I have checked this implementation. This sprint
+  and the new version can be accepted and closed.”
+- Accept the run-02 generated/core validation parity cases, transpiler artifact
+  isolation correction, and Bun `>=1.4.4` engine floor at the direct Builder
+  evidence scope. See S138 `builder-evidence.md` for exact commands, hashes,
+  and preservation audit.
+- Preserve residuals: complete TypeScript compatibility is not claimed; Bun
+  versions below 1.4.4, outer/installed desktop application behavior, and
+  non-Windows targets remain unverified. Retain the six unrelated S136 full
+  Extension Host Windows cleanup/path-case failures.
+- This disposition does not authorize release, publication, deployment,
+  distribution, or platform certification.
+
 ## V0.22 Sprint 138 Planning (2026-11-30)
 
 - Architect-prepared S138 integrated acceptance/closeout documentation is
