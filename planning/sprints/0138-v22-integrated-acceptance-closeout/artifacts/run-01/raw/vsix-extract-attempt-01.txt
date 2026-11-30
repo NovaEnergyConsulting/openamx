@@ -1,0 +1,4 @@
+COMMAND: Expand-Archive -LiteralPath planning/sprints/0138-v22-integrated-acceptance-closeout/artifacts/run-01/isolation/extension/openamx-vscode-s138.vsix -DestinationPath planning/sprints/0138-v22-integrated-acceptance-closeout/artifacts/run-01/isolation/extension/unpacked
+EXIT: 1
+ERROR: .vsix is not a supported archive file format. .zip is the only supported archive file format.
+RESULT: No extraction occurred; the destination package.json check returned False. The VSIX archive itself was created and inspected successfully.

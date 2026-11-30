@@ -1,0 +1,6 @@
+```ts
+const invalid: number = 'not-a-number' as unknown as number;
+```
+```amx
+export let value: Number = invalid
+```

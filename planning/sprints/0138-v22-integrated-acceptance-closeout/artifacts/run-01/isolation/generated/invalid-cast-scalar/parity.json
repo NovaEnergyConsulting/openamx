@@ -1,0 +1,17 @@
+{
+  "case": "cast scalar string to number output",
+  "core": {
+    "kind": "rejected",
+    "code": "AMX4003",
+    "file": "C:\\Users\\gamez\\Programming\\openamx\\planning\\sprints\\0138-v22-integrated-acceptance-closeout\\artifacts\\run-01\\isolation\\generated\\invalid-cast-scalar\\invalid-cast-scalar.amx",
+    "line": 2,
+    "message": "Expected a finite Number value"
+  },
+  "generated": {
+    "kind": "accepted",
+    "value": "not-a-number"
+  },
+  "generatedExitCode": 0,
+  "strictCompile": "PASS",
+  "parity": false
+}

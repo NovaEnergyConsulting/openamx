@@ -1,0 +1,58 @@
+{
+  "name": "openamx",
+  "version": "0.21.1",
+  "description": "OpenAMX is an open-source, text-based, computable document format for engineering knowledge.",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "type": "module",
+  "bin": {
+    "openamx": "./dist/cli.js"
+  },
+  "exports": {
+    "./transpiler-runtime": {
+      "types": "./dist/transpilerRuntime.d.ts",
+      "import": "./dist/transpilerRuntime.js"
+    },
+    "./*": "./*"
+  },
+  "scripts": {
+    "build": "bun run scripts/build-diagram-runtime.ts && tsc",
+    "test": "bun test",
+    "release:prepare": "bun run scripts/release.ts prepare",
+    "release:check": "bun run scripts/release.ts check",
+    "release:desktop": "bun run scripts/release.ts desktop",
+    "release:extension": "bun run scripts/release.ts extension",
+    "release:cli": "bun run scripts/release.ts cli",
+    "release:collect": "bun run scripts/release.ts collect",
+    "release:verify": "bun run scripts/release.ts verify",
+    "release:publish": "bun run scripts/release.ts publish",
+    "dev": "bun -e \"require('node:fs').mkdirSync('dist', { recursive: true })\" && bun --watch src/cli.ts render examples/01_First_Computable_Document.amx --out dist/01_First_Computable_Document.html",
+    "dev:app": "(cd desktop-app && hutch run dev)",
+    "run:app": "(cd desktop-app && bun run run)",
+    "render:hello": "bun run dist/cli.js render examples/01_First_Computable_Document.amx --out dist/01_First_Computable_Document.html",
+    "render:transformer": "bun run dist/cli.js render examples/02_Expressions_and_Decisions.amx --out dist/02_Expressions_and_Decisions.html",
+    "render:fleet": "bun run dist/cli.js render examples/03_Collections_and_Functions.amx --out dist/03_Collections_and_Functions.html",
+    "render:typed": "bun run dist/cli.js render examples/12_Complete_Asset_Screening_Report.amx --input asset=examples/data/asset.json --input screenings=examples/data/screenings.csv --input reviewedAt=examples/data/reviewed-at.json --out dist/12_Complete_Asset_Screening_Report.html"
+  },
+  "dependencies": {
+    "cac": "^6.7.14",
+    "csv-parse": "^7.0.3",
+    "docx": "^9.14.0",
+    "echarts": "6.1.0",
+    "marked": "^14.1.4",
+    "pdfmake": "0.3.11",
+    "sanitize-html": "2.17.0",
+    "sharp": "^0.35.5",
+    "typescript": "^5.9.3",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "@types/node": "^22.20.5",
+    "@types/sanitize-html": "2.16.0",
+    "jszip": "3.10.1",
+    "pdfjs-dist": "6.3.289"
+  },
+  "engines": {
+    "bun": ">=1.0.0"
+  }
+}
