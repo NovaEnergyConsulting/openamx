@@ -1,5 +1,20 @@
 # Planning State
 
+## V0.23 Sprint 139 Preparation (2026-12-02)
+
+- Architect-prepared Sprint 139 packet:
+  `planning/sprints/0139-v23-enum-flow-complex-syntax-foundations/`.
+- S139 defines the enum static-flow, `DateTimeUnit` environment, and Complex
+  parser/typechecker foundation scope from the V0.23 master plan. This is
+  planning only; separate exact Product Owner authorization is required
+  before implementation or verification.
+- Sprint 138 and V0.22 remain ACCEPTED/CLOSED WITH RECORDED RESIDUALS on
+  2026-11-30. Their disposition and all recorded residuals remain unchanged.
+- S140 owns DateTime APIs and arithmetic. S141 owns Complex runtime,
+  operations, and serialization; it may proceed in parallel with S140 after
+  S139. No release, publication, deployment, distribution, or platform
+  certification authority follows from packet preparation.
+
 ## V0.22 Sprint 138 Product-Owner Closeout (2026-11-30)
 
 - **Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS for S138 and V0.22.**

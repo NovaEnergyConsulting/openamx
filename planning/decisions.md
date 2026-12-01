@@ -1,5 +1,23 @@
 # Planning Decisions
 
+## V0.23 Sprint 139 Planning (2026-12-02)
+
+- Architect-prepared S139 packet is recorded in
+  `planning/sprints/0139-v23-enum-flow-complex-syntax-foundations/`.
+  Preparation authorizes planning only; implementation and verification
+  require separate exact Product Owner authorization.
+- Follow the V0.23 master plan: enum identity is preserved statically while
+  runtime enum values and overlap membership behavior remain primitive and
+  unchanged. `DateTimeUnit` has six string-valued primitive members and a
+  retained static enum type.
+- The S139 Complex syntax/type rules and explicit deferrals are recorded in
+  the packet's `foundation-contract.md`. In particular, runtime evaluation,
+  math functions, serialization, editor work, and the language specification
+  remain assigned to later sprints.
+- Keep the existing offset-bearing DateTime contract and all V0.22 residuals
+  unchanged. No release, publication, deployment, distribution, or platform
+  certification authority follows from planning.
+
 ## V0.22 Sprint 138 Product-Owner Closeout (2026-11-30)
 
 - **Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS for S138 and V0.22.**
