@@ -261,6 +261,9 @@
                     "include": "#amx-keywords"
                 },
                 {
+                    "include": "#amx-datetime-unit-members"
+                },
+                {
                     "include": "#amx-types"
                 },
                 {
@@ -271,6 +274,9 @@
                 },
                 {
                     "include": "#amx-function-calls"
+                },
+                {
+                    "include": "#amx-imaginary-literals"
                 },
                 {
                     "include": "#amx-numbers"
@@ -526,8 +532,16 @@
             ]
         },
         "amx-types": {
-            "match": "\\b(Number|String|Boolean|DateTime)\\b",
+            "match": "\\b(Number|String|Boolean|DateTime|Complex|DateTimeUnit)\\b",
             "name": "storage.type.amx"
+        },
+        "amx-datetime-unit-members": {
+            "match": "\\b(DateTimeUnit)(\\s*)(\\.)(\\s*)(years|months|days|hours|minutes|seconds)\\b",
+            "captures": {
+                "1": { "name": "storage.type.amx" },
+                "3": { "name": "punctuation.separator.amx" },
+                "5": { "name": "entity.name.enum-member.amx" }
+            }
         },
         "amx-constants": {
             "match": "\\b(true|false|null|PI|E)\\b",
@@ -545,7 +559,7 @@
             }
         },
         "amx-builtin-functions": {
-            "match": "\\b(sum|min|max|mean|round|abs|sqrt|pow|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|asinh|acosh|atanh|ln|log|exp|len|trim|left|right|format)(?=\\s*\\()",
+            "match": "\\b(sum|min|max|mean|round|abs|sqrt|pow|sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|asinh|acosh|atanh|ln|log|exp|conjugate|arg|now|createDateTime|dateDiff|addToDateTime|subtractFromDateTime|len|trim|left|right|format)(?=\\s*\\()",
             "name": "support.function.builtin.amx"
         },
         "amx-function-calls": {
@@ -555,6 +569,13 @@
         "amx-numbers": {
             "match": "(?<![A-Za-z0-9_])(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?",
             "name": "constant.numeric.amx"
+        },
+        "amx-imaginary-literals": {
+            "match": "(?<![A-Za-z0-9_])((?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+))(im)(?![A-Za-z0-9_])",
+            "captures": {
+                "1": { "name": "constant.numeric.amx" },
+                "2": { "name": "keyword.operator.imaginary.amx" }
+            }
         },
         "amx-operators": {
             "match": "\\+=|==|!=|>=|<=|=>|=(?!=)|\\bis\\b|[+*/%^<>-]",

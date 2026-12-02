@@ -201,8 +201,7 @@ function hasModifier(node: ts.Node, kind: ts.SyntaxKind): boolean {
 
 function compilerPrelude(
   view: TypeScriptBindingView,
-  rawSource: ts.SourceFile,
-  file?: string
+  rawSource: ts.SourceFile
 ): { text: string; dateTimeName: string } {
   const identifiers = new Set<string>();
   const collectIdentifiers = (node: ts.Node): void => {

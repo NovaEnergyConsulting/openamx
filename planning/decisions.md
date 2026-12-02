@@ -1,5 +1,25 @@
 # Planning Decisions
 
+## V0.23 Sprint 142 Product-Owner Closeout (2026-12-02)
+
+- The Product Owner ACCEPTED/CLOSED Sprint 142, stating: “Accept and close
+  this sprint.” Accept the implementation and Builder evidence at the scope
+  recorded in S142 `builder-evidence.md`.
+- Preserve the recorded environment limitations: Hutch bootstrap network
+  provenance and exact initial generated-cache contents are unknown; the final
+  read-only inventory found the Hutch devkit dated 2026-11-28 and Vite's deps
+  cache dated 2026-12-02. VS Code AgentHost logged GitHub API resource
+  resolution, but the output cannot prove whether requests were sent. The
+  Product Owner explicitly authorized network access for the VS Code test
+  runs. No cache cleanup was performed.
+- Final focused root, VS Code, desktop UI, and desktop typecheck gates pass at
+  the Builder evidence scope. This is S142 closeout only. S143 remains the
+  separate integrated V0.23 acceptance/closeout sprint; preserve S139-S141
+  dispositions and all V0.22 residuals.
+- No release, version bump, publication, deployment, distribution, public
+  network operation beyond the test authorization, or platform-certification
+  authority follows from this disposition.
+
 ## V0.23 Sprint 142 Planning (2026-12-02)
 
 - Architect-prepared S142 packet is recorded in

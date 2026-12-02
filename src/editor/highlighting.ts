@@ -31,6 +31,12 @@ export function editorHighlightFacts(text: string, document: OpenAmxDocument): E
 				if (raw) add(node.source, raw, "literal");
 				break;
 			}
+			case "imaginaryLiteral": {
+				const from = sourceOffset(text, node.source);
+				const raw = from === undefined ? undefined : text.slice(from).match(/^(?:\d+(?:\.\d*)?|\.\d+)im(?![A-Za-z0-9_])/)?.[0];
+				if (from !== undefined && raw) facts.push({ from, to: from + raw.length, kind: "literal" });
+				break;
+			}
 			case "stringLiteral": {
 				const from = sourceOffset(text, node.source);
 				if (from !== undefined) {
@@ -86,7 +92,10 @@ export function editorHighlightFacts(text: string, document: OpenAmxDocument): E
 				add(node.operatorSource, "is", "keyword");
 				typeReference(node.target);
 				break;
-			case "unaryExpression": expression(node.argument); break;
+			case "unaryExpression":
+				if (node.operator !== "not") add(node.source, node.operator, "keyword");
+				expression(node.argument);
+				break;
 			case "conditionalExpression": expression(node.test); expression(node.consequent); expression(node.alternate); break;
 			case "bracedIfExpression":
 				add(node.source, "if", "keyword");

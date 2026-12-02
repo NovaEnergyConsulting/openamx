@@ -6,9 +6,8 @@ title: Mathematics and Measurement operations
 
 ## Objective
 
-Use the V0.14 mathematical constants and functions with valid inputs, and
-inspect Measurement-aware standard-library operations without changing their
-established behavior.
+Use the mathematical and Measurement operations, then apply V0.23 DateTime
+arithmetic and Complex values to deterministic examples.
 
 ## Prerequisites
 
@@ -26,7 +25,9 @@ and dimensional rules alongside the results.
 
 This example uses only declarations and values in the document. Its
 Measurement-aware `sum`, `mean`, `min`, `max`, `abs`, `round`, `sqrt`, and
-`pow` operations are existing library behavior, not new V0.14 functions.
+`pow` operations retain their established behavior. The DateTime arithmetic
+uses explicit UTC offsets; `now()` and `createDateTime()` instead use the
+host's local offset and do not identify a named timezone.
 
 ## Constants, math, and Measurements
 
@@ -74,6 +75,31 @@ let emptyDistances: Length[] = []
 let emptyTotal = sum(emptyDistances)
 ```
 
+## DateTime and Complex
+
+The fixed-offset values below make differences and calendar arithmetic
+deterministic. Month addition clamps January 31 to the last day of February
+in leap year 2024. The local-time calls return host-dependent offsets.
+
+```amx
+let hostLocalNow = now()
+let hostLocalCreated = createDateTime(1, 1, 2024)
+
+let dateStart: DateTime = "2024-01-31T12:00:00Z"
+let dateEnd: DateTime = "2024-02-02T18:30:00Z"
+let elapsedDays = dateDiff(dateStart, dateEnd, DateTimeUnit.days)
+let elapsedHours = dateDiff(dateStart, dateEnd, DateTimeUnit.hours)
+let leapMonth = addToDateTime(dateStart, 1, DateTimeUnit.months)
+let movedBack = subtractFromDateTime(dateEnd, 2, DateTimeUnit.days)
+
+let complexValue: Complex = 2 + 3im
+let complexProduct = complexValue * (2 - 3im)
+let complexMagnitude = abs(3 + 4im)
+let complexConjugate = conjugate(complexValue)
+let complexRoot = sqrt(-1 + 0im)
+let complexAngle = arg(-1 + 0im)
+```
+
 ## Expected outcome and limits
 
 The constants are the runtime IEEE-754 values for π and e. Trigonometric
@@ -108,6 +134,19 @@ unit, with `round` operating on its displayed value; `sqrt` and `pow` apply
 the existing dimensional rules, and Measurement `pow` requires an
 integer-literal exponent. Empty `mean`, `min`, and `max` fail, while a typed
 empty Measurement `sum` is valid.
+
+`elapsedDays` is `2`, `elapsedHours` is `54`, `leapMonth` is
+`2024-02-29T12:00:00Z`, and `movedBack` is `2024-01-31T18:30:00Z`.
+`complexValue` is `{real: 2, imaginary: 3}`, `complexProduct` is
+`{real: 13, imaginary: 0}`, `complexMagnitude` is `5`,
+`complexConjugate` is `{real: 2, imaginary: -3}`, `complexRoot` is
+`{real: 0, imaginary: 1}`, and `complexAngle` is π radians. Complex JSON
+values use objects; their canonical display and CSV form are text such as
+`2-3im`. DateTime differences in smaller units use elapsed durations, with
+partial units truncated toward zero. Calendar years and months count
+completed anniversaries and clamp additions to a valid target day.
+`hostLocalNow` and `hostLocalCreated` have explicit offsets determined by the
+host; no particular local offset is expected.
 
 ## Navigation
 

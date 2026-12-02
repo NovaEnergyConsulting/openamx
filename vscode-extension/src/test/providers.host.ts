@@ -170,7 +170,7 @@ suite('OpenAMX providers', () => {
       );
       assert.equal(definition?.length ?? 0, 0);
     } finally {
-      await fs.rm(directory, { recursive: true, force: true });
+      await fs.rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
   test('resolves imports from nested files within the containing workspace folder', async () => {
@@ -239,7 +239,7 @@ suite('OpenAMX providers', () => {
       );
       assert.ok(symbols?.some(item => item.name === 'item'));
     } finally {
-      await fs.rm(directory, { recursive: true, force: true });
+      await fs.rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
   test('offers only a current diagnostic-grounded unique show edit', async () => {
@@ -283,7 +283,7 @@ suite('OpenAMX providers', () => {
         'vscode.executeDefinitionProvider', entry.uri, new vscode.Position(2, 14)
       );
       assert.equal(definition?.length, 1);
-      assert.equal(definition[0].uri.fsPath, dependencyPath);
+      assert.equal(path.resolve(definition[0].uri.fsPath).toLowerCase(), path.resolve(dependencyPath).toLowerCase());
       assert.deepEqual(definition[0].range, new vscode.Range(2, 11, 2, 16));
       const hover = await vscode.commands.executeCommand<vscode.Hover[]>(
         'vscode.executeHoverProvider', entry.uri, new vscode.Position(2, 14)
@@ -340,9 +340,9 @@ suite('OpenAMX providers', () => {
         'vscode.executeDefinitionProvider', entry.uri, entry.positionAt(meterOffset)
       );
 
-      assert.equal(lengthDefinition?.[0].uri.fsPath, unitsPath);
+      assert.equal(path.resolve(lengthDefinition?.[0].uri.fsPath ?? "").toLowerCase(), path.resolve(unitsPath).toLowerCase());
       assert.deepEqual(lengthDefinition?.[0].range, new vscode.Range(1, 17, 1, 23));
-      assert.equal(meterDefinition?.[0].uri.fsPath, unitsPath);
+      assert.equal(path.resolve(meterDefinition?.[0].uri.fsPath ?? "").toLowerCase(), path.resolve(unitsPath).toLowerCase());
       assert.deepEqual(meterDefinition?.[0].range, new vscode.Range(2, 12, 2, 17));
       assert.equal((await vscode.commands.executeCommand<vscode.Hover[]>(
         'vscode.executeHoverProvider', entry.uri, entry.positionAt(meterOffset)
@@ -633,7 +633,7 @@ suite('OpenAMX providers', () => {
       assert.ok(!outsideLabels.has(fn), fn);
     }
   });
-  test('tokenizes V0.9-V0.18 syntax with the actual TextMate grammar and preserves Markdown boundaries', async () => {
+  test('tokenizes V0.9-V0.23 syntax with the actual TextMate grammar and preserves Markdown boundaries', async () => {
     const extension = vscode.extensions.getExtension('EngineersTools.openamx-vscode');
     assert.ok(extension);
     const wasm = await fs.readFile(require.resolve('vscode-oniguruma/release/onig.wasm'));
@@ -659,10 +659,17 @@ suite('OpenAMX providers', () => {
     };
     const mathLine = 'let v14Math = sin(PI) + cos(1) + tan(1) + asin(1) + acos(1) + atan(1) + sinh(1) + cosh(1) + tanh(1) + asinh(1) + acosh(1) + atanh(1) + ln(1) + log(1) + exp(E)';
     const textLine = 'let v14Text = len("x") + trim(" x ") + left("x", 1) + right("x", 1) + format(1, "0")';
+    const complexLine = 'let complexValue: Complex = -5im + 2 + 3im';
+    const datetimeUnitsLine = 'let dateUnits = [DateTimeUnit.years, DateTimeUnit.months, DateTimeUnit.days, DateTimeUnit.hours, DateTimeUnit.minutes, DateTimeUnit.seconds]';
+    const datetimeTypeLine = 'let dateUnit: DateTimeUnit = DateTimeUnit.days';
     const lines = tokenize([
       'Narrative dimension and unit remain prose.',
       'Narrative is PI and sin remain prose.',
       'Narrative for sample in [1] { circle tracePoint { } }',
+      'Narrative has 5im, Complex, DateTimeUnit.days and now().',
+      '```js',
+      'let inert = 5im + now()',
+      '```',
       '```amx',
       'fn review(value: Sample, samples: Number[]): Sample {',
       '  let selected: Sample = value',
@@ -694,6 +701,15 @@ suite('OpenAMX providers', () => {
       'let typeTest = candidate is Sample',
       mathLine,
       textLine,
+      complexLine,
+      datetimeUnitsLine,
+      datetimeTypeLine,
+      'let localNow = now()',
+      'let localDate = createDateTime(1, 1, 2024)',
+      'let elapsedDays = dateDiff("2024-01-01T00:00:00Z", "2024-01-02T00:00:00Z", DateTimeUnit.days)',
+      'let monthEnd = addToDateTime("2024-01-31T00:00:00Z", 1, DateTimeUnit.months)',
+      'let priorDay = subtractFromDateTime("2024-01-02T00:00:00Z", 1, DateTimeUnit.days)',
+      'let trailingIdentifier = 5immediately',
       'let converted = 2 kilometer in meter',
       'add 4 to rows at 2',
       'remove 1 from rows',
@@ -805,6 +821,24 @@ suite('OpenAMX providers', () => {
     hasScope('  showTable enabled and threshold >= 2', '>=', 'keyword.operator.amx');
     hasScope('let rows: Number[] = [1, 2, 3]', '1', 'constant.numeric.amx');
     hasScope('let second = rows[2]', '2', 'constant.numeric.amx');
+    hasScope(complexLine, 'Complex', 'storage.type.amx');
+    hasScope(complexLine, '5', 'constant.numeric.amx');
+    hasScope(complexLine, 'im', 'keyword.operator.imaginary.amx');
+    hasScope(complexLine, '-', 'keyword.operator.amx');
+    hasScope(complexLine, '+', 'keyword.operator.amx');
+    hasScope(datetimeTypeLine, 'DateTimeUnit', 'storage.type.amx');
+    for (const unit of ['years', 'months', 'days', 'hours', 'minutes', 'seconds']) {
+      hasScope(datetimeUnitsLine, unit, 'entity.name.enum-member.amx');
+    }
+    for (const [line, name] of [
+      ['let localNow = now()', 'now'],
+      ['let localDate = createDateTime(1, 1, 2024)', 'createDateTime'],
+      ['let elapsedDays = dateDiff("2024-01-01T00:00:00Z", "2024-01-02T00:00:00Z", DateTimeUnit.days)', 'dateDiff'],
+      ['let monthEnd = addToDateTime("2024-01-31T00:00:00Z", 1, DateTimeUnit.months)', 'addToDateTime'],
+      ['let priorDay = subtractFromDateTime("2024-01-02T00:00:00Z", 1, DateTimeUnit.days)', 'subtractFromDateTime']
+    ] as const) hasScope(line, name, 'support.function.builtin.amx');
+    hasScope('let trailingIdentifier = 5immediately', '5', 'constant.numeric.amx');
+    lacksScope('let trailingIdentifier = 5immediately', 'immediately', 'keyword.operator.imaginary.amx');
     hasScope('let typeTest = candidate is Sample', 'is', 'keyword.operator.amx');
     hasScope('let typeTest = candidate is Sample', 'Sample', 'storage.type.amx');
     for (const fn of [
@@ -864,6 +898,12 @@ suite('OpenAMX providers', () => {
     lacksScope('Narrative dimension and unit remain prose.', 'dimension', 'keyword.control.amx');
     lacksScope('Narrative is PI and sin remain prose.', 'PI', 'constant.language.amx');
     lacksScope('Narrative is PI and sin remain prose.', 'sin', 'support.function.builtin.amx');
+    lacksScope('Narrative has 5im, Complex, DateTimeUnit.days and now().', 'im', 'keyword.operator.imaginary.amx');
+    lacksScope('Narrative has 5im, Complex, DateTimeUnit.days and now().', 'Complex', 'storage.type.amx');
+    lacksScope('Narrative has 5im, Complex, DateTimeUnit.days and now().', 'DateTimeUnit', 'storage.type.amx');
+    lacksScope('Narrative has 5im, Complex, DateTimeUnit.days and now().', 'now', 'support.function.builtin.amx');
+    lacksScope('let inert = 5im + now()', 'im', 'keyword.operator.imaginary.amx');
+    lacksScope('let inert = 5im + now()', 'now', 'support.function.builtin.amx');
     lacksScope('Narrative for sample in [1] { circle tracePoint { } }', 'for', 'keyword.control.amx');
     lacksScope('for sample in [1] {', 'for', 'keyword.control.amx');
     lacksScope('  circle tracePoint {', 'circle', 'keyword.declaration.diagram-element.amx');
@@ -986,8 +1026,8 @@ suite('OpenAMX providers', () => {
       '}',
       'let asset: Asset = Asset { id = "A-1" }',
       'let inheritedId: String = asset.id',
-      'let state: Number = Status.ACTIVE',
-      'let selected: String = if state == 1 {',
+      'let state: Status = Status.ACTIVE',
+      'let selected: String = if true {',
       ' return asset.id',
       '} else {',
       ' return "none"',
@@ -1219,7 +1259,7 @@ suite('OpenAMX providers', () => {
       for (const absent of ['privateValue', 'staleDiskValue']) assert.ok(!labels.has(absent), absent);
       assert.equal((await waitForDiagnostics(document.uri, false)).length, 0);
     } finally {
-      await fs.rm(directory, { recursive: true, force: true });
+      await fs.rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -1288,7 +1328,7 @@ suite('OpenAMX providers', () => {
       assert.ok(await vscode.workspace.applyEdit(dependencyEdit));
       assert.equal((await waitForDiagnostics(entry.uri, false)).length, 0);
     } finally {
-      await fs.rm(directory, { recursive: true, force: true });
+      await fs.rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -1335,7 +1375,7 @@ suite('OpenAMX providers', () => {
       assert.ok(!labels.has('Ghost'));
       assert.ok(!labels.has('available'));
     } finally {
-      await fs.rm(directory, { recursive: true, force: true });
+      await fs.rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -1374,7 +1414,7 @@ suite('OpenAMX providers', () => {
       const labels = new Set(completions?.items.map(item => String(item.label)) ?? []);
       assert.ok(!labels.has('Dependency'));
     } finally {
-      await fs.rm(directory, { recursive: true, force: true });
+      await fs.rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 

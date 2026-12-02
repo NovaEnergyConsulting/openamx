@@ -6,8 +6,8 @@ const lastAnalysis = (page: Page) => page.evaluate(() =>
 		.__openamxHarnessSnapshot().lastAnalysis
 );
 
-async function clickLastTextOccurrence(page: Page, value: string, control = false) {
-	const point = await page.locator(".cm-content").evaluate((content, search) => {
+async function clickLastTextOccurrence(page: Page, value: string, control = false, occurrenceFromEnd = 0) {
+	const point = await page.locator(".cm-content").evaluate((content, options: { value: string; occurrenceFromEnd: number }) => {
 		const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
 		const nodes: Text[] = [];
 		let combined = "";
@@ -16,9 +16,11 @@ async function clickLastTextOccurrence(page: Page, value: string, control = fals
 			nodes.push(node);
 			combined += node.data;
 		}
-		const from = combined.lastIndexOf(search);
-		if (from < 0) throw new Error(`Could not find ${search} in the editor.`);
-		const to = from + search.length;
+		const occurrences: number[] = [];
+		for (let index = combined.indexOf(options.value); index >= 0; index = combined.indexOf(options.value, index + 1)) occurrences.push(index);
+		const from = occurrences[occurrences.length - 1 - options.occurrenceFromEnd] ?? -1;
+		if (from < 0) throw new Error(`Could not find ${options.value} in the editor.`);
+		const to = from + options.value.length;
 		let offset = 0;
 		let start: { node: Text; offset: number } | undefined;
 		let end: { node: Text; offset: number } | undefined;
@@ -28,14 +30,16 @@ async function clickLastTextOccurrence(page: Page, value: string, control = fals
 			if (to > offset && to <= next) { end = { node, offset: to - offset }; break; }
 			offset = next;
 		}
-		if (!start || !end) throw new Error(`Could not locate ${search} in the editor text nodes.`);
+		if (!start || !end) throw new Error(`Could not locate ${options.value} in the editor text nodes.`);
 		const range = document.createRange();
 		range.setStart(start.node, start.offset);
 		range.setEnd(end.node, end.offset);
 		const bounds = range.getBoundingClientRect();
 		return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
-	}, value);
-	await page.mouse.click(point.x, point.y, { modifiers: control ? ["Control"] : [] });
+	}, { value, occurrenceFromEnd });
+	if (control) await page.keyboard.down("Control");
+	try { await page.mouse.click(point.x, point.y); }
+	finally { if (control) await page.keyboard.up("Control"); }
 }
 
 async function selectedLine(page: Page) {
@@ -70,8 +74,8 @@ const validText = [
 	"  ACTIVE",
 	"}",
 	'let asset: Asset = Asset { id = "A-1", tag = "pump" }',
-	"let current: Number = Status.ACTIVE",
-	"let selected: Number = if true {",
+	"let current: Status = Status.ACTIVE",
+	"let selected: Status = if true {",
 	"  return Status.ACTIVE",
 	"} else {",
 	"  return Status.DRAFT",
@@ -90,13 +94,44 @@ test("V0.12 syntax highlighting and enum-member navigation render in the desktop
 		symbols: expect.arrayContaining([expect.objectContaining({ name: "ACTIVE", declaration: false })])
 	});
 
-	await clickLastTextOccurrence(page, "ACTIVE", true);
-	await expect.poll(() => selectedLine(page)).toBe("  ACTIVE,");
+	await clickLastTextOccurrence(page, "ACTIVE", true, 1);
+	await expect.poll(() => selectedLine(page)).toBe("  ACTIVE");
+});
+
+test("V0.23 syntax renders parser-derived Complex and DateTime decorations only in AMX", async ({ page }) => {
+	const text = [
+		"Narrative mentions 5im, Complex, DateTimeUnit.days, and now().",
+		"```js",
+		"let inert = 5im + now()",
+		"```",
+		"```amx",
+		"let complexValue: Complex = -5im + 2 + 3im",
+		"let dateUnit: DateTimeUnit = DateTimeUnit.days",
+		"let localNow = now()",
+		"let localDate = createDateTime(1, 1, 2024)",
+		'let elapsedDays = dateDiff("2024-01-01T00:00:00Z", "2024-01-02T00:00:00Z", DateTimeUnit.days)',
+		'let nextMonth = addToDateTime("2024-01-31T00:00:00Z", 1, DateTimeUnit.months)',
+		'let priorDay = subtractFromDateTime("2024-01-02T00:00:00Z", 1, DateTimeUnit.days)',
+		"```",
+		""
+	].join("\n");
+	await openWorkbench(page, text);
+
+	await expect.poll(() => page.locator(".amx-token-literal").allTextContents()).toContain("5im");
+	await expect.poll(() => page.locator(".amx-token-type").allTextContents()).toContain("Complex");
+	await expect.poll(() => page.locator(".amx-token-type").allTextContents()).toContain("DateTimeUnit");
+	await expect.poll(() => page.locator(".amx-token-keyword").allTextContents()).toContain("-");
+	await expect.poll(() => page.locator(".amx-token-keyword").allTextContents()).toContain("+");
+	await expect.poll(() => page.locator(".amx-token-field").allTextContents()).toContain("days");
+	await expect.poll(() => page.locator(".amx-token-field").allTextContents()).toContain("months");
+	for (const name of ["now", "createDateTime", "dateDiff", "addToDateTime", "subtractFromDateTime"])
+		await expect.poll(() => page.locator(".amx-token-reference").allTextContents()).toContain(name);
+	await expect(page.locator(".amx-token-literal").filter({ hasText: "5im" })).toHaveCount(1);
 });
 
 test("V0.12 enum-member completion is available in the desktop editor", async ({ page }) => {
 	const closeFence = validText.lastIndexOf("```");
-	const completionText = `${validText.slice(0, closeFence)}let selectedStatus: Number = Status.\n${validText.slice(closeFence)}`;
+	const completionText = `${validText.slice(0, closeFence)}let selectedStatus: Status = Status.\n${validText.slice(closeFence)}`;
 	const editor = await openWorkbench(page, completionText);
 	await expect.poll(() => page.locator(".amx-diagnostic").count()).toBeGreaterThan(0);
 	await clickLastTextOccurrence(page, "Status.");

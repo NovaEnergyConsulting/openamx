@@ -1,5 +1,29 @@
 # Planning State
 
+## V0.23 Sprint 142 Product-Owner Closeout (2026-12-02)
+
+- **Disposition: ACCEPTED/CLOSED WITH RECORDED ENVIRONMENT LIMITATIONS for
+  Sprint 142.** The Product Owner stated: “Accept and close this sprint.”
+  Accept the Builder implementation and focused evidence recorded in
+  `planning/sprints/0142-v23-editor-spec-examples/builder-evidence.md`.
+- The final focused gates pass at the recorded scope: root editor/guide tests
+  35/0, VS Code Extension Host provider suite 32/0, desktop language-editor UI
+  4/0, and desktop typecheck exit 0. Changed examples were run through the
+  current source CLI. No root build or `dist` refresh was performed.
+- Preserve the environment limitations: the first Hutch bootstrap announced a
+  download, but the captured evidence cannot establish whether a public
+  endpoint was contacted. The later Hutch devkit inventory was dated
+  2026-11-28; the Vite dependency cache showed a 2026-12-02 timestamp. Their
+  exact pre-run contents were not captured; both paths were left untouched.
+  Extension Host logs reported GitHub API resource resolution; they do not
+  establish whether requests were sent. Network access for the VS Code test
+  runs was explicitly authorized.
+- This disposition accepts Sprint 142 only, not V0.23 as a whole. Preserve the
+  accepted S139-S141 dispositions, all V0.22/S140/S141 residuals, and the
+  separate S143 integrated acceptance and closeout.
+- No release, version bump, publication, deployment, distribution, or platform
+  certification authority follows from this closeout.
+
 ## V0.23 Sprint 142 Preparation (2026-12-02)
 
 - Architect-prepared Sprint 142 editor/specification/examples packet:

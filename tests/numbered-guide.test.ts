@@ -202,11 +202,12 @@ describe("V0.16 numbered guide", () => {
         decision: "Target reached"
       });
 
-      const records = expectCliSuccess(await runCli("run", lessonPaths[3])) as Record<string, unknown>;
+      const records = expectCliSuccess(await runSourceCli("run", lessonPaths[3])) as Record<string, unknown>;
       expect(records).toMatchObject({
         libraryAsset: { name: "North Pump 01", failureModes: [] },
         minimalReview: { status: 1, note: null, reviewedAt: null, labels: ["intake"] },
-        reviewed: { status: 2, note: null, reviewedAt: "2026-09-29T12:00:00Z" }
+        reviewed: { status: 2, note: null, reviewedAt: "2026-09-29T12:00:00Z" },
+        statusFlow: 3
       });
 
       const measurements = expectCliSuccess(await runCli("run", lessonPaths[4])) as Record<string, unknown>;
@@ -301,7 +302,7 @@ describe("V0.16 numbered guide", () => {
         numberIsNotMeasurement: false
       });
 
-      const math = expectCliSuccess(await runCli("run", lessonPaths[9])) as Record<string, unknown>;
+      const math = expectCliSuccess(await runSourceCli("run", lessonPaths[9])) as Record<string, unknown>;
       expect(math).toMatchObject({
         piValue: Math.PI,
         eValue: Math.E,
@@ -329,8 +330,23 @@ describe("V0.16 numbered guide", () => {
         roundedDistance: { value: 1.24, unit: { text: "meter" } },
         squareRootDistance: { value: 3, unit: { text: "meter" } },
         squaredDistance: { value: 4, unit: { text: "meter ^ 2" } },
-        emptyTotal: { value: 0, unit: { text: "meter" } }
+        emptyTotal: { value: 0, unit: { text: "meter" } },
+        dateStart: "2024-01-31T12:00:00Z",
+        dateEnd: "2024-02-02T18:30:00Z",
+        elapsedDays: 2,
+        elapsedHours: 54,
+        leapMonth: "2024-02-29T12:00:00Z",
+        movedBack: "2024-01-31T18:30:00Z",
+        complexValue: { real: 2, imaginary: 3 },
+        complexProduct: { real: 13, imaginary: 0 },
+        complexMagnitude: 5,
+        complexConjugate: { real: 2, imaginary: -3 },
+        complexRoot: { real: 0, imaginary: 1 },
+        complexAngle: Math.PI
       });
+      const explicitDateTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/;
+      expect(math.hostLocalNow).toMatch(explicitDateTime);
+      expect(math.hostLocalCreated).toMatch(explicitDateTime);
 
       const formatting = expectCliSuccess(await runCli("run", lessonPaths[10])) as Record<string, unknown>;
       expect(formatting).toMatchObject({
@@ -487,7 +503,8 @@ describe("V0.16 numbered guide", () => {
         [lessonPaths[10]!, "formatting11.html", "Text and Numeric Formatting"]
       ]) {
         const narrativeHtmlPath = path.join(directory, filename);
-        const renderedNarrative = await runCli("render", lessonPath, "--out", narrativeHtmlPath);
+        const runNarrative = lessonPath === lessonPaths[9] ? runSourceCli : runCli;
+        const renderedNarrative = await runNarrative("render", lessonPath, "--out", narrativeHtmlPath);
         expect(renderedNarrative.exitCode).toBe(0);
         expect(await Bun.file(narrativeHtmlPath).text()).toContain(title);
       }

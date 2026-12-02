@@ -8,6 +8,46 @@ import { editorSymbolFacts } from "../src/editor/symbols";
 import { editorCodeActionFacts, editorRenameFact, isSafeRenameIdentifier } from "../src/editor/refactoring";
 import { declarationNameRange, sourceTokenRange } from "../src/editor/sourceRanges";
 
+test("V0.23 editor facts cover Complex and DateTime tokens only in executable AMX", () => {
+	const text = [
+		"Narrative mentions 5im, Complex, DateTimeUnit, and now().",
+		"```js",
+		"let inert = 5im + now()",
+		"```",
+		"```amx",
+		"let value: Complex = -5im + 2",
+		"let units: DateTimeUnit = DateTimeUnit.days",
+		"let current = now()",
+		"let created = createDateTime(1, 1, 2024)",
+		'let difference = dateDiff("2024-01-01T00:00:00Z", "2024-01-02T00:00:00Z", DateTimeUnit.days)',
+		'let added = addToDateTime("2024-01-01T00:00:00Z", 1, DateTimeUnit.days)',
+		'let subtracted = subtractFromDateTime("2024-01-01T00:00:00Z", 1, DateTimeUnit.days)',
+		"```",
+		""
+	].join("\n");
+	const highlights = editorHighlightFacts(text, parseDocumentText(text));
+	const factFor = (token: string, occurrence = 0) => {
+		let offset = -1;
+		let from = 0;
+		for (let index = 0; index <= occurrence; index += 1) {
+			offset = text.indexOf(token, from);
+			from = offset + token.length;
+		}
+		return highlights.find(fact => fact.from === offset && fact.to === offset + token.length);
+	};
+
+	expect(factFor("5im", 2)?.kind).toBe("literal");
+	expect(factFor("-")?.kind).toBe("keyword");
+	expect(factFor("+", 1)?.kind).toBe("keyword");
+	expect(factFor("Complex", 1)?.kind).toBe("type");
+	expect(factFor("DateTimeUnit", 1)?.kind).toBe("type");
+	expect(factFor("days")?.kind).toBe("field");
+	for (const name of ["now", "createDateTime", "dateDiff", "addToDateTime", "subtractFromDateTime"])
+		expect(factFor(name, name === "now" ? 2 : 0)?.kind).toBe("reference");
+	for (const token of ["5im", "Complex", "DateTimeUnit", "now"])
+		expect(highlights.some(fact => text.slice(fact.from, fact.to) === token && fact.from < text.indexOf("```amx"))).toBe(false);
+});
+
 test("shared V0.14 editor facts expose type tests, built-ins, and type-target navigation", () => {
 	const text = [
 		"😀 Narrative mentions PI and sin but is inert.",
@@ -603,21 +643,21 @@ test("V0.12 editor facts cover inherited types, enums, and nested braced conditi
 		"}",
 		"type Asset extends Parent {",
 		"  override id: String",
-		"  status: Number",
+		"  status: Status",
 		"}",
 		'let asset: Asset = Asset { id = "A-1", status = Status.ACTIVE }',
 		"let inheritedId: String = asset.id",
-		"let status: Number = Status.ACTIVE",
-		"let chosen: String = if status == 2 {",
+		"let status: Status = Status.ACTIVE",
+		"let chosen: String = if true {",
 		"  return asset.id",
 		"} else {",
 		'  return "none"',
 		"}",
-		"if status == 2 {",
+		"if true {",
 		"  let branchLocal: Number = 1",
 		"  branchLocal += 1",
 		"}",
-		"let afterBlock: Number = status",
+		"let afterBlock: Status = status",
 		"```",
 		""
 	].join("\r\n");
@@ -667,7 +707,7 @@ test("shared module analysis resolves imported enum symbols and completion", () 
 	const entryFile = resolve("/project/entry.amx");
 	const moduleFile = resolve("/project/model.amx");
 	const moduleText = "```amx\nexport enum Status = {\n  ACTIVE,\n  CLOSED\n}\n```\n";
-	const text = '```amx\nimport { Status } from "./model.amx"\nlet current: Number = Status.ACTIVE\n```\n';
+	const text = '```amx\nimport { Status } from "./model.amx"\nlet current: Status = Status.ACTIVE\n```\n';
 	const analysis = analyzeEditorModules(text, entryFile, (_from, targetPath) => ({ file: targetPath, text: moduleText }));
 	expect(analysis.importedEnums.has("Status")).toBe(true);
 
