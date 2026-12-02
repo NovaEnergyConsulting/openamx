@@ -1,5 +1,22 @@
 # Planning State
 
+## V0.23 Sprint 142 Preparation (2026-12-02)
+
+- Architect-prepared Sprint 142 editor/specification/examples packet:
+  `planning/sprints/0142-v23-editor-spec-examples/`.
+- S139, S140, and S141 are ACCEPTED/CLOSED. S142 integrates their accepted
+  contracts into desktop parser-derived highlighting, VS Code TextMate,
+  `docs/language-spec-v0.23.md`, and focused examples 04/10. This packet
+  authorizes planning only; S143 owns integrated V0.23 acceptance.
+- Preserve S141 evidence limits: Windows x64 only; focused root tests,
+  no-emit typecheck, and isolated desktop worker bundle passed, but full root
+  suite/build, desktop UI, editor suites, and refreshed `dist` were not run;
+  generated parity used source runtime.
+- Preserve S140 residuals unchanged: DST gap/ambiguity behavior was not
+  exercised; generated parity did not use a refreshed `dist`; and
+  post-recovery status/tests were not rerun. Preserve all V0.22 residuals and
+  release-authority boundaries.
+
 ## V0.23 Sprint 141 Product-Owner Closeout (2026-12-02)
 
 - **Disposition: ACCEPTED/CLOSED for Sprint 141.** The Product Owner stated:

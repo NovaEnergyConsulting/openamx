@@ -1,5 +1,21 @@
 # Planning Decisions
 
+## V0.23 Sprint 142 Planning (2026-12-02)
+
+- Architect-prepared S142 packet is recorded in
+  `planning/sprints/0142-v23-editor-spec-examples/`. Preparation authorizes
+  planning only; implementation, verification, and disposition require
+  separate exact Product Owner authorization.
+- Use the accepted S139-S141 contracts as normative inputs. S142 owns both
+  editor integrations, the additive V0.23 language specification, focused
+  enum/math examples, and guide-navigation verification; S143 remains the
+  integrated acceptance and closeout sprint.
+- Preserve S141's Windows x64/focused-evidence/source-runtime limitations,
+  S140's DST/build/post-recovery audit residuals, and all V0.22 residuals.
+  Do not rewrite historical specifications or infer release readiness.
+- No release, publication, deployment, distribution, or platform
+  certification authority follows from S142 planning.
+
 ## V0.23 Sprint 141 Product-Owner Closeout (2026-12-02)
 
 - The Product Owner ACCEPTED/CLOSED Sprint 141, stating: “This sprint is
