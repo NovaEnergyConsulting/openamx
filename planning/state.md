@@ -1,5 +1,23 @@
 # Planning State
 
+## V0.23 Sprint 141 Preparation (2026-12-02)
+
+- Architect-prepared Sprint 141 Complex runtime/serialization packet:
+  `planning/sprints/0141-v23-complex-evaluation-serialization/`.
+- S139 and S140 were ACCEPTED/CLOSED on 2026-12-02. S141 implements the
+  accepted Complex syntax/type foundation and owns runtime values, operations,
+  approved math functions, canonical formatting, JSON/CSV serialization, and
+  interpreter/generated parity. This packet authorizes planning only.
+- Preserve S140 residuals: DST gap/ambiguity behavior was not exercised;
+  generated parity used source runtime without a build or `dist` refresh; and
+  post-recovery status/tests were not rerun. They remain S140 evidence limits,
+  not S141 findings or resolved items.
+- S141 must qualify any complex-math dependency for license, numerical
+  behavior, and root Bun/desktop/generated-runtime availability before
+  adoption. S142 owns editor integration, V0.23 specification, examples, and
+  guide navigation. Preserve all V0.22 residuals and release-authority
+  boundaries.
+
 ## V0.23 Sprint 140 Product-Owner Closeout (2026-12-02)
 
 - **Disposition: ACCEPTED/CLOSED for Sprint 140.** The Product Owner stated:

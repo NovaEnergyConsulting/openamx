@@ -1,5 +1,25 @@
 # Planning Decisions
 
+## V0.23 Sprint 141 Planning (2026-12-02)
+
+- Architect-prepared S141 Complex packet is recorded in
+  `planning/sprints/0141-v23-complex-evaluation-serialization/`.
+  Preparation authorizes planning only; implementation, dependency
+  installation, verification, and disposition require separate exact
+  Product Owner authorization.
+- Preserve the S139 syntax/type matrix and existing Number behavior. The
+  packet defines an explicit finite runtime value, approved functions,
+  principal branches, exact equality, domain diagnostics, canonical text,
+  and `{real, imaginary}` JSON output.
+- Preserve existing `log(Number)` base-10 behavior; the Complex overload is
+  documented as principal base-10 logarithm. Any alternative requires an
+  explicit Product Owner decision before implementation.
+- Do not adopt a numerical dependency until its license, numerical/branch
+  behavior, and root Bun/desktop/generated-runtime availability are
+  evidenced. Preserve S140 residuals and all V0.22 residuals unchanged.
+- No release, publication, deployment, distribution, or platform
+  certification authority follows from S141 planning.
+
 ## V0.23 Sprint 140 Product-Owner Closeout (2026-12-02)
 
 - The Product Owner ACCEPTED/CLOSED Sprint 140, stating: “This sprint is
