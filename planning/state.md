@@ -1,5 +1,21 @@
 # Planning State
 
+## V0.23 Sprint 143 Preparation (2026-12-02)
+
+- Architect-prepared integrated acceptance/closeout packet:
+  `planning/sprints/0143-v23-integrated-acceptance-closeout/`.
+- S139-S142 are ACCEPTED/CLOSED at their recorded scopes. S143 owns
+  integrated verification of enum flow, DateTime APIs/arithmetic, Complex
+  runtime/serialization, both editor surfaces, the V0.23 specification,
+  examples, guide navigation, root build, and full root tests. Preparation is
+  planning only; separate exact Product Owner authorization is required.
+- Preserve S140 DST/build/post-recovery audit residuals, S141 Windows
+  x64/focused-suite/source-runtime limits, and S142 Hutch/Vite/cache/network
+  provenance limitations. Do not treat missing historical baseline data as
+  evidence of a clean or offline run.
+- Preserve every V0.22 residual and release-authority boundary. S143
+  Builder recommendation and Product Owner disposition remain separate.
+
 ## V0.23 Sprint 142 Product-Owner Closeout (2026-12-02)
 
 - **Disposition: ACCEPTED/CLOSED WITH RECORDED ENVIRONMENT LIMITATIONS for

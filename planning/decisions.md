@@ -1,5 +1,28 @@
 # Planning Decisions
 
+## V0.23 Sprint 143 Planning (2026-12-02)
+
+- Architect-prepared S143 integrated acceptance packet is recorded in
+  `planning/sprints/0143-v23-integrated-acceptance-closeout/`. Preparation
+  authorizes planning only; verification, builds, network/cache-affecting
+  actions, source changes, and disposition require separate exact Product
+  Owner authorization.
+- Treat accepted S139-S142 contracts as normative and run the cross-surface
+  matrix in `integrated-matrix.md`. S143 does not absorb feature fixes or
+  rewrite prior evidence.
+- Preserve S140 DST/build/post-recovery limitations, S141 Windows
+  x64/focused/source-runtime evidence limits, S142 Hutch/Vite/cache and
+  AgentHost network-provenance uncertainty, and all V0.22 residuals.
+  Reclassification requires direct evidence and separate Product Owner
+  disposition.
+- The master-plan root build/full-suite and VS Code/desktop gates must be
+  reported at their actual authorized output/host scope. Passing Windows
+  checks do not certify other platforms, outer/installed desktop behavior,
+  or release readiness.
+- No release, version bump, publication, deployment, distribution, public
+  network operation, or platform certification authority follows from S143
+  planning.
+
 ## V0.23 Sprint 142 Product-Owner Closeout (2026-12-02)
 
 - The Product Owner ACCEPTED/CLOSED Sprint 142, stating: “Accept and close
