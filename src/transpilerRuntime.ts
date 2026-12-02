@@ -23,6 +23,7 @@ import {
   evaluateUnaryValue
 } from './runtime/evaluateExpression';
 import type { DimensionUnitRegistry, DimensionMetadata, UnitMetadata } from './typechecker/dimensionTypes';
+import { isValidDateTime } from './runtime/dateTime';
 
 export type AMXPrimitive = string | number | boolean | null;
 
@@ -170,6 +171,7 @@ export type AMXBinaryOperator = '+' | '-' | '*' | '/' | '%' | '^'
   | '==' | '!=' | '>' | '>=' | '<' | '<=' | 'and' | 'or';
 export type AMXUnaryOperator = '-' | 'not';
 export type AMXBuiltinName = 'sum' | 'min' | 'max' | 'mean' | 'round' | 'abs'
+  | 'now' | 'createDateTime' | 'dateDiff' | 'addToDateTime' | 'subtractFromDateTime'
   | 'sqrt' | 'pow' | 'len' | 'trim' | 'left' | 'right' | 'format'
   | 'sin' | 'cos' | 'tan' | 'asin' | 'acos' | 'atan' | 'sinh' | 'cosh'
   | 'tanh' | 'asinh' | 'acosh' | 'atanh' | 'ln' | 'log' | 'exp';
@@ -216,13 +218,17 @@ export function amxBuiltin(
   args: readonly AMXValue[],
   context?: AMXRuntimeContext
 ): AMXValue {
+  const argumentContexts = (context as (AMXRuntimeContext & {
+    argumentContexts?: readonly AMXSourceContext[]
+  }) | undefined)?.argumentContexts ?? [];
   return withRuntimeErrorContext(
     () => evaluateBuiltinValues(
       name,
       args,
       sourceLocation(context),
       context?.file,
-      createDimensionRegistry(context?.unitDescriptors)
+      createDimensionRegistry(context?.unitDescriptors),
+      argumentContexts.map(sourceLocation)
     ) as AMXValue,
     context
   );
@@ -789,7 +795,7 @@ function matchesInputDescriptor(
     case 'number': return typeof value === 'number';
     case 'string': return typeof value === 'string';
     case 'boolean': return typeof value === 'boolean';
-    case 'dateTime': return typeof value === 'string' && validAMXDateTime(value);
+    case 'dateTime': return isValidDateTime(value);
     case 'enum':
       return (typeof value === 'string' || typeof value === 'number')
         && descriptor.members.some(member => typeof member === typeof value && member === value);
@@ -844,7 +850,7 @@ function validateInputValue(
     case 'string': return withContext(() => requireAMXString(value, inputPath));
     case 'boolean': return withContext(() => requireAMXBoolean(value, inputPath));
     case 'dateTime':
-      if (typeof value !== 'string' || !validAMXDateTime(value)) {
+      if (!isValidDateTime(value)) {
         throw new AMXInputError(inputPath, 'RFC 3339 DateTime', describeInput(value), context);
       }
       return value;
@@ -951,17 +957,6 @@ function descriptorName(descriptor: AMXInputDescriptor): string {
 
 function appendInputPath(inputPath: string, segment: string): string {
   return `${inputPath}/${escapePointer(segment)}`;
-}
-
-function validAMXDateTime(value: string): boolean {
-  const parts = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/);
-  if (!parts) return false;
-  const [, year, month, day, hour, minute, second, offset] = parts;
-  const date = new Date(0);
-  date.setUTCFullYear(+year, +month - 1, +day);
-  return date.getUTCFullYear() === +year && date.getUTCMonth() === +month - 1 && date.getUTCDate() === +day
-    && +hour <= 23 && +minute <= 59 && +second <= 59
-    && (offset === 'Z' || (+offset.slice(1, 3) <= 23 && +offset.slice(4) <= 59));
 }
 
 function copyArrayTree(value: unknown): unknown {

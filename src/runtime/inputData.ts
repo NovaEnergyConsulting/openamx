@@ -8,6 +8,7 @@ import type { DimensionUnitRegistry } from '../typechecker/dimensionTypes';
 import { isMeasurement, measurement, measurementPhysicalValue, type MeasurementValue } from './measurement';
 import { ExternalUnitTextError, parseExternalUnitText } from './externalUnits';
 import { fieldRegistry } from '../typechecker/declarationRegistry';
+import { isValidDateTime } from './dateTime';
 
 function defaultsEnvironment(environment: Environment, registry: DimensionUnitRegistry | undefined): Environment {
   return registry && environment.dimensionRegistry !== registry
@@ -271,7 +272,7 @@ function convertJson(
       report(shapeDiagnostic(name === 'DateTime' ? 'Expected an RFC 3339 DateTime string' : 'Input value has the wrong scalar type', name, describe(value), pointer, context, declarationSource, fieldSource));
       return value;
     }
-    if (name === 'DateTime' && !isDateTime(value as string)) {
+    if (name === 'DateTime' && !isValidDateTime(value)) {
       report(shapeDiagnostic('Invalid RFC 3339 DateTime value', name, describe(value), pointer, context, declarationSource, fieldSource));
     }
     return value;
@@ -460,7 +461,7 @@ function convertCsvCell(
     return Number(cell.value);
   }
   if (base.name === 'DateTime') {
-    if (!isDateTime(cell.value)) report(shapeDiagnostic('Invalid RFC 3339 DateTime CSV cell', 'DateTime', cell.value, dataPath, location, undefined, fieldSource));
+    if (!isValidDateTime(cell.value)) report(shapeDiagnostic('Invalid RFC 3339 DateTime CSV cell', 'DateTime', cell.value, dataPath, location, undefined, fieldSource));
     return cell.value;
   }
   return cell.value;
@@ -660,17 +661,6 @@ function validateCsvEnumValue(
   if (!resolvedEnumValues(declaration).includes(value)) {
     report(shapeDiagnostic(`Value is not a member of enum '${name}'`, name, String(value), dataPath, context, undefined, fieldSource));
   }
-}
-
-function isDateTime(value: string): boolean {
-  const parts = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/);
-  if (!parts) return false;
-  const [, year, month, day, hour, minute, second, offset] = parts;
-  const date = new Date(0);
-  date.setUTCFullYear(+year, +month - 1, +day);
-  return date.getUTCFullYear() === +year && date.getUTCMonth() === +month - 1 && date.getUTCDate() === +day
-    && +hour <= 23 && +minute <= 59 && +second <= 59
-    && (offset === 'Z' || (+offset.slice(1, 3) <= 23 && +offset.slice(4) <= 59));
 }
 
 function actualType(value: unknown): string {

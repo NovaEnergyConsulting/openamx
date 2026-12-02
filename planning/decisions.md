@@ -1,5 +1,20 @@
 # Planning Decisions
 
+## V0.23 Sprint 140 Product-Owner Closeout (2026-12-02)
+
+- The Product Owner ACCEPTED/CLOSED Sprint 140, stating: “This sprint is
+  accepted and can be closed.” Accept the Builder implementation and evidence
+  at the recorded scope in S140 `builder-evidence.md`.
+- Retain the recorded limitations: host DST gap/ambiguity behavior was not
+  exercised; generated parity used source runtime without building or
+  refreshing `dist`; and the post-recovery worktree status was not rechecked.
+  The separately authorized cleanup removed only the 11 listed output-test
+  temporary directories.
+- This is S140 closeout only, not V0.23-wide acceptance. Preserve accepted
+  S139 boundaries and all S138/V0.22 residuals unchanged. No release, version
+  bump, publication, deployment, distribution, public network operation, or
+  platform-certification authority follows.
+
 ## V0.23 Sprint 140 Planning (2026-12-02)
 
 - Architect-prepared S140 DateTime packet is recorded in

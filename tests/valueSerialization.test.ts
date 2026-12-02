@@ -17,4 +17,9 @@ describe('AMX value serialization', () => {
     expect(formatAmxValue(null)).toBe('');
     expect(formatAmxValue(null, '(null)')).toBe('(null)');
   });
+
+  it('keeps offset-bearing DateTime values as scalar text', () => {
+    expect(formatAmxValue('2024-02-29T12:30:00.123456789-00:00'))
+      .toBe('2024-02-29T12:30:00.123456789-00:00');
+  });
 });

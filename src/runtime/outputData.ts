@@ -6,6 +6,7 @@ import type { CheckedType } from '../typechecker/checkDocument';
 import type { DimensionUnitRegistry } from '../typechecker/dimensionTypes';
 import { isMeasurement, measurementPhysicalValue } from './measurement';
 import { fieldRegistry } from '../typechecker/declarationRegistry';
+import { isValidDateTime } from './dateTime';
 
 export interface PreparedOutput {
   name: string;
@@ -184,6 +185,7 @@ function jsonValue(value: unknown, type: CheckedType, output: PreparedOutput, re
   }
   if (type.name === 'String' || type.name === 'DateTime') {
     if (typeof value !== 'string') return invalidValue(output, `expected ${type.name}`);
+    if (type.name === 'DateTime' && !isValidDateTime(value)) return invalidValue(output, 'expected a valid offset-bearing DateTime');
     return value;
   }
   if (type.name === 'Boolean') {
@@ -232,6 +234,7 @@ function csvCell(value: unknown, type: CheckedType, output: PreparedOutput, regi
     text = value ? 'true' : 'false';
   } else if (type.name === 'String' || type.name === 'DateTime') {
     if (typeof value !== 'string') return invalidValue(output, `expected ${type.name}`);
+    if (type.name === 'DateTime' && !isValidDateTime(value)) return invalidValue(output, 'expected a valid offset-bearing DateTime');
     text = value;
   } else {
     return invalidValue(output, `unsupported CSV cell type ${typeName(type)}`);

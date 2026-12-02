@@ -411,6 +411,114 @@ describe('transpiler source comments', () => {
     }
   });
 
+  it('strict-compiles DateTime builtins and matches interpreter values and runtime locations', async () => {
+    const sourceText = [
+      '```amx',
+      'input invalid: Boolean',
+      'export let created: DateTime = createDateTime(29, 2, 2024, 12, 30, 0)',
+      'export let monthEnd: DateTime = addToDateTime("2024-01-31T12:30:00.123456789-00:00", 1, DateTimeUnit.months)',
+      'export let elapsed: Number = dateDiff("2024-01-01T00:00:00.123456789+02:00", "2024-01-01T00:00:01.123456789+02:00", DateTimeUnit.seconds)',
+      'export let adjusted: DateTime = if invalid then addToDateTime("2024-01-01T00:00:00Z", 1.5, DateTimeUnit.seconds) else subtractFromDateTime("2024-01-01T00:00:00Z", -1, DateTimeUnit.days)',
+      '```'
+    ].join('\n');
+    const result = transpileDocument({
+      entryModuleId: 'datetime',
+      modules: [{
+        moduleId: 'datetime', sourcePath: 'datetime.amx', outputPath: 'generated/datetime.ts',
+        sourceText, resolvedImports: []
+      }]
+    });
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+
+    const artifactRoot = transpilerTestArtifactRoot();
+    await mkdir(artifactRoot, { recursive: true });
+    const fixtureDirectory = await mkdtemp(join(artifactRoot, 'datetime-parity-'));
+    const sourceDirectory = join(fixtureDirectory, 'source');
+    const generatedPath = join(fixtureDirectory, 'generated', 'datetime.ts');
+    await mkdir(sourceDirectory, { recursive: true });
+    await mkdir(dirname(generatedPath), { recursive: true });
+    const sourcePath = join(sourceDirectory, 'datetime.amx');
+    const validInputPath = join(sourceDirectory, 'valid.json');
+    const invalidInputPath = join(sourceDirectory, 'invalid.json');
+    const runtimeSpecifier = relative(dirname(generatedPath), join(process.cwd(), 'src', 'transpilerRuntime.ts')).split(sep).join('/');
+    await Bun.write(sourcePath, sourceText);
+    await Bun.write(validInputPath, 'false');
+    await Bun.write(invalidInputPath, 'true');
+    await Bun.write(generatedPath, result.modules[0].code.replace(
+      "'openamx/transpiler-runtime'",
+      `'${runtimeSpecifier}'`
+    ));
+
+    const compilerOptions: ts.CompilerOptions = {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      strict: true,
+      skipLibCheck: true,
+      noEmit: true,
+      allowImportingTsExtensions: true,
+      types: []
+    };
+    const compilerDiagnostics = ts.getPreEmitDiagnostics(ts.createProgram([generatedPath], compilerOptions));
+    await Bun.write(join(fixtureDirectory, 'strict-compile.log'), compilerDiagnostics.length
+      ? ts.formatDiagnosticsWithColorAndContext(compilerDiagnostics, {
+        getCanonicalFileName: path => path,
+        getCurrentDirectory: () => process.cwd(),
+        getNewLine: () => '\n'
+      })
+      : 'PASS\n');
+    expect(compilerDiagnostics.map(diagnostic => diagnostic.code)).toEqual([]);
+
+    const projectSpecifier = relative(fixtureDirectory, process.cwd()).split(sep).join('/');
+    const runner = join(fixtureDirectory, 'parity.ts');
+    await Bun.write(runner, [
+      "import { deepStrictEqual } from 'node:assert/strict';",
+      "import { dirname, join } from 'node:path';",
+      "import { fileURLToPath } from 'node:url';",
+      `import { loadEntryModule } from '${projectSpecifier}/src/runtime/moduleLoader.ts';`,
+      "import { run } from './generated/datetime.ts';",
+      'const directory = dirname(fileURLToPath(import.meta.url));',
+      'const sourcePath = join(directory, "source/datetime.amx");',
+      'const capture = async (action: () => unknown | Promise<unknown>) => { try { await action(); return null; } catch (error) { const item = error as { code?: string; line?: number; column?: number; diagnostic?: { code?: string; line?: number; column?: number } }; return { code: item.code ?? item.diagnostic?.code, line: item.line ?? item.diagnostic?.line, column: item.column ?? item.diagnostic?.column }; } };',
+      'const core = await loadEntryModule(sourcePath, { inputMappings: [`invalid=${join(directory, "source/valid.json")}`] });',
+      'const generated = run({ invalid: false });',
+      'const expected = Object.fromEntries(["created", "monthEnd", "elapsed", "adjusted"].map(name => [name, core.env.get(name)]));',
+      'deepStrictEqual(generated.exports, expected);',
+      'deepStrictEqual(generated.exports.monthEnd, "2024-02-29T12:30:00.123456789-00:00");',
+      'deepStrictEqual(generated.exports.elapsed, 1);',
+      'const coreFailure = await capture(() => loadEntryModule(sourcePath, { inputMappings: [`invalid=${join(directory, "source/invalid.json")}`] }));',
+      'const generatedFailure = await capture(() => run({ invalid: true }));',
+      'deepStrictEqual(generatedFailure, coreFailure);',
+      'if (!generatedFailure || generatedFailure.code !== "AMX3002") throw new Error("Expected matching source-located DateTime integer validation errors");',
+      'console.log(JSON.stringify({ exports: generated.exports, failure: generatedFailure }));',
+      ''
+    ].join('\n'));
+    const execution = Bun.spawnSync([process.execPath, runner], {
+      cwd: fixtureDirectory,
+      stdout: 'pipe',
+      stderr: 'pipe'
+    });
+    const stdout = Buffer.from(execution.stdout).toString('utf8');
+    const stderr = Buffer.from(execution.stderr).toString('utf8');
+    await Bun.write(join(fixtureDirectory, 'parity.stdout.log'), stdout);
+    await Bun.write(join(fixtureDirectory, 'parity.stderr.log'), stderr);
+    await Bun.write(join(fixtureDirectory, 'parity.exit-code.txt'), `${execution.exitCode}\n`);
+    expect(execution.exitCode).toBe(0);
+  });
+
+  it('keeps DateTime builtins and DateTimeUnit outside TypeScript-block visibility', () => {
+    const result = transpileDocument({
+      entryModuleId: 'entry',
+      modules: [{
+        moduleId: 'entry', sourcePath: 'entry.amx', outputPath: 'entry.ts',
+        sourceText: ['```amx', 'let value: Number = 1', '```', '```ts', 'const unit = DateTimeUnit.years', 'const current = now()', '```', '```amx', 'export let result: Number = value', '```'].join('\n'),
+        resolvedImports: []
+      }]
+    });
+    expect(result.ok).toBe(false);
+  });
+
   it('checks, evaluates, compiles, and compares example 17', async () => {
     const examplePath = join(process.cwd(), 'examples', '17_TypeScript_Blocks.amx');
     const sourceText = await readFile(examplePath, 'utf8');

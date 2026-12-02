@@ -24,6 +24,7 @@ import { fieldRegistry } from '../typechecker/declarationRegistry';
 import type { DimensionUnitRegistry } from '../typechecker/dimensionTypes';
 import { rawFrontMatterComments, safeNarrativeComments } from './source';
 import type { PreparedModule } from './graph';
+import { dateTimeUnitValues } from '../runtime/dateTime';
 
 export class LoweringFailure extends Error {
   constructor(message: string, readonly line?: number, readonly column?: number) {
@@ -34,6 +35,7 @@ export class LoweringFailure extends Error {
 
 const builtinNames = new Set([
   'sum', 'min', 'max', 'mean', 'round', 'abs', 'sqrt', 'pow', 'len', 'trim',
+  'now', 'createDateTime', 'dateDiff', 'addToDateTime', 'subtractFromDateTime',
   'left', 'right', 'format', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan',
   'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh', 'ln', 'log', 'exp'
 ]);
@@ -444,11 +446,15 @@ class ModuleEmitter {
       case 'listAccess':
         return this.castExpression(`__amxGet1Based(${this.expression(expression.receiver)} as unknown as __AMXValue[], ${this.expression(expression.index, { kind: 'named', name: 'Number' })}, ${context})`, resultType);
       case 'fieldAccess':
+        if (expression.receiver.type === 'identifier' && expression.receiver.name === 'DateTimeUnit'
+          && (dateTimeUnitValues as readonly string[]).includes(expression.field)) return quote(expression.field);
         return `${this.expression(expression.receiver)}[${quote(expression.field)}]`;
       case 'functionCall': {
         const args = expression.arguments.map(argument => this.expression(argument));
         if (builtinNames.has(expression.callee)) {
-          return this.castExpression(`__amxBuiltin(${quote(expression.callee)} as __AMXBuiltinName, [${args.map(argument => `${argument} as unknown as __AMXValue`).join(', ')}], __amxRuntime)`, resultType);
+          const argumentContexts = expression.arguments.map(argument => this.sourceContext(argument.source)).join(', ');
+          const runtimeContext = `Object.assign({ ...__amxRuntime, ...${this.sourceContext(expression.source)} }, { argumentContexts: [${argumentContexts}] })`;
+          return this.castExpression(`__amxBuiltin(${quote(expression.callee)} as __AMXBuiltinName, [${args.map(argument => `${argument} as unknown as __AMXValue`).join(', ')}], ${runtimeContext})`, resultType);
         }
         const fn = this.functions.get(expression.callee);
         if (!fn) throw new LoweringFailure(`Missing checked function '${expression.callee}'`, expression.source?.line, expression.source?.column);

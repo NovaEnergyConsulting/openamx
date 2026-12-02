@@ -64,6 +64,22 @@ describe('Sprint 017 output serialization', () => {
     expect(serialized.contents).toBe('[\n  {\n    "label": "A",\n    "created": "2026-09-29T12:00:00Z",\n    "note": null,\n    "values": [\n      1,\n      2\n    ]\n  }\n]\n');
   });
 
+  it('preserves full DateTime precision in JSON and CSV and rejects invalid output values', () => {
+    const recordTypes = types('type Item {\n  created: DateTime\n}');
+    const environment = new Environment(recordTypes);
+    const itemType: CheckedType = { kind: 'list', element: { kind: 'named', name: 'Item' } };
+    const value = '2024-02-29T12:30:00.123456789-00:00';
+    environment.set('items', [{ created: value }]);
+    const exported = new Map([['items', itemType]]);
+    const jsonOutputs = prepareOutputs(['items=items.json'], exported, recordTypes);
+    const csvOutputs = prepareOutputs(['items=items.csv'], exported, recordTypes);
+    expect(serializeOutputs(jsonOutputs, environment)[0].contents).toContain(`"created": "${value}"`);
+    expect(serializeOutputs(csvOutputs, environment)[0].contents).toBe(`created\n${value}\n`);
+
+    environment.set('items', [{ created: '2024-02-29T12:30:00' }]);
+    expect(() => serializeOutputs(jsonOutputs, environment)).toThrow(AmxError);
+  });
+
   it('uses RI-V01 effective fields and their order in output schemas and serialization', () => {
     const document = parseDocumentText([
       '```amx',

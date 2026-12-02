@@ -1,5 +1,21 @@
 # Planning State
 
+## V0.23 Sprint 140 Product-Owner Closeout (2026-12-02)
+
+- **Disposition: ACCEPTED/CLOSED for Sprint 140.** The Product Owner stated:
+  “This sprint is accepted and can be closed.” Accept the implementation at
+  the scope recorded in
+  `planning/sprints/0140-v23-datetime-api-arithmetic/builder-evidence.md`.
+- Preserve the Builder limitations: host DST gap/ambiguity behavior was not
+  exercised; generated parity used the current source runtime without a build
+  or `dist` refresh; and no post-recovery `git status` or tests were run after
+  the separately authorized removal of 11 test-created temporary paths.
+- This disposition accepts S140 only, not V0.23 as a whole. Preserve the S139
+  TypeScript-block visibility boundary and all S138/V0.22 residuals unchanged.
+- No release, version bump, publication, deployment, distribution, public
+  network operation, or platform certification authority follows from this
+  closeout.
+
 ## V0.23 Sprint 140 Preparation (2026-12-02)
 
 - Architect-prepared Sprint 140 DateTime API/arithmetic packet:

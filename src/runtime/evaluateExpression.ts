@@ -25,6 +25,7 @@ import {
 import { inputError, staticError, throwInputErrors, throwInvalidLoopIterable, throwInvalidRangeBounds, throwInvalidReturnContext, throwFunctionFallthrough, throwListOperationError, throwMeasurementDomainError } from '../diagnostics/errors';
 import { ChartViewEmission, Environment, ViewDataValue, ViewEmission } from './environment';
 import { evaluateStandardLibraryCall, isMathematicalFunction } from './standardLibrary';
+import { isValidDateTime } from './dateTime';
 import type { CheckedType } from '../typechecker/checkDocument';
 import type { DimensionUnitRegistry } from '../typechecker/dimensionTypes';
 import { fieldRegistry } from '../typechecker/declarationRegistry';
@@ -148,7 +149,7 @@ export function validateRuntimeValue(
     }
     if (target.name === 'String' || target.name === 'DateTime') {
       if (typeof actual !== 'string') report(`Expected a ${target.name} value`, target, actual, dataPath, fieldSource);
-      else if (target.name === 'DateTime' && !validDateTime(actual)) report('Invalid RFC 3339 DateTime value', target, actual, dataPath, fieldSource);
+      else if (target.name === 'DateTime' && !isValidDateTime(actual)) report('Invalid RFC 3339 DateTime value', target, actual, dataPath, fieldSource);
       return;
     }
     if (target.name === 'Boolean') {
@@ -278,17 +279,6 @@ function sameMeasurementVector(value: MeasurementValue, vector: ReadonlyMap<stri
     && [...vector].every(([identity, exponent]) => value.unit.vector[identity] === exponent);
 }
 
-function validDateTime(value: string): boolean {
-  const parts = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/);
-  if (!parts) return false;
-  const [, year, month, day, hour, minute, second, offset] = parts;
-  const date = new Date(0);
-  date.setUTCFullYear(+year, +month - 1, +day);
-  return date.getUTCFullYear() === +year && date.getUTCMonth() === +month - 1 && date.getUTCDate() === +day
-    && +hour <= 23 && +minute <= 59 && +second <= 59
-    && (offset === 'Z' || (+offset.slice(1, 3) <= 23 && +offset.slice(4) <= 59));
-}
-
 function matchesRuntimeType(
   value: unknown,
   target: TypeReferenceNode,
@@ -309,7 +299,7 @@ function matchesRuntimeType(
   if (name === 'Number') return typeof value === 'number';
   if (name === 'String') return typeof value === 'string';
   if (name === 'Boolean') return typeof value === 'boolean';
-  if (name === 'DateTime') return typeof value === 'string' && validDateTime(value);
+  if (name === 'DateTime') return isValidDateTime(value);
 
   const enumeration = env.enumDeclarations.get(name);
   if (enumeration) {
@@ -671,14 +661,15 @@ export function evaluateBuiltinValues(
   values: readonly unknown[],
   source?: SourceLocation,
   file?: string,
-  dimensionRegistry?: DimensionUnitRegistry
+  dimensionRegistry?: DimensionUnitRegistry,
+  argumentSources: readonly (SourceLocation | undefined)[] = []
 ): unknown {
   const environment = new Environment();
   environment.dimensionRegistry = dimensionRegistry;
   const argumentsList = values.map((value, index) => {
     const name = `__amxRuntimeArgument${index}`;
     environment.set(name, value);
-    return { type: 'identifier' as const, name, source };
+    return { type: 'identifier' as const, name, source: argumentSources[index] ?? source };
   });
   return evalFunctionCall({
     type: 'functionCall',

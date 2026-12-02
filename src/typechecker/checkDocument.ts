@@ -1,6 +1,7 @@
 import { ChartDeclarationNode, ChartFieldOptionNode, ChartSeriesOptionNode, DiagramContentNode, DiagramDeclarationNode, DiagramElementNode, DiagramPropertyNode, DimensionDeclarationNode, EnumDeclarationNode, ExportNamesDeclarationNode, FunctionDeclarationNode, InputDeclarationNode, OpenAmxDocument, RecordFieldNode, SourceLocation, StatementNode, TableDeclarationNode, TypeDeclarationNode, TypeReferenceNode, TypeScriptCodeBlockNode, UnitDeclarationNode, V02ExpressionNode, VisualizationOptionNode } from '../ast/types';
 import { moduleError, staticError } from '../diagnostics/errors';
 import { physicalValue } from '../runtime/measurement';
+import { isValidDateTime } from '../runtime/dateTime';
 import type { DimensionMetadata, DimensionUnitRegistry, UnitMetadata } from './dimensionTypes';
 import { fieldRegistry, setDeclaringRegistry } from './declarationRegistry';
 import { checkTypeScriptBlock } from './typescriptAnalysis';
@@ -71,6 +72,11 @@ const mathematicalFunctions = new Set([
   'asinh', 'acosh', 'atanh', 'ln', 'log', 'exp'
 ]);
 const signatures: Record<string, { args: string[]; min: number }> = {
+  now: { args: [], min: 0 },
+  createDateTime: { args: ['Number', 'Number', 'Number', 'Number', 'Number', 'Number'], min: 3 },
+  dateDiff: { args: ['DateTime', 'DateTime', 'DateTimeUnit'], min: 3 },
+  addToDateTime: { args: ['DateTime', 'Number', 'DateTimeUnit'], min: 3 },
+  subtractFromDateTime: { args: ['DateTime', 'Number', 'DateTimeUnit'], min: 3 },
   sum: { args: ['list'], min: 1 }, min: { args: ['list'], min: 1 },
   max: { args: ['list'], min: 1 }, mean: { args: ['list'], min: 1 },
   round: { args: ['numeric', 'Number'], min: 1 }, abs: { args: ['numeric'], min: 1 },
@@ -756,16 +762,6 @@ function checkDocumentInternal(
     return undefined;
   }
 
-  function checkDateTime(value: string): boolean {
-    const parts = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/);
-    if (!parts) return false;
-    const [, year, month, day, hour, minute, second, offset] = parts;
-    const date = new Date(0);
-    date.setUTCFullYear(+year, +month - 1, +day);
-    if (date.getUTCFullYear() !== +year || date.getUTCMonth() !== +month - 1 || date.getUTCDate() !== +day || +hour > 23 || +minute > 59 || +second > 59) return false;
-    return offset === 'Z' || (+offset.slice(1, 3) <= 23 && +offset.slice(4) <= 59);
-  }
-
   function infer(expression: V02ExpressionNode, expected?: CheckedType): CheckedType {
     switch (expression.type) {
       case 'numberLiteral': return named('Number');
@@ -773,11 +769,11 @@ function checkDocumentInternal(
       case 'booleanLiteral': return named('Boolean');
       case 'stringLiteral':
         if (expected?.kind === 'named' && expected.name === 'DateTime') {
-          if (!checkDateTime(expression.value)) fail('AMX3002', 'Invalid DateTime literal', expression.source);
+          if (!isValidDateTime(expression.value)) fail('AMX3002', 'Invalid DateTime literal', expression.source);
           return expected;
         }
         if (expected?.kind === 'nullable' && expected.element.kind === 'named' && expected.element.name === 'DateTime') {
-          if (!checkDateTime(expression.value)) fail('AMX3002', 'Invalid DateTime literal', expression.source);
+          if (!isValidDateTime(expression.value)) fail('AMX3002', 'Invalid DateTime literal', expression.source);
           return expected.element;
         }
         return named('String');
@@ -1068,6 +1064,29 @@ function checkDocumentInternal(
         const signature = signatures[expression.callee];
         if (!signature) fail('AMX3004', `Unknown function '${expression.callee}'`, expression.source);
         if (expression.arguments.length < signature.min || expression.arguments.length > signature.args.length) fail('AMX3004', `Invalid arity for '${expression.callee}'`, expression.source);
+        if (expression.callee === 'now') return named('DateTime');
+        if (expression.callee === 'createDateTime') {
+          for (const argument of expression.arguments) {
+            requireType(infer(argument), named('Number'), argument.source);
+          }
+          return named('DateTime');
+        }
+        if (expression.callee === 'dateDiff') {
+          const dateTime = named('DateTime');
+          const unit = named('DateTimeUnit');
+          requireType(infer(expression.arguments[0], dateTime), dateTime, expression.arguments[0].source);
+          requireType(infer(expression.arguments[1], dateTime), dateTime, expression.arguments[1].source);
+          requireType(infer(expression.arguments[2]), unit, expression.arguments[2].source);
+          return named('Number');
+        }
+        if (expression.callee === 'addToDateTime' || expression.callee === 'subtractFromDateTime') {
+          const dateTime = named('DateTime');
+          const unit = named('DateTimeUnit');
+          requireType(infer(expression.arguments[0], dateTime), dateTime, expression.arguments[0].source);
+          requireType(infer(expression.arguments[1]), named('Number'), expression.arguments[1].source);
+          requireType(infer(expression.arguments[2]), unit, expression.arguments[2].source);
+          return dateTime;
+        }
         if (expression.callee === 'len') {
           if (expression.arguments[0].type === 'listLiteral' && expression.arguments[0].elements.length === 0) {
             return named('Number');

@@ -1,6 +1,16 @@
 import { SourceLocation } from '../ast/types';
 import { AmxError } from '../diagnostics/errors';
 import { isMeasurement } from './measurement';
+import {
+  addToDateTime,
+  createLocalDateTime,
+  dateTimeDifference,
+  isDateTimeUnit,
+  isValidDateTime,
+  nowLocalDateTime,
+  subtractFromDateTime,
+  type DateTimeUnit
+} from './dateTime';
 
 /**
  * Standard library for OpenAMX v0.1.
@@ -143,6 +153,42 @@ function ensureLibraryArity(
   }
 }
 
+function dateTimeIntegerArgument(
+  callee: string,
+  value: unknown,
+  label: string,
+  source?: SourceLocation,
+  file?: string
+): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || !Number.isInteger(value)) {
+    throw libraryError('AMX3002', `${callee} requires a finite integer Number for ${label}`, source, file);
+  }
+  return value;
+}
+
+function dateTimeArgument(callee: string, value: unknown, source?: SourceLocation, file?: string): string {
+  if (typeof value !== 'string' || !isValidDateTime(value)) {
+    throw libraryError('AMX3002', `${callee} requires a valid offset-bearing DateTime`, source, file);
+  }
+  return value;
+}
+
+function dateTimeUnitArgument(callee: string, value: unknown, source?: SourceLocation, file?: string): DateTimeUnit {
+  if (!isDateTimeUnit(value)) {
+    throw libraryError('AMX3002', `${callee} requires a DateTimeUnit member`, source, file);
+  }
+  return value;
+}
+
+function runDateTimeOperation<T>(action: () => T, source?: SourceLocation, file?: string): T {
+  try {
+    return action();
+  } catch (error) {
+    if (error instanceof RangeError) throw libraryError('AMX3002', error.message, source, file);
+    throw error;
+  }
+}
+
 function textArgument(
   callee: string,
   value: unknown,
@@ -256,6 +302,46 @@ export function evaluateStandardLibraryCall(
   argumentSources: (SourceLocation | undefined)[] = []
 ): unknown {
   const argumentSource = (index: number): SourceLocation | undefined => argumentSources[index] ?? source;
+
+  if (callee === 'now') {
+    ensureLibraryArity(callee, args, 0, 0, source, file);
+    return nowLocalDateTime();
+  }
+
+  if (callee === 'createDateTime') {
+    ensureLibraryArity(callee, args, 3, 6, source, file);
+    const day = dateTimeIntegerArgument(callee, args[0], 'day', argumentSource(0), file);
+    const month = dateTimeIntegerArgument(callee, args[1], 'month', argumentSource(1), file);
+    const year = dateTimeIntegerArgument(callee, args[2], 'year', argumentSource(2), file);
+    const hours = args.length > 3 ? dateTimeIntegerArgument(callee, args[3], 'hours', argumentSource(3), file) : 0;
+    const minutes = args.length > 4 ? dateTimeIntegerArgument(callee, args[4], 'minutes', argumentSource(4), file) : 0;
+    const seconds = args.length > 5 ? dateTimeIntegerArgument(callee, args[5], 'seconds', argumentSource(5), file) : 0;
+    return runDateTimeOperation(
+      () => createLocalDateTime(day, month, year, hours, minutes, seconds),
+      argumentSource(0), file
+    );
+  }
+
+  if (callee === 'dateDiff') {
+    ensureLibraryArity(callee, args, 3, 3, source, file);
+    const from = dateTimeArgument(callee, args[0], argumentSource(0), file);
+    const to = dateTimeArgument(callee, args[1], argumentSource(1), file);
+    const unit = dateTimeUnitArgument(callee, args[2], argumentSource(2), file);
+    return runDateTimeOperation(() => dateTimeDifference(from, to, unit), source, file);
+  }
+
+  if (callee === 'addToDateTime' || callee === 'subtractFromDateTime') {
+    ensureLibraryArity(callee, args, 3, 3, source, file);
+    const value = dateTimeArgument(callee, args[0], argumentSource(0), file);
+    const amount = dateTimeIntegerArgument(callee, args[1], 'value', argumentSource(1), file);
+    const unit = dateTimeUnitArgument(callee, args[2], argumentSource(2), file);
+    return runDateTimeOperation(
+      () => callee === 'addToDateTime'
+        ? addToDateTime(value, amount, unit)
+        : subtractFromDateTime(value, amount, unit),
+      source, file
+    );
+  }
 
   if (callee === 'len') {
     ensureLibraryArity(callee, args, 1, 1, source, file);

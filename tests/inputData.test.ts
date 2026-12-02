@@ -183,6 +183,39 @@ describe('Sprint 016 JSON input conversion', () => {
     ));
     expect(invalidDefault.diagnostics?.[0]).toMatchObject({ code: 'AMX4003', dataPath: '/amount' });
   });
+
+  it('preserves nine-digit DateTime fractions and rejects offset-free input', () => {
+    const declaration = parseStatements('input value: DateTime')
+      .find((statement): statement is InputDeclarationNode => statement.type === 'inputDeclaration')!;
+    const types = new Map<string, TypeDeclarationNode>();
+    const value = '2024-02-29T12:30:00.123456789-00:00';
+    const accepted = validateInputText(JSON.stringify(value), 'json', declaration, types, 'aggregate', {
+      file: 'date.amx', dataFile: 'date.json'
+    });
+    expect(accepted).toEqual({ value, diagnostics: [] });
+
+    const rejected = validateInputText(JSON.stringify('2024-02-29T12:30:00.123456789'), 'json', declaration, types, 'aggregate', {
+      file: 'date.amx', dataFile: 'date.json'
+    });
+    expect(rejected.diagnostics[0]).toMatchObject({ code: 'AMX4003', inputName: 'value' });
+  });
+
+  it('uses shared DateTime validation for CSV cells', () => {
+    const source = 'type Row {\n  observed: DateTime\n}\ninput rows: Row[]';
+    const statements = parseStatements(source);
+    const declaration = statements.find((statement): statement is InputDeclarationNode => statement.type === 'inputDeclaration')!;
+    const types = new Map(statements
+      .filter((statement): statement is TypeDeclarationNode => statement.type === 'typeDeclaration')
+      .map(type => [type.name, type]));
+    const context = { file: 'date.amx', dataFile: 'dates.csv' };
+    const value = '2024-02-29T12:30:00.123456789-00:00';
+    const accepted = validateInputText(`observed\n${value}\n`, 'csv', declaration, types, 'aggregate', context);
+    expect(accepted.value).toEqual([{ observed: value }]);
+    expect(accepted.diagnostics).toEqual([]);
+
+    const rejected = validateInputText('observed\n2024-02-29T12:30:00\n', 'csv', declaration, types, 'aggregate', context);
+    expect(rejected.diagnostics[0]).toMatchObject({ code: 'AMX4003', inputName: 'rows' });
+  });
 });
 
 describe('Sprint 016 CSV input conversion', () => {

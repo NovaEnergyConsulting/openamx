@@ -28,6 +28,7 @@ import { evaluateExpression } from "../src/runtime/evaluateExpression";
 import { parseDocumentText } from "../src/parser/parseDocument";
 import { checkDocument, checkingActivated } from "../src/typechecker/checkDocument";
 import { renderHtml } from "../src/renderer/renderHtml";
+import { addToDateTime, createLocalDateTime, dateTimeDifference, isValidDateTime, parseDateTime, subtractFromDateTime } from "../src/runtime/dateTime";
 
 describe("S122 shared operation value adapters", () => {
   it("routes generated values through existing AMX operator semantics", () => {
@@ -37,6 +38,84 @@ describe("S122 shared operation value adapters", () => {
     expect(evaluateUnaryValue('not', '')).toBe(true);
     expect(evaluateBuiltinValues('sum', [[1, 2, 3]])).toBe(6);
     expect(evaluateBuiltinValues('trim', ['  AMX  '])).toBe('AMX');
+  });
+});
+
+describe('S140 shared DateTime arithmetic', () => {
+  it('parses offsets and all accepted fractional-second precision exactly', () => {
+    const parsed = parseDateTime('2024-02-29T12:30:00.123456789+05:30');
+    expect(parsed).toMatchObject({ fraction: '123456789', offsetText: '+05:30', offsetMinutes: 330 });
+    expect(parsed?.instantNanoseconds).toBe(parseDateTime('2024-02-29T07:00:00.123456789Z')?.instantNanoseconds);
+    expect(isValidDateTime('2023-02-29T12:30:00Z')).toBe(false);
+    expect(isValidDateTime('2024-02-29T12:30:60Z')).toBe(false);
+    expect(isValidDateTime('2024-02-29T12:30:00.1234567890Z')).toBe(false);
+    expect(isValidDateTime('2024-02-29T12:30:00')).toBe(false);
+    expect(isValidDateTime('2024-02-29T12:30:00+24:00')).toBe(false);
+  });
+
+  it('uses elapsed nanoseconds for smaller-unit differences and preserves fractional values', () => {
+    expect(dateTimeDifference(
+      '2024-01-01T00:00:00.123456789Z',
+      '2024-01-01T00:00:01.123456788Z',
+      'seconds'
+    )).toBe(0);
+    expect(dateTimeDifference(
+      '2024-01-01T00:00:00.123456789Z',
+      '2024-01-01T00:00:01.123456789Z',
+      'seconds'
+    )).toBe(1);
+    expect(addToDateTime('2024-01-01T00:00:00.123456789-00:00', 24, 'hours'))
+      .toBe('2024-01-02T00:00:00.123456789-00:00');
+    expect(subtractFromDateTime('2024-01-02T00:00:00.123456789+00:00', -24, 'hours'))
+      .toBe('2024-01-03T00:00:00.123456789+00:00');
+
+    const start = '2024-01-01T00:00:00.123456789Z';
+    const exactBoundaries = [
+      ['years', '2025-01-01T00:00:00.123456789Z'],
+      ['months', '2024-02-01T00:00:00.123456789Z'],
+      ['days', '2024-01-02T00:00:00.123456789Z'],
+      ['hours', '2024-01-01T01:00:00.123456789Z'],
+      ['minutes', '2024-01-01T00:01:00.123456789Z'],
+      ['seconds', '2024-01-01T00:00:01.123456789Z']
+    ] as const;
+    for (const [unit, target] of exactBoundaries) {
+      expect(dateTimeDifference(start, target, unit)).toBe(1);
+      expect(dateTimeDifference(target, start, unit)).toBe(-1);
+    }
+    expect(dateTimeDifference(start, '2024-01-01T23:59:59.123456789Z', 'days')).toBe(0);
+    expect(dateTimeDifference('2024-01-01T23:59:59.123456789Z', start, 'days')).toBe(0);
+  });
+
+  it('clamps calendar additions and counts completed anchored anniversaries', () => {
+    expect(addToDateTime('2024-01-31T12:30:00.1200+05:30', 1, 'months'))
+      .toBe('2024-02-29T12:30:00.1200+05:30');
+    expect(addToDateTime('2024-02-29T12:30:00.1200Z', 1, 'years'))
+      .toBe('2025-02-28T12:30:00.1200Z');
+    expect(dateTimeDifference('2024-01-31T12:30:00Z', '2024-02-28T12:30:00Z', 'months')).toBe(0);
+    expect(dateTimeDifference('2024-02-29T12:30:00Z', '2025-02-28T12:30:00Z', 'years')).toBe(1);
+    expect(dateTimeDifference('2024-03-31T12:30:00Z', '2024-02-27T12:30:00Z', 'months')).toBe(-1);
+
+    const anchor = '2024-01-02T03:04:05.123456789+05:30';
+    const elapsedUnits = [
+      ['days', '2024-01-03T03:04:05.123456789+05:30', '2024-01-01T03:04:05.123456789+05:30'],
+      ['hours', '2024-01-02T04:04:05.123456789+05:30', '2024-01-02T02:04:05.123456789+05:30'],
+      ['minutes', '2024-01-02T03:05:05.123456789+05:30', '2024-01-02T03:03:05.123456789+05:30'],
+      ['seconds', '2024-01-02T03:04:06.123456789+05:30', '2024-01-02T03:04:04.123456789+05:30']
+    ] as const;
+    for (const [unit, added, subtracted] of elapsedUnits) {
+      expect(addToDateTime(anchor, 1, unit)).toBe(added);
+      expect(subtractFromDateTime(anchor, 1, unit)).toBe(subtracted);
+    }
+    expect(addToDateTime(anchor, -1, 'days')).toBe(subtractFromDateTime(anchor, 1, 'days'));
+    expect(subtractFromDateTime(anchor, -1, 'days')).toBe(addToDateTime(anchor, 1, 'days'));
+  });
+
+  it('constructs validated host-local values with an explicit offset', () => {
+    const created = createLocalDateTime(29, 2, 2024);
+    expect(created).toMatch(/^2024-02-29T00:00:00[+-]\d{2}:\d{2}$/);
+    expect(isValidDateTime(created)).toBe(true);
+    expect(() => createLocalDateTime(29, 2, 2023)).toThrow(RangeError);
+    expect(() => createLocalDateTime(1, 1, 2024, 24)).toThrow(RangeError);
   });
 });
 
@@ -86,6 +165,59 @@ describe("Sprint 014 activated checking and records", () => {
       element: { kind: 'named', name: 'DateTimeUnit' }
     });
     expect(run(source).units).toEqual(['years', 'months', 'days', 'hours', 'minutes', 'seconds']);
+  });
+
+  it('registers the DateTime APIs with local construction, signed arithmetic, and exact units', () => {
+    const values = run([
+      'let current: DateTime = now()',
+      'let constructed: DateTime = createDateTime(29, 2, 2024, 12, 30, 0)',
+      'let defaulted: DateTime = createDateTime(1, 1, 2024)',
+      'let monthEnd: DateTime = addToDateTime("2024-01-31T12:30:00.123456789-00:00", 1, DateTimeUnit.months)',
+      'let negativeSubtract: DateTime = subtractFromDateTime("2024-02-01T00:00:00+00:00", -1, DateTimeUnit.days)',
+      'let elapsed: Number = dateDiff("2024-01-01T00:00:00.123456789+02:00", "2024-01-01T00:00:01.123456789+02:00", DateTimeUnit.seconds)',
+      'let anniversary: Number = dateDiff("2024-01-31T12:00:00+02:00", "2024-02-29T12:00:00Z", DateTimeUnit.months)'
+    ].join('\n'));
+
+    const current = parseDateTime(values.current as string);
+    expect(current).toBeDefined();
+    expect(current?.offsetMinutes).toBe(-new Date().getTimezoneOffset() || 0);
+    expect(values.constructed).toMatch(/^2024-02-29T12:30:00[+-]\d{2}:\d{2}$/);
+    expect(values.defaulted).toMatch(/^2024-01-01T00:00:00[+-]\d{2}:\d{2}$/);
+    expect(values.monthEnd).toBe('2024-02-29T12:30:00.123456789-00:00');
+    expect(values.negativeSubtract).toBe('2024-02-02T00:00:00+00:00');
+    expect(values.elapsed).toBe(1);
+    expect(values.anniversary).toBe(1);
+
+    const expectedLocal = new Date(0);
+    expectedLocal.setFullYear(2024, 1, 29);
+    expectedLocal.setHours(12, 30, 0, 0);
+    expect(parseDateTime(values.constructed as string)?.offsetMinutes)
+      .toBe(-expectedLocal.getTimezoneOffset() || 0);
+  });
+
+  it('rejects invalid DateTime signatures statically and invalid calendar or integer values at runtime', () => {
+    expect(() => run('let value: DateTime = now(1)'))
+      .toThrow(expect.objectContaining({ code: 'AMX3004' }));
+    expect(() => run('let value: DateTime = createDateTime(1, 1)'))
+      .toThrow(expect.objectContaining({ code: 'AMX3004' }));
+    expect(() => run('let value: Number = dateDiff("2024-01-01T00:00:00Z", "2024-01-02T00:00:00Z", "days")'))
+      .toThrow(expect.objectContaining({ code: 'AMX3002' }));
+    expect(() => run('let value: DateTime = addToDateTime("2024-01-01T00:00:00Z", "1", DateTimeUnit.days)'))
+      .toThrow(expect.objectContaining({ code: 'AMX3002' }));
+    expect(() => run('let value: DateTime = createDateTime(29, 2, 2023)'))
+      .toThrow(expect.objectContaining({ code: 'AMX3002' }));
+    expect(() => run('let value: DateTime = createDateTime(1.5, 1, 2024)'))
+      .toThrow(expect.objectContaining({ code: 'AMX3002' }));
+    expect(() => run('let value: DateTime = createDateTime(1, 1, 2024, 0, 60)'))
+      .toThrow(expect.objectContaining({ code: 'AMX3002' }));
+    expect(() => run('let value: DateTime = createDateTime(1, 1, 2024, 0, 0, 60)'))
+      .toThrow(expect.objectContaining({ code: 'AMX3002' }));
+    expect(() => run('let value: DateTime = addToDateTime("9999-12-31T00:00:00Z", 1, DateTimeUnit.years)'))
+      .toThrow(expect.objectContaining({ code: 'AMX3002' }));
+    expect(() => evaluateBuiltinValues('createDateTime', [1, 1, 2024, Number.POSITIVE_INFINITY]))
+      .toThrow(expect.objectContaining({ code: 'AMX3002' }));
+    expect(() => evaluateBuiltinValues('dateDiff', ['2024-01-01T00:00:00Z', '2024-01-02T00:00:00Z', 'fortnights']))
+      .toThrow(expect.objectContaining({ code: 'AMX3002' }));
   });
 
   it('does not execute Complex expressions in Sprint 139', () => {
