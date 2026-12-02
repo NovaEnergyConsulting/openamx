@@ -140,7 +140,7 @@ describe("Sprint 134 TypeScript analysis", () => {
       "const result: number = provided * multiplier;",
       "```",
       "```amx",
-      "let final: Number = result + Status.ACTIVE",
+      "let final: Number = result + 1",
       "```"
     ].join("\n"));
     writeFileSync(inputPath, "3");

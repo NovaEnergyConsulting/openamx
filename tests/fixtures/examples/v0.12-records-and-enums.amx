@@ -3,6 +3,12 @@
 The active state has primitive value {{ currentStatus }}.
 
 ```amx
+enum Status = {
+  DRAFT,
+  ACTIVE,
+  CLOSED
+}
+
 type Identifier {
   id: String
 }
@@ -14,15 +20,9 @@ type Named {
 
 type Asset extends Identifier, Named {
   override id: String
-  status: Number
-}
-
-enum Status = {
-  DRAFT,
-  ACTIVE,
-  CLOSED
+  status: Status
 }
 
 let asset: Asset = Asset { id = "A-1", name = "Pump", status = Status.ACTIVE }
-let currentStatus: Number = Status.ACTIVE
+let currentStatus: Status = Status.ACTIVE
 ```

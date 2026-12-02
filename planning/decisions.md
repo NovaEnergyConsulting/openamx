@@ -1,6 +1,29 @@
 # Planning Decisions
 
+## V0.23 Sprint 143 Product-Owner Closeout (2026-12-02)
+
+- The Product Owner ACCEPTED/CLOSED Sprint 143, stating: “The current sprint
+  is accepted and can be closed.” Accept the Builder recommendation and
+  evidence at the exact scope recorded in S143 `builder-evidence.md`.
+- Accept the isolated Windows AMD64 focused/full root suites and build,
+  VS Code provider/TextMate suite, desktop typecheck/UI suite, source examples,
+  and built-runtime parity probe at their recorded scopes. The Product Owner
+  disposition does not expand those host/package boundaries.
+- Preserve S140/S141 historical evidence, the S140 post-recovery audit gap,
+  S142 Hutch/Vite and AgentHost provenance uncertainty, and the S143 missing
+  pre-run VS Code node-compile-cache inventory. Preserve every first failure
+  and retry in S143 raw artifacts.
+- Preserve all V0.22 residuals and prior dispositions, including incomplete
+  TypeScript coverage, Bun below 1.4.4/non-Windows/outer-app limits, the
+  inferred-project `get_errors` mismatch, six historical S136 Extension Host
+  failures, and the four S137 artifact-incident directories.
+- This closes S143 only. No release, version bump, publication, deployment,
+  distribution, or platform-certification authority follows.
+
 ## V0.23 Sprint 143 Planning (2026-12-02)
+
+This planning-only entry records the original packet authority and is
+superseded by the accepted closeout above.
 
 - Architect-prepared S143 integrated acceptance packet is recorded in
   `planning/sprints/0143-v23-integrated-acceptance-closeout/`. Preparation

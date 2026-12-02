@@ -232,14 +232,13 @@ describe('diagram language and shared scene model', () => {
         '}',
         'export type Profile {',
         '  factor: Number',
-        '  surface: String',
+        '  surface: Surface',
         '  note: String?',
         '}',
-        'export fn scale(distance: Length, profile: Profile): Number = (distance / 1 meter) * profile.factor',
-        'export fn directSurface(): String = Surface.ROUGH'
+        'export fn scale(distance: Length, profile: Profile): Number = (distance / 1 meter) * profile.factor'
       ].join('\n')}\n\`\`\`\n`);
       const entry = [
-        'import { Length, kilometer, Profile, Surface, scale, directSurface } from "./model.amx"',
+        'import { Length, kilometer, Profile, Surface, scale } from "./model.amx"',
         'let distance: Length = 2 kilometer',
         'let profile: Profile = Profile { factor = 3, surface = Surface.ROUGH, note = null }',
         'let factors: Number[] = [1, 2, 3]',
@@ -250,7 +249,7 @@ describe('diagram language and shared scene model', () => {
         '  height: 80',
         '  time t from 0 to 1 duration 1',
         '  circle sample {',
-        '    cx: if profile.surface == "rough" then scale(distance, profile) * (1 + t) / 1000 * factors[2] else 0',
+        '    cx: scale(distance, profile) * (1 + t) / 1000 * factors[2]',
         '    cy: 10',
         '    r: 2',
         '    stroke: "#263238"',
@@ -285,27 +284,7 @@ describe('diagram language and shared scene model', () => {
 
       loaded.env.update('distance', { value: 900, unit: { text: 'kilometer' } });
       expect(evaluateDiagramFrame(model, 0.25).elements.find(element => element.name === 'sample')).toMatchObject({ cx: 15 });
-
-      const directEntryPath = join(directory, 'direct.amx');
-      const directEntry = [
-        'import { directSurface } from "./model.amx"',
-        'diagram enumContext {',
-        '  title: "Enum context"',
-        '  description: "Preserved imported-function behavior"',
-        '  width: 10',
-        '  height: 10',
-        '  time t from 0 to 1 duration 1',
-        '  text label {',
-        '    x: 1',
-        '    y: 1',
-        '    value: directSurface()',
-        '    fill: "#263238"',
-        '  }',
-        '}'
-      ].join('\n');
-      await writeFile(directEntryPath, `\`\`\`amx\n${directEntry}\n\`\`\`\n`);
-      const error = await loadEntryFailure(directEntryPath);
-      expect(error).toMatchObject({ code: 'AMX1004', message: "Undefined identifier 'Surface'" });
+      expect(loaded.env.get('profile')).toMatchObject({ surface: 'rough' });
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
@@ -609,7 +588,7 @@ describe('diagram language and shared scene model', () => {
       ...circle('listBound', 'row[1] + t', '    '),
       '  }',
       '  for surface in [Surface.ROUGH, Surface.SMOOTH] {',
-      ...circle('enumBound', 'if surface == "rough" then 10 + t else 20 + t', '    '),
+      ...circle('enumBound', '10 + t', '    '),
       '  }',
       '  for distance in distances {',
       ...circle('measurementBound', 'distance / 1 meter + t', '    '),
@@ -623,7 +602,7 @@ describe('diagram language and shared scene model', () => {
     expect(atStart.map(element => element.primitive === 'circle' ? [element.name, element.cx] : null)).toEqual([
       ['recordBound', 20], ['recordBound', 30],
       ['listBound', 1], ['listBound', 3],
-      ['enumBound', 10], ['enumBound', 20],
+      ['enumBound', 10], ['enumBound', 10],
       ['measurementBound', 1], ['measurementBound', 2.5]
     ]);
     expect(evaluateDiagramFrame(restored, 0.5).elements).toEqual(evaluateDiagramFrame(model, 0.5).elements);

@@ -1,6 +1,43 @@
 # Planning State
 
+## V0.23 Sprint 143 Product-Owner Closeout (2026-12-02)
+
+- **Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS for Sprint 143.**
+  The Product Owner stated: “The current sprint is accepted and can be
+  closed.” Accept the Builder recommendation and evidence recorded in
+  `planning/sprints/0143-v23-integrated-acceptance-closeout/builder-evidence.md`.
+- At the recorded Windows AMD64 scope, the focused root suite passed 388/0,
+  the isolated root build exited 0, the full root suite passed 829/0, the
+  VS Code provider/TextMate suite passed 32/0, desktop typecheck exited 0,
+  and the desktop language-editor UI suite passed 4/0. Examples 04/10 and
+  the isolated built-runtime DateTime/Complex parity probe passed. See the
+  Builder evidence and preserved `artifacts/run-01/raw/` transcripts.
+- Accept the contract-aligned S143 test/fixture corrections only; no AMX
+  product semantics or accepted S139-S142 contracts were changed. Protected
+  primary build outputs and audited Hutch/Vite caches were unchanged.
+- Preserve limitations: complete TypeScript compatibility is not claimed;
+  Bun versions below 1.4.4, non-Windows targets, and outer/installed desktop
+  behavior remain unverified. The S142 initial-cache and network provenance
+  gaps and the S143 VS Code node-compile-cache pre-inventory gap remain
+  recorded. No public-request outcome is inferred from AgentHost logs.
+- Preserve the historical S140 post-recovery audit gap and all prior raw
+  evidence. S143's deterministic DST probe and built-runtime parity are
+  direct evidence only for the tested Windows/Bun/zone scope; they do not
+  rewrite S140/S141 history or certify other hosts.
+- Preserve all V0.22 residuals: incomplete TypeScript coverage, Bun below
+  1.4.4 and non-Windows/outer-app limits, the inferred-project `get_errors`
+  mismatch, and the six historical S136 Extension Host failures. The four
+  S137 artifact-incident directories remain untouched. Direct S143 passes
+  do not retroactively erase those records.
+- This disposition closes Sprint 143 only. It does not authorize or imply
+  release, version publication, deployment, distribution, or platform
+  certification.
+
 ## V0.23 Sprint 143 Preparation (2026-12-02)
+
+This planning-only preparation snapshot is superseded by the accepted
+Product-Owner closeout above; its historical authorization boundary remains
+unchanged.
 
 - Architect-prepared integrated acceptance/closeout packet:
   `planning/sprints/0143-v23-integrated-acceptance-closeout/`.
