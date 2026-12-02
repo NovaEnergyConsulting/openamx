@@ -1,5 +1,22 @@
 # Planning Decisions
 
+## V0.23 Sprint 140 Planning (2026-12-02)
+
+- Architect-prepared S140 DateTime packet is recorded in
+  `planning/sprints/0140-v23-datetime-api-arithmetic/`. Preparation
+  authorizes planning only; implementation, verification, and disposition
+  require separate exact Product Owner authorization.
+- Follow the V0.23 master plan and S139 foundation: use the existing
+  `DateTimeUnit` enum with its six primitive string values, while keeping
+  the AMX DateTime built-ins and enum outside TypeScript-block visibility.
+- Preserve explicit-offset DateTime strings and their accepted fractional
+  precision. The packet defines local construction, signed completed
+  calendar anniversaries, elapsed-duration differences, month-end/leap-day
+  clamping, input-offset preservation, and core/generated parity.
+- Keep Complex runtime work for S141 and preserve all V0.22 residuals.
+  No release, publication, deployment, distribution, or platform
+  certification authority follows from S140 planning.
+
 ## V0.23 Sprint 139 Product-Owner Closeout (2026-12-02)
 
 - The Product Owner ACCEPTED/CLOSED Sprint 139 on 2026-12-02, stating:

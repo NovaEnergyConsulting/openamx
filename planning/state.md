@@ -1,5 +1,20 @@
 # Planning State
 
+## V0.23 Sprint 140 Preparation (2026-12-02)
+
+- Architect-prepared Sprint 140 DateTime API/arithmetic packet:
+  `planning/sprints/0140-v23-datetime-api-arithmetic/`.
+- Sprint 139 was ACCEPTED/CLOSED on 2026-12-02. Sprint 140 depends on its
+  accepted `DateTimeUnit` and typechecker foundations; the S139 limitation
+  excluding these AMX built-ins from TypeScript blocks remains in force.
+- S140 owns `now`, `createDateTime`, `dateDiff`, `addToDateTime`, and
+  `subtractFromDateTime`, shared offset-bearing DateTime handling, arithmetic,
+  and interpreter/generated parity. Complex runtime work remains assigned
+  to Sprint 141. This packet authorizes planning only.
+- Preserve the existing DateTime offset contract and all V0.22 residuals.
+  No release, publication, deployment, distribution, or platform
+  certification authority follows from preparation.
+
 ## V0.23 Sprint 139 Product-Owner Closeout (2026-12-02)
 
 - **Disposition: ACCEPTED/CLOSED for Sprint 139.** The Product Owner stated:
