@@ -234,8 +234,8 @@ let invalid = sqrt(negative)`);
 const affineDefinitions = [
   'dimension ThermodynamicTemperature',
   'unit kelvin: ThermodynamicTemperature',
-  'unit celsius = kelvin + 273.15',
-  'unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)',
+  'unit celsius = kelvin - 273.15',
+  'unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)',
   'unit degC = celsius',
   'unit degF = fahrenheit'
 ].join('\n');
@@ -253,6 +253,31 @@ function expectRuntimeCode(source: string, code: string, message?: string): AmxE
 }
 
 describe('Sprint 118 affine measurement runtime', () => {
+  it('AFF-FORWARD-DECL-01 converts formulas from the reference unit to the declared unit', () => {
+    const values = run(`dimension Temperature
+unit celsius: Temperature
+unit fahrenheit = 32 + celsius * 9 / 5
+unit kelvin = celsius + 273.15
+let boilingFahrenheit = 100 celsius in fahrenheit
+let freezingFahrenheit = 0 celsius in fahrenheit
+let freezingKelvin = 0 celsius in kelvin
+let sameTemperature = 0 celsius == 32 fahrenheit and 0 celsius == 273.15 kelvin`);
+
+    expect(measurementValue(values.boilingFahrenheit).value).toBeCloseTo(212, 12);
+    expect(measurementValue(values.freezingFahrenheit).value).toBeCloseTo(32, 12);
+    expect(measurementValue(values.freezingKelvin).value).toBeCloseTo(273.15, 12);
+    expect(values.sameTemperature).toBe(true);
+
+    const chainedValues = run(`dimension Temperature
+  unit kelvin: Temperature
+  unit celsius = kelvin - 273.15
+  unit fahrenheit = 32 + celsius * 9 / 5
+  let boilingFahrenheit = 100 celsius in fahrenheit
+  let freezingCelsius = 32 fahrenheit in celsius`);
+    expect(measurementValue(chainedValues.boilingFahrenheit).value).toBeCloseTo(212, 12);
+    expect(measurementValue(chainedValues.freezingCelsius).value).toBeCloseTo(0, 12);
+  });
+
   it('S118-UNIT-OFFSET-01/S118-PHYSICAL-01/S118-COMPOSE-01 copies immutable metadata and centralizes conversion', () => {
     const affine = checkDocument(sourceDocument(affineDefinitions), 'affine.amx');
     const linear = checkDocument(sourceDocument(definitions), 'linear.amx');

@@ -120,8 +120,8 @@ describe("Sprint 055 dimension and unit declarations", () => {
       return [`export unit ${name} = ${definition}`];
     }).flat();
     expectedDeclarations.splice(expectedDeclarations.indexOf("export unit K = kelvin") + 1, 0,
-      "export unit celsius = kelvin + 273.15",
-      "export unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)",
+      "export unit celsius = kelvin - 273.15",
+      "export unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)",
       "export unit degC = celsius",
       "export unit degF = fahrenheit");
     const actualDeclarations = library.split(/\r?\n/).map(line => line.trim()).filter(line => line.startsWith("export "));
@@ -305,8 +305,8 @@ describe("Sprint 117 affine declaration metadata", () => {
       "unit kelvin: ThermodynamicTemperature",
       "unit meter: Length",
       "unit second: Time",
-      "unit celsius = kelvin + 273.15",
-      "unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)",
+      "unit celsius = kelvin - 273.15",
+      "unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)",
       "unit degC = celsius",
       "unit degF = fahrenheit",
       "unit scaledCelsius = 2 * celsius",
@@ -334,17 +334,17 @@ describe("Sprint 117 affine declaration metadata", () => {
       fahrenheit: { scale: 5 / 9, offset: 273.15 - 160 / 9 },
       degC: { scale: 1, offset: 273.15 },
       degF: { scale: 5 / 9, offset: 273.15 - 160 / 9 },
-      scaledCelsius: { scale: 2, offset: 546.3 },
-      halfCelsius: { scale: 0.5, offset: 136.575 },
-      piKelvin: { scale: 1, offset: Math.PI },
+      scaledCelsius: { scale: 0.5, offset: 273.15 },
+      halfCelsius: { scale: 2, offset: 273.15 },
+      piKelvin: { scale: 1, offset: -Math.PI },
       piScale: { scale: Math.PI, offset: 0 },
       eKelvin: { scale: Math.E, offset: 0 },
-      eOffset: { scale: 1, offset: Math.E },
-      precedence: { scale: 0.5, offset: Math.PI },
-      parenthesizedPrecedence: { scale: 0.5, offset: Math.PI },
-      negativeOffset: { scale: 1, offset: 273.15 - 300 },
-      negativeIntermediate: { scale: 1, offset: -1 },
-      shiftedLeft: { scale: 1, offset: 2 },
+      eOffset: { scale: 1, offset: -Math.E },
+      precedence: { scale: 2, offset: -2 * Math.PI },
+      parenthesizedPrecedence: { scale: 2, offset: -2 * Math.PI },
+      negativeOffset: { scale: 1, offset: 300 - 273.15 },
+      negativeIntermediate: { scale: 1, offset: 1 },
+      shiftedLeft: { scale: 1, offset: -2 },
       scalarPower: { scale: 0.25, offset: 0 },
       linearCompound: { scale: 1, offset: 0 },
       reciprocal: { scale: 2, offset: 0 },
@@ -372,8 +372,8 @@ describe("Sprint 117 affine declaration metadata", () => {
       { id: "AFF-USER-CONST-01", source: "dimension Length\nunit meter: Length\nlet factor: Number = 2\nunit invalid = factor * meter", message: "Unknown or not-yet-declared unit 'factor'", line: 5, column: 16 },
       { id: "AFF-FORWARD-01", source: "dimension Length\nunit meter: Length\nunit invalid = later\nunit later = meter", message: "Unknown or not-yet-declared unit 'later'", line: 4, column: 16 },
       { id: "AFF-CALL-01", source: "fn factor(value: Number): Number = value\ndimension Length\nunit meter: Length\nunit invalid = factor(2) * meter", message: "Unit expressions may use only finite scalars, visible units, PI, E, +, -, *, /, and signed integer powers", line: 5, column: 16 },
-      { id: "AFF-TWO-UNIT-ADD-01", source: "dimension Temperature\nunit kelvin: Temperature\nunit celsius = kelvin + 273.15\nunit invalid = kelvin + celsius", message: "Unit declaration addition and subtraction require one affine unit term and one dimensionless scalar", line: 5, column: 23 },
-      { id: "AFF-TWO-UNIT-ADD-01 subtraction", source: "dimension Temperature\nunit kelvin: Temperature\nunit celsius = kelvin + 273.15\nunit invalid = celsius - kelvin", message: "Unit declaration addition and subtraction require one affine unit term and one dimensionless scalar", line: 5, column: 24 },
+      { id: "AFF-TWO-UNIT-ADD-01", source: "dimension Temperature\nunit kelvin: Temperature\nunit celsius = kelvin - 273.15\nunit invalid = kelvin + celsius", message: "Unit declaration addition and subtraction require one affine unit term and one dimensionless scalar", line: 5, column: 23 },
+      { id: "AFF-TWO-UNIT-ADD-01 subtraction", source: "dimension Temperature\nunit kelvin: Temperature\nunit celsius = kelvin - 273.15\nunit invalid = celsius - kelvin", message: "Unit declaration addition and subtraction require one affine unit term and one dimensionless scalar", line: 5, column: 24 },
       { id: "AFF-REVERSE-SUB-01", source: "dimension Temperature\nunit kelvin: Temperature\nunit invalid = 273.15 - kelvin", message: "Unit declaration subtraction requires the unit term on the left", line: 4, column: 23 }
     ];
     for (const testCase of cases) {
@@ -435,8 +435,8 @@ describe("Sprint 117 affine declaration metadata", () => {
       "```amx",
       "export dimension Temperature",
       "export unit kelvin: Temperature",
-      "export unit celsius = kelvin + 273.15",
-      "export unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)",
+      "export unit celsius = kelvin - 273.15",
+      "export unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)",
       "export let factor: Number = 2",
       "```",
       ""
@@ -505,7 +505,7 @@ describe("Sprint 117 affine declaration metadata", () => {
     const body = [
       "dimension Temperature",
       "unit kelvin: Temperature",
-      "unit celsius = kelvin + 273.15",
+      "unit celsius = kelvin - 273.15",
       "unit invalid = kelvin + celsius",
       ""
     ];

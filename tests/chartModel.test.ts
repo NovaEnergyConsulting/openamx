@@ -210,8 +210,8 @@ show trend`);
   it('AFF-CHART-01/AFF-CHART-NULL-01/AFF-CHART-FIRST-01 normalizes affine values into the first display unit', () => {
     const emission = capture(`dimension ThermodynamicTemperature
 unit kelvin: ThermodynamicTemperature
-unit celsius = kelvin + 273.15
-unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)
+unit celsius = kelvin - 273.15
+unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)
 type Reading {
   label: String
   temperature: ThermodynamicTemperature?
@@ -239,8 +239,8 @@ show temperatures`);
 
     const fahrenheitFirst = model(`dimension ThermodynamicTemperature
 unit kelvin: ThermodynamicTemperature
-unit celsius = kelvin + 273.15
-unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)
+unit celsius = kelvin - 273.15
+unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)
 type Reading {
   label: String
   temperature: ThermodynamicTemperature

@@ -43,8 +43,8 @@ unit hour = 3600 * second
 unit meter_per_second = meter / second
 unit kilometer_per_hour = kilometer / hour
 unit kelvin: ThermodynamicTemperature
-unit celsius = kelvin + 273.15
-unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)
+unit celsius = kelvin - 273.15
+unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)
 unit degC = celsius
 unit degF = fahrenheit
 unit pi_kelvin = PI * kelvin

@@ -95,8 +95,8 @@ suite('OpenAMX providers', () => {
       'let enabled: Boolean = true',
       'dimension ThermodynamicTemperature',
       'unit kelvin: ThermodynamicTemperature',
-      'unit celsius = kelvin + 273.15',
-      'unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)',
+      'unit celsius = kelvin - 273.15',
+      'unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)',
       'let values: Number[] = [1, 2]',
       'chart amounts = column(values) {',
       '  title: "Amounts"',
@@ -685,8 +685,8 @@ suite('OpenAMX providers', () => {
       'unit meter: Length',
       'dimension ThermodynamicTemperature',
       'unit kelvin: ThermodynamicTemperature',
-      'unit celsius = kelvin + 273.15',
-      'unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)',
+      'unit celsius = kelvin - 273.15',
+      'unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)',
       'let enabled: Boolean = true',
       'let threshold: Number = 2',
       'chart visible = line([1, 2]) {',
@@ -784,7 +784,7 @@ suite('OpenAMX providers', () => {
       '```',
       '```js',
       'showTable false',
-      'unit inert = kelvin + 273.15',
+      'unit inert = kelvin - 273.15',
       'fn inert(value: Number): Number = value',
       'let inert = 1 meter',
       'for sample in [1] {',
@@ -810,12 +810,12 @@ suite('OpenAMX providers', () => {
 
     hasScope('dimension Length', 'dimension', 'keyword.control.amx');
     hasScope('unit meter: Length', 'unit', 'keyword.control.amx');
-    hasScope('unit celsius = kelvin + 273.15', 'kelvin', 'source.amx');
+    hasScope('unit celsius = kelvin - 273.15', 'kelvin', 'source.amx');
     for (const [line, operator] of [
-      ['unit celsius = kelvin + 273.15', '+'],
-      ['unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)', '/'],
-      ['unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)', '*'],
-      ['unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)', '-']
+      ['unit celsius = kelvin - 273.15', '-'],
+      ['unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)', '/'],
+      ['unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)', '*'],
+      ['unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)', '+']
     ] as const) hasScope(line, operator, 'keyword.operator.amx');
     hasScope('  showTable enabled and threshold >= 2', 'showTable', 'keyword.other.option.amx');
     hasScope('  showTable enabled and threshold >= 2', '>=', 'keyword.operator.amx');
@@ -909,7 +909,7 @@ suite('OpenAMX providers', () => {
     lacksScope('  circle tracePoint {', 'circle', 'keyword.declaration.diagram-element.amx');
     lacksScope('let inert = 1 meter', 'let', 'keyword.control.amx');
     lacksScope('showTable false', 'showTable', 'keyword.other.option.amx');
-    lacksScope('unit inert = kelvin + 273.15', '+', 'keyword.operator.amx');
+    lacksScope('unit inert = kelvin - 273.15', '-', 'keyword.operator.amx');
     lacksScope('fn inert(value: Number): Number = value', 'fn', 'keyword.declaration.function.amx');
     hasScope('Narrative {{2 meter}} and unit.', '2', 'constant.numeric.amx');
     lacksScope('Narrative {{2 meter}} and unit.', 'and', 'meta.interpolation.amx');

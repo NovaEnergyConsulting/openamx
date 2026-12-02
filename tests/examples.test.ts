@@ -288,7 +288,7 @@ describe("V0.19 affine and chart output documentation", () => {
     expect(values.roundedTemperature).toMatchObject({ value: 12.35, unit: { text: "celsius" } });
     expect(values.piScaledTemperature.value).toBeCloseTo(Math.PI, 12);
     expect(values.piScaledTemperature.unit.text).toBe("kelvin");
-    expect(values.eShiftedTemperature.value).toBeCloseTo(1 + Math.E, 12);
+    expect(values.eShiftedTemperature.value).toBeCloseTo(1 - Math.E, 12);
     expect(values.eShiftedTemperature.unit.text).toBe("kelvin");
     expect(formatAmxDocument(formatAmxDocument(source))).toBe(formatAmxDocument(source));
     expect(executable).not.toContain("10 celsius + 20 celsius");
@@ -361,6 +361,18 @@ describe("V0.19 affine and chart output documentation", () => {
     expect(documentXml).not.toContain("shown only in the complete table");
     expect(Object.keys(archive.files).filter(name => /^word\/charts\/chart\d+\.xml$/.test(name))).toHaveLength(4);
   }, 60000);
+});
+
+describe("V0.24 affine declaration documentation", () => {
+  it("links the forward-formula contract and documents the required migration", async () => {
+    const readme = await Bun.file("README.md").text();
+    const specification = await Bun.file("docs/language-spec-v0.24.md").text();
+
+    expect(readme).toContain("[V0.24 affine-unit declaration specification](docs/language-spec-v0.24.md)");
+    expect(specification).toContain("v_t = a v_r + b");
+    expect(specification).toContain("Existing affine declarations written for the previous direction");
+    expect(specification).toContain("unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)");
+  });
 });
 
 function isRecord(value: unknown): value is Record<string, unknown> {

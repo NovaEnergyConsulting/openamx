@@ -613,6 +613,157 @@ function checkDocumentInternal(
     return failDeclaration('Unit expressions may use only finite scalars, visible units, PI, E, +, -, *, /, and signed integer powers', expression.source);
   }
 
+  type AffineFormulaValue =
+    | { kind: 'scalar'; value: number }
+    | { kind: 'formula'; source: UnitMetadata; scale: number; offset: number; scaleSource?: SourceLocation; offsetSource?: SourceLocation };
+
+  function containsUnitReference(expression: V02ExpressionNode): boolean {
+    if (expression.type === 'identifier') return units.has(expression.name);
+    if (expression.type === 'unaryExpression') return containsUnitReference(expression.argument);
+    if (expression.type === 'binaryExpression') {
+      return containsUnitReference(expression.left) || containsUnitReference(expression.right);
+    }
+    return false;
+  }
+
+  function containsAffineUnitReference(expression: V02ExpressionNode): boolean {
+    if (expression.type === 'identifier') return (units.get(expression.name)?.offset ?? 0) !== 0;
+    if (expression.type === 'unaryExpression') return containsAffineUnitReference(expression.argument);
+    if (expression.type === 'binaryExpression') {
+      return containsAffineUnitReference(expression.left) || containsAffineUnitReference(expression.right);
+    }
+    return false;
+  }
+
+  function isScalarUnitExpression(expression: V02ExpressionNode): boolean {
+    if (expression.type === 'numberLiteral') return true;
+    if (expression.type === 'identifier') return expression.name === 'PI' || expression.name === 'E';
+    if (expression.type === 'unaryExpression') return isScalarUnitExpression(expression.argument);
+    if (expression.type === 'binaryExpression') {
+      return isScalarUnitExpression(expression.left) && isScalarUnitExpression(expression.right);
+    }
+    return false;
+  }
+
+  function hasAffineOffsetSyntax(expression: V02ExpressionNode): boolean {
+    if (expression.type === 'unaryExpression') return hasAffineOffsetSyntax(expression.argument);
+    if (expression.type !== 'binaryExpression') return false;
+    const addsScalarOffset = (expression.operator === '+' || expression.operator === '-')
+      && ((containsUnitReference(expression.left) && isScalarUnitExpression(expression.right))
+        || (isScalarUnitExpression(expression.left) && containsUnitReference(expression.right)));
+    return addsScalarOffset || hasAffineOffsetSyntax(expression.left) || hasAffineOffsetSyntax(expression.right);
+  }
+
+  function usesForwardAffineFormula(expression: V02ExpressionNode): boolean {
+    return containsAffineUnitReference(expression) || hasAffineOffsetSyntax(expression);
+  }
+
+  function resolveAffineFormula(expression: V02ExpressionNode): AffineFormulaValue {
+    const operatorSource = expression.type === 'binaryExpression' ? expression.operatorSource ?? expression.source : expression.source;
+    if (expression.type === 'numberLiteral') {
+      return { kind: 'scalar', value: validateUnitExpressionScalar(expression.value, expression.source) };
+    }
+    if (expression.type === 'identifier') {
+      if (expression.name === 'PI') return { kind: 'scalar', value: Math.PI };
+      if (expression.name === 'E') return { kind: 'scalar', value: Math.E };
+      const source = units.get(expression.name);
+      if (!source) return failDeclaration(`Unknown or not-yet-declared unit '${expression.name}'`, expression.source);
+      return { kind: 'formula', source, scale: 1, offset: 0 };
+    }
+    if (expression.type === 'unaryExpression') {
+      if (expression.operator !== '-') return failDeclaration('Unit expressions may use only finite scalars, visible units, PI, E, +, -, *, /, and signed integer powers', expression.source);
+      const argument = resolveAffineFormula(expression.argument);
+      if (argument.kind !== 'scalar') return failDeclaration('Unit declaration unary minus requires a dimensionless scalar', expression.source);
+      return { kind: 'scalar', value: validateUnitExpressionScalar(-argument.value, expression.source) };
+    }
+    if (expression.type === 'binaryExpression') {
+      const left = resolveAffineFormula(expression.left);
+      const right = resolveAffineFormula(expression.right);
+      if (expression.operator === '+' || expression.operator === '-') {
+        if (left.kind === 'scalar' && right.kind === 'scalar') {
+          return {
+            kind: 'scalar',
+            value: validateUnitExpressionScalar(expression.operator === '+' ? left.value + right.value : left.value - right.value, operatorSource)
+          };
+        }
+        if (left.kind === 'formula' && right.kind === 'formula') {
+          return failDeclaration('Unit declaration addition and subtraction require one affine unit term and one dimensionless scalar', operatorSource);
+        }
+        if (left.kind === 'scalar' && right.kind === 'formula') {
+          if (expression.operator === '-') {
+            return failDeclaration('Unit declaration subtraction requires the unit term on the left', operatorSource);
+          }
+          return {
+            kind: 'formula',
+            source: right.source,
+            scale: right.scale,
+            offset: validateUnitExpressionScalar(right.offset + left.value, operatorSource),
+            scaleSource: right.scaleSource,
+            offsetSource: operatorSource
+          };
+        }
+        if (left.kind === 'formula' && right.kind === 'scalar') {
+          return {
+            kind: 'formula',
+            source: left.source,
+            scale: left.scale,
+            offset: validateUnitExpressionScalar(expression.operator === '+' ? left.offset + right.value : left.offset - right.value, operatorSource),
+            scaleSource: left.scaleSource,
+            offsetSource: operatorSource
+          };
+        }
+        return failDeclaration('Unit declaration addition and subtraction require one affine unit term and one dimensionless scalar', operatorSource);
+      }
+      if (expression.operator === '*' || expression.operator === '/') {
+        const divide = expression.operator === '/';
+        if (left.kind === 'scalar' && right.kind === 'scalar') {
+          if (divide && right.value === 0) {
+            return failDeclaration('Unit expression scalar division requires a non-zero denominator', operatorSource);
+          }
+          return {
+            kind: 'scalar',
+            value: validateUnitExpressionScalar(divide ? left.value / right.value : left.value * right.value, operatorSource)
+          };
+        }
+        if (left.kind === 'formula' && right.kind === 'scalar') {
+          if (divide && right.value === 0) {
+            return failDeclaration('Unit expression scalar division requires a non-zero denominator', operatorSource);
+          }
+          const factor = divide ? 1 / right.value : right.value;
+          return {
+            kind: 'formula',
+            source: left.source,
+            scale: validateUnitExpressionScalar(left.scale * factor, operatorSource),
+            offset: validateUnitExpressionScalar(left.offset * factor, operatorSource),
+            scaleSource: operatorSource,
+            offsetSource: operatorSource
+          };
+        }
+        if (left.kind === 'scalar' && right.kind === 'formula' && !divide) {
+          return {
+            kind: 'formula',
+            source: right.source,
+            scale: validateUnitExpressionScalar(left.value * right.scale, operatorSource),
+            offset: validateUnitExpressionScalar(left.value * right.offset, operatorSource),
+            scaleSource: operatorSource,
+            offsetSource: operatorSource
+          };
+        }
+        return failDeclaration('Affine units may not be multiplied, divided, or raised to non-identity powers in declarations', operatorSource);
+      }
+      if (expression.operator === '^') {
+        const exponent = integerExponent(expression.right);
+        if (exponent === undefined) return failDeclaration('Unit powers must be signed integer literals', expression.right.source ?? operatorSource);
+        if (left.kind === 'scalar') {
+          return { kind: 'scalar', value: validateUnitExpressionScalar(Math.pow(left.value, exponent), operatorSource) };
+        }
+        if (exponent === 1) return left;
+        return failDeclaration('Affine units may not be multiplied, divided, or raised to non-identity powers in declarations', operatorSource);
+      }
+    }
+    return failDeclaration('Unit expressions may use only finite scalars, visible units, PI, E, +, -, *, /, and signed integer powers', expression.source);
+  }
+
   function checkDimension(statement: DimensionDeclarationNode): void {
     if (loopDepth > 0) failDeclaration('Dimension declarations may only occur at module scope', statement.source);
     if (hasName(statement.name)) failDeclaration(`Dimension '${statement.name}' conflicts with another declaration`, statement.nameSource ?? statement.source);
@@ -657,11 +808,20 @@ function checkDocumentInternal(
       scale = 1;
       offset = 0;
     } else if (statement.expression) {
-      const resolved = resolveUnitExpression(statement.expression);
-      if (resolved.kind === 'scalar') return failDeclaration('A derived unit must reference at least one visible unit', statement.expression.source);
-      vector = resolved.vector;
-      scale = validateUnitScale(resolved.scale, statement.expression.source);
-      offset = validateUnitOffset(resolved.offset, statement.expression.source);
+      if (usesForwardAffineFormula(statement.expression)) {
+        const formula = resolveAffineFormula(statement.expression);
+        if (formula.kind === 'scalar') return failDeclaration('A derived unit must reference at least one visible unit', statement.expression.source);
+        const formulaScale = validateUnitScale(formula.scale, formula.scaleSource ?? statement.expression.source);
+        vector = formula.source.vector;
+        scale = validateUnitScale(formula.source.scale / formulaScale, formula.scaleSource ?? statement.expression.source);
+        offset = validateUnitOffset(formula.source.offset - formula.source.scale * formula.offset / formulaScale, formula.offsetSource ?? statement.expression.source);
+      } else {
+        const resolved = resolveUnitExpression(statement.expression);
+        if (resolved.kind === 'scalar') return failDeclaration('A derived unit must reference at least one visible unit', statement.expression.source);
+        vector = resolved.vector;
+        scale = validateUnitScale(resolved.scale, statement.expression.source);
+        offset = validateUnitOffset(resolved.offset, statement.expression.source);
+      }
     } else {
       return failDeclaration('Unit declaration requires a base dimension or a unit expression', statement.source);
     }

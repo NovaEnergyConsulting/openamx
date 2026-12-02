@@ -13,12 +13,14 @@ files.
 
 ## Current language and runtime
 
-The current repository contract is OpenAMX V0.21.0 (package version 0.21.0).
-V0.21 adds stable-release update checks and user-consented updates to the
-desktop app; it does not change AMX syntax or runtime semantics. The latest
-language additions are V0.20 AMX-to-TypeScript graph transpilation, V0.19
-affine/offset units and chart-table visibility with `showTable`, and V0.18
-diagram-local loops and conditionals. Earlier additions include
+The current repository package version is 0.23.0. The working tree also
+includes the V0.24 affine declaration semantics documented in
+`docs/language-spec-v0.24.md`; use forward conversion formulas for affine
+declarations. The latest language additions include V0.23 static enum
+preservation, offset-bearing DateTime operations, and Complex numbers, V0.22
+TypeScript blocks, V0.20 AMX-to-TypeScript graph transpilation, and V0.19
+affine/offset units and chart-table visibility with `showTable`. Earlier
+additions include
 statement-bodied functions (V0.16), runtime type predicates, math and text
 functions, and numeric formatting (V0.14), as well as records, enums,
 measurements, and report views. Use only features supported by the installed
@@ -347,13 +349,17 @@ let distanceInKm: Length = distance in kilometer
 let adjusted: Length = (3 + 2) meter
 ```
 
-Affine units can include an offset as well as a positive scale. For example:
+Affine unit declarations with a scalar offset are forward conversions: the
+right-hand side gives the declared unit's displayed value in terms of the
+referenced unit's displayed value. The runtime derives the inverse transform
+for physical values. Affine units can include an offset as well as a positive
+scale. For example:
 
 ```amx
 dimension ThermodynamicTemperature
 unit kelvin: ThermodynamicTemperature
-unit celsius = kelvin + 273.15
-unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)
+unit celsius = kelvin - 273.15
+unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)
 
 let boiling: ThermodynamicTemperature = 100 celsius
 let boilingFahrenheit = boiling in fahrenheit

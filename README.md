@@ -21,7 +21,8 @@ not certified risk models or industry standards.
   results as JSON or CSV.
 - **Build visual explanations.** Create tables, charts, and formula-driven 2D
   diagrams alongside the narrative.
-- **Use the latest language additions.** V0.22 adds synchronous TypeScript
+- **Use the latest language additions.** V0.24 defines affine unit declarations
+  as forward conversions from a referenced unit's displayed value. V0.22 adds synchronous TypeScript
   blocks with source-ordered AMX interoperation and mixed-block TypeScript
   graph emission. V0.20 adds AMX-to-TypeScript graph transpilation for
   calculation and data workflows. V0.19 lets charts omit their data table
@@ -170,7 +171,8 @@ Read the [V0.9 language specification](docs/language-spec-v0.9.md) and
 [V0.18 diagram generation specification](docs/language-spec-v0.18.md), and the
 additive [V0.19 rendering and affine-unit specification](docs/language-spec-v0.19.md)
 followed by the additive [V0.20 TypeScript transpilation specification](docs/language-spec-v0.20.md)
-and [V0.22 TypeScript blocks specification](docs/language-spec-v0.22.md)
+and [V0.22 TypeScript blocks specification](docs/language-spec-v0.22.md),
+followed by the [V0.24 affine-unit declaration specification](docs/language-spec-v0.24.md)
 for the current language contract. V0.19 omits chart data tables by default;
 authors that intentionally retain one use `showTable true` or another Boolean
 expression that resolves true. Browse the [examples](examples/) and

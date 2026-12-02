@@ -1814,8 +1814,8 @@ describe("evaluator - Sprint 118 affine diagnostics", () => {
   const definitions = [
     "dimension ThermodynamicTemperature",
     "unit kelvin: ThermodynamicTemperature",
-    "unit celsius = kelvin + 273.15",
-    "unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)"
+    "unit celsius = kelvin - 273.15",
+    "unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)"
   ].join("\n");
 
   it("reports AFF operator/call diagnostics at exact source locations", () => {

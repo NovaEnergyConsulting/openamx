@@ -328,8 +328,8 @@ Rating for {{transformer.EquipmentNumber}} {{transformer.PowerRating_MVA}} upgra
 dimension ThermodynamicTemperature
 dimension Time
 unit kelvin: ThermodynamicTemperature
-unit celsius = kelvin + 273.15
-unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)
+unit celsius = kelvin - 273.15
+unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)
 unit degC = celsius
 unit degF = fahrenheit
 unit second: Time
@@ -365,7 +365,7 @@ input rows: Reading[]
 dimension ThermodynamicTemperature
 dimension Time
 unit kelvin: ThermodynamicTemperature
-unit celsius = kelvin + 273.15
+unit celsius = kelvin - 273.15
 unit second: Time
 \`\`\``);
     const checked = checkDocument(metadata, 'affine-compound.amx');
@@ -395,8 +395,8 @@ input rows: Reading[]
     const metadata = parseDocumentText(`\`\`\`amx
 dimension ThermodynamicTemperature
 unit kelvin: ThermodynamicTemperature
-unit celsius = kelvin + 273.15
-unit fahrenheit = (5 / 9) * kelvin + (273.15 - 160 / 9)
+unit celsius = kelvin - 273.15
+unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)
 \`\`\``);
     const checked = checkDocument(metadata, 'affine-shape.amx');
     const registry: DimensionUnitRegistry = { dimensions: checked.dimensions, units: checked.units, baseUnits: checked.baseUnits };

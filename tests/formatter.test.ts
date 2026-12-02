@@ -448,8 +448,8 @@ describe('formatAmx', () => {
     const source = [
       'dimension ThermodynamicTemperature',
       'unit kelvin: ThermodynamicTemperature',
-      'unit celsius = kelvin+273.15',
-      'unit fahrenheit = (5/9)*kelvin+(273.15-160/9)',
+      'unit celsius = kelvin-273.15',
+      'unit fahrenheit = 32+(9/5)*(kelvin-273.15)',
       'unit piKelvin = PI*kelvin',
       'unit eKelvin = kelvin+E',
       'let values: Number[] = [1]',
@@ -464,8 +464,8 @@ describe('formatAmx', () => {
     ].join('\n');
     const formatted = formatAmx(source);
 
-    expect(formatted).toContain('unit celsius = kelvin+273.15');
-    expect(formatted).toContain('unit fahrenheit = (5/9)*kelvin+(273.15-160/9)');
+    expect(formatted).toContain('unit celsius = kelvin-273.15');
+    expect(formatted).toContain('unit fahrenheit = 32+(9/5)*(kelvin-273.15)');
     expect(formatted).toContain('unit piKelvin = PI*kelvin');
     expect(formatted).toContain('unit eKelvin = kelvin+E');
     expect(formatted).toContain('  title: "Amounts"\n  showTable enabled\n  description: "Visible"');
