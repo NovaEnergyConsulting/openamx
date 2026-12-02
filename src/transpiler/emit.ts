@@ -188,6 +188,8 @@ class ModuleEmitter {
     if (expected) return expected;
     switch (expression.type) {
       case 'numberLiteral': return { kind: 'named', name: 'Number' };
+      case 'imaginaryLiteral':
+        throw new LoweringFailure('Complex transpilation is not implemented in Sprint 139', expression.source?.line, expression.source?.column);
       case 'stringLiteral': case 'stringInterpolation': return { kind: 'named', name: 'String' };
       case 'booleanLiteral': case 'typeTestExpression': return { kind: 'named', name: 'Boolean' };
       case 'nullLiteral': return { kind: 'null' };
@@ -403,6 +405,8 @@ class ModuleEmitter {
     const context = this.sourceContext(expression.source);
     switch (expression.type) {
       case 'numberLiteral': return String(expression.value);
+      case 'imaginaryLiteral':
+        throw new LoweringFailure('Complex transpilation is not implemented in Sprint 139', expression.source?.line, expression.source?.column);
       case 'stringLiteral': return quote(expression.value);
       case 'booleanLiteral': return String(expression.value);
       case 'nullLiteral': return 'null';

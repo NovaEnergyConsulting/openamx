@@ -611,7 +611,7 @@ describe("Sprint 015 modules, imports, and exports", () => {
     expect(env.toObject().asset).toEqual({ id: 'A-1', duty: 2 });
   });
 
-  it("implements EN-V04 for an imported and exported enum with primitive member values", async () => {
+  it("preserves static identity for imported enums with primitive member values", async () => {
     const dir = await makeDir();
     await write(dir, "library.amx", [
       '---',
@@ -633,7 +633,7 @@ describe("Sprint 015 modules, imports, and exports", () => {
       '---',
       '```amx',
       'import { Status } from "./library.amx"',
-      'let active: Number = Status.ACTIVE',
+      'let active: Status = Status.ACTIVE',
       '```',
       ''
     ].join('\n'));

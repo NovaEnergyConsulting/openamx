@@ -158,6 +158,44 @@ describe("parseStatements", () => {
       expect.objectContaining({ code: 'AMX3006', line: 6, column: 3 })
     );
   });
+  it('parses contextual imaginary suffixes with source locations and existing precedence', () => {
+    expect(parseExpression('5im', { line: 4, column: 7 })).toEqual({
+      type: 'imaginaryLiteral',
+      coefficient: 5,
+      source: { line: 4, column: 7 }
+    });
+    expect(parseExpression('2 + 3im', { line: 4, column: 7 })).toMatchObject({
+      type: 'binaryExpression',
+      operator: '+',
+      operatorSource: { line: 4, column: 9 },
+      left: { type: 'numberLiteral', value: 2, source: { line: 4, column: 7 } },
+      right: { type: 'imaginaryLiteral', coefficient: 3, source: { line: 4, column: 11 } }
+    });
+    expect(parseExpression('2 ^ 3im + 4')).toMatchObject({
+      type: 'binaryExpression',
+      operator: '+',
+      left: {
+        type: 'binaryExpression',
+        operator: '^',
+        right: { type: 'imaginaryLiteral', coefficient: 3 }
+      }
+    });
+    expect(parseExpression('-5im')).toMatchObject({
+      type: 'unaryExpression',
+      operator: '-',
+      argument: { type: 'imaginaryLiteral', coefficient: 5 }
+    });
+    expect(parseExpression('+5im')).toMatchObject({
+      type: 'unaryExpression',
+      operator: '+',
+      argument: { type: 'imaginaryLiteral', coefficient: 5 }
+    });
+    expect(parseExpression('im')).toMatchObject({ type: 'identifier', name: 'im' });
+    expect(parseExpression('5 im').type).toBe('measurementAttachment');
+    expect(() => parseExpression('5imaged', { line: 2, column: 3 })).toThrow(
+      expect.objectContaining({ code: 'AMX3006', line: 2, column: 6 })
+    );
+  });
   it("parses declarations with original-document source locations", () => {
     const statements = parseStatements("\n  let first = 1\nlet second = 2", { line: 7, column: 1 });
     expect(statements).toHaveLength(2);

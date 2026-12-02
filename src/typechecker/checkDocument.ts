@@ -65,6 +65,7 @@ const named = (name: string): CheckedType => ({ kind: 'named', name });
 const list = (element: CheckedType): CheckedType => ({ kind: 'list', element });
 const nullable = (element: CheckedType): CheckedType => ({ kind: 'nullable', element });
 const primitives = new Set(['Number', 'String', 'Boolean', 'DateTime']);
+const builtInTypes = new Set([...primitives, 'Complex']);
 const mathematicalFunctions = new Set([
   'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh',
   'asinh', 'acosh', 'atanh', 'ln', 'log', 'exp'
@@ -78,6 +79,13 @@ const signatures: Record<string, { args: string[]; min: number }> = {
   left: { args: ['String', 'count'], min: 1 }, right: { args: ['String', 'count'], min: 1 },
   format: { args: ['value', 'pattern', 'locale'], min: 2 },
   ...Object.fromEntries([...mathematicalFunctions].map(name => [name, { args: ['math'], min: 1 }]))
+};
+const dateTimeUnitValues = ['years', 'months', 'days', 'hours', 'minutes', 'seconds'] as const;
+const dateTimeUnitDeclaration: EnumDeclarationNode = {
+  type: 'enumDeclaration',
+  name: 'DateTimeUnit',
+  members: dateTimeUnitValues.map(name => ({ name })),
+  resolvedValues: [...dateTimeUnitValues]
 };
 
 function equal(left: CheckedType, right: CheckedType): boolean {
@@ -116,6 +124,10 @@ function sameVector(left: ReadonlyMap<string, number>, right: ReadonlyMap<string
 function containsMeasurement(type: CheckedType): boolean {
   return type.kind === 'measurement'
     || (type.kind === 'list' || type.kind === 'nullable') && containsMeasurement(type.element);
+}
+
+function isRealOrComplex(type: CheckedType): boolean {
+  return type.kind === 'named' && (type.name === 'Number' || type.name === 'Complex');
 }
 
 export function checkingActivated(_doc: OpenAmxDocument): boolean {
@@ -341,6 +353,7 @@ function checkDocumentInternal(
 ): CheckedDocumentWithRuntimePlan {
   const types = new Map<string, TypeDeclarationNode>(context?.types ?? []);
   const enums = new Map<string, EnumDeclarationNode>(context?.enums ?? []);
+  enums.set('DateTimeUnit', dateTimeUnitDeclaration);
   let bindings = new Map<string, CheckedType>(context?.bindings ?? []);
   const bindingSources = new Map<string, SourceLocation>();
   const functions = new Map<string, FunctionDeclarationNode>(context?.functions ?? []);
@@ -373,7 +386,7 @@ function checkDocumentInternal(
     staticError('AMX3008', message, source, file, declarationSource);
 
   function hasName(name: string): boolean {
-    return primitives.has(name) || stdlibNames.has(name) || types.has(name) || enums.has(name) || functions.has(name)
+    return builtInTypes.has(name) || stdlibNames.has(name) || types.has(name) || enums.has(name) || functions.has(name)
       || bindings.has(name) || views.has(name) || diagramNames.has(name) || diagramElementNames.has(name)
       || dimensions.has(name) || units.has(name);
   }
@@ -681,7 +694,7 @@ function checkDocumentInternal(
       const scope = owner ? fieldRegistry(owner) : undefined;
       const dimension = ref.name ? (scope?.dimensions ?? dimensions).get(ref.name) : undefined;
       if (dimension) return { kind: 'measurement', vector: dimension.vector };
-      if (!ref.name || (!primitives.has(ref.name) && !types.has(ref.name) && !enums.has(ref.name))) fail('AMX3001', `Unknown type '${ref.name}'`, ref.source);
+      if (!ref.name || (!builtInTypes.has(ref.name) && !types.has(ref.name) && !enums.has(ref.name))) fail('AMX3001', `Unknown type '${ref.name}'`, ref.source);
       return named(ref.name!);
     }
     return ref.type === 'listType' ? list(resolve(ref.element!, owner)) : nullable(resolve(ref.element!, owner));
@@ -756,6 +769,7 @@ function checkDocumentInternal(
   function infer(expression: V02ExpressionNode, expected?: CheckedType): CheckedType {
     switch (expression.type) {
       case 'numberLiteral': return named('Number');
+      case 'imaginaryLiteral': return named('Complex');
       case 'booleanLiteral': return named('Boolean');
       case 'stringLiteral':
         if (expected?.kind === 'named' && expected.name === 'DateTime') {
@@ -858,8 +872,7 @@ function checkDocumentInternal(
           if (enumeration) {
             const member = enumeration.members.find(item => item.name === expression.field);
             if (!member) fail('AMX3001', `Unknown enum member '${enumeration.name}.${expression.field}'`, expression.source);
-            const resolvedValue = enumeration.resolvedValues?.[enumeration.members.indexOf(member!)];
-            return named(typeof resolvedValue === 'number' ? 'Number' : 'String');
+            return named(enumeration.name);
           }
         }
         const receiver = infer(expression.receiver);
@@ -895,11 +908,12 @@ function checkDocumentInternal(
           requireOperatorType(right, named('Boolean'), expression.right.source);
         } else if (['==', '!='].includes(expression.operator)) {
           const scalar = (type: CheckedType): boolean => type.kind === 'measurement'
-            || type.kind === 'named' && primitives.has(type.name)
+            || type.kind === 'named' && (primitives.has(type.name) || type.name === 'Complex')
             || type.kind === 'nullable' && scalar(type.element);
           const hasMeasurement = (type: CheckedType): boolean => type.kind === 'measurement'
             || (type.kind === 'list' || type.kind === 'nullable') && hasMeasurement(type.element);
-          if (!((scalar(left) && equal(left, right))
+          if (!((isRealOrComplex(left) && isRealOrComplex(right))
+            || (scalar(left) && equal(left, right))
             || (left.kind === 'null' && right.kind === 'nullable')
             || (right.kind === 'null' && left.kind === 'nullable'))) {
             fail(hasMeasurement(left) || hasMeasurement(right) ? 'AMX3007' : 'AMX3003',
@@ -927,6 +941,10 @@ function checkDocumentInternal(
             }
             return left;
           }
+          if (isRealOrComplex(left) && isRealOrComplex(right)) {
+            return named(left.kind === 'named' && left.name === 'Complex'
+              || right.kind === 'named' && right.name === 'Complex' ? 'Complex' : 'Number');
+          }
           requireOperatorType(left, named('Number'), expression.left.source);
           requireOperatorType(right, named('Number'), expression.right.source);
         } else if (expression.operator === '*' || expression.operator === '/') {
@@ -951,6 +969,10 @@ function checkDocumentInternal(
               expression.operatorSource ?? expression.source);
             return vector.size ? { kind: 'measurement', vector } : named('Number');
           }
+          if (isRealOrComplex(left) && isRealOrComplex(right)) {
+            return named(left.kind === 'named' && left.name === 'Complex'
+              || right.kind === 'named' && right.name === 'Complex' ? 'Complex' : 'Number');
+          }
           requireOperatorType(left, named('Number'), expression.left.source);
           requireOperatorType(right, named('Number'), expression.right.source);
         } else if (expression.operator === '^') {
@@ -973,6 +995,10 @@ function checkDocumentInternal(
             }
             return vector.size ? { kind: 'measurement', vector } : named('Number');
           }
+          if (left.kind === 'named' && left.name === 'Complex') {
+            requireOperatorType(right, named('Number'), expression.right.source);
+            return named('Complex');
+          }
           requireOperatorType(left, named('Number'), expression.left.source);
           requireOperatorType(right, named('Number'), expression.right.source);
         } else {
@@ -987,6 +1013,11 @@ function checkDocumentInternal(
       case 'unaryExpression': {
         const actual = infer(expression.argument);
         if (expression.operator === '-' && actual.kind === 'measurement') return actual;
+        if (expression.operator === '+') {
+          if (actual.kind === 'named' && actual.name === 'Complex') return actual;
+          return fail('AMX3007', `Expected Complex, got ${format(actual)}`, expression.argument.source);
+        }
+        if (expression.operator === '-' && actual.kind === 'named' && actual.name === 'Complex') return actual;
         requireOperatorType(actual, named(expression.operator === 'not' ? 'Boolean' : 'Number'), expression.argument.source);
         return named(expression.operator === 'not' ? 'Boolean' : 'Number');
       }
@@ -1897,7 +1928,7 @@ function checkDocumentInternal(
         source: bindingSources.get(name)
       }));
       const visibleTypes = new Map(types);
-      const visibleEnums = new Map(enums);
+      const visibleEnums = new Map([...enums].filter(([name]) => name !== 'DateTimeUnit'));
       const outputs = checkTypeScriptBlock(node, {
         bindings,
         immutableNames,

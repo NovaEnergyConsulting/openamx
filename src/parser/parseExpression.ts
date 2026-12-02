@@ -3,6 +3,7 @@ import {
   V02ExpressionNode,
   StringLiteralNode,
   StringInterpolationNode,
+  ImaginaryLiteralNode,
   BinaryExpressionNode,
   TypeReferenceNode,
   UnaryExpressionNode,
@@ -23,6 +24,7 @@ import { findInterpolationEnd as findInterpolationClose, findStringLiteralEnd } 
 
 type Token =
   | { type: 'number'; value: number; text: string; offset: number }
+  | { type: 'imaginary'; value: number; text: string; offset: number }
   | { type: 'string'; value: string; text: string; offset: number }
   | { type: 'boolean'; value: boolean; text: string; offset: number }
   | { type: 'identifier'; name: string; text: string; offset: number }
@@ -85,8 +87,17 @@ function tokenize(text: string, source?: SourceLocation): Token[] {
         while (j < len && /\d/.test(text[j])) j++;
       }
       const numStr = text.slice(i, j);
-      tokens.push({ type: 'number', value: Number(numStr), text: numStr, offset: i });
-      i = j;
+      const imaginarySuffix = text.startsWith('im', j);
+      if (imaginarySuffix && /[A-Za-z0-9_]/.test(text[j + 2] ?? '')) {
+        syntaxError('Malformed imaginary literal suffix', locationAt(text, j + 2, source));
+      }
+      if (imaginarySuffix) {
+        tokens.push({ type: 'imaginary', value: Number(numStr), text: `${numStr}im`, offset: i });
+        i = j + 2;
+      } else {
+        tokens.push({ type: 'number', value: Number(numStr), text: numStr, offset: i });
+        i = j;
+      }
       continue;
     }
 
@@ -522,6 +533,14 @@ export function parseExpression(text: string, source?: SourceLocation): V02Expre
       advance();
       return attach({ type: 'numberLiteral', value: t.value, source: locationAt(text, t.offset, source) });
     }
+    if (t.type === 'imaginary') {
+      advance();
+      return attach({
+        type: 'imaginaryLiteral',
+        coefficient: t.value,
+        source: locationAt(text, t.offset, source)
+      } as ImaginaryLiteralNode);
+    }
     if (t.type === 'string') {
       advance();
       return parseStringToken(t.text, locationAt(text, t.offset, source));
@@ -633,13 +652,13 @@ export function parseExpression(text: string, source?: SourceLocation): V02Expre
       advance();
       return { type: 'listLiteral', elements, source } as ListLiteralNode;
     }
-    if (t.type === 'operator' && t.op === '-') {
-      // Unary minus (higher precedence than ^)
+    if (t.type === 'operator' && (t.op === '-' || t.op === '+')) {
+      // Unary signs bind tighter than ^.
       advance();
       const argument = parsePrimary();
       return {
         type: 'unaryExpression',
-        operator: '-',
+        operator: t.op,
         argument,
         source
       } as UnaryExpressionNode;

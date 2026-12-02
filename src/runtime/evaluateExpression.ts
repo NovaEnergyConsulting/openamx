@@ -368,6 +368,9 @@ export function evaluateExpression(
     case 'numberLiteral':
       return node.value;
 
+    case 'imaginaryLiteral':
+      return staticError('AMX3007', 'Complex runtime evaluation is not implemented in Sprint 139', node.source, file);
+
     case 'stringLiteral':
       return node.value;
 

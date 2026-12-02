@@ -46,7 +46,7 @@ describe("Sprint 014 activated checking and records", () => {
   const fixtureDocument = (id: string, source: string) =>
     parseDocumentText(`---\nfixture: ${id}\n---\n\`\`\`amx\n${source}\n\`\`\`\n`);
 
-  it("implements EN-V01 through EN-V03 with primitive values and implicit numbering", () => {
+  it("preserves enum types while evaluating primitive values and implicit numbering", () => {
     const values = run([
       'enum Status = {',
       '  DRAFT,',
@@ -62,15 +62,37 @@ describe("Sprint 014 activated checking and records", () => {
       '  OPEN = "open",',
       '  CLOSED = "closed"',
       '}',
-      'let first: Number = Status.DRAFT',
-      'let second: Number = Status.ACTIVE',
-      'let third: Number = Status.CLOSED',
-      'let priority: Number = Priority.HIGH',
-      'let state: String = State.OPEN'
+      'let first: Status = Status.DRAFT',
+      'let second: Status = Status.ACTIVE',
+      'let third: Status = Status.CLOSED',
+      'let priority: Priority = Priority.HIGH',
+      'let state: State = State.OPEN'
     ].join('\n'));
     expect(values).toMatchObject({ first: 1, second: 2, third: 3, priority: 30, state: 'open' });
     expect(typeof values.state).toBe('string');
     expect(typeof values.priority).toBe('number');
+  });
+
+  it('exposes DateTimeUnit with static enum identity and primitive string values', () => {
+    const source = [
+      'let units: DateTimeUnit[] = [',
+      '  DateTimeUnit.years, DateTimeUnit.months, DateTimeUnit.days,',
+      '  DateTimeUnit.hours, DateTimeUnit.minutes, DateTimeUnit.seconds',
+      ']'
+    ].join('\n');
+    const input = document(source);
+    expect(checkDocument(input, 'date-time-unit.amx').bindingTypes.get('units')).toEqual({
+      kind: 'list',
+      element: { kind: 'named', name: 'DateTimeUnit' }
+    });
+    expect(run(source).units).toEqual(['years', 'months', 'days', 'hours', 'minutes', 'seconds']);
+  });
+
+  it('does not execute Complex expressions in Sprint 139', () => {
+    expect(() => run('let value: Complex = 5im')).toThrow(expect.objectContaining({
+      code: 'AMX3007',
+      message: 'Complex runtime evaluation is not implemented in Sprint 139'
+    }));
   });
 
   it("rejects EN-I01 through EN-I07 with the approved diagnostics and fixture locations", () => {

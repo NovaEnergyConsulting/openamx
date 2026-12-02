@@ -47,6 +47,24 @@ describe('transpiler source comments', () => {
     expect(result.ok && 'modules' in result).toBe(false);
   });
 
+  it('rejects Complex transpilation explicitly during Sprint 139', () => {
+    const result = transpileDocument({
+      entryModuleId: 'entry',
+      modules: [{
+        moduleId: 'entry', sourcePath: 'entry.amx', outputPath: 'entry.ts',
+        sourceText: '```amx\nlet value: Complex = 5im\n```', resolvedImports: []
+      }]
+    });
+    expect(result).toMatchObject({
+      ok: false,
+      diagnostics: [{
+        message: 'Complex transpilation is not implemented in Sprint 139',
+        file: 'entry.amx',
+        line: 2
+      }]
+    });
+  });
+
   it('carries checked TypeScript block plans through graph preparation', () => {
     const graph = prepareGraph('entry', [{
       moduleId: 'entry', sourcePath: 'entry.amx', outputPath: 'entry.ts', resolvedImports: [],

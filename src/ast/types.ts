@@ -12,6 +12,12 @@ export interface NumberLiteralNode {
   source?: SourceLocation;
 }
 
+export interface ImaginaryLiteralNode {
+  type: 'imaginaryLiteral';
+  coefficient: number;
+  source?: SourceLocation;
+}
+
 export interface StringLiteralNode {
   type: 'stringLiteral';
   value: string;
@@ -368,7 +374,7 @@ export interface MeasurementConversionNode {
 
 export interface UnaryExpressionNode {
   type: 'unaryExpression';
-  operator: '-' | 'not';
+  operator: '+' | '-' | 'not';
   argument: V02ExpressionNode;
   source?: SourceLocation;
 }
@@ -428,6 +434,7 @@ export interface ListLiteralNode {
 
 export type ExpressionNode =
   | NumberLiteralNode
+  | ImaginaryLiteralNode
   | StringLiteralNode
   | StringInterpolationNode
   | BooleanLiteralNode

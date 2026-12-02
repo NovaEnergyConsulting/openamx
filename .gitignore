@@ -8,6 +8,12 @@ dist/
 build/
 /releases/
 
+# Temporary agent files
+run-01/
+run-02/
+run-03/
+run-04/
+
 # Logs
 *.log
 npm-debug.log*

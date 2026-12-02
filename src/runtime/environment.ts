@@ -36,6 +36,14 @@ export interface ChartMeasurementDescriptor {
   readonly unit: ChartMeasurementUnitDescriptor;
 }
 
+const dateTimeUnitValues = ['years', 'months', 'days', 'hours', 'minutes', 'seconds'] as const;
+const dateTimeUnitDeclaration: EnumDeclarationNode = {
+  type: 'enumDeclaration',
+  name: 'DateTimeUnit',
+  members: dateTimeUnitValues.map(name => ({ name })),
+  resolvedValues: [...dateTimeUnitValues]
+};
+
 export interface ChartMeasurementUnitDescriptor {
   readonly text: string;
   readonly scale: number;
@@ -74,6 +82,8 @@ export class Environment {
     this.recordTypes = recordTypes;
     this.functions = functions;
     this.dimensionRegistry = dimensionRegistry;
+    this.enumDeclarations.set('DateTimeUnit', dateTimeUnitDeclaration);
+    this.enumValues.set('DateTimeUnit', Object.fromEntries(dateTimeUnitValues.map(name => [name, name])));
   }
 
   /**

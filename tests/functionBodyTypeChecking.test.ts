@@ -8,9 +8,9 @@ function sourceFor(body: string): string {
   return `\`\`\`amx\n${body}\n\`\`\`\n`;
 }
 
-function checkBody(body: string): void {
+function checkBody(body: string) {
   const document = parseDocumentText(sourceFor(body));
-  checkDocument(document, 'function-body-type-checking.amx');
+  return checkDocument(document, 'function-body-type-checking.amx');
 }
 
 function captureAmxError(action: () => void): AmxError {
@@ -52,6 +52,74 @@ function expectDiagnostic(
 }
 
 describe('Sprint 098 function-body return checking', () => {
+  it('preserves enum identity through function, record, list, nullable, and conditional flows', () => {
+    expect(() => checkBody([
+      'enum Status = {',
+      '  READY = "ready",',
+      '  CLOSED = "closed"',
+      '}',
+      'type Item {',
+      '  status: Status',
+      '}',
+      'fn preserve(value: Status): Status {',
+      '  return value',
+      '}',
+      'let assigned: Status = preserve(Status.READY)',
+      'assigned = Status.CLOSED',
+      'let item: Item = Item { status = assigned }',
+      'let statuses: Status[] = [item.status, Status.CLOSED]',
+      'let maybeStatus: Status? = assigned',
+      'let selected: Status = if true then statuses[1] else Status.CLOSED'
+    ].join('\n'))).not.toThrow();
+  });
+
+  it('infers Complex and checks the approved operators with real promotion', () => {
+    const checked = checkBody([
+      'let inferred = 5im',
+      'let sum: Complex = 2 + 3im',
+      'let unaryMinus: Complex = -5im',
+      'let unaryPlus: Complex = +5im',
+      'let difference: Complex = 5im - 2',
+      'let product: Complex = 2 * 3im',
+      'let quotient: Complex = 5im / 2',
+      'let complexProduct: Complex = 2im * 3im',
+      'let power: Complex = 3im ^ 2',
+      'let equalMixed: Boolean = 2 == 3im',
+      'let notEqualComplex: Boolean = 2im != 3im',
+    ].join('\n'));
+    expect(checked.bindingTypes.get('inferred')).toEqual({ kind: 'named', name: 'Complex' });
+    expect(checked.bindingTypes.get('sum')).toEqual({ kind: 'named', name: 'Complex' });
+    expect(checked.bindingTypes.get('equalMixed')).toEqual({ kind: 'named', name: 'Boolean' });
+  });
+
+  it('rejects unsupported Complex ordering, exponents, assignments, and remainders', () => {
+    expectDiagnostic('let invalid = 1im < 2', 'AMX3007', 'Expected Number, got Complex', 1, 15, '1im');
+    expectDiagnostic('let invalid = 1im ^ 2im', 'AMX3007', 'Expected Number, got Complex', 1, 21, '2im');
+    expectDiagnostic('let invalid: Number = 1im', 'AMX3002', 'Expected Number, got Complex', 1, 23, '1im');
+    expectDiagnostic('let invalid = 1im % 2', 'AMX3007', 'Expected Number, got Complex', 1, 15, '1im');
+  });
+
+  it('keeps distinct enums incompatible when members share a primitive value', () => {
+    expect(() => checkBody([
+      'enum First = {',
+      '  VALUE = 1',
+      '}',
+      'enum Second = {',
+      '  VALUE = 1',
+      '}',
+      'let invalid: First = Second.VALUE'
+    ].join('\n'))).toThrow(expect.objectContaining({ code: 'AMX3002', message: 'Expected First, got Second' }));
+    expect(() => checkBody([
+      'enum First = {',
+      '  VALUE = "same"',
+      '}',
+      'enum Second = {',
+      '  VALUE = "same"',
+      '}',
+      'let invalid: First = Second.VALUE'
+    ].join('\n'))).toThrow(expect.objectContaining({ code: 'AMX3002', message: 'Expected First, got Second' }));
+  });
+
   it('reports a missing return at the function closing brace', () => {
     expectDiagnostic([
       'fn maybe(value: Number): Number {',
