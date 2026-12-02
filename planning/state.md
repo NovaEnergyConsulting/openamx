@@ -1,5 +1,25 @@
 # Planning State
 
+## V0.23 Sprint 139 Product-Owner Closeout (2026-12-02)
+
+- **Disposition: ACCEPTED/CLOSED for Sprint 139.** The Product Owner stated:
+  “This sprint is complete and it can be accepted and closed.”
+- Accept the Builder implementation and focused evidence recorded in
+  `planning/sprints/0139-v23-enum-flow-complex-syntax-foundations/builder-evidence.md`.
+  The disposition is limited to Sprint 139; it does not accept V0.23 as a
+  whole.
+- Preserve the recorded limits: no DateTime APIs, Complex evaluation or
+  serialization, editor work, V0.23 specification, examples, full suite, or
+  build were included in S139. Product Owner disposition does not expand the
+  authorized release, publication, deployment, distribution, or platform
+  certification scope.
+- The Product Owner confirms `run-*` evidence directories are ignored and
+  removed from repository tracking, but remain in the local branch. They may
+  be regenerated later if needed. The S139 raw evidence remains available
+  locally under its `artifacts/run-01/` directory.
+- Sprint 138 and V0.22 remain ACCEPTED/CLOSED WITH RECORDED RESIDUALS as
+  previously recorded; no historical disposition or residual was changed.
+
 ## V0.23 Sprint 139 Preparation (2026-12-02)
 
 - Architect-prepared Sprint 139 packet:

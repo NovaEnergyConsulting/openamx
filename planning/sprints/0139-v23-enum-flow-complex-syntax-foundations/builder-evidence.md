@@ -2,7 +2,7 @@
 
 ## Status
 
-Implementation and authorized focused verification are complete. **Builder recommendation: READY FOR SEPARATE PRODUCT OWNER DISPOSITION; recommend acceptance of the S139 scope with the limitations below.** This is not a Product Owner disposition and does not accept Sprint 139 or V0.23.
+Implementation and authorized focused verification are complete. The Builder recommended acceptance with recorded limitations. On 2026-12-02, the Product Owner ACCEPTED/CLOSED Sprint 139; the disposition and exact statement are recorded under Product Owner Closeout below. This does not constitute V0.23-wide acceptance.
 
 ## Authorization and Baseline
 
@@ -32,9 +32,14 @@ Builder-authored source and tests:
 - `planning/sprints/0139-v23-enum-flow-complex-syntax-foundations/builder-evidence.md`
 - New test outputs and raw transcripts under `planning/sprints/0139-v23-enum-flow-complex-syntax-foundations/artifacts/run-01/`.
 
+Product Owner closeout records updated after the Builder recommendation:
+
+- `planning/state.md`
+- `planning/decisions.md`
+
 `tests/listSemantics.test.ts` and `tests/isTypeChecking.test.ts` were run but not changed. No DateTime API, standard-library function, package/version, editor, language-specification, or example changes were made.
 
-Preservation note: final Git status showed `.gitignore` modified, although it was clean in the initial status. Its observed diff adds a “Temporary agent files” section with `run-01/` and `run-02/`; the Builder did not edit it and left it untouched. `git check-ignore -v` confirms that this rule hides the S139 `run-01/` tree from ordinary status output. The evidence files exist at the authorized paths despite that ignore rule. Ownership of the `.gitignore` change is unknown; preserve it for owner review.
+Preservation note: final Git status during Builder verification showed `.gitignore` modified, although it was clean in the initial status. Its observed diff added a “Temporary agent files” section; the Builder did not edit it. The Product Owner subsequently confirmed that `run-*` directories are intentionally ignored and removed from repository tracking while remaining local. The S139 evidence files remain in the local `artifacts/run-01/` tree and may be regenerated if a future verification needs them.
 
 ## Verification
 
@@ -86,7 +91,9 @@ The complete captured focused-suite outputs are under `artifacts/run-01/raw/`, m
 
 - No full root test suite, build, desktop/extension checks, DateTime APIs, editor highlighting, V0.23 specification, or examples were run or changed; these are outside S139's authorized scope or assigned to later sprints.
 - VS Code `get_errors` reports `bun:test` as unresolved in the modified test file; the Bun test runner and root no-emit TypeScript check both pass.
-- The `.gitignore` modification observed after the initially clean baseline remains untouched and hides `run-01/` from ordinary Git status. Product Owner should review its ownership and disposition separately.
+- The `.gitignore` change was not authored by the Builder. The Product Owner confirmed the ignore/untracking policy on closeout; the final worktree was clean after that action.
 - Preserve all V0.22 residuals exactly as recorded in `planning/state.md` and `planning/decisions.md`.
 
-**Builder recommendation: ACCEPT SPRINT 139 WITH RECORDED LIMITATIONS. Product Owner disposition: PENDING and separate.** Do not mark Sprint 139 or V0.23 accepted based on this evidence alone. No release, publication, deployment, distribution, or platform-certification authority follows.
+## Product Owner Closeout (2026-12-02)
+
+The Product Owner stated: “This sprint is complete and it can be accepted and closed.” **Disposition: ACCEPTED/CLOSED for Sprint 139.** Accept this Builder evidence with its recorded limitations. V0.23-wide acceptance remains separate and pending. The Product Owner confirms the `run-*` artifact directories are ignored and removed from repository tracking but retained locally, with regeneration available if later evidence is required. No release, publication, deployment, distribution, or platform-certification authority follows.

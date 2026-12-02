@@ -1,5 +1,18 @@
 # Planning Decisions
 
+## V0.23 Sprint 139 Product-Owner Closeout (2026-12-02)
+
+- The Product Owner ACCEPTED/CLOSED Sprint 139 on 2026-12-02, stating:
+  “This sprint is complete and it can be accepted and closed.” Accept the
+  Builder evidence at the scope and limitations recorded in the S139
+  `builder-evidence.md`. This is not V0.23-wide acceptance.
+- The Product Owner confirms `run-*` directories are excluded by `.gitignore`
+  and removed from repository tracking while retained locally; regenerate
+  them only if future verification requires the raw artifacts.
+- Preserve all V0.22/Sprint 138 residuals and closeout records unchanged. No
+  release, version bump, publication, deployment, distribution, or platform
+  certification authority follows from S139 acceptance.
+
 ## V0.23 Sprint 139 Planning (2026-12-02)
 
 - Architect-prepared S139 packet is recorded in
