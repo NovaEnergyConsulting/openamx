@@ -3,9 +3,10 @@ import { ChartDeclarationNode, EnumDeclarationNode, FunctionDeclarationNode, Sou
 import type { CheckedType } from '../typechecker/checkDocument';
 import type { DimensionUnitRegistry } from '../typechecker/dimensionTypes';
 import type { DiagramSceneModel } from './diagramModel';
+import type { ComplexValue } from './complex';
 
 export type ViewDataValue = string | number | boolean | null | readonly ViewDataValue[]
-  | { readonly [field: string]: ViewDataValue };
+  | ComplexValue | { readonly [field: string]: ViewDataValue };
 
 interface ViewEmissionLocation {
   name: string;

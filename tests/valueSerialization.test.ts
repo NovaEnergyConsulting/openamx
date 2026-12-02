@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { formatAmxValue } from '../src/runtime/valueSerialization';
+import { createComplex } from '../src/runtime/complex';
 
 describe('AMX value serialization', () => {
   it('pretty-prints objects recursively', () => {
@@ -21,5 +22,11 @@ describe('AMX value serialization', () => {
   it('keeps offset-bearing DateTime values as scalar text', () => {
     expect(formatAmxValue('2024-02-29T12:30:00.123456789-00:00'))
       .toBe('2024-02-29T12:30:00.123456789-00:00');
+  });
+
+  it('formats Complex values canonically in reports and nested display values', () => {
+    expect(formatAmxValue(createComplex(2, -3))).toBe('2-3im');
+    expect(formatAmxValue([createComplex(0, 5), createComplex(0, -1), createComplex(-0, -0)]))
+      .toBe('5im, -im, 0');
   });
 });

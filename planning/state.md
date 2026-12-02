@@ -1,5 +1,27 @@
 # Planning State
 
+## V0.23 Sprint 141 Product-Owner Closeout (2026-12-02)
+
+- **Disposition: ACCEPTED/CLOSED for Sprint 141.** The Product Owner stated:
+  “This sprint is complete, accepted and can be closed.” Accept the Builder
+  implementation and focused evidence at the scope recorded in
+  `planning/sprints/0141-v23-complex-evaluation-serialization/builder-evidence.md`.
+- Preserve the evidence limits: Windows x64 only; the focused root suite,
+  root no-emit typecheck, and isolated desktop job-worker bundle passed, but
+  the full root suite/build, desktop UI, editor suites, and released-package
+  `dist` refresh were not run. Generated parity used the source runtime.
+- Preserve S140 residuals unchanged: DST gap/ambiguity behavior was not
+  exercised; generated parity used source runtime without a build or `dist`
+  refresh; and no post-recovery status/tests were run. These remain S140
+  evidence limits, not resolved S141 findings.
+- This disposition accepts S141 only, not V0.23 as a whole. S142 editor,
+  specification, examples, and guide work, and S143 integrated acceptance
+  remain separate. Preserve all V0.22 residuals and accepted S139/S140
+  dispositions unchanged.
+- No release, version bump, publication, deployment, distribution, public
+  network operation, or platform certification authority follows from this
+  closeout.
+
 ## V0.23 Sprint 141 Preparation (2026-12-02)
 
 - Architect-prepared Sprint 141 Complex runtime/serialization packet:

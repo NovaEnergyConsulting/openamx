@@ -86,6 +86,14 @@ describe('Sprint 098 function-body return checking', () => {
       'let power: Complex = 3im ^ 2',
       'let equalMixed: Boolean = 2 == 3im',
       'let notEqualComplex: Boolean = 2im != 3im',
+      'let magnitude: Number = abs(3 + 4im)',
+      'let conjugated: Complex = conjugate(3 + 4im)',
+      'let angle: Number = arg(1im)',
+      'let root: Complex = sqrt(-1 + 0im)',
+      'let exponential: Complex = exp(1im)',
+      'let logarithm: Complex = log(1im)',
+      'let sine: Complex = sin(1im)',
+      'let cosine: Complex = cos(1im)',
     ].join('\n'));
     expect(checked.bindingTypes.get('inferred')).toEqual({ kind: 'named', name: 'Complex' });
     expect(checked.bindingTypes.get('sum')).toEqual({ kind: 'named', name: 'Complex' });
@@ -97,6 +105,9 @@ describe('Sprint 098 function-body return checking', () => {
     expectDiagnostic('let invalid = 1im ^ 2im', 'AMX3007', 'Expected Number, got Complex', 1, 21, '2im');
     expectDiagnostic('let invalid: Number = 1im', 'AMX3002', 'Expected Number, got Complex', 1, 23, '1im');
     expectDiagnostic('let invalid = 1im % 2', 'AMX3007', 'Expected Number, got Complex', 1, 15, '1im');
+    expectDiagnostic('let invalid = tan(1im)', 'AMX3002', 'Expected Number or dimensionless Measurement, got Complex', 1, 19, '1im');
+    expectDiagnostic('let invalid = ln(1im)', 'AMX3002', 'Expected Number or dimensionless Measurement, got Complex', 1, 18, '1im');
+    expectDiagnostic('let invalid = conjugate(1)', 'AMX3002', 'Expected Complex, got Number', 1, 25, '1');
   });
 
   it('keeps distinct enums incompatible when members share a primitive value', () => {

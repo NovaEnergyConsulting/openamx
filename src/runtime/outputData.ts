@@ -7,6 +7,7 @@ import type { DimensionUnitRegistry } from '../typechecker/dimensionTypes';
 import { isMeasurement, measurementPhysicalValue } from './measurement';
 import { fieldRegistry } from '../typechecker/declarationRegistry';
 import { isValidDateTime } from './dateTime';
+import { formatComplex, isComplex } from './complex';
 
 export interface PreparedOutput {
   name: string;
@@ -35,7 +36,7 @@ function typeName(type: CheckedType): string {
 }
 
 function isPrimitive(type: CheckedType): boolean {
-  return type.kind === 'named' && ['Number', 'String', 'Boolean', 'DateTime'].includes(type.name);
+  return type.kind === 'named' && ['Number', 'String', 'Boolean', 'DateTime', 'Complex'].includes(type.name);
 }
 
 function isCsvScalar(type: CheckedType): boolean {
@@ -183,6 +184,10 @@ function jsonValue(value: unknown, type: CheckedType, output: PreparedOutput, re
     if (typeof value !== 'number' || !Number.isFinite(value)) return invalidValue(output, `expected a finite Number, got ${String(value)}`);
     return value;
   }
+  if (type.name === 'Complex') {
+    if (!isComplex(value)) return invalidValue(output, 'expected a finite Complex value');
+    return { real: value.real, imaginary: value.imaginary };
+  }
   if (type.name === 'String' || type.name === 'DateTime') {
     if (typeof value !== 'string') return invalidValue(output, `expected ${type.name}`);
     if (type.name === 'DateTime' && !isValidDateTime(value)) return invalidValue(output, 'expected a valid offset-bearing DateTime');
@@ -226,7 +231,10 @@ function csvCell(value: unknown, type: CheckedType, output: PreparedOutput, regi
     return quote ? `"${text.replace(/"/g, '""')}"` : text;
   }
   if (type.kind !== 'named') return invalidValue(output, `unsupported CSV cell type ${typeName(type)}`);
-  if (type.name === 'Number') {
+  if (type.name === 'Complex') {
+    if (!isComplex(value)) return invalidValue(output, 'expected a finite Complex value');
+    text = formatComplex(value);
+  } else if (type.name === 'Number') {
     if (typeof value !== 'number' || !Number.isFinite(value)) return invalidValue(output, `expected a finite Number, got ${String(value)}`);
     text = JSON.stringify(value);
   } else if (type.name === 'Boolean') {

@@ -7,12 +7,15 @@ import { parseStatements } from '../src/parser/parseStatements';
 import { Environment } from '../src/runtime/environment';
 import { describeOutputSchemas, prepareOutputs, serializeOutputs } from '../src/runtime/outputData';
 import { checkDocument, type CheckedType } from '../src/typechecker/checkDocument';
+import { createComplex } from '../src/runtime/complex';
+import { join, resolve } from 'node:path';
 
 const directories: string[] = [];
 
 async function outputDirectory(): Promise<string> {
-  const directory = `./openamx-output-test-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  await Bun.write(`${directory}/.keep`, '');
+  const root = resolve(process.env.OPENAMX_S141_ARTIFACT_ROOT ?? 'node_modules/.cache/openamx-output-tests');
+  const directory = join(root, `output-test-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  await Bun.write(join(directory, '.keep'), '');
   directories.push(directory);
   return directory;
 }
@@ -117,6 +120,29 @@ describe('Sprint 017 output serialization', () => {
     const rowType: CheckedType = { kind: 'list', element: { kind: 'named', name: 'Row' } };
     const outputs = prepareOutputs(['rows=rows.csv'], new Map([['rows', rowType]]), recordTypes);
     expect(serializeOutputs(outputs, environment)[0].contents).toBe('title,note,amount\n"North, station",,2\n"","",3\n" leading ","say ""hi""\nnext",4\n');
+  });
+
+  it('serializes branded Complex values as JSON objects and canonical CSV text', () => {
+    const recordTypes = types('type Row {\n  value: Complex\n  optional: Complex?\n}');
+    const rowType: CheckedType = { kind: 'list', element: { kind: 'named', name: 'Row' } };
+    const complexType: CheckedType = { kind: 'named', name: 'Complex' };
+    const environment = new Environment(recordTypes);
+    environment.set('value', createComplex(2, 3));
+    environment.set('rows', [{ value: createComplex(2, -3), optional: createComplex(0, -1) }]);
+
+    const json = prepareOutputs(['value=value.json', 'rows=rows.json'], new Map([
+      ['value', complexType],
+      ['rows', rowType]
+    ]), recordTypes);
+    const csv = prepareOutputs(['rows=rows.csv'], new Map([['rows', rowType]]), recordTypes);
+    expect(serializeOutputs(json, environment).map(output => output.contents)).toEqual([
+      '{\n  "real": 2,\n  "imaginary": 3\n}\n',
+      '[\n  {\n    "value": {\n      "real": 2,\n      "imaginary": -3\n    },\n    "optional": {\n      "real": 0,\n      "imaginary": -1\n    }\n  }\n]\n'
+    ]);
+    expect(serializeOutputs(csv, environment)[0].contents).toBe('value,optional\n2-3im,-im\n');
+
+    environment.set('value', { real: 2, imaginary: 3 });
+    expect(() => serializeOutputs(json.slice(0, 1), environment)).toThrow(expect.objectContaining({ code: 'AMX6002' }));
   });
 
   it('emits declared CSV headers for empty record lists and rejects unsupported shapes', () => {

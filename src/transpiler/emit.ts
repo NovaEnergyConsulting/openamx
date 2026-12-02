@@ -34,7 +34,7 @@ export class LoweringFailure extends Error {
 }
 
 const builtinNames = new Set([
-  'sum', 'min', 'max', 'mean', 'round', 'abs', 'sqrt', 'pow', 'len', 'trim',
+  'sum', 'min', 'max', 'mean', 'round', 'abs', 'sqrt', 'pow', 'len', 'trim', 'conjugate', 'arg',
   'now', 'createDateTime', 'dateDiff', 'addToDateTime', 'subtractFromDateTime',
   'left', 'right', 'format', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan',
   'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh', 'ln', 'log', 'exp'
@@ -156,6 +156,7 @@ class ModuleEmitter {
         if (type.name === 'Number') return 'number';
         if (type.name === 'String' || type.name === 'DateTime') return 'string';
         if (type.name === 'Boolean') return 'boolean';
+        if (type.name === 'Complex') return 'Readonly<{ real: number; imaginary: number }>';
         if (external && this.recordTypes.has(type.name)) return `__AMXExternal_${this.name(type.name)}`;
         return this.name(type.name);
     }
@@ -190,15 +191,20 @@ class ModuleEmitter {
     if (expected) return expected;
     switch (expression.type) {
       case 'numberLiteral': return { kind: 'named', name: 'Number' };
-      case 'imaginaryLiteral':
-        throw new LoweringFailure('Complex transpilation is not implemented in Sprint 139', expression.source?.line, expression.source?.column);
+      case 'imaginaryLiteral': return { kind: 'named', name: 'Complex' };
       case 'stringLiteral': case 'stringInterpolation': return { kind: 'named', name: 'String' };
       case 'booleanLiteral': case 'typeTestExpression': return { kind: 'named', name: 'Boolean' };
       case 'nullLiteral': return { kind: 'null' };
       case 'identifier': return this.localTypes.get(expression.name) ?? { kind: 'named', name: 'Number' };
-      case 'binaryExpression':
+      case 'binaryExpression': {
         if (isComparison(expression.operator)) return { kind: 'named', name: 'Boolean' };
-        return this.expressionType(expression.left);
+        const left = this.expressionType(expression.left);
+        const right = this.expressionType(expression.right);
+        return left.kind === 'named' && left.name === 'Complex'
+          || right.kind === 'named' && right.name === 'Complex'
+          ? { kind: 'named', name: 'Complex' }
+          : left;
+      }
       case 'unaryExpression': return expression.operator === 'not'
         ? { kind: 'named', name: 'Boolean' }
         : this.expressionType(expression.argument);
@@ -408,7 +414,7 @@ class ModuleEmitter {
     switch (expression.type) {
       case 'numberLiteral': return String(expression.value);
       case 'imaginaryLiteral':
-        throw new LoweringFailure('Complex transpilation is not implemented in Sprint 139', expression.source?.line, expression.source?.column);
+        return `__amxComplex(0, ${String(expression.coefficient)}, ${context})`;
       case 'stringLiteral': return quote(expression.value);
       case 'booleanLiteral': return String(expression.value);
       case 'nullLiteral': return 'null';
@@ -733,6 +739,7 @@ class ModuleEmitter {
     if (name === 'String') return `{ kind: 'string' }`;
     if (name === 'Boolean') return `{ kind: 'boolean' }`;
     if (name === 'DateTime') return `{ kind: 'dateTime' }`;
+    if (name === 'Complex') return `{ kind: 'complex' }`;
     const dimension = registry.dimensions.get(name);
     if (dimension) {
       const units = [...registry.units.values()].filter(unit => sameVector(unit.vector, dimension.vector));
@@ -935,10 +942,23 @@ class ModuleEmitter {
     const exportValues = [...this.module.check.exportedBindings.keys()].map(name => `${quote(name)}: ${this.name(name)}`).join(', ');
     const inputDescriptor = `{ kind: 'record', recordName: 'AMXRunInputs', fields: [${this.inputs.map(input => `{ name: ${quote(input.name)}, descriptor: ${this.inputDescriptor(input.annotation)} }`).join(', ')}] }`;
     const unitDescriptors = [...this.module.check.units.keys()].map(name => this.unitDescriptor(name));
+    const containsComplex = (type: CheckedType): boolean => type.kind === 'named'
+      ? type.name === 'Complex'
+      : (type.kind === 'list' || type.kind === 'nullable') && containsComplex(type.element);
+    const hasComplexLiteral = [...runtimeStatements, ...functionCode, ...declarationCode]
+      .some(line => line.includes('__amxComplex('));
+    const needsComplexSupport = hasComplexLiteral || [...this.module.check.bindingTypes.values(), ...this.module.check.exportedBindings.values(),
+      ...this.inputs.map(input => this.checkedTypeForReference(input.annotation))]
+      .some(containsComplex)
+      || [...this.recordTypes.values()].some(declaration => declaration.fields.some(field =>
+        containsComplex(this.checkedTypeForReference(field.annotation, field))));
+    const complexHelperImport = needsComplexSupport
+      ? 'amxComplex as __amxComplex, amxIsComplex as __amxIsComplex, '
+      : '';
     const generated: string[] = [
       ...code,
       ...staticImports,
-      `import { amxAdd1Based as __amxAdd1Based, amxAttach as __amxAttach, amxBinary as __amxBinary, amxBuiltin as __amxBuiltin, amxChartView as __amxChartView, amxConvert as __amxConvert, amxCopyListArgument as __amxCopyListArgument, amxDiagramView as __amxDiagramView, amxFormatValue as __amxFormatValue, amxGet1Based as __amxGet1Based, amxIsType as __amxIsType, amxIterate as __amxIterate, amxPhysicalValue as __amxPhysicalValue, amxRange as __amxRange, amxRemove1Based as __amxRemove1Based, amxTableView as __amxTableView, amxUnary as __amxUnary, validateAMXValue as __amxValidateValue, AMXInputError as __AMXInputError, AMXRuntimeError as __AMXRuntimeError, type AMXBuiltinName as __AMXBuiltinName, type AMXDiagramPrimitiveElement as __AMXDiagramPrimitiveElement, type AMXInputDescriptor as __AMXInputDescriptor, type AMXMeasurement as __AMXMeasurement, type AMXMeasurementInput as __AMXMeasurementInput, type AMXRunResult as __AMXRunResult, type AMXRuntimeContext as __AMXRuntimeContext, type AMXShownView as __AMXShownView, type AMXUnitDescriptor as __AMXUnitDescriptor, type AMXValue as __AMXValue, type AMXViewData as __AMXViewData } from 'openamx/transpiler-runtime';`,
+      `import { amxAdd1Based as __amxAdd1Based, amxAttach as __amxAttach, amxBinary as __amxBinary, amxBuiltin as __amxBuiltin, amxChartView as __amxChartView, ${complexHelperImport}amxConvert as __amxConvert, amxCopyListArgument as __amxCopyListArgument, amxDiagramView as __amxDiagramView, amxFormatValue as __amxFormatValue, amxGet1Based as __amxGet1Based, amxIsType as __amxIsType, amxIterate as __amxIterate, amxPhysicalValue as __amxPhysicalValue, amxRange as __amxRange, amxRemove1Based as __amxRemove1Based, amxTableView as __amxTableView, amxUnary as __amxUnary, validateAMXValue as __amxValidateValue, AMXInputError as __AMXInputError, AMXRuntimeError as __AMXRuntimeError, type AMXBuiltinName as __AMXBuiltinName, type AMXDiagramPrimitiveElement as __AMXDiagramPrimitiveElement, type AMXInputDescriptor as __AMXInputDescriptor, type AMXMeasurement as __AMXMeasurement, type AMXMeasurementInput as __AMXMeasurementInput, type AMXRunResult as __AMXRunResult, type AMXRuntimeContext as __AMXRuntimeContext, type AMXShownView as __AMXShownView, type AMXUnitDescriptor as __AMXUnitDescriptor, type AMXValue as __AMXValue, type AMXViewData as __AMXViewData } from 'openamx/transpiler-runtime';`,
       ...declarationCode,
       ...(this.module.typescriptBlocks.size ? [
         `type ${this.readonlyTypeName}<T> = T extends readonly (infer U)[] ? ReadonlyArray<${this.readonlyTypeName}<U>> : T extends object ? { readonly [K in keyof T]: ${this.readonlyTypeName}<T[K]> } : T;`
@@ -946,7 +966,7 @@ class ModuleEmitter {
       ...functionCode,
       `const __amxUnits: readonly __AMXUnitDescriptor[] = [${unitDescriptors.join(', ')}];`,
       `const __amxRuntime: __AMXRuntimeContext = { file: ${quote(this.sourceFile)}, unitDescriptors: __amxUnits };`,
-      ...viewHelperSource(),
+      ...viewHelperSource(needsComplexSupport),
       `interface __AMXRunContext { readonly modules: Map<string, unknown>; readonly views: __AMXShownView[] }`,
       `export function __amxInitialize(__context: __AMXRunContext, __inputs: __AMXValidatedInputs = {} as __AMXValidatedInputs): Readonly<Record<string, unknown>> {`,
       `  if (__context.modules.has(${quote(this.module.input.outputPath)})) return __context.modules.get(${quote(this.module.input.outputPath)}) as Readonly<Record<string, unknown>>;`,
@@ -983,11 +1003,12 @@ function quoteIdentifier(name: string): string {
   return reservedWords.has(name) ? `[${quote(name)}]` : name;
 }
 
-function viewHelperSource(): string[] {
+function viewHelperSource(complexSupport = false): string[] {
+  const complexGuard = complexSupport ? ' if (__amxIsComplex(value)) return value;' : '';
   return [
     `function __amxDiagramNumber(value: number, context: __AMXRuntimeContext, code: string, message: string, source: Readonly<{ file?: string; line?: number; column?: number }>, positive = false): number { if (!Number.isFinite(value) || positive && value <= 0) throw new __AMXRuntimeError({ code, message, file: source.file ?? context.file, line: source.line ?? context.line, column: source.column ?? context.column }); return value; }`,
     `function __amxIsMeasurement(value: unknown): value is __AMXMeasurement { return typeof value === 'object' && value !== null && !Array.isArray(value) && '__amxMeasurement' in value && (value as { __amxMeasurement?: unknown }).__amxMeasurement === true; }`,
-    `function __amxSnapshotViewValue(value: unknown): __AMXViewData { if (value === null || typeof value === 'string' || typeof value === 'boolean') return value; if (typeof value === 'number') return value; if (Array.isArray(value)) return value.map(__amxSnapshotViewValue); if (__amxIsMeasurement(value)) return String(value.value) + ' ' + value.unit.text; if (typeof value === 'object') { const copy: Record<string, __AMXViewData> = {}; for (const [field, item] of Object.entries(value)) copy[field] = __amxSnapshotViewValue(item); return copy; } return null; }`,
+    `function __amxSnapshotViewValue(value: unknown): __AMXViewData { if (value === null || typeof value === 'string' || typeof value === 'boolean') return value; if (typeof value === 'number') return value; if (Array.isArray(value)) return value.map(__amxSnapshotViewValue);${complexGuard} if (__amxIsMeasurement(value)) return String(value.value) + ' ' + value.unit.text; if (typeof value === 'object') { const copy: Record<string, __AMXViewData> = {}; for (const [field, item] of Object.entries(value)) copy[field] = __amxSnapshotViewValue(item); return copy; } return null; }`,
     `interface __AMXChartColumn { readonly role: 'series' | 'x' | 'y'; readonly field?: string; readonly label: string; readonly source?: Readonly<{ line?: number; column?: number }> }`,
     `function __amxSameMeasurementDimension(left: __AMXMeasurement, right: __AMXMeasurement): boolean { const a = Object.entries(left.unit.vector); return a.length === Object.keys(right.unit.vector).length && a.every(([identity, exponent]) => right.unit.vector[identity] === exponent); }`,
     `function __amxChartFailure(name: string, message: string, context: __AMXRuntimeContext, source?: __AMXChartColumn['source']): never { throw new __AMXRuntimeError({ code: 'AMX3007', message, file: context.file, line: source?.line ?? context.line, column: source?.column ?? context.column }); }`,

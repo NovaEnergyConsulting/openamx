@@ -220,10 +220,99 @@ describe("Sprint 014 activated checking and records", () => {
       .toThrow(expect.objectContaining({ code: 'AMX3002' }));
   });
 
-  it('does not execute Complex expressions in Sprint 139', () => {
-    expect(() => run('let value: Complex = 5im')).toThrow(expect.objectContaining({
-      code: 'AMX3007',
-      message: 'Complex runtime evaluation is not implemented in Sprint 139'
+  it('evaluates Complex arithmetic, promotion, exact comparisons, and principal powers', () => {
+    const values = run(`let imaginary: Complex = 5im
+let sum = 2 + 3im
+let difference = 5im - 2
+let product = 2 * 3im
+let quotient = 5im / 2
+let complexProduct = 2im * 3im
+let unaryPlus = +5im
+let unaryMinus = -5im
+let principalPower = (-1 + 0im) ^ 0.5
+let equalMixed = 2 == 2 + 0im
+let unequal = 2im != 3im
+let exactUnequal = 0im != 0.0000000000000001im`);
+
+    expect(values.imaginary).toMatchObject({ real: 0, imaginary: 5 });
+    expect(values.sum).toMatchObject({ real: 2, imaginary: 3 });
+    expect(values.difference).toMatchObject({ real: -2, imaginary: 5 });
+    expect(values.product).toMatchObject({ real: 0, imaginary: 6 });
+    expect(values.quotient).toMatchObject({ real: 0, imaginary: 2.5 });
+    expect(values.complexProduct).toMatchObject({ real: -6, imaginary: 0 });
+    expect(values.unaryPlus).toMatchObject({ real: 0, imaginary: 5 });
+    expect(values.unaryMinus).toMatchObject({ real: 0, imaginary: -5 });
+    expect(values.principalPower.imaginary).toBeCloseTo(1);
+    expect(values.equalMixed).toBe(true);
+    expect(values.unequal).toBe(true);
+    expect(values.exactUnequal).toBe(true);
+  });
+
+  it('dispatches approved Complex functions and preserves real math overloads', () => {
+    const values = run(`let magnitude = abs(3 + 4im)
+let reflected = conjugate(3 + 4im)
+let angle = arg(-1 + 0im)
+let root = sqrt(-4 + 0im)
+let exponential = exp(0 + 0im)
+let logarithm = log(-1 + 0im)
+let sine = sin(0 + 0im)
+let cosine = cos(0 + 0im)
+let complexExponential = exp(1 + 2im)
+let complexSine = sin(1 + 2im)
+let complexCosine = cos(1 + 2im)
+let realLog = log(100)`);
+
+    expect(values.magnitude).toBe(5);
+    expect(values.reflected).toMatchObject({ real: 3, imaginary: -4 });
+    expect(values.angle).toBe(Math.PI);
+    expect(values.root).toMatchObject({ real: 0, imaginary: 2 });
+    expect(values.exponential).toMatchObject({ real: 1, imaginary: 0 });
+    expect(values.logarithm).toMatchObject({ real: 0, imaginary: expect.closeTo(Math.PI / Math.LN10) });
+    expect(values.sine).toMatchObject({ real: 0, imaginary: 0 });
+    expect(values.cosine).toMatchObject({ real: 1, imaginary: 0 });
+    expect(values.complexExponential.real).toBeCloseTo(Math.exp(1) * Math.cos(2));
+    expect(values.complexExponential.imaginary).toBeCloseTo(Math.exp(1) * Math.sin(2));
+    expect(values.complexSine.real).toBeCloseTo(Math.sin(1) * Math.cosh(2));
+    expect(values.complexSine.imaginary).toBeCloseTo(Math.cos(1) * Math.sinh(2));
+    expect(values.complexCosine.real).toBeCloseTo(Math.cos(1) * Math.cosh(2));
+    expect(values.complexCosine.imaginary).toBeCloseTo(-Math.sin(1) * Math.sinh(2));
+    expect(values.realLog).toBe(2);
+  });
+
+  it('renders Complex report-table cells with canonical text', () => {
+    const report = fixtureDocument('complex-report', `type Row {
+  value: Complex
+}
+let rows: Row[] = [Row { value = 2 - 3im }]
+table complexRows = table(rows) {
+  title: "Complex values"
+  column value as "Value"
+}
+show complexRows`);
+    expect(renderHtml(report, 'complex-report.amx')).toContain('2-3im');
+  });
+
+  it('does not implicitly interpolate Complex values as strings', () => {
+    expect(() => run('let text = "value ${5im}"')).toThrow(AmxError);
+  });
+
+  it('rejects Complex domains with source-located standard math diagnostics', () => {
+    for (const [source, column] of [
+      ['let value = 1im / 0', 17],
+      ['let value = 0im ^ -1', 17],
+      ['let value = arg(0im)', 17],
+      ['let value = log(0im)', 13]
+    ]) {
+      expect(() => run(source)).toThrow(expect.objectContaining({
+        code: 'AMXSL001',
+        line: 2,
+        column
+      }));
+    }
+    expect(() => run('let value = exp(1000 + 0im)')).toThrow(expect.objectContaining({
+      code: 'AMXSL002',
+      line: 2,
+      column: 13
     }));
   });
 

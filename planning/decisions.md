@@ -1,5 +1,21 @@
 # Planning Decisions
 
+## V0.23 Sprint 141 Product-Owner Closeout (2026-12-02)
+
+- The Product Owner ACCEPTED/CLOSED Sprint 141, stating: “This sprint is
+  complete, accepted and can be closed.” Accept the implementation and
+  Builder evidence at the scope recorded in S141 `builder-evidence.md`.
+- Preserve the recorded limits: evidence is Windows x64; the full root suite,
+  root build, desktop UI, editor suites, and refreshed `dist` were not run.
+  Generated parity used the source runtime. The dependency qualification
+  covers root Bun, generated source, and the isolated desktop worker bundle
+  only.
+- This is S141 closeout only, not V0.23-wide acceptance. Preserve S140's DST,
+  generated-build, and post-recovery audit residuals, plus all V0.22 residuals
+  and accepted S139/S140 dispositions unchanged.
+- No release, version bump, publication, deployment, distribution, public
+  network operation, or platform-certification authority follows.
+
 ## V0.23 Sprint 141 Planning (2026-12-02)
 
 - Architect-prepared S141 Complex packet is recorded in

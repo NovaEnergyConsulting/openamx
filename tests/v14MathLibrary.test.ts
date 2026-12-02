@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { AmxError } from '../src/diagnostics/errors';
 import { parseDocumentText } from '../src/parser/parseDocument';
 import { evaluateDocument } from '../src/runtime/evaluateDocument';
+import { complexBinary, complexBuiltin, createComplex, formatComplex, isComplex } from '../src/runtime/complex';
 import { isMeasurement } from '../src/runtime/measurement';
 
 function fixtureDocument(id: string, source: string) {
@@ -236,5 +237,38 @@ let result = sqrt(-1 square_meter)`, {
       message: 'sqrt of a negative measurement value',
       line: 8, column: 14
     });
+  });
+});
+
+describe('Sprint 141 Complex adapter', () => {
+  it('normalizes signed zero and preserves principal branch behavior', () => {
+    const negativeAxis = createComplex(-1, -0);
+    const root = complexBuiltin('sqrt', createComplex(-4, 0));
+    const power = complexBinary('^', negativeAxis, 0.5);
+    const logarithm = complexBuiltin('log', negativeAxis);
+
+    expect(isComplex(negativeAxis)).toBe(true);
+    expect(Object.is(negativeAxis.imaginary, -0)).toBe(false);
+    expect(complexBuiltin('arg', negativeAxis)).toBe(Math.PI);
+    expect(root).toMatchObject({ real: 0, imaginary: 2 });
+    expect(power).toMatchObject({ real: expect.closeTo(0), imaginary: expect.closeTo(1) });
+    expect(logarithm).toMatchObject({ real: 0, imaginary: expect.closeTo(Math.PI / Math.LN10) });
+    expect(formatComplex(createComplex(2, -3))).toBe('2-3im');
+    expect(formatComplex(createComplex(0, 1))).toBe('im');
+    expect(formatComplex(createComplex(-0, -0))).toBe('0');
+  });
+
+  it('uses stable magnitude and rejects domain and non-finite results', () => {
+    expect(complexBuiltin('abs', createComplex(1e-200, 0))).toBe(1e-200);
+    expect(complexBuiltin('abs', createComplex(1e308, 1e308))).toBeCloseTo(Math.hypot(1e308, 1e308));
+    expect(complexBinary('==', createComplex(0, 0), createComplex(0, 1e-16))).toBe(false);
+    expect(() => complexBuiltin('arg', createComplex(0, 0))).toThrow(expect.objectContaining({ code: 'AMXSL001' }));
+    expect(() => complexBuiltin('log', createComplex(0, 0))).toThrow(expect.objectContaining({ code: 'AMXSL001' }));
+    expect(() => complexBinary('/', createComplex(1, 0), createComplex(0, 0)))
+      .toThrow(expect.objectContaining({ code: 'AMXSL001' }));
+    expect(() => complexBinary('^', createComplex(0, 0), -1))
+      .toThrow(expect.objectContaining({ code: 'AMXSL001' }));
+    expect(() => complexBuiltin('exp', createComplex(1000, 0)))
+      .toThrow(expect.objectContaining({ code: 'AMXSL002' }));
   });
 });

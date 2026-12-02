@@ -24,6 +24,7 @@ import {
 } from './runtime/evaluateExpression';
 import type { DimensionUnitRegistry, DimensionMetadata, UnitMetadata } from './typechecker/dimensionTypes';
 import { isValidDateTime } from './runtime/dateTime';
+import { createComplex, isComplex, type ComplexValue } from './runtime/complex';
 
 export type AMXPrimitive = string | number | boolean | null;
 
@@ -31,8 +32,11 @@ declare const amxMeasurementBrand: unique symbol;
 declare const amxInputOutputType: unique symbol;
 
 export type AMXValue = AMXPrimitive | AMXMeasurement
+  | AMXComplex
   | AMXValue[] | readonly AMXValue[]
   | Readonly<{ [field: string]: AMXValue }>;
+
+export type AMXComplex = ComplexValue;
 
 export interface AMXSourceContext {
   readonly file?: string;
@@ -72,7 +76,7 @@ export class AMXRuntimeError extends Error {
   }
 }
 
-export type AMXViewData = AMXPrimitive | readonly AMXViewData[]
+export type AMXViewData = AMXPrimitive | AMXComplex | readonly AMXViewData[]
   | Readonly<{ [field: string]: AMXViewData }>;
 
 export interface AMXUnitFactor {
@@ -150,6 +154,8 @@ export type AMXInputDescriptor<T = AMXValue> = (
   | Readonly<{ kind: 'string' }>
   | Readonly<{ kind: 'boolean' }>
   | Readonly<{ kind: 'dateTime' }>
+  | Readonly<{ kind: 'complex' }>
+  | Readonly<{ kind: 'complex' }>
   | Readonly<{ kind: 'enum'; enumName: string; members: readonly (string | number)[] }>
   | Readonly<{
     kind: 'measurement';
@@ -169,10 +175,10 @@ export interface AMXListMutationContext extends AMXSourceContext {
 
 export type AMXBinaryOperator = '+' | '-' | '*' | '/' | '%' | '^'
   | '==' | '!=' | '>' | '>=' | '<' | '<=' | 'and' | 'or';
-export type AMXUnaryOperator = '-' | 'not';
+export type AMXUnaryOperator = '+' | '-' | 'not';
 export type AMXBuiltinName = 'sum' | 'min' | 'max' | 'mean' | 'round' | 'abs'
   | 'now' | 'createDateTime' | 'dateDiff' | 'addToDateTime' | 'subtractFromDateTime'
-  | 'sqrt' | 'pow' | 'len' | 'trim' | 'left' | 'right' | 'format'
+  | 'sqrt' | 'pow' | 'len' | 'trim' | 'left' | 'right' | 'format' | 'conjugate' | 'arg'
   | 'sin' | 'cos' | 'tan' | 'asin' | 'acos' | 'atan' | 'sinh' | 'cosh'
   | 'tanh' | 'asinh' | 'acosh' | 'atanh' | 'ln' | 'log' | 'exp';
 
@@ -186,6 +192,17 @@ export function amxBinary(
     () => evaluateBinaryValues(operator, left, right, sourceLocation(context), context?.file) as AMXValue,
     context
   );
+}
+
+export function amxComplex(real: number, imaginary: number, context?: AMXSourceContext): AMXComplex {
+  return withRuntimeErrorContext(
+    () => createComplex(real, imaginary, sourceLocation(context), context?.file),
+    context
+  );
+}
+
+export function amxIsComplex(value: unknown): value is AMXComplex {
+  return isComplex(value);
 }
 
 export function amxUnary(
@@ -637,6 +654,7 @@ function throwViewInputError(path: string, expected: string, actual: string): ne
 
 function cloneViewData(value: unknown, path: string, ancestors = new Set<object>()): AMXViewData {
   if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
+  if (isComplex(value)) return value;
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) throwViewInputError(path, 'finite JSON-like value', describeInput(value));
     return value;
@@ -796,6 +814,7 @@ function matchesInputDescriptor(
     case 'string': return typeof value === 'string';
     case 'boolean': return typeof value === 'boolean';
     case 'dateTime': return isValidDateTime(value);
+    case 'complex': return isComplex(value);
     case 'enum':
       return (typeof value === 'string' || typeof value === 'number')
         && descriptor.members.some(member => typeof member === typeof value && member === value);
@@ -853,6 +872,9 @@ function validateInputValue(
       if (!isValidDateTime(value)) {
         throw new AMXInputError(inputPath, 'RFC 3339 DateTime', describeInput(value), context);
       }
+      return value;
+    case 'complex':
+      if (!isComplex(value)) throw new AMXInputError(inputPath, 'finite Complex', describeInput(value), context);
       return value;
     case 'enum':
       return withContext(() => requireAMXEnum(value, descriptor.enumName, descriptor.members, inputPath));
@@ -947,6 +969,7 @@ function descriptorName(descriptor: AMXInputDescriptor): string {
     case 'string': return 'String';
     case 'boolean': return 'Boolean';
     case 'dateTime': return 'RFC 3339 DateTime';
+    case 'complex': return 'finite Complex';
     case 'enum': return `member of enum '${descriptor.enumName}'`;
     case 'measurement': return `Measurement<${descriptor.dimensionName}>`;
     case 'nullable': return `${descriptorName(descriptor.value)} or null`;

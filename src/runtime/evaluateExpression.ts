@@ -30,6 +30,7 @@ import type { CheckedType } from '../typechecker/checkDocument';
 import type { DimensionUnitRegistry } from '../typechecker/dimensionTypes';
 import { fieldRegistry } from '../typechecker/declarationRegistry';
 import { canonicalUnit, composeUnits, isAffineUnit, isMeasurement, measurement, measurementDisplayValue, measurementPhysicalValue, powerUnit, sqrtMeasurement, unitFromMetadata, type MeasurementUnit, type MeasurementValue } from './measurement';
+import { complexBinary, complexUnary, createComplex, isComplex } from './complex';
 import { createDiagramModel } from './diagramModel';
 
 export function validateRuntimeValue(
@@ -145,6 +146,10 @@ export function validateRuntimeValue(
     if (target.kind !== 'named') return;
     if (target.name === 'Number') {
       if (typeof actual !== 'number' || !Number.isFinite(actual)) report('Expected a finite Number value', target, actual, dataPath, fieldSource);
+      return;
+    }
+    if (target.name === 'Complex') {
+      if (!isComplex(actual)) report('Expected a finite Complex value', target, actual, dataPath, fieldSource);
       return;
     }
     if (target.name === 'String' || target.name === 'DateTime') {
@@ -297,6 +302,7 @@ function matchesRuntimeType(
   const dimension = registry?.dimensions.get(name);
   if (dimension) return isMeasurement(value) && sameMeasurementVector(value, dimension.vector);
   if (name === 'Number') return typeof value === 'number';
+  if (name === 'Complex') return isComplex(value);
   if (name === 'String') return typeof value === 'string';
   if (name === 'Boolean') return typeof value === 'boolean';
   if (name === 'DateTime') return isValidDateTime(value);
@@ -359,7 +365,7 @@ export function evaluateExpression(
       return node.value;
 
     case 'imaginaryLiteral':
-      return staticError('AMX3007', 'Complex runtime evaluation is not implemented in Sprint 139', node.source, file);
+      return createComplex(0, node.coefficient, node.source, file);
 
     case 'stringLiteral':
       return node.value;
@@ -486,6 +492,9 @@ function evalBinary(
         }
         return measurement(value, left.unit);
       }
+      if (isComplex(left) || isComplex(right)) {
+        return complexBinary(node.operator, left, right, operatorSource, file);
+      }
       const lNum = toNumber(left, node.left);
       const rNum = toNumber(right, node.right);
       return node.operator === '+' ? lNum + rNum : lNum - rNum;
@@ -527,6 +536,9 @@ function evalBinary(
         }
         return measurement(value, unit);
       }
+      if (isComplex(left) || isComplex(right)) {
+        return complexBinary(node.operator, left, right, operatorSource, file);
+      }
       const lNum = toNumber(left, node.left);
       const rNum = toNumber(right, node.right);
       return node.operator === '*' ? lNum * rNum : lNum / rNum;
@@ -557,6 +569,7 @@ function evalBinary(
         if (Object.keys(unit.vector).length === 0) return measurementPhysicalValue(result);
         return result;
       }
+      if (isComplex(left)) return complexBinary('^', left, right, operatorSource, file);
       const lNum = toNumber(left, node.left);
       const rNum = toNumber(right, node.right);
       return Math.pow(lNum, rNum);
@@ -564,12 +577,14 @@ function evalBinary(
 
     // Comparisons (produce boolean)
     case '==':
+      if (isComplex(left) || isComplex(right)) return complexBinary('==', left, right, operatorSource, file);
       if (isMeasurement(left) && isMeasurement(right)) {
         return sameMeasurementVector(left, new Map(Object.entries(right.unit.vector)))
           && measurementPhysicalValue(left) === measurementPhysicalValue(right);
       }
       return left === right;
     case '!=':
+      if (isComplex(left) || isComplex(right)) return complexBinary('!=', left, right, operatorSource, file);
       if (isMeasurement(left) && isMeasurement(right)) {
         return !sameMeasurementVector(left, new Map(Object.entries(right.unit.vector)))
           || measurementPhysicalValue(left) !== measurementPhysicalValue(right);
@@ -606,7 +621,9 @@ function evalUnary(
 ): unknown {
   const arg = evaluateExpression(node.argument, env, file);
 
+  if (node.operator === '+' && isComplex(arg)) return complexUnary('+', arg, node.source, file);
   if (node.operator === '-') {
+    if (isComplex(arg)) return complexUnary('-', arg, node.source, file);
     if (isMeasurement(arg)) return measurement(-arg.value, arg.unit);
     return -toNumber(arg, node.argument);
   }
@@ -1090,6 +1107,7 @@ export function evaluateStatements(statements: StatementNode[], env: Environment
 }
 
 function snapshotValue(value: unknown): ViewDataValue {
+  if (isComplex(value)) return value;
   if (isMeasurement(value)) return `${value.value} ${value.unit.text}`;
   if (Array.isArray(value)) return Object.freeze(value.map(snapshotValue));
   if (value && typeof value === 'object') {

@@ -47,22 +47,139 @@ describe('transpiler source comments', () => {
     expect(result.ok && 'modules' in result).toBe(false);
   });
 
-  it('rejects Complex transpilation explicitly during Sprint 139', () => {
+  it('strict-compiles Complex expressions and matches interpreter/generated behavior', async () => {
+    const sourceText = [
+      '```amx',
+      'input fail: Boolean',
+      'type Row {',
+      '  label: String',
+      '  value: Complex',
+      '}',
+      'export let sum: Complex = 2 + 3im',
+      'export let difference: Complex = 5im - 2',
+      'export let product: Complex = 2im * 3im',
+      'export let quotient: Complex = 5im / 2',
+      'export let power: Complex = (-1 + 0im) ^ 0.5',
+      'export let magnitude: Number = abs(3 + 4im)',
+      'export let conjugated: Complex = conjugate(sum)',
+      'export let angle: Number = arg(-1 + 0im)',
+      'export let root: Complex = sqrt(-4 + 0im)',
+      'export let exponential: Complex = exp(0 + 0im)',
+      'export let logarithm: Complex = log(-1 + 0im)',
+      'export let sine: Complex = sin(0 + 0im)',
+      'export let cosine: Complex = cos(0 + 0im)',
+      'export let equal: Boolean = 2 == 2 + 0im',
+      'export let result: Complex = if fail then log(0im) else sum',
+      'let row: Row = Row { label = "value", value = conjugated }',
+      'export let rows: Row[] = [row]',
+      'table complexRows = table(rows) {',
+      '  title: "Complex values"',
+      '  column value as "Value"',
+      '}',
+      'show complexRows',
+      '```'
+    ].join('\n');
     const result = transpileDocument({
       entryModuleId: 'entry',
       modules: [{
-        moduleId: 'entry', sourcePath: 'entry.amx', outputPath: 'entry.ts',
-        sourceText: '```amx\nlet value: Complex = 5im\n```', resolvedImports: []
+        moduleId: 'entry', sourcePath: 'complex.amx', outputPath: 'generated/complex.ts',
+        sourceText, resolvedImports: []
       }]
     });
-    expect(result).toMatchObject({
-      ok: false,
-      diagnostics: [{
-        message: 'Complex transpilation is not implemented in Sprint 139',
-        file: 'entry.amx',
-        line: 2
-      }]
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+
+    const artifactRoot = transpilerTestArtifactRoot();
+    await mkdir(artifactRoot, { recursive: true });
+    const fixtureDirectory = await mkdtemp(join(artifactRoot, 'complex-parity-'));
+    const sourceDirectory = join(fixtureDirectory, 'source');
+    const generatedDirectory = join(fixtureDirectory, 'generated');
+    await mkdir(sourceDirectory, { recursive: true });
+    await mkdir(generatedDirectory, { recursive: true });
+    const sourcePath = join(sourceDirectory, 'complex.amx');
+    const validInputPath = join(sourceDirectory, 'valid.json');
+    const invalidInputPath = join(sourceDirectory, 'invalid.json');
+    const generatedPath = join(generatedDirectory, 'complex.ts');
+    const runtimeSpecifier = relative(dirname(generatedPath), join(process.cwd(), 'src', 'transpilerRuntime.ts')).split(sep).join('/');
+    await Bun.write(sourcePath, sourceText);
+    await Bun.write(validInputPath, 'false');
+    await Bun.write(invalidInputPath, 'true');
+    await Bun.write(generatedPath, result.modules[0].code.replace(
+      "'openamx/transpiler-runtime'",
+      `'${runtimeSpecifier}'`
+    ));
+
+    const compilerOptions: ts.CompilerOptions = {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      strict: true,
+      skipLibCheck: true,
+      noEmit: true,
+      allowImportingTsExtensions: true,
+      types: []
+    };
+    const compilerDiagnostics = ts.getPreEmitDiagnostics(ts.createProgram([generatedPath], compilerOptions));
+    await Bun.write(join(fixtureDirectory, 'strict-compile.log'), compilerDiagnostics.length
+      ? ts.formatDiagnosticsWithColorAndContext(compilerDiagnostics, {
+        getCanonicalFileName: path => path,
+        getCurrentDirectory: () => process.cwd(),
+        getNewLine: () => '\n'
+      })
+      : 'PASS\n');
+    expect(compilerDiagnostics.map(diagnostic => diagnostic.code)).toEqual([]);
+
+    const projectSpecifier = relative(fixtureDirectory, process.cwd()).split(sep).join('/');
+    const runner = join(fixtureDirectory, 'parity.ts');
+    await Bun.write(runner, [
+      "import { deepStrictEqual } from 'node:assert/strict';",
+      "import { dirname, join } from 'node:path';",
+      "import { fileURLToPath } from 'node:url';",
+      `import { loadEntryModule } from '${projectSpecifier}/src/runtime/moduleLoader.ts';`,
+      `import { Environment } from '${projectSpecifier}/src/runtime/environment.ts';`,
+      `import { prepareOutputs, serializeOutputs } from '${projectSpecifier}/src/runtime/outputData.ts';`,
+      `import { formatAmxValue } from '${projectSpecifier}/src/runtime/valueSerialization.ts';`,
+      `import { isComplex } from '${projectSpecifier}/src/runtime/complex.ts';`,
+      "import { run } from './generated/complex.ts';",
+      'const directory = dirname(fileURLToPath(import.meta.url));',
+      'const sourcePath = join(directory, "source/complex.amx");',
+      'const core = await loadEntryModule(sourcePath, { inputMappings: [`fail=${join(directory, "source/valid.json")}`] });',
+      'const generated = run({ fail: false });',
+      'const names = Object.keys(generated.exports);',
+      'deepStrictEqual(generated.exports, Object.fromEntries(names.map(name => [name, core.env.get(name)])));',
+      'const report = generated.views[0] as unknown as { rows: readonly (readonly unknown[])[] };',
+      'if (!isComplex(report.rows[0][0])) throw new Error("Generated Complex report view lost its runtime brand");',
+      'deepStrictEqual(formatAmxValue(report.rows[0][0]), "2-3im");',
+      'deepStrictEqual(generated.exports.magnitude, 5);',
+      'deepStrictEqual(generated.exports.angle, Math.PI);',
+      'const outputType = { kind: "list", element: { kind: "named", name: "Row" } };',
+      'const exportedTypes = new Map([["rows", outputType]]);',
+      'const jsonOutputs = prepareOutputs(["rows=rows.json"], exportedTypes, core.env.recordTypes);',
+      'const csvOutputs = prepareOutputs(["rows=rows.csv"], exportedTypes, core.env.recordTypes);',
+      'const generatedEnv = new Environment(core.env.recordTypes);',
+      'for (const [name, value] of Object.entries(generated.exports)) generatedEnv.set(name, value);',
+      'deepStrictEqual(serializeOutputs(jsonOutputs, generatedEnv)[0].contents, serializeOutputs(jsonOutputs, core.env)[0].contents);',
+      'deepStrictEqual(serializeOutputs(csvOutputs, generatedEnv)[0].contents, serializeOutputs(csvOutputs, core.env)[0].contents);',
+      'const capture = async (action: () => unknown | Promise<unknown>) => { try { await action(); return null; } catch (error) { const item = error as { code?: string; line?: number; column?: number; diagnostic?: { code?: string; line?: number; column?: number } }; return { code: item.code ?? item.diagnostic?.code, line: item.line ?? item.diagnostic?.line, column: item.column ?? item.diagnostic?.column }; } };',
+      'const coreFailure = await capture(() => loadEntryModule(sourcePath, { inputMappings: [`fail=${join(directory, "source/invalid.json")}`] }));',
+      'const generatedFailure = await capture(() => run({ fail: true }));',
+      'deepStrictEqual(generatedFailure, coreFailure);',
+      'if (!generatedFailure || generatedFailure.code !== "AMXSL001") throw new Error("Expected matching source-located Complex domain errors");',
+      'console.log(JSON.stringify({ exports: generated.exports, json: serializeOutputs(jsonOutputs, generatedEnv)[0].contents, csv: serializeOutputs(csvOutputs, generatedEnv)[0].contents, failure: generatedFailure }));',
+      ''
+    ].join('\n'));
+    const execution = Bun.spawnSync([process.execPath, runner], {
+      cwd: fixtureDirectory,
+      stdout: 'pipe',
+      stderr: 'pipe'
     });
+    const stdout = Buffer.from(execution.stdout).toString('utf8');
+    const stderr = Buffer.from(execution.stderr).toString('utf8');
+    await Bun.write(join(fixtureDirectory, 'parity.stdout.log'), stdout);
+    await Bun.write(join(fixtureDirectory, 'parity.stderr.log'), stderr);
+    await Bun.write(join(fixtureDirectory, 'parity.exit-code.txt'), `${execution.exitCode}\n`);
+    expect(execution.exitCode).toBe(0);
+    expect(stdout).toContain('2-3im');
   });
 
   it('carries checked TypeScript block plans through graph preparation', () => {

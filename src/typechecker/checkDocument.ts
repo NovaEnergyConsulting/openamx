@@ -71,6 +71,7 @@ const mathematicalFunctions = new Set([
   'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh',
   'asinh', 'acosh', 'atanh', 'ln', 'log', 'exp'
 ]);
+const complexMathematicalFunctions = new Set(['sin', 'cos', 'exp', 'log']);
 const signatures: Record<string, { args: string[]; min: number }> = {
   now: { args: [], min: 0 },
   createDateTime: { args: ['Number', 'Number', 'Number', 'Number', 'Number', 'Number'], min: 3 },
@@ -80,6 +81,7 @@ const signatures: Record<string, { args: string[]; min: number }> = {
   sum: { args: ['list'], min: 1 }, min: { args: ['list'], min: 1 },
   max: { args: ['list'], min: 1 }, mean: { args: ['list'], min: 1 },
   round: { args: ['numeric', 'Number'], min: 1 }, abs: { args: ['numeric'], min: 1 },
+  conjugate: { args: ['Complex'], min: 1 }, arg: { args: ['Complex'], min: 1 },
   sqrt: { args: ['numeric'], min: 1 }, pow: { args: ['numeric', 'Number'], min: 2 },
   len: { args: ['value'], min: 1 }, trim: { args: ['String'], min: 1 },
   left: { args: ['String', 'count'], min: 1 }, right: { args: ['String', 'count'], min: 1 },
@@ -141,7 +143,7 @@ export function checkingActivated(_doc: OpenAmxDocument): boolean {
 }
 
 const stdlibNames = new Set([
-  'sum', 'min', 'max', 'mean', 'round', 'abs', 'sqrt', 'pow',
+  'sum', 'min', 'max', 'mean', 'round', 'abs', 'sqrt', 'pow', 'conjugate', 'arg',
   ...mathematicalFunctions, 'PI', 'E', 'len', 'trim', 'left', 'right', 'format'
 ]);
 
@@ -1111,6 +1113,11 @@ function checkDocumentInternal(
           }
           return named('String');
         }
+        if (expression.callee === 'conjugate' || expression.callee === 'arg') {
+          const complex = named('Complex');
+          requireType(infer(expression.arguments[0]), complex, expression.arguments[0].source);
+          return named(expression.callee === 'arg' ? 'Number' : 'Complex');
+        }
         if (['sum', 'mean', 'min', 'max'].includes(expression.callee)) {
           const values = infer(expression.arguments[0]);
           if (values.kind !== 'list') return fail('AMX3002', `${expression.callee} requires a Number[] or measurement list`, expression.arguments[0].source);
@@ -1121,6 +1128,9 @@ function checkDocumentInternal(
         }
         const first = infer(expression.arguments[0]);
         if (mathematicalFunctions.has(expression.callee)) {
+          if (first.kind === 'named' && first.name === 'Complex' && complexMathematicalFunctions.has(expression.callee)) {
+            return named('Complex');
+          }
           if (first.kind === 'measurement' && first.vector.size > 0) {
             fail('AMX3007',
               `'${expression.callee}' requires a Number or dimensionless Measurement`,
@@ -1136,6 +1146,8 @@ function checkDocumentInternal(
         }
         const numeric = (type: CheckedType): boolean =>
           type.kind === 'named' && type.name === 'Number' || type.kind === 'measurement';
+        if (first.kind === 'named' && first.name === 'Complex' && expression.callee === 'abs') return named('Number');
+        if (first.kind === 'named' && first.name === 'Complex' && expression.callee === 'sqrt') return named('Complex');
         if (!numeric(first)) fail(containsMeasurement(first) ? 'AMX3007' : 'AMX3002',
           `${expression.callee} requires a Number or measurement`, expression.arguments[0].source);
         if (expression.callee === 'round' && expression.arguments.length > 1) {
@@ -1400,10 +1412,10 @@ function checkDocumentInternal(
   }
 
   function isScalar(type: CheckedType): boolean {
-    if (type.kind === 'named') return primitives.has(type.name);
+    if (type.kind === 'named') return primitives.has(type.name) || type.name === 'Complex';
     if (type.kind === 'measurement') return true;
     return type.kind === 'nullable' && (type.element.kind === 'measurement'
-      || type.element.kind === 'named' && primitives.has(type.element.name));
+      || type.element.kind === 'named' && (primitives.has(type.element.name) || type.element.name === 'Complex'));
   }
 
   function isNumber(type: CheckedType): boolean {

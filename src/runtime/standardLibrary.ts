@@ -1,6 +1,7 @@
 import { SourceLocation } from '../ast/types';
 import { AmxError } from '../diagnostics/errors';
 import { isMeasurement } from './measurement';
+import { complexBuiltin, isComplex } from './complex';
 import {
   addToDateTime,
   createLocalDateTime,
@@ -406,6 +407,12 @@ export function evaluateStandardLibraryCall(
       });
     }
     const value = args[0];
+    if (isComplex(value)) {
+      if (callee === 'sin' || callee === 'cos' || callee === 'exp' || callee === 'log') {
+        return complexBuiltin(callee, value, source, file);
+      }
+      throw libraryError('AMX3002', `Expected Number or dimensionless Measurement, got Complex`, argumentSource(0), file);
+    }
     if (typeof value !== 'number') {
       const actual = value === null ? 'null'
         : Array.isArray(value) ? 'list'
@@ -431,6 +438,16 @@ export function evaluateStandardLibraryCall(
   }
 
   switch (callee) {
+    case 'conjugate':
+    case 'arg': {
+      ensureArgCount(args, 1, callee, source, file);
+      const value = args[0];
+      if (!isComplex(value)) {
+        throw libraryError('AMX3002', `Expected Complex, got ${runtimeType(value)}`, argumentSource(0), file);
+      }
+      return complexBuiltin(callee, value, argumentSource(0), file);
+    }
+
     case 'sum': {
       ensureArgCount(args, 1, 'sum', source, file);
       const list = ensureList(args[0], 'sum', source, file);
@@ -478,12 +495,14 @@ export function evaluateStandardLibraryCall(
 
     case 'abs': {
       ensureArgCount(args, 1, 'abs', source, file);
+      if (isComplex(args[0])) return complexBuiltin('abs', args[0], argumentSource(0), file);
       const value = ensureNumber(args[0], 'abs value', source, file);
       return Math.abs(value);
     }
 
     case 'sqrt': {
       ensureArgCount(args, 1, 'sqrt', source, file);
+      if (isComplex(args[0])) return complexBuiltin('sqrt', args[0], argumentSource(0), file);
       const value = ensureNumber(args[0], 'sqrt value', source, file);
       if (value < 0) {
         const loc = source ? ` at line ${source.line}` : '';
