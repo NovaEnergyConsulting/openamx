@@ -1,9 +1,0 @@
-```ts
-let value: number | null = 'not-a-number' as unknown as number | null;
-```
-```amx
-export let result: Number? = value
-```
-```ts
-(globalThis as unknown as { __openamxS138ValidationSentinel: boolean }).__openamxS138ValidationSentinel = true;
-```

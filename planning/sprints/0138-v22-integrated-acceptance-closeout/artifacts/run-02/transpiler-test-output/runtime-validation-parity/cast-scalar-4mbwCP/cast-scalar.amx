@@ -1,6 +1,0 @@
-```ts
-const value: number = 'not-a-number' as unknown as number;
-```
-```amx
-export let result: Number = value
-```

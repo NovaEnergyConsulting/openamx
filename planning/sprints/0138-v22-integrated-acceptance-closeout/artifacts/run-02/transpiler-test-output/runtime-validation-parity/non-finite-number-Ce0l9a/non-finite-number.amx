@@ -1,6 +1,0 @@
-```ts
-const value: number = Infinity;
-```
-```amx
-export let result: Number = value
-```

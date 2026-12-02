@@ -1,9 +1,0 @@
-```amx
-let timestamp: DateTime = "2026-01-01T00:00:00Z"
-```
-```ts
-timestamp = "not-a-date" as DateTime;
-```
-```amx
-export let result: Number = 1
-```

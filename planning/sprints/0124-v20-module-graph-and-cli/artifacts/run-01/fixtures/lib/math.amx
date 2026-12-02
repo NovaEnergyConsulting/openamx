@@ -1,3 +1,0 @@
-```amx
-export fn double(value: Number): Number = value * 2
-```

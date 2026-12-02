@@ -1,7 +1,0 @@
-COMMAND: Set OPENAMX_S123_ARTIFACT_ROOT to the S137 isolated artifact root,
-then run the five-file focused Bun test suite.
-CWD: C:\Users\gamez\Programming\openamx
-RAW TERMINAL OUTPUT: PS C:\Users\gamez\Programming\openamx> ^C
-RESULT: Interrupted before Bun emitted test output; no suite result was
-produced. The environment assignment and test command are being retried as
-separate terminal operations.
