@@ -1,5 +1,24 @@
 # Planning State
 
+## V0.25 Sprint 144 Preparation (2026-12-05)
+
+- Architect-prepared Sprint 144 project-graph foundation packet:
+  `planning/sprints/0144-v25-project-graph-foundation/`.
+- The packet follows the V0.25 master plan and the accepted V0.23 Sprint 143
+  baseline. It covers the graph DTO/RPC, bounded static discovery, input and
+  output relationship endpoints, project graph settings, Vue Flow
+  qualification, and focused verification.
+- Product Owner-confirmed packet details: 240 Unicode-code-point snippet
+  source cap; preserve existing 5,000-file/folder and 101-module bounds;
+  project-wide inventory overflow fails explicitly while per-document
+  module-limit issues remain local; only project-scope mappings target
+  project file nodes, with local/private and per-run inputs represented as
+  endpoints without path disclosure.
+- Preparation is planning only. It authorizes no source changes, dependency
+  installation, tests/builds, network/cache actions, or Sprint 144 closeout.
+  Sprint 143 history/residuals remain unchanged; `planning/STATUS.json`
+  remains non-authoritative.
+
 ## V0.23 Sprint 143 Product-Owner Closeout (2026-12-02)
 
 - **Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS for Sprint 143.**

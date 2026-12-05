@@ -1,5 +1,26 @@
 # Planning Decisions
 
+## V0.25 Sprint 144 Architect Preparation (2026-12-05)
+
+- Architect-prepared S144 foundation packet is recorded in
+  `planning/sprints/0144-v25-project-graph-foundation/`. It translates the
+  confirmed V0.25 project graph requirements into a typed RPC/static
+  discovery/settings contract and acceptance gates; preparation authorizes
+  planning only.
+- Confirmed for this packet: cap AMX snippets at 240 Unicode code points and
+  append `...` only when truncated; reuse current project listing bounds
+  (5,000 files/folders) and 101 reachable-module analysis bound; fail
+  project-wide overflow explicitly, while keeping per-document module-limit
+  issues local; only validated project mappings target file nodes; local,
+  private, and per-run mappings use endpoints without exposing paths.
+- S144 requires separate exact Product Owner authorization before
+  implementation, dependency changes/installation, verification/builds,
+  network/cache actions, or disposition. Vue Flow remains a candidate pending
+  qualification; no alternate is selected without approval.
+- S143 remains accepted/closed only at its recorded scope. No historical
+  residual is reclassified, and no V0.25 release/publication/deployment/
+  distribution/platform-certification authority follows.
+
 ## V0.23 Sprint 143 Product-Owner Closeout (2026-12-02)
 
 - The Product Owner ACCEPTED/CLOSED Sprint 143, stating: “The current sprint
