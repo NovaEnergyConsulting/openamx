@@ -1,5 +1,23 @@
 # Planning State
 
+## V0.25 Sprint 145 Preparation (2026-12-06)
+
+- Architect-prepared Sprint 145 Vue Flow workbench integration packet:
+  `planning/sprints/0145-v25-vue-flow-workbench-integration/`.
+- S144 was ACCEPTED/CLOSED WITH RECORDED RESIDUALS on 2026-12-05. Preserve
+  the failed desktop RPC-contract runner at its earlier V0.12 editor
+  assertion and the unrun Vite/Electrobun bundle qualification for
+  `@vue-flow/core@1.48.2`; neither is upgraded by this preparation.
+- Product Owner-confirmed S145 UI details: use deterministic project-path/
+  folder grouping without a layout dependency; use the retained candidate's
+  keyboard/ARIA affordances and require Enter/Space activation for a focused
+  editable document node; generated-output nodes use existing external-open
+  behavior and leave graph mode active, while endpoint nodes do not navigate.
+- Packet preparation authorizes no implementation, dependency changes/
+  installation, tests/builds, network/cache actions, or S145 disposition.
+  The archived candidate remains subject to a separately authorized bundle
+  and interaction gate; no alternate is selected.
+
 ## V0.25 Sprint 144 Product-Owner Closeout (2026-12-05)
 
 - **Product Owner disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.**

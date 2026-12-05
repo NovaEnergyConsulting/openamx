@@ -1,5 +1,27 @@
 # Planning Decisions
 
+## V0.25 Sprint 145 Architect Preparation (2026-12-06)
+
+- Architect-prepared S145 UI integration packet is recorded in
+  `planning/sprints/0145-v25-vue-flow-workbench-integration/`. It follows
+  the accepted S144 graph service/state contracts and scopes workbench,
+  graph navigation/layout, explorer minimization, Help Center, and focused
+  UI acceptance.
+- Product Owner-confirmed details: deterministic project-path/folder initial
+  layout with no extra layout dependency; rely on the selected candidate's
+  keyboard/ARIA affordances with Enter/Space activation for focused editable
+  document nodes; generated HTML/PDF/DOCX nodes open externally and leave
+  graph mode active, while endpoint nodes are non-navigable.
+- Preserve the S144 residuals: the RPC-contract runner fails before reaching
+  graph assertions, and `@vue-flow/core@1.48.2` bundle/accessibility
+  qualification remains NOT RUN. The candidate is retained but its repository
+  is archived; no package substitution or dependency adoption is authorized
+  by packet preparation.
+- Separate exact Product Owner authorization is required before S145
+  implementation, dependency/lockfile changes, installation, verification/
+  builds, network/cache actions, or disposition. No release, publication,
+  deployment, distribution, certification, or platform-wide claim follows.
+
 ## V0.25 Sprint 144 Product-Owner Closeout (2026-12-05)
 
 - **Product Owner disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.**
