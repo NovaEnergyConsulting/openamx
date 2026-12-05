@@ -1,5 +1,32 @@
 # Planning Decisions
 
+## V0.25 Sprint 144 Product-Owner Closeout (2026-12-05)
+
+- **Product Owner disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.**
+  On 2026-12-05 the Product Owner stated: “Sprint 144 is accepted and can be
+  closed.” This disposition is limited to S144's recorded implementation
+  scope and does not upgrade the retained verification residuals.
+- The Product Owner authorized the staged S144 graph RPC/discovery and
+  graph-state persistence work, focused checks, and read-only Vue Flow
+  research. The owner approved persisted graph bounds of at most 10,000
+  positions, coordinates/viewport offsets within +/-1,000,000, zoom 0.1
+  through 4, and a 2 MiB graph section.
+- The Product Owner explicitly retained `@vue-flow/core@1.48.2` as the Vue
+  Flow candidate despite its repository archive. Do not substitute
+  `@xyflow/vue` without a new decision. No package installation or dependency
+  change was authorized; bundle qualification remains NOT RUN.
+- Carry the desktop RPC-contract runner failure at the earlier V0.12 editor
+  assertion (`Expected Number, got Status`); do not broaden S144 to modify
+  unrelated editor behavior. Direct graph RPC and graph-state behavior have
+  focused passing tests.
+- The archived Vue Flow candidate's Vite/Electrobun bundle qualification
+  remains NOT RUN. S145 UI and dependency adoption still require their own
+  scope and verification authorization.
+- No release, publication, deployment, distribution, or platform-
+  certification authority follows from S144 acceptance.
+- `planning/STATUS.json` remains untouched because the S144 packet identifies
+  it as stale and not numbering authority.
+
 ## V0.25 Sprint 144 Architect Preparation (2026-12-05)
 
 - Architect-prepared S144 foundation packet is recorded in

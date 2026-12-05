@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it } from "bun:test";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readConfigurationRevision, updateConfiguration } from "./configuration";
+import { readConfiguration, readConfigurationRevision, updateConfiguration, validateProjectGraphState } from "./configuration";
+import type { ProjectGraphState } from "../shared/rpc";
 
 let root: string | undefined;
 
@@ -23,12 +24,49 @@ describe("trusted configuration writes", () => {
 		const file = join(directory, ".openamx", "project.json");
 		writeFileSync(file, JSON.stringify({ version: 1, inputs: { rows: "data/rows.csv" }, report: { organization: "North" } }));
 		const revision = readConfigurationRevision(directory, "project");
+		const graph: ProjectGraphState = {
+			positions: { "file:report.amx": { x: 120, y: 240 } },
+			viewport: { x: 10, y: 20, zoom: 1.25 }
+		};
 		updateConfiguration(directory, "project", revision, config => {
 			(config.inputs as Record<string, string>).amounts = "data/amounts.json";
+			config.graph = graph;
 		});
 		const saved = JSON.parse(readFileSync(file, "utf8"));
 		expect(saved.inputs).toEqual({ rows: "data/rows.csv", amounts: "data/amounts.json" });
 		expect(saved.report).toEqual({ organization: "North" });
+		expect(saved.graph).toEqual(graph);
+	});
+
+	it("validates strict bounded graph state and rejects graph state in local configuration", () => {
+		const directory = createConfigRoot();
+		const graph: ProjectGraphState = {
+			positions: { "file:report.amx": { x: -1_000_000, y: 1_000_000 } },
+			viewport: { x: 0, y: 0, zoom: 4 }
+		};
+		expect(() => validateProjectGraphState(graph)).not.toThrow();
+		expect(() => validateProjectGraphState({ ...graph, unexpected: true })).toThrow(/only positions and viewport/);
+		expect(() => validateProjectGraphState({
+			...graph,
+			positions: { "file:report.amx": { x: Number.NaN, y: 0 } }
+		})).toThrow(/invalid node ID or coordinate/);
+		expect(() => validateProjectGraphState({
+			...graph,
+			viewport: { x: 0, y: 0, zoom: 4.1 }
+		})).toThrow(/viewport is invalid/);
+		const excessivePositions = Object.fromEntries(
+			Array.from({ length: 10_001 }, (_, index) => [`file:${index}`, { x: 0, y: 0 }])
+		);
+		expect(() => validateProjectGraphState({ ...graph, positions: excessivePositions })).toThrow(/at most 10000 entries/);
+
+		const projectFile = join(directory, ".openamx", "project.json");
+		writeFileSync(projectFile, JSON.stringify({ version: 1, inputs: {}, graph }));
+		expect(readConfiguration(directory, "project").graph).toEqual(graph);
+		const localFile = join(directory, ".openamx", "local.json");
+		writeFileSync(localFile, JSON.stringify({ version: 1, inputs: {}, graph }), { mode: 0o600 });
+		expect(() => readConfiguration(directory, "local")).toThrow(/invalid/);
+		writeFileSync(projectFile, JSON.stringify({ version: 1, inputs: {}, graph: { ...graph, extra: true } }));
+		expect(() => readConfiguration(directory, "project")).toThrow(/only positions and viewport/);
 	});
 
 	it("rejects stale, malformed, unknown, and insecure local configuration without changing bytes", () => {

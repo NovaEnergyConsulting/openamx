@@ -1,3 +1,120 @@
+# ARCHITECT BRIEFING — V0.25 Sprint 144 Product-Owner Closeout (2026-12-05)
+
+## Where things stand
+Sprint 144 is accepted and closed with recorded residuals. The project graph
+foundation and saved layout settings work, and focused graph, settings, and
+type checks pass. The broader desktop check still stops on an earlier editor
+assertion, and the selected graph library has not been tested in the packaged
+app.
+
+## Executive summary
+**Business outcome**: Deliver the V0.25 project graph service/RPC and
+revision-checked project layout settings foundation.
+
+**Current focus**: S144 is accepted/closed with residuals; S145 entry still
+depends on the RPC-contract and Vue Flow qualification follow-up.
+
+**What is proven**: 14 focused graph/configuration/workflow tests pass, desktop
+typecheck passes, graph settings preserve existing input/report settings,
+and project inventory overflow fails explicitly.
+
+**What is not live**: No graph UI, Vue Flow dependency, Vite/Electrobun bundle,
+Help Center update, release, or platform certification is delivered by S144.
+
+## Current status
+S144 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS by the Product Owner.
+The failed RPC-contract runner and unrun Vue Flow bundle qualification remain
+visible residuals and are not upgraded by the disposition.
+
+## Since last sprint
+Sprint 143 remains accepted/closed at its recorded scope. Sprint 144 begins
+V0.25 and adds only the graph service/RPC and project layout persistence
+foundation; the graph workbench UI remains Sprint 145.
+
+## Architecture / file map
+- `desktop-app/src/shared/rpc.ts` — graph DTO and graph/state RPC contracts.
+- `desktop-app/src/bun/projectGraph.ts` — bounded static discovery and issues.
+- `desktop-app/src/bun/desktopService.ts` — graph RPC and settings persistence.
+- `desktop-app/src/bun/configuration.ts` — strict graph settings validation,
+  revision snapshots, and atomic persistence.
+- `desktop-app/src/bun/desktopWorkflow.ts` — project graph configuration
+  compatibility while local settings remain strict.
+- `desktop-app/src/bun/projectGraph.test.ts`,
+  `desktop-app/src/bun/configuration.test.ts`,
+  `desktop-app/src/bun/desktopWorkflow.test.ts`, and
+  `desktop-app/tests/rpc-contract-check.ts` — focused test homes.
+
+## Decisions
+- The Product Owner approved graph settings bounds: at most 10,000 saved
+  positions, coordinates/viewport offsets within +/-1,000,000, zoom 0.1–4,
+  and a maximum 2 MiB graph section.
+- The Product Owner retained `@vue-flow/core@1.48.2` despite its archived
+  repository. No newer candidate is selected and no package was installed.
+- The RPC-contract failure is carried without changes to the earlier V0.12
+  editor behavior. `planning/STATUS.json` remains untouched per the sprint
+  packet.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Static graph service and typed RPC | passed | Focused graph tests cover nodes, edges, overlays, privacy, failure isolation, and bounds. |
+| Graph settings and input compatibility | passed | Config/workflow tests cover revisions, strict validation, and preservation of inputs/report. |
+| Desktop typecheck | passed | `bun run typecheck` completed successfully. |
+| Sprint 144 Product Owner disposition | passed | Explicit acceptance recorded on 2026-12-05. |
+| RPC-contract runner | attention | Fails at the earlier V0.12 editor assertion before graph contract assertions. |
+| Vue Flow qualification | attention | Owner retained the archived candidate; Vite/Electrobun bundle and actual accessibility behavior are untested. |
+
+## Risks / watch-items
+- `bun run tests/rpc-contract-check.ts` fails at
+  `Expected Number, got Status` in its earlier V0.12 editor assertion. The
+  graph contract assertions later in that script do not run.
+- `@vue-flow/core@1.48.2` is MIT-licensed and declares Vue `^3.3.0`, but its
+  repository is archived. The Vite/Electrobun bundle was not tested.
+- The current official site documents `@xyflow/vue`; adopting it would require
+  a separate decision and dependency/build authorization.
+
+## Open questions for the Architect
+- How should the earlier V0.12 editor assertion be dispositioned so the
+  graph RPC contract gate can run?
+- What exact authorized build/output/cache scope will prove the retained
+  `@vue-flow/core@1.48.2` candidate with Vite/Electrobun, or should the
+  candidate decision be revisited before S145?
+- S145 UI work remains dependent on resolving those qualification gates.
+
+## Validation / test status
+**Tests:** 14 passing, 1 failing (the separate RPC-contract command).
+
+Focused graph/configuration/workflow tests passed 14/0 with 69 assertions;
+desktop typecheck passed. The RPC-contract command failed before the S144
+graph assertions. Vue Flow bundle qualification and UI tests were not run.
+
+## Evidence
+- From `desktop-app/`, `bun test src/bun/configuration.test.ts src/bun/desktopWorkflow.test.ts src/bun/projectGraph.test.ts` — 14 passed, 0 failed, 69 assertions.
+- From `desktop-app/`, `bun run typecheck` — exit 0; Hutch prepare and `vue-tsc --noEmit` passed.
+- From `desktop-app/`, `bun run tests/rpc-contract-check.ts` — exit 1 at the earlier V0.12 `Expected Number, got Status` assertion; repeated runs stopped at the same line.
+- Exact retry history, baseline, package research, and criterion classifications are recorded in `planning/sprints/0144-v25-project-graph-foundation/builder-evidence.md`.
+
+## Plan corrections
+- The packet's recommended Vue Flow package is archived; retain it only by
+  explicit Product Owner choice, and keep bundle qualification open.
+- The broad RPC-contract command fails before new graph assertions. The
+  Architect should isolate or disposition the earlier editor failure.
+- Reusing successful module-check results was necessary to keep the 101-module
+  boundary test within the test-runner timeout; graph bounds stayed unchanged.
+
+## Recommended next Architect action
+**Do**: Disposition the earlier RPC-contract failure and define an authorized
+Vite/Electrobun qualification path before S145.
+**Owner**: Lead Developer / Architect.
+**Decision**: S144 is accepted/closed with recorded residuals; the RPC gate
+and Vue Flow qualification remain open for S145 planning.
+
+No release, publication, deployment, distribution, or platform-certification
+authority follows from this Builder submission.
+
+---
+
 # ARCHITECT BRIEFING — V0.20 Sprint 127 Product-Owner Closeout (2026-11-27)
 
 ## Where things stand

@@ -21,12 +21,13 @@ import { prepareReport } from "../../../src/renderer/reportPreparation";
 import { effectiveReportAccent, validateReportSettings } from "../../../src/renderer/reportPreparation";
 import { hasSymlink, isContained } from "../../../src/renderer/reportPaths";
 import { parseFrontMatter } from "../../../src/parser/parseFrontMatter";
-import { readConfiguration, readConfigurationRevision, updateConfiguration } from "./configuration";
+import { readConfiguration, readConfigurationRevision, readConfigurationSnapshot, updateConfiguration, validateProjectGraphState } from "./configuration";
 import { updateReportFrontmatter } from "./desktopSettings";
+import { buildProjectGraph } from "./projectGraph";
 	import { resolveDesktopInputs, validateDesktopDestination, validateDesktopMappings, writeDesktopData, writeDesktopHtml } from "./desktopWorkflow";
 import { inspectTranspiledGraphWrite, TranspileOutputError, writeTranspiledGraph } from "../../../src/transpiler/outputWriter";
 import { desktopWorkerUrl } from "./workerEntrypoint";
-import { createPingResponse, type ActiveDocumentRequestIdentity, type DesktopGraphPreview, type DesktopJobIdentity, type DesktopJobOperation, type DesktopJobResult, type DesktopJobSnapshot, type DesktopOutputPathState, type DesktopRPCClient, type DesktopRPCError, type DesktopRPCResponse, type DocumentKind, type OpenDocument, type ProjectCreationIntent, type ProjectFile, type ProjectFileKind, type RecoveryItem, type RunSummary, type TextAnalysis, type TextDiagnostic, type WorkbenchState, type RecentProject, type ReportSettingKey, type ReportSettingsSnapshot, type ReportSettingsValues, type TransitionAction } from "../shared/rpc";
+import { createPingResponse, type ActiveDocumentRequestIdentity, type DesktopGraphPreview, type DesktopJobIdentity, type DesktopJobOperation, type DesktopJobResult, type DesktopJobSnapshot, type DesktopOutputPathState, type DesktopRPCClient, type DesktopRPCError, type DesktopRPCResponse, type DocumentKind, type OpenDocument, type ProjectCreationIntent, type ProjectFile, type ProjectFileKind, type ProjectGraph, type ProjectGraphState, type RecoveryItem, type RunSummary, type TextAnalysis, type TextDiagnostic, type WorkbenchState, type RecentProject, type ReportSettingKey, type ReportSettingsSnapshot, type ReportSettingsValues, type TransitionAction } from "../shared/rpc";
 import type { PreviewNavigationTarget } from "../../../src/renderer/renderHtml";
 import { isBoundedTypeScriptGraphResult, type WorkerJobMessage, type WorkerJobRequest, type WorkerJobResult } from "./jobProtocol";
 import { materializeDesktopGuide, readDesktopAmxSkillResource } from "./guideResources";
@@ -2019,6 +2020,72 @@ export function createDesktopService(
 					};
 				} catch (error) {
 					return errorResult<{ files: ProjectFile[]; folders: string[] }>(projectError(error instanceof Error ? error.message : String(error)));
+				}
+			},
+			async getProjectGraph() {
+				try {
+					const root = requireRoot();
+					const listing = await service.request.listProjectFiles();
+					if (!listing.ok) {
+						const inventoryLimit = /Project exceeds the explorer (?:file|folder) limit\./.test(listing.error.message);
+						return errorResult<ProjectGraph>(inventoryLimit
+							? { code: "DESKTOP_GRAPH_LIMIT", message: "Project inventory exceeds the graph file or folder limit." }
+							: { code: listing.error.code, message: "Project inventory could not be enumerated safely." });
+					}
+					const sourceOverlay = new Map<string, string>();
+					for (const tab of tabs.values()) {
+						if (tab.kind === "amx") sourceOverlay.set(tab.path, tab.text);
+					}
+					return {
+						ok: true,
+						...buildProjectGraph({
+							root,
+							files: listing.files,
+							sourceOverlay,
+							inputMappings: activeInputMappings,
+							isAllowedFile: file => allowedFile(root, file),
+							readText: (file, limit) => {
+								const metadata = statSync(file);
+								if (metadata.size > limit * 4) throw new Error("Project text exceeds its safe read limit.");
+								const text = readFileSync(file, "utf8");
+								if (text.length > limit) throw new Error("Project text exceeds its safe read limit.");
+								return text;
+							}
+						})
+					};
+				} catch (error) {
+					const message = error instanceof Error && error.message === "Open a project before using project files."
+						? "Open a project before requesting its graph."
+						: "Unable to build the project graph safely.";
+					return errorResult<ProjectGraph>(projectError(message));
+				}
+			},
+			async getProjectGraphState() {
+				try {
+					const snapshot = readConfigurationSnapshot(requireRoot(), "project");
+					const graph = snapshot.configuration.graph;
+					if (graph !== undefined) validateProjectGraphState(graph);
+					return { ok: true, graph, revision: snapshot.revision };
+				} catch (error) {
+					const root = projectRoot ?? "";
+					const detail = error instanceof Error ? error.message : "Unable to load project graph settings.";
+					const message = (root ? detail.replaceAll(root, "[project]") : detail).slice(0, 1000);
+					return errorResult<{ graph?: ProjectGraphState; revision: string }>({ code: "DESKTOP_CONFIG", message });
+				}
+			},
+			async setProjectGraphState({ graph, expectedRevision }: { graph: ProjectGraphState; expectedRevision: string }) {
+				try {
+					const root = requireRoot();
+					validateProjectGraphState(graph);
+					const revision = updateConfiguration(root, "project", expectedRevision, config => {
+						config.graph = graph;
+					});
+					return { ok: true, graph, revision };
+				} catch (error) {
+					const root = projectRoot ?? "";
+					const detail = error instanceof Error ? error.message : "Unable to save project graph settings.";
+					const message = (root ? detail.replaceAll(root, "[project]") : detail).slice(0, 1000);
+					return errorResult<{ graph: ProjectGraphState; revision: string }>({ code: "DESKTOP_CONFIG", message });
 				}
 			},
 			async openProjectItem({ path, action }: { path: string; action: "open" | "reveal" }) {

@@ -296,6 +296,19 @@ assert.equal(createdReportAnalysis.ok, true);
 if (!createdReportAnalysis.ok) throw new Error(createdReportAnalysis.error.message);
 assert.deepEqual(createdReportAnalysis.analysis.diagnostics, []);
 assert.equal((await creationService.request.listProjectFiles()).ok, true);
+const createdProjectGraph = await creationService.request.getProjectGraph();
+assert.equal(createdProjectGraph.ok, true);
+if (!createdProjectGraph.ok) throw new Error(createdProjectGraph.error.message);
+assert.ok(createdProjectGraph.nodes.some(node => node.kind === "file" && node.path === "report.amx"));
+const createdGraphState = await creationService.request.getProjectGraphState();
+assert.equal(createdGraphState.ok, true);
+if (!createdGraphState.ok) throw new Error(createdGraphState.error.message);
+const persistedGraphState = await creationService.request.setProjectGraphState({
+	graph: { positions: { "file:report.amx": { x: 25, y: 50 } }, viewport: { x: 0, y: 0, zoom: 1 } },
+	expectedRevision: createdGraphState.revision
+});
+assert.equal(persistedGraphState.ok, true);
+if (!persistedGraphState.ok) throw new Error(persistedGraphState.error.message);
 const pickedProjectDirectory = join(createdProjectRoot, "picked-project");
 mkdirSync(pickedProjectDirectory);
 const pickerCreationService = createDesktopService(undefined, { async choose() { return pickedProjectDirectory; } }, undefined, undefined, creationResources);

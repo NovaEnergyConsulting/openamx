@@ -28,6 +28,44 @@ export type ProjectCreationIntent = "standard" | "guide";
 export type DocumentKind = "amx" | "csv" | "json" | "css" | "settings" | "external-data" | "html-output" | "pdf-output" | "docx-output";
 export type ProjectFileKind = Exclude<DocumentKind, "external-data">;
 export interface ProjectFile { path: string; kind: ProjectFileKind; }
+export interface ProjectGraph {
+	nodes: ProjectGraphNode[];
+	edges: ProjectGraphEdge[];
+	issues: ProjectGraphIssue[];
+}
+export type ProjectGraphNode = ProjectFileGraphNode | ProjectEndpointNode;
+export interface ProjectFileGraphNode {
+	id: string;
+	kind: "file";
+	path: string;
+	fileKind: ProjectFileKind;
+	title: string;
+	snippet?: string;
+}
+export interface ProjectEndpointNode {
+	id: string;
+	kind: "endpoint";
+	endpointKind: "input" | "output" | "export";
+	label: string;
+}
+export interface ProjectGraphEdge {
+	id: string;
+	source: string;
+	target: string;
+	relationship: "import" | "data-input" | "data-output" | "export";
+	label: string;
+}
+export interface ProjectGraphIssue {
+	code: string;
+	path: string;
+	message: string;
+}
+export interface ProjectGraphPosition { x: number; y: number; }
+export interface ProjectGraphViewport { x: number; y: number; zoom: number; }
+export interface ProjectGraphState {
+	positions: Record<string, ProjectGraphPosition>;
+	viewport: ProjectGraphViewport;
+}
 export interface TrashItem { id: string; path: string; kind: ProjectFileKind; }
 export interface RecoveryItem { path: string; kind: "amx" | "csv" | "json" | "css"; }
 export interface OpenDocument { path: string; kind: DocumentKind; text: string; diskHash: string; dirty: boolean; conflict: boolean; revision: number; external?: boolean; label?: string; inputName?: string; dataFormat?: "json" | "csv"; }
@@ -176,6 +214,9 @@ export interface DesktopRPCClient {
 		closeTab(params: { path: string; action: "save" | "discard" | "cancel" }): Promise<DesktopRPCResponse<{ state: WorkbenchState }>>;
 		reloadTab(params: { action: "discard" | "cancel" }): Promise<DesktopRPCResponse<{ document: OpenDocument }>>;
 		listProjectFiles(): Promise<DesktopRPCResponse<{ files: ProjectFile[]; folders: string[] }>>;
+		getProjectGraph(): Promise<DesktopRPCResponse<ProjectGraph>>;
+		getProjectGraphState(): Promise<DesktopRPCResponse<{ graph?: ProjectGraphState; revision: string }>>;
+		setProjectGraphState(params: { graph: ProjectGraphState; expectedRevision: string }): Promise<DesktopRPCResponse<{ graph: ProjectGraphState; revision: string }>>;
 		createProjectFile(params: { path: string; kind: "amx" | "csv" | "json" | "css" }): Promise<DesktopRPCResponse<{ document: OpenDocument; state: WorkbenchState }>>;
 		createProjectFolder(params: { path: string }): Promise<DesktopRPCResponse<{ state: WorkbenchState }>>;
 		duplicateProjectFile(params: { source: string; destination: string }): Promise<DesktopRPCResponse<{ document: OpenDocument; state: WorkbenchState }>>;
@@ -260,6 +301,9 @@ export type DesktopRPCSchema = {
 			closeTab: { params: { path: string; action: "save" | "discard" | "cancel" }; response: DesktopRPCResponse<{ state: WorkbenchState }> };
 			reloadTab: { params: { action: "discard" | "cancel" }; response: DesktopRPCResponse<{ document: OpenDocument }> };
 			listProjectFiles: { params: Record<string, never>; response: DesktopRPCResponse<{ files: ProjectFile[]; folders: string[] }> };
+			getProjectGraph: { params: Record<string, never>; response: DesktopRPCResponse<ProjectGraph> };
+			getProjectGraphState: { params: Record<string, never>; response: DesktopRPCResponse<{ graph?: ProjectGraphState; revision: string }> };
+			setProjectGraphState: { params: { graph: ProjectGraphState; expectedRevision: string }; response: DesktopRPCResponse<{ graph: ProjectGraphState; revision: string }> };
 			createProjectFile: { params: { path: string; kind: "amx" | "csv" | "json" | "css" }; response: DesktopRPCResponse<{ document: OpenDocument; state: WorkbenchState }> };
 			createProjectFolder: { params: { path: string }; response: DesktopRPCResponse<{ state: WorkbenchState }> };
 			duplicateProjectFile: { params: { source: string; destination: string }; response: DesktopRPCResponse<{ document: OpenDocument; state: WorkbenchState }> };
