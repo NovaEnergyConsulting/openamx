@@ -12,6 +12,7 @@ type GraphHarnessWindow = Window & {
 		projectGraphCalls: GraphCall[];
 		projectGraphState?: { positions: Record<string, { x: number; y: number }>; viewport: { x: number; y: number; zoom: number } };
 		explorerCollapsed: boolean;
+		explorerWidth: number;
 	};
 };
 
@@ -140,6 +141,7 @@ test("the minimized explorer keeps graph and Project Files controls reachable", 
 	await expand.click();
 	await expect(page.locator("#project-search")).toBeVisible();
 	await expect.poll(async () => (await graphSnapshot(page)).explorerCollapsed).toBe(false);
+	await expect.poll(async () => (await graphSnapshot(page)).explorerWidth).toBeGreaterThanOrEqual(160);
 });
 
 test("graph and explorer controls stay within narrow and wide workbench layouts", async ({ page }) => {

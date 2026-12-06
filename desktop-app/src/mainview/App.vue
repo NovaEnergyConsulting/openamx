@@ -757,7 +757,7 @@ function onPanelLayout(layout: number[]) {
 }
 
 function toggleGraphMode() {
-	requestedExplorerWidth.value = explorerWidth.value;
+	if (!explorerCollapsed.value) requestedExplorerWidth.value = explorerWidth.value;
 	requestedPreviewWidth.value = previewWidth.value;
 	graphMode.value = !graphMode.value;
 }

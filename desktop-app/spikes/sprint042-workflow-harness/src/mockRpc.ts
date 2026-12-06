@@ -781,6 +781,7 @@ export function harnessSnapshot() {
 		explorerCalls: [...explorerCalls],
 		projectGraphCalls: [...projectGraphCalls],
 		projectGraphState,
-		explorerCollapsed: graphExplorerCollapsed
+		explorerCollapsed: graphExplorerCollapsed,
+		explorerWidth: graphExplorerWidth
 	};
 }
