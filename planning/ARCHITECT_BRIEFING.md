@@ -1,3 +1,135 @@
+# ARCHITECT BRIEFING — V0.25 Sprint 146 Builder Submission (2026-12-06)
+
+## Where things stand
+The approved graph and workbench checks and desktop web build passed on this
+Windows machine, while one older editor check still fails before reaching
+the graph checks. Several written acceptance rows were not directly
+exercised, so this evidence does not establish that all of Sprint 146 passed.
+The Builder has submitted a recommendation with those limits visible; the
+Product Owner still needs to decide whether to close the sprint or request
+more evidence.
+
+## Executive summary
+**Business outcome**: Confirmed integrated graph/workbench behavior across
+the authorized focused service tests, browser suite, desktop typecheck, and
+Windows web bundle.
+
+**Current focus**: Builder evidence is submitted; Product Owner disposition
+for Sprint 146 is pending.
+
+**What is proven**: 15 focused service tests and 21 selected Chromium UI
+tests passed, desktop typecheck passed, and the Vite web build completed.
+Graph node/relationship behavior, persistence, keyboard navigation, graph
+states, explorer controls, responsive layouts, and Help Center guidance have
+direct test evidence at the recorded scope.
+
+**What is not live**: The broad RPC-contract runner still fails before graph
+assertions. Some integrated matrix rows remain unverified; native/installed
+app, release, non-Windows, and certification behavior were not run.
+
+## Current status
+S146 verification is submitted for Product Owner disposition, not accepted
+or closed. The result is limited to the exact Windows test and build
+surfaces recorded in the Builder evidence.
+
+## Since last sprint
+Sprint 145 delivered the accepted graph workbench and per-project explorer
+state. Sprint 146 ran the authorized integrated automated checks; it
+preserved the earlier editor assertion failure and identified acceptance
+rows that the selected suites did not directly cover.
+
+## Architecture / file map
+- `desktop-app/src/bun/projectGraph.test.ts` — node kinds, snippets,
+  relationships, overlays, import failures, privacy, and graph limits.
+- `desktop-app/src/bun/configuration.test.ts`,
+  `desktop-app/src/bun/desktopWorkflow.test.ts`, and
+  `desktop-app/src/bun/desktopSession.test.ts` — graph settings,
+  configuration preservation, and per-project explorer state.
+- `desktop-app/tests/ui/document-graph-view.pw.ts` — graph navigation,
+  saved state, error/empty/issue states, Help, and responsive behavior.
+- `planning/sprints/0146-v25-integrated-acceptance-closeout/builder-evidence.md`
+  — exact commands, outputs, matrix classifications, residuals, and
+  recommendation.
+
+## Decisions
+- No source, test, dependency, or lockfile changes were made. The build-only
+  generated diagram source remained unchanged.
+- Preserve the S144 RPC-contract failure at the pre-graph V0.12 assertion;
+  do not infer graph assertions passed.
+- Treat the untested filesystem policy, unreadable-import, folder-overflow,
+  2 MiB graph-section, viewport-offset boundary, and loading/rendering failure
+  rows as NOT RUN.
+- Builder recommendation and Product Owner disposition remain separate.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Focused service tests, typecheck, selected UI suite, and web build | passed | 15 service and 21 UI tests passed; typecheck/build exit 0. |
+| RPC-contract runner | attention | Exits at the earlier V0.12 editor assertion before graph assertions. |
+| Full integrated acceptance matrix | attention | Several specific rows were not directly exercised by the authorized selectors. |
+| Native/installed app, release, and platform evidence | attention | NOT RUN; no broader claim is made. |
+
+## Risks / watch-items
+- The S144 RPC-contract runner still reports `AMX3002: Expected Number, got
+  Status` before graph assertions.
+- Vite emitted a >500 kB chunk warning; the JavaScript entry was 2,996.82
+  kB (937.62 kB gzip).
+- `@vue-flow/core@1.48.2` remains an archived dependency watch-item; this
+  run confirms only the authorized Windows Vite/Chromium scope.
+- Filesystem containment/symlink/ignored-path behavior and several exact
+  persistence/error boundaries remain unverified in S146.
+
+## Open questions for the Architect
+- Should the unverified integrated matrix rows receive a narrowly scoped
+  supplemental acceptance run before Product Owner disposition?
+- How should the earlier V0.12 RPC-contract assertion be isolated or
+  dispositioned without expanding S146 into unrelated editor repairs?
+- Do any later plans require separately authorized native/installed-app or
+  cross-platform evidence?
+
+## Validation / test status
+**Tests:** 36 passing, 0 failing across the focused service and selected UI
+suites. The separate RPC-contract command exited 1 at the carried assertion
+before graph assertions.
+
+The desktop typecheck and authorized web build passed. The UI suite passed
+21/21 on Windows Chromium and covered the documented responsive viewports.
+The documented Bun harness workaround returned HTTP 200 and was stopped
+afterward. The RPC-contract failure remains a failure; unverified matrix
+rows, native/installed behavior, release packaging, non-Windows targets, and
+certification remain NOT RUN.
+
+## Evidence
+- Baseline from `D:\Programming\openamx`: `git status --short --untracked-files=all` — clean; `git branch --show-current` — `feat/create-v0.25`; `git rev-parse HEAD` — `2b60db1112bbda2fd767f26159a0afbe91d34cac`. Host: Windows 11 Home x64, Bun 1.4.5, Node 24.13.1, Vue 3.5.41, Vite 6.4.3, Playwright 1.64.1, Chromium 156.0.8078.4.
+- From `desktop-app/`, `bun test src/bun/projectGraph.test.ts src/bun/configuration.test.ts src/bun/desktopWorkflow.test.ts src/bun/desktopSession.test.ts` — exit 0; 15 passed, 0 failed, 78 assertions.
+- From `desktop-app/`, `bun run typecheck` — exit 0; Hutch prepare and `vue-tsc --noEmit` passed.
+- From `desktop-app/`, `bun run tests/rpc-contract-check.ts` — exit 1 at the earlier V0.12 `AMX3002: Expected Number, got Status` assertion; graph assertions were not reached.
+- From `desktop-app/`, `bun run build:web` — exit 0; Vite transformed 4,130 modules, staged 27 guide files, built the worker and copied Sharp/PDF resources; chunk warning as recorded above.
+- From `desktop-app/`, `bun run test:ui -- tests/ui/document-graph-view.pw.ts tests/ui/project-explorer-workflows.pw.ts tests/ui/project-explorer-paths.pw.ts tests/ui/resizable-runtime.pw.ts tests/ui/workbench-comfort.pw.ts tests/ui/help-center.pw.ts` — exit 0; 21 passed, 0 failed; Chromium 156.0.8078.4, win32/x64; 820x720, 1024x720, 1440x900.
+- Harness command: `bun node_modules/vite/bin/vite.js --config spikes/sprint042-workflow-harness/vite.config.ts --host 127.0.0.1 --port 4183 --strictPort`; `Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4183/ -TimeoutSec 10` — HTTP 200; PID 41360 stopped and port 4183 verified clear.
+- `git diff --check` — exit 0. Output/cache inventories and matrix classifications are in the [Sprint 146 Builder evidence](./sprints/0146-v25-integrated-acceptance-closeout/builder-evidence.md).
+
+## Plan corrections
+
+The chosen automated lanes did not directly prove every row in the written
+integrated matrix. In particular, symlink/ignored-path and containment
+policy, unreadable imports, folder overflow, the 2 MiB graph-section bound,
+all viewport-offset limits, and loading/rendering-failure states were not
+directly exercised. These remain NOT RUN; the Architect should decide
+whether a supplemental check is warranted. No implementation or accepted
+contract change was required.
+
+## Recommended next Architect action
+**Do**: Review the S146 evidence and decide whether the documented
+unverified rows need a narrow supplemental run; then request separate
+Product Owner disposition.
+**Owner**: Architect / Product Owner.
+**Decision**: S146 is not yet accepted or closed; no release or
+platform-certification claim follows.
+
+---
+
 # ARCHITECT BRIEFING — V0.25 Sprint 145 Builder Submission (2026-12-06)
 
 ## Where things stand

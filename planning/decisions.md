@@ -1,5 +1,18 @@
 # Planning Decisions
 
+## V0.25 Sprint 146 Builder Submission (2026-12-06)
+
+- S146 verification ran only after separate Product Owner authorization.
+  Preserve the approved Windows test/build boundaries and the RPC-contract
+  failure at the pre-graph V0.12 editor assertion.
+- No source/test/dependency repairs were authorized or made. The generated
+  diagram runtime source remained unchanged; no package or lockfile changed.
+- Record unexercised integrated acceptance rows as NOT RUN; do not infer
+  filesystem-policy, 2 MiB graph-section, all viewport-boundary, or
+  loading/rendering-failure evidence from related tests.
+- Builder evidence and recommendation are submitted separately from Product
+  Owner disposition. No sprint closeout or release/platform claim follows.
+
 ## V0.25 Sprint 146 Architect Preparation (2026-12-06)
 
 - Architect-prepared S146 integrated acceptance/closeout packet is recorded

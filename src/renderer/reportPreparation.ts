@@ -158,7 +158,7 @@ function readProjectReport(projectRoot?: string): Record<string, unknown> {
     fail('AMX6001', 'Invalid project configuration', configPath);
   }
   for (const key of Object.keys(config)) {
-    if (!['version', 'inputs', 'report'].includes(key)) fail('AMX6001', `Unknown project configuration key '${key}'`, configPath);
+    if (!['version', 'inputs', 'report', 'graph'].includes(key)) fail('AMX6001', `Unknown project configuration key '${key}'`, configPath);
   }
   if (config.version !== 1 || !asPlainRecord(config.inputs)) fail('AMX6001', 'Project configuration requires version 1 and an inputs mapping', configPath);
   return config.report === undefined ? {} : asRecord(config.report, 'Project report must be an object', configPath);

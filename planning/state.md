@@ -1,5 +1,23 @@
 # Planning State
 
+## V0.25 Sprint 146 Builder Submission (2026-12-06)
+
+- The Product Owner authorized the S146 integrated baseline, focused desktop
+  tests, typecheck, RPC-contract check, selected Playwright suites, and
+  `build:web` within the recorded output/cache/network boundaries.
+- Focused graph/configuration/workflow/session tests passed 15/0 with 78
+  assertions; desktop typecheck and the Windows Vite web build passed; the
+  selected Chromium UI suite passed 21/0.
+- The RPC-contract runner still fails at the earlier V0.12 editor assertion
+  `Expected Number, got Status` before reaching graph assertions. Preserve
+  this as a failure, not a graph-contract pass.
+- Several integrated matrix rows remain NOT RUN because the selected
+  automation did not directly exercise them. See
+  `planning/sprints/0146-v25-integrated-acceptance-closeout/builder-evidence.md`.
+- Builder recommendation submitted; Product Owner disposition is pending.
+  Sprint 146 is not recorded as accepted or closed. No source fixes,
+  release, or platform-certification work was performed.
+
 ## V0.25 Sprint 146 Preparation (2026-12-06)
 
 - Architect-prepared Sprint 146 integrated acceptance/closeout packet:

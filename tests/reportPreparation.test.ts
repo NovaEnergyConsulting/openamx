@@ -150,6 +150,35 @@ report:
       .rejects.toMatchObject({ code: 'AMX6001' });
   });
 
+  it('ignores project graph state while loading report settings and rejects unknown top-level keys', async () => {
+    const root = await fixtureRoot();
+    await mkdir(join(root, 'assets'));
+    await writeFile(join(root, 'assets', 'theme.css'), 'body { color: navy; }');
+    const projectFile = join(root, '.openamx', 'project.json');
+    const graph = { positions: { 'file:report.amx': { x: 100, y: 120 } }, viewport: { x: 0, y: 0, zoom: 1 } };
+    await writeFile(projectFile, JSON.stringify({
+      version: 1,
+      inputs: {},
+      graph,
+      report: { stylesheet: 'assets/theme.css' }
+    }));
+
+    const report = await prepareReport(parseDocumentText('# Report'), new Environment(), {
+      file: join(root, 'report.amx'),
+      projectRoot: root
+    });
+    expect(report.identity.stylesheetCss).toBe('body { color: navy; }');
+
+    await writeFile(projectFile, JSON.stringify({
+      version: 1,
+      inputs: {},
+      graph,
+      unexpected: true
+    }));
+    await expect(prepareReport(parseDocumentText('# Report'), new Environment(), { projectRoot: root }))
+      .rejects.toMatchObject({ code: 'AMX6001' });
+  });
+
   it('resolves identity once, sanitizes a contained logo, and preserves source/view order', async () => {
     const root = await fixtureRoot();
     await writeFile(join(root, 'logo.png'), png);
