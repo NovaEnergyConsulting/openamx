@@ -1,5 +1,20 @@
 # Planning State
 
+## V0.25 Sprint 146 Preparation (2026-12-06)
+
+- Architect-prepared Sprint 146 integrated acceptance/closeout packet:
+  `planning/sprints/0146-v25-integrated-acceptance-closeout/`.
+- S144 and S145 are ACCEPTED/CLOSED WITH RECORDED RESIDUALS. S145's focused
+  service/UI tests, typecheck, and Windows Vite bundle passed at their
+  recorded scope.
+- Carry the S144 RPC-contract runner failure at the earlier V0.12 editor
+  assertion. Preserve the Vue Flow archive watch-item, Vite bundle warning,
+  and unverified native/installed-app, release, and non-Windows/platform
+  scope. Do not rewrite earlier Builder evidence or infer broader support.
+- Preparation is planning only. It authorizes no S146 verification, build,
+  network/cache action, source fix, or closeout disposition; separate exact
+  Product Owner authorization is required.
+
 ## V0.25 Sprint 145 Builder Submission (2026-12-06)
 
 - **Product Owner disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.**

@@ -1,5 +1,21 @@
 # Planning Decisions
 
+## V0.25 Sprint 146 Architect Preparation (2026-12-06)
+
+- Architect-prepared S146 integrated acceptance/closeout packet is recorded
+  in `planning/sprints/0146-v25-integrated-acceptance-closeout/`. S146
+  verifies the accepted S144 graph service/settings and S145 workbench/UI
+  together; it does not authorize new feature scope or release activity.
+- Preserve the S144 RPC-contract runner failure at the prior V0.12 editor
+  assertion. Preserve S145's Windows Vite/Chromium evidence boundaries, the
+  Vue Flow archive watch-item, the Vite chunk-size warning, and all
+  native/installed-app, release, non-Windows, and certification gaps.
+- Separate exact Product Owner authorization is required before S146 tests,
+  builds, network/cache actions, source changes, or disposition. Builder
+  recommendation and Product Owner closeout remain separate.
+- No release, publication, deployment, distribution, or platform-
+  certification authority follows from preparation.
+
 ## V0.25 Sprint 145 Builder Submission (2026-12-06)
 
 - Implemented the graph UI using the Product Owner-retained
