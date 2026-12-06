@@ -6,7 +6,7 @@ import { editorSymbolFacts } from "../../../../src/editor/symbols";
 import { formatAmxDocument } from "../../../../src/formatter/formatAmx";
 import { parseDocumentText } from "../../../../src/parser/parseDocument";
 import { checkDocument } from "../../../../src/typechecker/checkDocument";
-import type { DesktopRPCClient, DesktopUpdaterRPCClient, DesktopUpdaterState, DesktopUpdaterApplyResult, DesktopRequestOptions, DesktopJobIdentity, DesktopJobSnapshot, DesktopJobResult, OpenDocument, TextAnalysis, TextDiagnostic, WorkbenchState } from "../../../src/shared/rpc";
+import type { DesktopRPCClient, DesktopUpdaterRPCClient, DesktopUpdaterState, DesktopUpdaterApplyResult, DesktopRequestOptions, DesktopJobIdentity, DesktopJobSnapshot, DesktopJobResult, OpenDocument, ProjectGraph, ProjectGraphState, TextAnalysis, TextDiagnostic, WorkbenchState } from "../../../src/shared/rpc";
 
 const fixtureScenario = new URLSearchParams(window.location.search).get("scenario") ?? "";
 const updateAvailableScenarios = new Set(["update-available", "startup-delayed", "download-pending", "download-failure", "apply-cancel", "apply-save", "apply-discard", "apply-failure-retry", "apply-save-failure-retry", "apply-pending"]);
@@ -57,6 +57,13 @@ let bufferWrites: Array<{ path: string; text: string }> = [];
 let previewNavigationCalls: Array<{ targetId: string; previewToken: string }> = [];
 let windowsExplorerPathFixture = false;
 let projectExplorerWorkflowFixture = fixtureScenario === "project-explorer-workflows";
+const projectGraphViewFixture = fixtureScenario === "project-graph-view";
+const projectGraphCalls: Array<{ operation: string; graph?: ProjectGraphState; expectedRevision?: string }> = [];
+let projectGraphState: ProjectGraphState | undefined;
+let projectGraphRevision = 0;
+let graphExplorerCollapsed = false;
+let graphExplorerWidth = 220;
+let graphPreviewWidth = 44;
 let lastOpenedPath = "";
 const explorerCalls: Array<{ operation: string; source?: string; destination?: string; path?: string; action?: "open" | "reveal"; confirmOutboundImports?: boolean; kind?: string }> = [];
 let mockTrashItems: Array<{ id: string; path: string; kind: "amx" | "csv" | "json" | "css" }> = [];
@@ -352,7 +359,7 @@ const request = {
 			mockTrashItems = [];
 			explorerCalls.length = 0;
 		}
-		if (fixtureScenario === "empty") hasActiveDocument = false;
+		if (fixtureScenario === "empty" || fixtureScenario === "graph-no-active") hasActiveDocument = false;
 		else {
 			hasActiveDocument = true;
 			projectPaths("/sprint042-browser-fixture");
@@ -393,6 +400,18 @@ const request = {
 				folders: ["libraries", "reports", ...workflowFolders].map(workflowListedPath)
 			};
 		}
+		if (projectGraphViewFixture) {
+			return {
+				ok: true as const,
+				files: [
+					{ path: "report.amx", kind: "amx" as const },
+					{ path: "second.amx", kind: "amx" as const },
+					{ path: "data.csv", kind: "csv" as const },
+					{ path: "reports\\preview.html", kind: "html-output" as const }
+				],
+				folders: ["reports"]
+			};
+		}
 		return {
 			ok: true as const,
 			files: [
@@ -405,6 +424,47 @@ const request = {
 			],
 			folders: []
 		};
+	},
+	async getProjectGraph(): Promise<{ ok: true; nodes: ProjectGraph["nodes"]; edges: ProjectGraph["edges"]; issues: ProjectGraph["issues"] } | { ok: false; error: { code: string; message: string } }> {
+		projectGraphCalls.push({ operation: "getProjectGraph" });
+		if (fixtureScenario === "graph-rpc-failure") {
+			return { ok: false, error: { code: "GRAPH_FAILED", message: "Simulated graph request failure." } };
+		}
+		if (fixtureScenario === "graph-empty") return { ok: true, nodes: [], edges: [], issues: [] };
+		const graph: ProjectGraph = {
+			nodes: [
+				{ id: "file-report", kind: "file", path: "report.amx", fileKind: "amx", title: "Sprint 042 report", snippet: "A graph navigation fixture." },
+				{ id: "file-second", kind: "file", path: "second.amx", fileKind: "amx", title: "Second fixture", snippet: "A second editable document." },
+				{ id: "file-data", kind: "file", path: "data.csv", fileKind: "csv", title: "data.csv", snippet: "value,amount" },
+				{ id: "file-preview", kind: "file", path: "reports/preview.html", fileKind: "html-output", title: "preview.html" },
+				{ id: "endpoint-input", kind: "endpoint", endpointKind: "input", label: "External source" }
+			],
+			edges: [
+				{ id: "edge-import", source: "file-report", target: "file-second", relationship: "import", label: "imports" },
+				{ id: "edge-input", source: "endpoint-input", target: "file-report", relationship: "data-input", label: "data input" }
+			],
+			issues: []
+		};
+		if (fixtureScenario === "graph-issue") {
+			graph.issues.push({ code: "AMX3001", path: "report.amx", message: "Simulated document analysis issue." });
+		}
+		return { ok: true, ...graph };
+	},
+	async getProjectGraphState() {
+		projectGraphCalls.push({ operation: "getProjectGraphState" });
+		if (fixtureScenario === "graph-state-failure") {
+			return { ok: false as const, error: { code: "GRAPH_STATE_FAILED", message: "Simulated graph-state load failure." } };
+		}
+		return { ok: true as const, graph: projectGraphState, revision: String(projectGraphRevision) };
+	},
+	async setProjectGraphState({ graph, expectedRevision }: { graph: ProjectGraphState; expectedRevision: string }) {
+		projectGraphCalls.push({ operation: "setProjectGraphState", graph: structuredClone(graph), expectedRevision });
+		if (expectedRevision !== String(projectGraphRevision)) {
+			return { ok: false as const, error: { code: "DESKTOP_CONFLICT", message: "The project graph state changed." } };
+		}
+		projectGraphState = structuredClone(graph);
+		projectGraphRevision++;
+		return { ok: true as const, graph: projectGraphState, revision: String(projectGraphRevision) };
 	},
 	async createProjectFile({ path, kind }: { path: string; kind: "amx" | "csv" | "json" | "css" }) {
 		explorerCalls.push({ operation: "createProjectFile", path, kind });
@@ -477,6 +537,18 @@ const request = {
 		return { ok: true as const, opened: true };
 	},
 	async getRecents() {
+		if (projectGraphViewFixture) {
+			return {
+				ok: true as const,
+				projects: [{
+					root: projectRoot,
+					active: `${projectRoot}/report.amx`,
+					explorerWidth: graphExplorerWidth,
+					previewWidth: graphPreviewWidth,
+					explorerCollapsed: graphExplorerCollapsed
+				}]
+			};
+		}
 		return { ok: true as const, projects: ["recent", "empty-recent"].includes(fixtureScenario) ? [{ root: "/sprint042-recent-fixture", active: "/sprint042-recent-fixture/report.amx" }] : [] };
 	},
 	async getRecovery() {
@@ -643,7 +715,14 @@ const request = {
 		lastOpenedPath = action === "open" ? `${projectRoot}/typescript-output/report.ts` : `${projectRoot}/typescript-output`;
 		return { ok: true as const };
 	},
-	async setPanelSizes() { return { ok: true as const, state: state() }; },
+	async setPanelSizes({ explorerWidth, previewWidth, explorerCollapsed }: { explorerWidth: number; previewWidth: number; explorerCollapsed?: boolean }) {
+		if (projectGraphViewFixture) {
+			graphExplorerWidth = explorerWidth;
+			graphPreviewWidth = previewWidth;
+			if (explorerCollapsed !== undefined) graphExplorerCollapsed = explorerCollapsed;
+		}
+		return { ok: true as const, state: state() };
+	},
 	async saveDocument() { documentRevision++; savedText = currentText; return { ok: true as const, document: document() }; }
 };
 
@@ -690,6 +769,9 @@ export function harnessSnapshot() {
 		previewAutosavedAtCompletion: [...previewAutosavedAtCompletion],
 		previewCompletionLog: [...previewCompletionLog],
 		previewNavigationCalls: [...previewNavigationCalls],
-		explorerCalls: [...explorerCalls]
+		explorerCalls: [...explorerCalls],
+		projectGraphCalls: [...projectGraphCalls],
+		projectGraphState,
+		explorerCollapsed: graphExplorerCollapsed
 	};
 }

@@ -11,6 +11,7 @@ import HelpCenterDialog from "./components/HelpCenterDialog.vue";
 import InputsPanel from "./components/InputsPanel.vue";
 import PreferencesDialog from "./components/PreferencesDialog.vue";
 import ProjectExplorer from "./components/ProjectExplorer.vue";
+import ProjectGraphView from "./components/ProjectGraphView.vue";
 import ReportSettingsDialog from "./components/ReportSettingsDialog.vue";
 import RuntimePanel from "./components/RuntimePanel.vue";
 import TypeScriptExportDialog from "./components/TypeScriptExportDialog.vue";
@@ -27,6 +28,8 @@ const props = defineProps<{ rpc: DesktopRPCClient & DesktopUpdaterRPCClient }>()
 const document = ref<OpenDocument | null>(null);
 const workbench = ref<WorkbenchState>({ tabs: [], generation: 0, inputSettingsRevision: 0 });
 const projectRoot = ref("");
+const graphMode = ref(false);
+const explorerCollapsed = ref(false);
 const recents = ref<RecentProject[]>([]);
 const recovery = ref<RecoveryItem[]>([]);
 const palette = ref(false);
@@ -62,6 +65,7 @@ const workbenchPanelTrackWidth = computed(() => Math.max(1, workbenchPanelWidth.
 const panelLayoutRevision = ref(0);
 const minimumTrackPercent = computed(() => workbenchPanelWidth.value > 0 ? 260 / workbenchPanelTrackWidth.value * 100 : 25);
 const minimumExplorerPercent = computed(() => workbenchPanelWidth.value > 0 ? 160 / workbenchPanelTrackWidth.value * 100 : 0);
+const collapsedExplorerPercent = computed(() => workbenchPanelWidth.value > 0 ? 48 / workbenchPanelTrackWidth.value * 100 : 6);
 const minimumContextPercent = computed(() => Math.max(25, minimumTrackPercent.value));
 const maximumExplorerWidth = computed(() => Math.min(400, Math.max(160, workbenchPanelTrackWidth.value - 260 - Math.max(260, workbenchPanelTrackWidth.value * 0.25))));
 const maximumExplorerPercent = computed(() => workbenchPanelWidth.value > 0 ? maximumExplorerWidth.value / workbenchPanelTrackWidth.value * 100 : 100);
@@ -129,6 +133,12 @@ const completedOutputId = ref("");
 const completedOutputName = ref("");
 const files = ref<ProjectFile[]>([]);
 const folders = ref<string[]>([]);
+const activeGraphDocumentPath = computed(() => {
+	if (!document.value || !["amx", "csv", "json", "css"].includes(document.value.kind)) return undefined;
+	const root = projectRoot.value.replaceAll("\\", "/").replace(/\/+$/, "");
+	const path = document.value.path.replaceAll("\\", "/");
+	return path.startsWith(`${root}/`) ? path.slice(root.length + 1) : path;
+});
 const trashOpen = ref(false);
 const trashItems = ref<TrashItem[]>([]);
 const trashError = ref("");
@@ -707,6 +717,7 @@ function applyProjectPanelSizes(root: string) {
 	const recent = recents.value.find(item => item.root === root);
 	requestedExplorerWidth.value = recent?.explorerWidth ?? 220;
 	requestedPreviewWidth.value = recent?.previewWidth ?? 44;
+	explorerCollapsed.value = recent?.explorerCollapsed ?? false;
 	explorerWidth.value = requestedExplorerWidth.value;
 	previewWidth.value = requestedPreviewWidth.value;
 	panelLayoutRevision.value++;
@@ -718,14 +729,37 @@ async function persistPanelSizes() {
 	const sizes = { explorerWidth: Math.round(explorerWidth.value), previewWidth: Number(previewWidth.value.toFixed(2)) };
 	const result = await props.rpc.request.setPanelSizes(sizes);
 	if (!result.ok || projectRoot.value !== root) return;
+	requestedExplorerWidth.value = sizes.explorerWidth;
+	requestedPreviewWidth.value = sizes.previewWidth;
 	recents.value = recents.value.map(recent => recent.root === root ? { ...recent, ...sizes } : recent);
 }
 
+async function setExplorerCollapsed(collapsed: boolean) {
+	if (!projectRoot.value || explorerCollapsed.value === collapsed) return;
+	const root = projectRoot.value;
+	const result = await props.rpc.request.setPanelSizes({
+		explorerWidth: Math.round(requestedExplorerWidth.value),
+		previewWidth: Number(requestedPreviewWidth.value.toFixed(2)),
+		explorerCollapsed: collapsed
+	});
+	if (!result.ok) { status.value = result.error.message; return; }
+	if (projectRoot.value !== root) return;
+	explorerCollapsed.value = collapsed;
+	recents.value = recents.value.map(recent => recent.root === root ? { ...recent, explorerCollapsed: collapsed } : recent);
+	panelLayoutRevision.value++;
+}
+
 function onPanelLayout(layout: number[]) {
-	if (layout.length !== 3 || !layout.every(Number.isFinite) || workbenchPanelWidth.value <= 0) return;
+	if ((layout.length !== 2 && layout.length !== 3) || !layout.every(Number.isFinite) || workbenchPanelWidth.value <= 0) return;
 	explorerWidth.value = layout[0]! * workbenchPanelTrackWidth.value / 100;
-	previewWidth.value = layout[2]!;
+	if (layout.length === 3) previewWidth.value = layout[2]!;
 	if (pointerResizeActive || keyboardResizeActive) panelLayoutChanged = true;
+}
+
+function toggleGraphMode() {
+	requestedExplorerWidth.value = explorerWidth.value;
+	requestedPreviewWidth.value = previewWidth.value;
+	graphMode.value = !graphMode.value;
 }
 
 function onPanelDragging(dragging: boolean) {
@@ -1132,6 +1166,7 @@ onUnmounted(() => {
 });
 
 function clearView() {
+	graphMode.value = false;
 	if (previewTimer) clearTimeout(previewTimer);
 	previewTimer = undefined;
 	exportDialogOpen.value = false;
@@ -1517,6 +1552,28 @@ async function openProjectItem(path: string, action: "open" | "reveal") {
 	status.value = result.ok ? `${action === "open" ? "Opened" : "Revealed"} ${path}.` : result.error.message;
 }
 
+async function openGraphDocument(path: string) {
+	await openDocument(path);
+	const activePath = document.value?.path.replaceAll("\\", "/");
+	const root = projectRoot.value.replaceAll("\\", "/").replace(/\/+$/, "");
+	const relativeActivePath = activePath?.startsWith(`${root}/`) ? activePath.slice(root.length + 1) : activePath;
+	if (relativeActivePath === path.replaceAll("\\", "/")) graphMode.value = false;
+}
+
+async function openExplorerFile(path: string) {
+	if (!graphMode.value) {
+		await openDocument(path);
+		return;
+	}
+	const normalized = path.replaceAll("\\", "/");
+	const file = files.value.find(item => item.path.replaceAll("\\", "/") === normalized);
+	if (file && ["html-output", "pdf-output", "docx-output"].includes(file.kind)) {
+		await openProjectItem(path, "open");
+		return;
+	}
+	await openGraphDocument(path);
+}
+
 async function selectTab(path: string) {
 	await pendingEdit;
 	const request = ++navigationRequest;
@@ -1810,24 +1867,28 @@ async function openExportedOutput(action: DesktopExportAction) {
 			<button v-if="updaterState.status === 'failed' && updaterState.operation === 'download'" type="button" class="quiet-button" @click="checkForUpdates">Check again</button>
 		</section>
 		<WelcomeView v-if="!projectRoot" :recents="recents" :recovery="recovery" :status="status" @open-project="openProject" @create-project="createProject" @restore="restore" @restore-recovery="resolveRecovery('restore')" @discard-recovery="resolveRecovery('discard')" @clear-recents="clearRecents" @open-help="openHelp" />
-		<div v-else class="workbench" :class="`focus-${focusMode}`">
+		<div v-else class="workbench" :class="[`focus-${focusMode}`, { 'graph-mode': graphMode, 'explorer-collapsed': explorerCollapsed }]">
 			<div ref="workbenchPanelsElement" class="workbench-panels">
 			<ResizablePanelGroup
 				v-if="workbenchPanelWidth > 0"
-				:key="`${projectRoot}:${panelLayoutRevision}`"
+				:key="`${projectRoot}:${panelLayoutRevision}:${graphMode}`"
 				class="workbench-panel-group"
 				direction="horizontal"
 				@layout="onPanelLayout"
 				@keydown.capture="onPanelKeydown"
 				@keyup.capture="onPanelKeyup"
 			>
-			<ResizablePanel id="explorer-panel" class="workbench-explorer-panel" :default-size="defaultExplorerPercent" :min-size="minimumExplorerPercent" :max-size="maximumExplorerPercent" size-unit="%">
+			<ResizablePanel id="explorer-panel" class="workbench-explorer-panel" :default-size="explorerCollapsed ? collapsedExplorerPercent : defaultExplorerPercent" :min-size="explorerCollapsed ? collapsedExplorerPercent : minimumExplorerPercent" :max-size="explorerCollapsed ? collapsedExplorerPercent : maximumExplorerPercent" size-unit="%">
 			<ProjectExplorer
 				:files="files"
 				:folders="folders"
 				:workbench="workbench"
+				:graph-mode="graphMode"
+				:collapsed="explorerCollapsed"
 				:can-move-active="!!document && ['amx', 'csv', 'json', 'css'].includes(document.kind)"
-				@open="openDocument"
+				@open="openExplorerFile"
+				@toggle-graph-view="toggleGraphMode"
+				@toggle-explorer-collapsed="setExplorerCollapsed"
 				@create-file="createProjectFile"
 				@create-folder="createProjectFolder"
 				@duplicate-active="duplicateProjectFile"
@@ -1843,9 +1904,12 @@ async function openExportedOutput(action: DesktopExportAction) {
 				@manage-trash="openTrash"
 			/>
 			</ResizablePanel>
-			<ResizableHandle label="Resize explorer" controls="explorer-panel" :value-text="`${Math.round(explorerWidth)} pixels`" @dragging="onPanelDragging" />
-			<ResizablePanel id="editor-panel" class="workbench-editor-panel" :default-size="defaultEditorPercent" :min-size="minimumTrackPercent" size-unit="%">
-			<section class="editor-pane" aria-label="Document editor">
+			<ResizableHandle v-if="!explorerCollapsed" label="Resize explorer" controls="explorer-panel" :value-text="`${Math.round(explorerWidth)} pixels`" @dragging="onPanelDragging" />
+			<ResizablePanel id="editor-panel" class="workbench-editor-panel" :default-size="graphMode ? 100 - defaultExplorerPercent : defaultEditorPercent" :min-size="minimumTrackPercent" size-unit="%">
+			<section v-if="graphMode" class="graph-pane" aria-label="Graph view">
+				<ProjectGraphView :rpc="props.rpc" :active-document-path="activeGraphDocumentPath" @activate="openGraphDocument" @open-external="openProjectItem($event, 'open')" />
+			</section>
+			<section v-else class="editor-pane" aria-label="Document editor">
 				<WorkbenchTabs :workbench="workbench" @select="selectTab" @close="closeTab" />
 				<div class="pane-header"><strong>{{ document?.label ?? document?.path ?? "No document" }}</strong><span v-if="document?.dirty" class="dirty">Unsaved</span><span v-if="document?.conflict" class="failure">Conflict</span><span class="actions"><button :disabled="document?.kind !== 'amx' && document?.kind !== 'css'" type="button" @click="editorElement?.openSearch()">Find</button><button :disabled="document?.kind !== 'amx' || pending" type="button" @click="format">Format</button><button :disabled="!document || !document.dirty" type="button" @click="save">Save</button></span></div>
 				<CodeEditor v-if="document?.kind === 'amx'" ref="editorElement" :path="document.path" :text="document.text" :revision="document.revision" :wrap-lines="editorWrapLines" :highlights="staticAnalysis.highlights" :diagnostics="staticAnalysis.diagnostics" :symbols="staticAnalysis.symbols" :actions="staticAnalysis.actions" :complete="requestCompletions" :rename="renameSymbol" @change="updateText" @cursor-position="syncPreviewToCursor" @navigate="navigateSymbol" @references="showReferences" />
@@ -1854,6 +1918,7 @@ async function openExportedOutput(action: DesktopExportAction) {
 				<div v-else class="file-kind-shell"><strong>{{ document?.kind ?? "document" }}</strong><p>Select a document to view its content.</p></div>
 			</section>
 			</ResizablePanel>
+			<template v-if="!graphMode">
 			<ResizableHandle label="Resize editor and contextual pane" controls="editor-panel" :value-text="`${Math.round(defaultEditorPercent)} percent editor width`" @dragging="onPanelDragging" />
 			<ResizablePanel id="context-panel" class="workbench-context-panel" :default-size="defaultContextPercent" :min-size="minimumContextPercent" :max-size="maximumContextPercent" size-unit="%">
 			<section class="preview-pane" aria-label="Active document context">
@@ -1891,6 +1956,7 @@ async function openExportedOutput(action: DesktopExportAction) {
 				</template>
 			</section>
 			</ResizablePanel>
+			</template>
 			</ResizablePanelGroup>
 			</div>
 			<RuntimePanel

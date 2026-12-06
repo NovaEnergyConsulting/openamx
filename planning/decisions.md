@@ -1,5 +1,22 @@
 # Planning Decisions
 
+## V0.25 Sprint 145 Builder Submission (2026-12-06)
+
+- Implemented the graph UI using the Product Owner-retained
+  `@vue-flow/core@1.48.2`. The authorized Windows Vite bundle and UI keyboard/
+  accessibility checks passed; the package's archived status remains a
+  watch-item. No alternate package or companion control dependency was added.
+- `RecentProject.explorerCollapsed` is persisted in the existing desktop
+  session store through the optional `setPanelSizes` field. Explorer collapse
+  state remains separate from `.openamx/project.json` graph state.
+- The Product Owner stated: “Sprint is accepted and can be closed.” Record
+  Sprint 145 as ACCEPTED/CLOSED WITH RECORDED RESIDUALS at the documented
+  scope; do not upgrade any unrun or carried verification.
+- Carry the S144 RPC-contract failure at its earlier V0.12 editor assertion.
+  S145 did not rerun or change that unrelated behavior.
+- No release, publication, deployment, distribution, or certification
+  authority follows.
+
 ## V0.25 Sprint 145 Architect Preparation (2026-12-06)
 
 - Architect-prepared S145 UI integration packet is recorded in

@@ -1,3 +1,148 @@
+# ARCHITECT BRIEFING — V0.25 Sprint 145 Builder Submission (2026-12-06)
+
+## Where things stand
+Sprint 145 is accepted and closed with recorded residuals. The desktop
+workbench now has a project graph, and the explorer can be minimized and
+restored separately for each project. The selected graph library passed the
+authorized web-bundle and browser checks at this Windows test scope. The next
+step is Sprint 146 integrated acceptance; native/installed-app behavior and
+the earlier editor check remain open.
+
+## Executive summary
+**Business outcome**: Deliver the V0.25 graph view, accessible document and
+generated-output navigation, per-project explorer collapse state, and Help
+Center guidance.
+
+**Current focus**: Sprint 145 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS.
+Sprint 146 owns integrated acceptance and V0.25 closeout.
+
+**What is proven**: The retained candidate is included in the authorized
+Vite web bundle; desktop typecheck, 15 focused service tests, and 19 focused
+UI tests pass. UI evidence covers Enter/Space navigation, active-document
+centering, no-active graph fit, graph state writes, explorer controls,
+responsive layouts, and Help Center guidance.
+
+**What is not live**: Native/installed-app behavior, release packaging,
+publication, deployment, distribution, and platform certification were not
+run or authorized.
+
+## Current status
+Sprint 145 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS by the Product Owner on
+2026-12-06. Acceptance is limited to the Builder's documented scope and does
+not upgrade the carried or unrun verification.
+
+## Since last sprint
+Sprint 144 supplied the typed graph service, graph-state RPCs, and bounded
+project persistence. Sprint 145 connected those interfaces to the desktop
+workbench, added the graph navigation surface and per-project explorer
+minimization, and updated the Help Center. Sprint 146 remains responsible for
+integrated acceptance and closeout.
+
+## Architecture / file map
+- `desktop-app/src/mainview/components/ProjectGraphView.vue` — Vue Flow graph,
+  deterministic initial positions, graph feedback, navigation, and state UI.
+- `desktop-app/src/mainview/App.vue` and
+  `desktop-app/src/mainview/components/ProjectExplorer.vue` — graph mode,
+  editor/context pane replacement, external-output routing, and compact
+  explorer controls.
+- `desktop-app/src/mainview/app.css` — graph styling, focus, contrast, and
+  narrow/wide workbench behavior.
+- `desktop-app/src/shared/rpc.ts` and `desktop-app/src/bun/desktopService.ts`
+  — optional recent-project explorer state through the existing session
+  mechanism.
+- `desktop-app/src/mainview/components/help-content.json` — Graph View and
+  explorer minimization instructions.
+- `desktop-app/src/bun/desktopSession.test.ts`,
+  `desktop-app/tests/ui/document-graph-view.pw.ts`, and
+  `desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts` — focused
+  persistence, navigation, accessibility, and layout evidence.
+
+## Decisions
+- Use only the Product Owner-retained `@vue-flow/core@1.48.2`; the authorized
+  bundle and keyboard checks passed. The candidate repository remains
+  archived, and no alternate library was selected.
+- Persist `explorerCollapsed` in recent-project session state through the
+  optional `setPanelSizes` field. Keep it separate from project graph state
+  in `.openamx/project.json`.
+- Keep S144 graph DTO/discovery/state contracts unchanged. Carry the known
+  pre-graph V0.12 RPC-contract failure.
+- The Product Owner accepted and closed Sprint 145 with recorded residuals.
+  No release authority follows.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Retained candidate web bundle and keyboard/accessibility behavior | passed | Authorized `bun run build:web`; focused UI verifies named/focusable nodes and Enter/Space. |
+| Graph navigation/state and explorer session behavior | passed | UI cases plus 15 service tests, including two-project persistence across service restart. |
+| Sprint 145 Product Owner disposition | passed | Explicit acceptance and closeout recorded on 2026-12-06. |
+| Native/installed-app and S144 RPC-contract residuals | attention | Native packaging was not run; S144 RPC-contract evidence stops before graph assertions. |
+
+## Risks / watch-items
+- The known S144 `bun run tests/rpc-contract-check.ts` failure is at the
+  earlier V0.12 `Expected Number, got Status` assertion; S145 did not rerun or
+  modify it, and graph assertions remain unreached by that runner.
+- The candidate repository is archived despite passing the authorized Vite
+  web-bundle and keyboard checks.
+- Vite reports a >500 kB chunk warning; the generated entry is about 2,997 kB
+  (about 938 kB gzip). No performance acceptance threshold was specified.
+- The UI evidence uses the Windows Chromium workflow harness, not a native or
+  installed Electrobun application.
+
+## Open questions for the Architect
+- How should the earlier V0.12 RPC-contract failure be isolated or
+  dispositioned before relying on that aggregate runner for S146 graph
+  assertions?
+- Does S146 require separate native/installed-app verification beyond the
+  authorized web-bundle and browser evidence, and what outputs would be
+  allowed?
+- Should the archived candidate remain the baseline beyond the successful
+  Windows qualification, or should any future replacement be planned as a
+  separate Product Owner decision?
+
+## Validation / test status
+**Tests:** 34 passing, 0 failing (15 focused service tests + 19 focused UI
+tests).
+
+Desktop typecheck and the authorized Vite web bundle passed. The UI suite
+covers graph navigation, state, explorer workflows, responsive layouts, and
+Help Center content. The S144 RPC-contract failure remains a carried residual;
+native/installed-app and release checks were not run.
+
+## Evidence
+- From `desktop-app/`, `bun run typecheck` — exit 0; `hutch electrobun prepare` and `vue-tsc --noEmit` passed.
+- From `desktop-app/`, `bun run build:web` — exit 0; Vite 6.4.3 transformed 4,130 modules; Hutch prepare and resource staging completed; Vite emitted the >500 kB chunk warning.
+- From `desktop-app/`, `bun test src/bun/projectGraph.test.ts src/bun/configuration.test.ts src/bun/desktopWorkflow.test.ts src/bun/desktopSession.test.ts` — 15 passed, 0 failed, 78 assertions.
+- From `desktop-app/`, `bun run test:ui -- tests/ui/document-graph-view.pw.ts tests/ui/project-explorer-workflows.pw.ts tests/ui/project-explorer-paths.pw.ts tests/ui/resizable-runtime.pw.ts tests/ui/workbench-comfort.pw.ts` — final run: 19 passed, 0 failed in Chromium 156.0.8078.4 on win32/x64; responsive samples were 820x720, 1024x720, and 1440x900.
+- Playwright's configured POSIX web-server command did not start on Windows. The same local harness was launched with Bun and returned HTTP 200 before the final test run. The temporary server was stopped afterward.
+- Candidate install used `bun add @vue-flow/core@1.48.2`; package and lockfile changed as authorized. No cache cleanup was performed.
+- Detailed baseline, retries, acceptance matrix, and carried residuals:
+  `planning/sprints/0145-v25-vue-flow-workbench-integration/builder-evidence.md`.
+
+## Plan corrections
+- The blueprint did not note that `@vue-flow/core` lacks the `Controls`
+  component. Core viewport methods provided graph controls without adding a
+  companion dependency.
+- The existing Playwright web-server command uses POSIX executable syntax and
+  does not launch directly on Windows. The harness ran via Bun without a
+  config change.
+- The initial candidate styling used a white edge-label background and an
+  unreadable active-toggle color. Scoped theme rules corrected both before
+  final verification. The plan otherwise held; no product scope or S144
+  contract change was required.
+
+## Recommended next Architect action
+**Do**: Begin Sprint 146 integrated acceptance and explicitly carry or
+disposition the S144 RPC-contract residual.
+**Owner**: Lead Developer / Architect.
+**Decision**: Sprint 145 is accepted/closed with recorded residuals; this is
+not a release-readiness decision.
+
+No release, publication, deployment, distribution, certification, or
+unsupported platform claim follows from this Builder submission.
+
+---
+
 # ARCHITECT BRIEFING — V0.25 Sprint 144 Product-Owner Closeout (2026-12-05)
 
 ## Where things stand

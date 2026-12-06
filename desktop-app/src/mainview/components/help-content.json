@@ -119,10 +119,12 @@
     {
       "id": "project-explorer",
       "title": "Project explorer and file workflows",
-      "summary": "Find, create, move, and safely manage project files.",
-      "terms": "project explorer search folders files create AMX CSV JSON CSS duplicate move rename drag drop context menu Trash restore reveal",
+      "summary": "Find, navigate, manage project files, and explore project relationships.",
+      "terms": "project explorer search folders files create AMX CSV JSON CSS duplicate move rename drag drop context menu Trash restore reveal graph view node relationships imports exports inputs outputs minimize collapse restore",
       "steps": [
         "Search filters the hierarchical file list; the folder/file counts show the whole project and do not change with the search.",
+        "Choose Graph view beside Project Files to explore document relationships. Select an editable file node, or focus it and press Enter/Space, to open that document. Generated HTML, PDF, and DOCX nodes open externally; endpoint nodes are informational.",
+        "Use Minimize project explorer to collapse the file list to a compact rail. Graph view and Project Files remain available there; choose Expand project explorer to restore the file list.",
         "Create AMX, CSV, JSON, or CSS files in the project, and create empty folders. File actions are available from the Project menu and applicable file or folder context menus.",
         "Duplicate, rename, move, or drag eligible files to a folder. File moves preserve AMX imports where required; invalid destinations and collisions do not overwrite project files.",
         "Delete moves files to Trash. Restore returns a file to its original location when the parent still exists and the destination is available. Empty Trash requires confirmation.",
@@ -148,6 +150,7 @@
       "terms": "workbench layout resize splitter panels explorer editor context preview inputs runtime bottom run cancel progress details results diagnostics export focus",
       "steps": [
         "The workbench places the project explorer, document editor, and contextual pane side by side. Resize the dividers with a pointer or keyboard; valid layouts are remembered separately for each project.",
+        "Graph view replaces the editor and contextual pane while leaving the project explorer available. Minimize or restore the explorer with its accessible control; its collapsed state is remembered for each project.",
         "The contextual pane switches between Preview, Inputs, and data details. Panes scroll independently, and the workbench adapts to narrower windows.",
         "The Runtime panel stays along the bottom. Use it to run or cancel work and inspect status, stage, progress, diagnostics, results, and export output details."
       ]

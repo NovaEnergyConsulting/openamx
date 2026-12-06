@@ -1,5 +1,25 @@
 # Planning State
 
+## V0.25 Sprint 145 Builder Submission (2026-12-06)
+
+- **Product Owner disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.**
+  On 2026-12-06 the Product Owner stated: “Sprint is accepted and can be
+  closed.” This accepts the Builder submission at its recorded scope.
+- The desktop workbench now includes the graph view, accessible node
+  navigation, graph-state UI, per-project explorer minimize/restore state,
+  and Help Center guidance.
+- Focused evidence: 15 service tests and 19 UI tests passed; desktop
+  typecheck and the authorized Vite web bundle passed. Native/installed-app
+  behavior was not run.
+- Preserve the S144 RPC-contract failure at the earlier V0.12 editor
+  assertion. S145 did not rerun or alter that unrelated assertion.
+- Native/installed-app behavior, release packaging, and platform certification
+  remain unverified and unauthorized.
+- Builder evidence and residuals:
+  `planning/sprints/0145-v25-vue-flow-workbench-integration/builder-evidence.md`.
+- No release, publication, deployment, distribution, or platform-
+  certification authority follows.
+
 ## V0.25 Sprint 145 Preparation (2026-12-06)
 
 - Architect-prepared Sprint 145 Vue Flow workbench integration packet:

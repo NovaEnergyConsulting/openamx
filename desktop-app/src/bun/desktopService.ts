@@ -411,7 +411,8 @@ export function createDesktopService(
 			}
 			return { root: item.root, active: safePath(item.active),
 				explorerWidth: typeof item.explorerWidth === "number" && item.explorerWidth >= 160 && item.explorerWidth <= 400 ? item.explorerWidth : undefined,
-				previewWidth: typeof item.previewWidth === "number" && item.previewWidth >= 25 && item.previewWidth <= 65 ? item.previewWidth : undefined };
+				previewWidth: typeof item.previewWidth === "number" && item.previewWidth >= 25 && item.previewWidth <= 65 ? item.previewWidth : undefined,
+				explorerCollapsed: typeof item.explorerCollapsed === "boolean" ? item.explorerCollapsed : undefined };
 		});
 	} catch { recents = []; }
 	try {
@@ -467,7 +468,8 @@ export function createDesktopService(
 		}
 		recents = [{ root: projectRoot,
 			active,
-			explorerWidth: prior?.explorerWidth, previewWidth: prior?.previewWidth }, ...recents.filter(item => item.root !== projectRoot)].slice(0, 10);
+			explorerWidth: prior?.explorerWidth, previewWidth: prior?.previewWidth,
+			explorerCollapsed: prior?.explorerCollapsed }, ...recents.filter(item => item.root !== projectRoot)].slice(0, 10);
 		persist();
 	}
 
@@ -1457,11 +1459,17 @@ export function createDesktopService(
 				record();
 				return { ok: true, root, state: state() };
 			},
-			async setPanelSizes({ explorerWidth, previewWidth }: { explorerWidth: number; previewWidth: number }) {
-				if (!Number.isFinite(explorerWidth) || explorerWidth < 160 || explorerWidth > 400 || !Number.isFinite(previewWidth) || previewWidth < 25 || previewWidth > 65)
+			async setPanelSizes({ explorerWidth, previewWidth, explorerCollapsed }: { explorerWidth: number; previewWidth: number; explorerCollapsed?: boolean }) {
+				if (!Number.isFinite(explorerWidth) || explorerWidth < 160 || explorerWidth > 400 || !Number.isFinite(previewWidth) || previewWidth < 25 || previewWidth > 65
+					|| (explorerCollapsed !== undefined && typeof explorerCollapsed !== "boolean"))
 					return errorResult<{ state: WorkbenchState }>(projectError("Panel sizes are out of bounds."));
 				const recent = recents.find(item => item.root === projectRoot);
-				if (recent) { recent.explorerWidth = explorerWidth; recent.previewWidth = previewWidth; persist(); }
+				if (recent) {
+					recent.explorerWidth = explorerWidth;
+					recent.previewWidth = previewWidth;
+					if (explorerCollapsed !== undefined) recent.explorerCollapsed = explorerCollapsed;
+					persist();
+				}
 				return { ok: true, state: state() };
 			},
 			async openProject({ path }: { path: string }) {

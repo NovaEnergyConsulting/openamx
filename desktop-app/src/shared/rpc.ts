@@ -145,7 +145,7 @@ export interface DesktopJobSnapshot {
 }
 export interface WorkbenchState { tabs: TabState[]; active?: string; generation: number; inputSettingsRevision: number; requestIdentity?: ActiveDocumentRequestIdentity; }
 export type TransitionAction = "save-all" | "discard-all" | "cancel";
-export interface RecentProject { root: string; active?: string; explorerWidth?: number; previewWidth?: number; }
+export interface RecentProject { root: string; active?: string; explorerWidth?: number; previewWidth?: number; explorerCollapsed?: boolean; }
 export interface TextDiagnostic { code: string; message: string; file?: string; line?: number; column?: number; inputName?: string; dataPath?: string; dataLine?: number; dataColumn?: number; }
 export interface TextAnalysis {
 	diagnostics: TextDiagnostic[];
@@ -210,7 +210,7 @@ export interface DesktopRPCClient {
 		getRecovery(): Promise<DesktopRPCResponse<{ available: boolean; root?: string; items: RecoveryItem[] }>>;
 		resolveRecovery(params: { action: "restore" | "discard" }): Promise<DesktopRPCResponse<{ root?: string; state: WorkbenchState }>>;
 		restoreProject(params: { root: string }): Promise<DesktopRPCResponse<{ root: string; state: WorkbenchState }>>;
-		setPanelSizes(params: { explorerWidth: number; previewWidth: number }): Promise<DesktopRPCResponse<{ state: WorkbenchState }>>;
+		setPanelSizes(params: { explorerWidth: number; previewWidth: number; explorerCollapsed?: boolean }): Promise<DesktopRPCResponse<{ state: WorkbenchState }>>;
 		closeTab(params: { path: string; action: "save" | "discard" | "cancel" }): Promise<DesktopRPCResponse<{ state: WorkbenchState }>>;
 		reloadTab(params: { action: "discard" | "cancel" }): Promise<DesktopRPCResponse<{ document: OpenDocument }>>;
 		listProjectFiles(): Promise<DesktopRPCResponse<{ files: ProjectFile[]; folders: string[] }>>;
@@ -297,7 +297,7 @@ export type DesktopRPCSchema = {
 			getRecovery: { params: Record<string, never>; response: DesktopRPCResponse<{ available: boolean; root?: string; items: RecoveryItem[] }> };
 			resolveRecovery: { params: { action: "restore" | "discard" }; response: DesktopRPCResponse<{ root?: string; state: WorkbenchState }> };
 			restoreProject: { params: { root: string }; response: DesktopRPCResponse<{ root: string; state: WorkbenchState }> };
-			setPanelSizes: { params: { explorerWidth: number; previewWidth: number }; response: DesktopRPCResponse<{ state: WorkbenchState }> };
+			setPanelSizes: { params: { explorerWidth: number; previewWidth: number; explorerCollapsed?: boolean }; response: DesktopRPCResponse<{ state: WorkbenchState }> };
 			closeTab: { params: { path: string; action: "save" | "discard" | "cancel" }; response: DesktopRPCResponse<{ state: WorkbenchState }> };
 			reloadTab: { params: { action: "discard" | "cancel" }; response: DesktopRPCResponse<{ document: OpenDocument }> };
 			listProjectFiles: { params: Record<string, never>; response: DesktopRPCResponse<{ files: ProjectFile[]; folders: string[] }> };

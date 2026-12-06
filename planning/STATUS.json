@@ -1,5 +1,5 @@
 {
   "phase": "sprint-closed",
-  "sprint": "134",
-  "note": "Product Owner accepted Sprint 134 with recorded residuals on 2026-11-29. S135 owns TS execution/runtime validation and packaged Bun compatibility; S136 editor integration; S137 generated TypeScript/specification/examples; S138 integrated acceptance. No release, publication, distribution, or platform certification authority follows."
+  "sprint": "145",
+  "note": "Product Owner accepted and closed Sprint 145 on 2026-12-06 with recorded residuals at the documented scope. See the Builder evidence and Architect briefing. No release or platform-certification claim follows."
 }

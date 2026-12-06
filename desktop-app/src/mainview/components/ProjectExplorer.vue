@@ -5,12 +5,13 @@ import type { ProjectFile, WorkbenchState } from "../../shared/rpc";
 type EditableKind = "amx" | "csv" | "json" | "css";
 type ExplorerMenu = { kind: "actions" | "file" | "folder"; path?: string; fileKind?: ProjectFile["kind"]; x: number; y: number };
 
-const props = defineProps<{ files: ProjectFile[]; folders: string[]; workbench: WorkbenchState; canMoveActive: boolean }>();
+const props = defineProps<{ files: ProjectFile[]; folders: string[]; workbench: WorkbenchState; canMoveActive: boolean; graphMode: boolean; collapsed: boolean }>();
 const emit = defineEmits<{
 	open: [path: string]; createFile: [kind: EditableKind, folder: string]; createFolder: [folder: string];
 	duplicateActive: []; duplicateFile: [path: string]; moveActive: []; moveFile: [path: string]; deleteFile: [path: string];
 	moveToFolder: [source: string, destination: string]; invalidDrop: [message: string];
 	openNativeProjectItem: [path: string]; revealProjectItem: [path: string]; pickOpen: []; manageTrash: [];
+	toggleGraphView: []; toggleExplorerCollapsed: [collapsed: boolean];
 }>();
 const search = ref("");
 const menu = ref<ExplorerMenu | null>(null);
@@ -151,9 +152,19 @@ onUnmounted(() => window.removeEventListener("pointerdown", onWindowPointerDown,
 </script>
 
 <template>
-	<aside class="explorer" aria-label="Project explorer">
+	<aside class="explorer" :class="{ 'explorer-minimized': collapsed }" aria-label="Project explorer">
+		<div v-if="collapsed" class="explorer-rail">
+			<button class="explorer-rail-control" type="button" aria-label="Expand project explorer" title="Expand project explorer" @click="emit('toggleExplorerCollapsed', false)">&gt;</button>
+			<button class="explorer-rail-control" type="button" aria-label="Graph view" title="Graph view" :aria-pressed="graphMode" @click="emit('toggleGraphView')">G</button>
+			<button class="explorer-rail-control explorer-actions-trigger" type="button" aria-label="Project Files" title="Project Files" aria-haspopup="menu" :aria-expanded="menu?.kind === 'actions'" @click="showActions">F</button>
+		</div>
+		<template v-else>
 		<div class="section-heading"><span>PROJECT</span><span :aria-label="`${folders.length} folders, ${files.length} files`">{{ folders.length }}/{{ files.length }}</span></div>
-		<div class="explorer-actions"><button class="explorer-actions-trigger" type="button" aria-haspopup="menu" :aria-expanded="menu?.kind === 'actions'" @click="showActions">Project Files</button></div>
+		<div class="explorer-actions">
+			<button class="graph-view-toggle" type="button" :aria-pressed="graphMode" @click="emit('toggleGraphView')">Graph view</button>
+			<button class="explorer-actions-trigger" type="button" aria-haspopup="menu" :aria-expanded="menu?.kind === 'actions'" @click="showActions">Project Files</button>
+		</div>
+		<button class="explorer-collapse-toggle" type="button" aria-label="Minimize project explorer" title="Minimize project explorer" @click="emit('toggleExplorerCollapsed', true)">Hide</button>
 		<input id="project-search" v-model="search" aria-label="Search project files" placeholder="Search files">
 		<div v-for="[folder, entries] in groupedFiles" :key="folder">
 			<p v-if="folder === '.'" class="folder" @dragover="allowFolderDrop" @drop="dropFileOnFolder($event, '.')">Root Folder</p>
@@ -164,6 +175,7 @@ onUnmounted(() => window.removeEventListener("pointerdown", onWindowPointerDown,
 		</div>
 		<p v-if="!files.length && !folders.length" class="muted">No supported project files yet.</p>
 		<p v-else-if="!groupedFiles.length" class="muted">No matching files or folders.</p>
+		</template>
 		<div v-if="menu" class="explorer-menu" :style="menuStyle" :aria-label="menu.kind === 'actions' ? 'Project Files' : `${menu.path} actions`" role="menu" @keydown="onMenuKeydown">
 			<template v-if="menu.kind === 'actions'">
 				<button type="button" role="menuitem" aria-haspopup="menu" :aria-expanded="newSubmenuOpen" @click="newSubmenuOpen = !newSubmenuOpen">New</button>
