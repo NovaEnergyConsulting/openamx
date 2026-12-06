@@ -89,7 +89,9 @@ describe("project graph construction", () => {
 		const graph = buildGraph(projectRoot, files, new Map([[mainPath, overlayText]]));
 		const mainNode = graph.nodes.find(node => node.kind === "file" && node.path === "main.amx");
 
-		expect(graph.nodes.filter(node => node.kind === "file")).toHaveLength(files.length);
+		expect(graph.nodes).toHaveLength(files.length);
+		expect(graph.nodes.every(node => node.kind === "file")).toBe(true);
+		expect(graph.nodes.filter(node => node.id === "file:rows.csv")).toHaveLength(1);
 		expect(mainNode?.kind).toBe("file");
 		if (mainNode?.kind !== "file") throw new Error("Main project file node was not returned.");
 		expect(mainNode.title).toBe("Unsaved title");
@@ -112,13 +114,11 @@ describe("project graph construction", () => {
 			relationship: "data-input",
 			label: "Input rows"
 		}));
-		expect(graph.edges.some(edge => edge.source === "file:main.amx" && edge.relationship === "data-output")).toBe(true);
-		expect(graph.edges.some(edge => edge.source === "file:main.amx" && edge.relationship === "export")).toBe(true);
-		expect(graph.edges.some(edge => edge.source === "file:model.amx" && edge.relationship === "export" && edge.label === "Export Row")).toBe(true);
+		expect(graph.edges.map(edge => edge.relationship).sort()).toEqual(["data-input", "import"]);
 		expect(JSON.stringify(graph)).not.toContain("export let result");
 	});
 
-	it("represents private and per-run inputs as path-free endpoints", () => {
+	it("omits private and per-run input relationships without exposing their paths", () => {
 		const projectRoot = createProject();
 		const mainPath = join(projectRoot, "main.amx");
 		const privatePath = join(tmpdir(), "openamx-private-input.csv");
@@ -127,16 +127,9 @@ describe("project graph construction", () => {
 
 		const mainNode = graph.nodes.find(node => node.kind === "file" && node.path === "main.amx");
 		expect(mainNode?.kind === "file" ? mainNode.snippet : undefined).toContain("[path]");
-		expect(graph.nodes).toContainEqual(expect.objectContaining({
-			kind: "endpoint",
-			endpointKind: "input",
-			label: "Input rows"
-		}));
-		expect(graph.edges).toContainEqual(expect.objectContaining({
-			source: expect.stringMatching(/^endpoint:input:[a-f0-9]{64}$/),
-			target: "file:main.amx",
-			relationship: "data-input"
-		}));
+		expect(graph.nodes).toHaveLength(1);
+		expect(graph.nodes[0]).toMatchObject({ kind: "file", path: "main.amx" });
+		expect(graph.edges).toEqual([]);
 		expect(JSON.stringify(graph)).not.toContain(privatePath);
 	});
 

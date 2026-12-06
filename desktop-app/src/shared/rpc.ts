@@ -33,7 +33,7 @@ export interface ProjectGraph {
 	edges: ProjectGraphEdge[];
 	issues: ProjectGraphIssue[];
 }
-export type ProjectGraphNode = ProjectFileGraphNode | ProjectEndpointNode;
+export type ProjectGraphNode = ProjectFileGraphNode;
 export interface ProjectFileGraphNode {
 	id: string;
 	kind: "file";
@@ -42,17 +42,11 @@ export interface ProjectFileGraphNode {
 	title: string;
 	snippet?: string;
 }
-export interface ProjectEndpointNode {
-	id: string;
-	kind: "endpoint";
-	endpointKind: "input" | "output" | "export";
-	label: string;
-}
 export interface ProjectGraphEdge {
 	id: string;
 	source: string;
 	target: string;
-	relationship: "import" | "data-input" | "data-output" | "export";
+	relationship: "import" | "data-input";
 	label: string;
 }
 export interface ProjectGraphIssue {

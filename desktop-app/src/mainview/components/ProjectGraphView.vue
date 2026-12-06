@@ -15,7 +15,7 @@ import type {
 type GraphNodeData = { graphNode: ProjectGraphNode };
 type FlowNode = {
 	id: string;
-	type: "file" | "endpoint";
+	type: "file";
 	position: ProjectGraphPosition;
 	data: GraphNodeData;
 	width: number;
@@ -70,7 +70,6 @@ function normalizedPath(path: string): string {
 }
 
 function nodeGroup(node: ProjectGraphNode): string {
-	if (node.kind === "endpoint") return `~${node.endpointKind}`;
 	const path = normalizedPath(node.path);
 	const separator = path.lastIndexOf("/");
 	return separator === -1 ? "." : path.slice(0, separator);
@@ -91,7 +90,6 @@ function deterministicPositions(nodes: ProjectGraphNode[]): Record<string, Proje
 }
 
 function nodeLabel(node: ProjectGraphNode): string {
-	if (node.kind === "endpoint") return `${node.endpointKind} endpoint: ${node.label}`;
 	return `${node.title}, ${node.fileKind}, ${node.path}${node.snippet ? `. ${node.snippet}` : ""}`;
 }
 
@@ -357,14 +355,6 @@ onBeforeUnmount(() => {
 							<strong>{{ data.graphNode.title }}</strong>
 							<span class="graph-node-path">{{ data.graphNode.path }} · {{ data.graphNode.fileKind }}</span>
 							<span v-if="data.graphNode.snippet" class="graph-node-snippet">{{ data.graphNode.snippet }}</span>
-						</div>
-						<Handle type="source" :position="Position.Right" :connectable="false" />
-					</template>
-					<template #node-endpoint="{ data }">
-						<Handle type="target" :position="Position.Left" :connectable="false" />
-						<div class="project-graph-endpoint">
-							<strong>{{ data.graphNode.kind === "endpoint" ? data.graphNode.endpointKind : "" }}</strong>
-							<span>{{ data.graphNode.kind === "endpoint" ? data.graphNode.label : "" }}</span>
 						</div>
 						<Handle type="source" :position="Position.Right" :connectable="false" />
 					</template>

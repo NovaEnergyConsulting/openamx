@@ -1,5 +1,50 @@
 # Planning State
 
+## V0.25 Sprint 146 Product Owner Closeout (2026-12-06)
+
+- The Product Owner stated: “this sprint is accepted and can be closed.”
+  Record Sprint 146 as ACCEPTED/CLOSED WITH RECORDED RESIDUALS at the amended
+  file-only graph scope.
+- The final focused graph/configuration/workflow/session suite passed 15/0
+  with 79 assertions; typecheck passed; the selected Windows Chromium suite
+  passed 22/0; and `build:web` passed with the existing chunk-size warning.
+- Preserve the RPC-contract runner failure at the earlier V0.12
+  `Expected Number, got Status` assertion before graph assertions, along
+  with all unrun acceptance/platform rows in the Builder evidence.
+- No release, publication, deployment, distribution, or platform-
+  certification authority follows from this closeout.
+
+## V0.25 Sprint 146 Amended Graph Builder Submission (2026-12-06)
+
+- Implemented the Product Owner-approved file-only graph behavior after the
+  separate code gate: only listed project files are graph nodes; validated
+  project-mapped CSV/JSON inputs use one ordinary file node and a
+  project-relative data-input edge; endpoint-only and outside-root nodes are
+  omitted.
+- Focused graph/configuration/workflow/session tests passed 15/0 with 79
+  assertions; desktop typecheck passed; the selected Windows Chromium UI
+  suite passed 22/0; `build:web` passed with the existing chunk-size warning.
+- The RPC-contract runner still fails at the pre-graph V0.12 assertion
+  `Expected Number, got Status`; graph assertions remain unreached.
+- Preserve the unverified S146 acceptance and platform rows recorded in
+  `planning/sprints/0146-v25-integrated-acceptance-closeout/builder-evidence.md`.
+  Product Owner disposition remains pending; S146 is not recorded as closed.
+
+## V0.25 Sprint 146 Product Owner Amendment (2026-12-06)
+
+- The Product Owner confirmed a strict file-only Graph View for the pending
+  S146 acceptance: listed project files only; file-to-file import and
+  validated project-mapped CSV/JSON input edges only. Each mapped data file
+  remains one ordinary project-file node with a project-relative path; no
+  duplicate input placeholder or endpoint-only input/output/export nodes or
+  edges. Exported declarations are implicit in import relationships;
+  outside-root mappings are omitted.
+- The amendment is recorded in the current V0.25 master plan and S146 packet.
+  S144/S145 historical packets and Builder evidence remain unchanged.
+- The previous S146 verification does not establish the amended file-only
+  behavior. This is planning only; separate file-by-file code-gate approval
+  and exact verification authorization are required before implementation.
+
 ## V0.25 Sprint 146 Builder Submission (2026-12-06)
 
 - The Product Owner authorized the S146 integrated baseline, focused desktop

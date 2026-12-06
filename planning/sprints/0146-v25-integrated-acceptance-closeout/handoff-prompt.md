@@ -3,6 +3,18 @@
 You are the Builder for OpenAMX Sprint 146: V0.25 Integrated Acceptance and
 Closeout.
 
+## Product Owner Amendment
+
+The Product Owner amended the pending S146 graph contract on 2026-12-06:
+only listed project files are graph nodes; retain file-to-file import edges
+and validated project-mapped CSV/JSON input edges. A mapped data file is
+represented once by its ordinary project-file node, with project-relative
+path and kind; do not create a duplicate input node. Omit all endpoint-only
+input/output/export nodes and edges; outside-root mappings do not produce
+external nodes. Exported names are implicit in imports. S144/S145 records
+remain historical and must not be rewritten. This planning amendment does
+not authorize source changes or verification.
+
 ## Read First
 
 - `planning/state.md`, `planning/decisions.md`, and
@@ -40,9 +52,14 @@ bundle and keyboard evidence.
 ## Builder Task After Authorization
 
 - Execute the S146 integrated matrix across graph discovery, relationships,
-  mapping endpoints, freshness, error isolation, bounds, containment,
+  mapped-file edges, freshness, error isolation, bounds, containment,
   persistence, navigation, explorer session behavior, Help Center,
   accessibility, and responsive layouts.
+- Enforce the amended file-only graph invariant: no endpoint or declaration
+  nodes; only file-to-file imports and concrete project-mapped data-input
+  edges. Verify each mapped project data file appears once as a file node,
+  output-only and endpoint-only mappings produce no nodes or edges, and
+  outside-root/private paths are not exposed.
 - Run focused graph/configuration/workflow/session tests, typecheck, the
   approved web bundle, and relevant Playwright tests only within their
   authorized output/cache/network scope.

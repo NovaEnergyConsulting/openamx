@@ -11,19 +11,33 @@ The Product Owner confirms V0.24 was a quick fix and feature addition without a 
 ## Confirmed Product Decisions
 
 - **Version scope:** One desktop-app graph view. No AMX language semantics, CLI, or VS Code extension changes.
-- **Nodes:** Include all listed project files. AMX nodes show the first H1 title and a snippet of the opening text truncated with an ellipsis. Other readable files show their filename and a safe text snippet; generated or binary files show filename and kind only.
-- **Edges:** Use directed, labeled relationships. Imports flow from importer to imported module. Data inputs flow from a resolved data source to the consuming AMX document. Outputs and exports flow from the AMX document to a named output/export endpoint when there is no concrete project-file target. Represent per-run, external, unresolved, and otherwise targetless input/output relationships with labeled endpoint nodes.
+- **Nodes:** Include only listed project files; do not create graph nodes for export/output declarations or duplicate input-mapping placeholders. An existing listed CSV/JSON file used by an AMX input is shown once as its ordinary file node. AMX nodes show the first H1 title and a snippet of the opening text truncated with an ellipsis. Other readable files show their filename and a safe text snippet; generated or binary files show filename and kind only.
+- **Edges:** Use directed, labeled file-to-file relationships only. Imports flow from importer to imported module. Data inputs flow from a validated project-mapped CSV/JSON file to the consuming AMX document. Exported values and types are implicit in file-to-file import edges; do not create per-export nodes or edges. Omit output-only and endpoint-only relationships for private, per-run, local, missing, invalid, outside-root, or otherwise unlisted inputs/outputs. Never expose their paths.
 - **Freshness and failures:** Use current text for open tabs and disk text for unopened project files. A malformed document or unresolved/cyclic import does not remove its file node or block the whole graph; omit affected edges and surface the affected path and issue.
 - **Navigation:** Entering graph mode centers on the active document; when none is active, fit the project graph. Clicking a document node activates it and returns to the normal document view.
 - **Workbench layout:** Graph mode replaces both the editor and context/preview panes. The explorer remains available. Place a graph button immediately to the left of the existing Project Files control and make the explorer minimizable in a VS Code-like way.
 - **Persistence:** Persist graph layout and view state per project in a validated `graph` section of `.openamx/project.json`. Preserve existing input and report settings and use the existing revision-checked atomic write path. Explorer size/collapse state follows existing per-project workbench/session settings, not graph node data.
 - **Release authority:** This plan covers implementation, documentation, and verification only. It does not authorize release packaging, version publication, deployment, distribution, certification, or platform-wide support claims.
 
+## Product Owner Amendment (2026-12-06)
+
+For the still-pending Sprint 146 acceptance, the Product Owner confirmed a
+strict file-only graph: only listed project files are nodes; imports and
+validated project-mapped CSV/JSON inputs remain as file-to-file edges; an
+input data file is represented once by its ordinary project-file node, with
+its project-relative path; export declarations are implicit in import edges;
+all duplicate input-mapping placeholders and endpoint-only output/export
+nodes/edges are omitted. Outside-root, local, private, per-run, missing, or
+invalid mappings do not produce external file nodes or disclose paths. This
+supersedes the earlier endpoint representation prospectively for the
+amended S146 contract. S144/S145 historical packets and Builder evidence
+remain unchanged.
+
 ## Recommended Architecture
 
-- Add typed graph node/edge DTOs and a separate `getProjectGraph` RPC rather than overloading `listProjectFiles`; keep file enumeration and graph analysis concerns separate.
+- Add typed file-node/file-edge DTOs and a separate `getProjectGraph` RPC rather than overloading `listProjectFiles`; keep file enumeration and graph analysis concerns separate. The amended S146 contract permits only file nodes and file-to-file import/data-input edges.
 - Build graph data in the Bun desktop service using bounded project-file discovery and static language analysis. Reuse `analyzeEditorModules` for AMX imports, exports, and type information, and existing declared-input/output schema helpers where suitable. Inspect mapped-input configuration without evaluating documents or loading data. Use open-tab overlays for unsaved text.
-- Keep the graph model extensible by file/node and relationship/edge kind. Use a deterministic initial layout, such as project-path grouping, when no saved positions exist. Persist node positions and viewport pan/zoom. Center the active node when entering graph mode without discarding its saved layout.
+- Keep the graph model typed and deterministic while enforcing the current file-only node invariant. Use project-path grouping when no saved positions exist. Persist file-node positions and viewport pan/zoom. Ignore stale saved positions for nodes no longer present; they must not create phantom nodes.
 - Qualify Vue Flow's license, Vue compatibility, bundle behavior, accessibility/keyboard interactions, and styling before adding the dependency. Start with `@vue-flow/core`; add companion layout/control packages only when the design requires them.
 - Extend the existing project configuration validator and tests to accept graph settings while preserving unknown-field rejection, revision conflict handling, atomic writes, and existing `inputs`/`report` data.
 - Preserve existing file containment, symlink exclusion, ignored/dot-file policy, and project size limits. A graph request must not execute AMX or follow project paths outside the open root.
@@ -34,7 +48,7 @@ The Product Owner confirms V0.24 was a quick fix and feature addition without a 
 ### Project Graph
 
 - Represent all listed project file kinds and apply the confirmed title/snippet fallback rules.
-- Discover directed imports, exports, data inputs, and outputs; label relationships and use endpoint nodes where no concrete project-file target exists.
+- Discover directed file-to-file imports and validated project-mapped data inputs. Exported declarations are implicit in imports; do not create nodes or edges for output/export declarations or endpoint-only inputs.
 - Use current open-buffer text and disk content for unopened documents. Isolate per-document parse and import failures so the remaining graph stays available.
 - Enter centered on the active document, return to document view after selecting a document node, and preserve per-project graph layout/view state.
 
@@ -59,7 +73,7 @@ V0.25 begins at Sprint 144 following the accepted V0.23 Sprint 143 baseline. S14
 
 - Define the extensible graph DTOs, edge labels/directions, file-kind node metadata, bounds, and per-document issue model.
 - Qualify Vue Flow in parallel with graph-model/RPC work; verify license, Vue compatibility, bundle behavior, and accessibility requirements before adopting it.
-- Implement bounded static graph discovery for listed file kinds, AMX imports/exports, mapped inputs, output endpoints, open-buffer overlays, and isolated analysis failures.
+- Implement bounded static graph discovery for listed file kinds, AMX imports/exports, mapped inputs, output endpoints, open-buffer overlays, and isolated analysis failures. This is the original S144 plan; the Product Owner's 2026-12-06 amendment to the pending S146 acceptance supersedes its endpoint representation without rewriting S144 evidence.
 - Extend `.openamx/project.json` validation and persistence for graph layout/view state without losing existing input/report settings. Preserve revision checks and atomic writes.
 - Add focused graph-service/RPC and configuration tests. Confirm S145 entry criteria and remaining integration risks.
 
@@ -76,7 +90,7 @@ Depends on S144.
 
 Depends on S145.
 
-- Verify discovery, relationship direction/labels, persistence and existing-setting preservation, navigation, explorer behavior, malformed/cyclic imports, containment, and file-kind display fallbacks.
+- Verify the amended file-only discovery contract, file-to-file relationship direction/labels, persistence and existing-setting preservation, navigation, explorer behavior, malformed/cyclic imports, containment, and file-kind display fallbacks. No endpoint-only nodes or edges may appear.
 - Verify Help Center content, keyboard/accessibility behavior, and responsive layouts at representative project sizes.
 - Run focused desktop tests, typecheck, build, and the relevant UI suite; classify unavailable or unrun host/platform gates and preserve residuals.
 - Record exact commands, host, architecture, outcomes, and limitations. Builder evidence/recommendation and Product Owner disposition remain separate. This sprint does not authorize release activity.
@@ -104,14 +118,14 @@ Run the following from `desktop-app`; focused graph test paths are proposed unti
 3. `bun run test:ui -- tests/ui/document-graph-view.pw.ts tests/ui/project-explorer-workflows.pw.ts` for graph navigation/state and explorer regressions.
 4. `bun run test` for the desktop package's established tests and contract check. Root language suites are not required for this desktop-only feature.
 
-Acceptance cases must cover every listed file kind; AMX title/snippet and non-AMX fallbacks; edge direction, labels, and endpoint nodes; unsaved buffers overriding disk only for open tabs; malformed/cyclic modules degrading locally; outside-root, symlink, and ignored paths being excluded; graph layout/viewport surviving project reopen without losing input/report settings; active-node centering and node-click return; explorer collapse restoration; and graph controls at narrow and wide workbench sizes.
+Acceptance cases must cover every listed file kind; AMX title/snippet and non-AMX fallbacks; file-to-file import and mapped-input edge direction/labels; no non-file nodes or endpoint-only edges; unsaved buffers overriding disk only for open tabs; malformed/cyclic modules degrading locally; outside-root, symlink, and ignored paths being excluded; graph layout/viewport surviving project reopen without losing input/report settings; active-node centering and node-click return; explorer collapse restoration; and graph controls at narrow and wide workbench sizes.
 
 Record exact host and architecture. Existing accepted evidence is Windows AMD64 scoped; do not claim non-Windows, installed-app, or broader platform certification without direct authorized evidence.
 
 ## Decisions and Assumptions
 
 - Confirmed: S144 starts V0.25 per the Product Owner's explicit direction. V0.24 was an unplanned quick fix/feature addition and is not represented as a planned or accepted sprint sequence.
-- Confirmed: all listed project files, edge directions/endpoints, unsaved-buffer freshness, partial analysis failures, pane replacement, persistence location, explorer behavior, and no release authority as stated above.
+- Confirmed: only listed project files are graph nodes; concrete project-mapped data inputs use their existing file node and a file-to-file edge; exports are implicit in imports; no endpoint-only or duplicate input-mapping nodes are created; paths remain project-relative. Also confirmed are unsaved-buffer freshness, partial analysis failures, pane replacement, persistence location, explorer behavior, and no release authority.
 - Recommendation: use a separate graph RPC, static-only graph discovery, and deterministic path-based initial layout to minimize coupling and avoid an unnecessary layout dependency.
 - Assumption: a desktop Help Center update is sufficient documentation; a language-spec addendum and numbered AMX example are unnecessary because the feature does not alter the language.
 - Assumption: existing project file/node limits are adequate initially. S144/S146 should report performance at representative project sizes and preserve graceful behavior at configured limits.

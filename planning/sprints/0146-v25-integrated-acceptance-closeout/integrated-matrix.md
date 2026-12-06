@@ -2,20 +2,21 @@
 
 ## Status
 
-Candidate matrix for separately authorized integrated V0.25 acceptance.
-S144 and S145 are accepted at their recorded scopes. This matrix verifies
-their combined behavior; it does not authorize source changes, package
-mutation, release activity, or Product Owner closeout.
+Amended matrix for separately authorized integrated V0.25 acceptance.
+S144 and S145 remain accepted at their recorded historical scopes. This
+matrix applies the Product Owner's 2026-12-06 file-only graph amendment to
+pending S146; it does not authorize source changes, package mutation, release
+activity, or Product Owner closeout.
 
 ## Graph Model and Discovery
 
 | Area | Required integrated evidence | Boundary/residual |
 | --- | --- | --- |
-| File nodes | Every listed project file kind is present with stable ID, safe path, title/snippet, and generated/binary fallback | Hidden, ignored, symlinked, and outside-root files stay excluded |
+| File nodes | Every listed project file kind is present with stable ID, safe path, title/snippet, and generated/binary fallback; every node is a file node | No endpoint or declaration node; hidden, ignored, symlinked, and outside-root files stay excluded |
 | AMX snippets | First H1 title; opening snippet capped at 240 Unicode code points; `...` only when truncated; path scrubbing remains effective | Malformed/unreadable files remain as file nodes with bounded issues |
 | Imports | Importer -> imported file, named labels, deterministic edge identity | Missing, invalid, cyclic, or unreadable imports omit affected edges and report path-specific issues |
-| Inputs | Valid project-scope mapping to listed CSV/JSON points data file -> consuming AMX | Local/private/per-run/external/missing/invalid mappings use endpoints; private paths never leak |
-| Outputs/exports | AMX -> labeled output/export endpoint when no concrete file target exists | No document execution or data loading to infer values |
+| Inputs | A valid project-scope mapping to a listed CSV/JSON file uses that single ordinary file node -> consuming AMX; show its project-relative path and kind | No duplicate input-mapping node; local/private/per-run/outside-root/missing/invalid/unlisted mappings create no external file node or endpoint-only edge; no absolute/private paths or content |
+| Outputs/exports | Exported declarations are implicit in file-to-file import edges; no export/output node or endpoint-only edge | Do not execute documents or load data; listed generated files remain ordinary file nodes |
 | Freshness | Open tab text overrides disk for that tab; unopened files use disk | No cross-tab stale overlay or unrelated file mutation |
 | Failure isolation | One bad AMX or mapping does not remove its file node or block unrelated graph content | Project inventory overflow is explicit request failure; 101-module overflow remains per-document issue |
 | Safe bounds | Existing 5,000 file/folder and 101 module-analysis limits remain; issue/payload bounds hold | No successful silent truncation; no absolute/private paths or full document bodies in RPC output |
@@ -38,7 +39,7 @@ mutation, release activity, or Product Owner closeout.
 | Toggle | Graph toggle sits immediately left of Project Files and exposes accessible name/pressed state | No project means no graph mode |
 | Editable activation | Click and Enter/Space on AMX/CSV/JSON/CSS activate the document and return to normal view | Existing unsaved-change and conflict flow remains authoritative |
 | Generated outputs | HTML/PDF/DOCX use existing external-open behavior and graph remains active | No attempt to load generated/binary content in editor |
-| Endpoints | Labeled endpoint nodes render correctly and do not navigate | Endpoint label/path remains safe |
+| File-only graph invariant | All graph nodes are listed project files; each edge source and target resolves to a file node; mapped input data files appear once | Only `import` and concrete project-mapped `data-input` edges are permitted; endpoint-only and duplicate mapping relations are omitted |
 | Status states | Loading, empty, issue, RPC failure, graph-state failure/conflict, and rendering failure are distinguishable | Errors are not represented as an empty successful graph |
 | Keyboard/ARIA | Candidate keyboard/ARIA affordances, accessible node names, visible focus, and Enter/Space activation verified | Evidence is Windows Chromium harness scope, not formal certification |
 | Help Center | Guidance covers entry, document-node activation, generated output behavior, and explorer minimize/restore | No release/platform claims |

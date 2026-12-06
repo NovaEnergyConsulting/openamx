@@ -43,11 +43,10 @@ test("graph view replaces both document panes and supports keyboard and external
 	await expect(page.locator(".preview-pane")).toHaveCount(0);
 	await expect(page.locator(".explorer")).toBeVisible();
 	await expect(page.getByText("imports", { exact: true })).toBeVisible();
-
-	const endpoint = page.locator('.vue-flow__node[data-id="endpoint-input"]');
-	const activeBeforeEndpoint = (await graphSnapshot(page)).activePath;
-	await endpoint.click();
-	await expect.poll(async () => (await graphSnapshot(page)).activePath).toBe(activeBeforeEndpoint);
+	await expect(page.locator(".vue-flow__node")).toHaveCount(4);
+	await expect(page.locator('.vue-flow__node[data-id^="endpoint"]')).toHaveCount(0);
+	await expect(page.getByRole("button", { name: "Open data.csv, data.csv" })).toBeVisible();
+	await expect(page.getByText("data input", { exact: true })).toBeVisible();
 
 	await page.getByRole("button", { name: "Open externally preview.html, reports/preview.html" }).click();
 	await expect.poll(async () => (await graphSnapshot(page)).explorerCalls.at(-1)).toEqual({
@@ -98,6 +97,12 @@ test("graph state saves dragged node positions and viewport through revision-awa
 	await page.getByRole("button", { name: "Graph view" }).click();
 	await expect(page.getByRole("region", { name: "Project graph canvas" })).toBeVisible();
 	await expect.poll(async () => node.evaluate(element => (element as HTMLElement).style.transform)).toBe(savedTransform);
+});
+
+test("legacy endpoint positions do not create non-file graph nodes", async ({ page }) => {
+	await openGraph(page, "graph-legacy-endpoint-position");
+	await expect(page.locator(".vue-flow__node")).toHaveCount(4);
+	await expect(page.locator('.vue-flow__node[data-id^="endpoint"]')).toHaveCount(0);
 });
 
 test("graph request and saved-state failures are reported distinctly from an empty graph", async ({ page }) => {

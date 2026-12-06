@@ -1,5 +1,5 @@
 {
-  "phase": "building",
+  "phase": "sprint-closed",
   "sprint": "146",
-  "note": "Sprint 146 verification and Builder recommendation are submitted with recorded residuals. Product Owner disposition is pending; do not mark S146 closed. No source fixes or release/platform-certification claim is authorized."
+  "note": "Product Owner accepted and closed Sprint 146 on 2026-12-06 with recorded residuals at the amended file-only graph scope. No release or platform-certification claim follows."
 }

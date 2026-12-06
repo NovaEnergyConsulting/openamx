@@ -3,10 +3,12 @@
 ## Status and Authorization
 
 Architect-prepared candidate. S144 and S145 are ACCEPTED/CLOSED WITH RECORDED
-RESIDUALS. This packet authorizes planning only. Obtain separate exact
-Product Owner authorization for the baseline, commands/surfaces, output
-roots, `build:web` destination, network/cache policy, source-fix policy,
-retry/stop rules, and closeout process before running checks.
+RESIDUALS. The Product Owner amended the pending S146 graph contract on
+2026-12-06 to file-only nodes and file-to-file import/concrete mapped-input
+edges. This packet authorizes planning only. Obtain separate exact Product
+Owner authorization for the baseline, commands/surfaces, output roots,
+`build:web` destination, network/cache policy, source-fix policy, retry/stop
+rules, and closeout process before running checks.
 
 ## Baseline and Preservation
 
@@ -40,6 +42,15 @@ The S145 accepted service run used this four-file selection and passed 15
 tests/78 assertions. S146 must record its own outcome and exact environment.
 Direct graph tests cover graph RPC and graph-state behavior even though the
 broad RPC-contract runner retains its earlier failure.
+
+The amended graph acceptance must additionally verify that all returned
+nodes are listed file nodes; every edge source/target resolves to a file
+node; edge relationships are only `import` and concrete project-mapped
+`data-input`; each mapped CSV/JSON source appears once as its ordinary file
+node with a project-relative path; exported declarations add no nodes or
+edges; and private, per-run, local, missing, invalid, outside-root, or
+unlisted input/output relationships add no endpoint-only nodes/edges or path
+disclosures. A legacy saved endpoint position must not create a visible node.
 
 The RPC-contract runner is a separate known residual. If included in the
 authorized S146 matrix, run from `desktop-app/`:
@@ -101,9 +112,11 @@ app evidence.
 
 1. Verify all listed node kinds, AMX title/snippet boundaries, readable
    non-AMX fallbacks, and generated/binary filename/kind display.
-2. Verify import/input/output/export direction and labels, project/local/
-   per-run mapping behavior, endpoint navigation, path privacy, and
-   deterministic graph ordering/initial layout.
+2. Verify file-to-file import and concrete mapped-input edge direction and
+   labels; verify each mapped project data file appears once with a
+   project-relative path and kind; verify export declarations are implicit in
+   imports; verify endpoint-only and outside-root inputs/outputs create no
+   graph nodes or edges; preserve path privacy and deterministic ordering.
 3. Verify current open-buffer text vs unopened disk text, malformed/missing/
    cyclic import degradation, module-limit issues, inventory-limit failure,
    ignored/symlink/outside-root exclusion, and unchanged containment.
@@ -113,6 +126,8 @@ app evidence.
 5. Verify graph toggle placement/pressed state, pane replacement, active-node
    centering, no-active fit, editable file activation with unsaved-change
    handling, and generated output external opening while graph remains open.
+    The file-only UI fixture must contain no endpoint nodes and assert only
+    file nodes are rendered.
 6. Verify loading/empty/error/issue feedback, accessible names/focus,
    Enter/Space activation, Help Center content, and responsive behavior at
    820x720, 1024x720, and 1440x900.
@@ -133,3 +148,6 @@ app evidence.
 - Submit a Builder recommendation and proposed residual register. Obtain
   separate Product Owner disposition. No release, publication, deployment,
   distribution, or platform-certification authority is authorized.
+- This amendment does not reuse the previous S146 verification authorization
+  for modified source or new acceptance cases. Obtain a fresh exact code gate
+  and execution authorization before implementation or rerunning checks.

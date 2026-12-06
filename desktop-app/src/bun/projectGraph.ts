@@ -5,7 +5,6 @@ import type { ImportDeclarationNode, OpenAmxDocument, StatementNode } from "../.
 import { analyzeEditorModules } from "../../../src/editor/moduleAnalysis";
 import { parseDocumentText } from "../../../src/parser/parseDocument";
 import { checkDocument, type ModuleCheckResult } from "../../../src/typechecker/checkDocument";
-import { describeOutputSchemas } from "../../../src/runtime/outputData";
 import { resolveDesktopInputs } from "./desktopWorkflow";
 import type { ProjectFile, ProjectGraph, ProjectGraphEdge, ProjectGraphIssue, ProjectGraphNode } from "../shared/rpc";
 
@@ -35,11 +34,6 @@ function projectPath(root: string, file: string): string {
 
 function fileId(path: string): string {
 	return `file:${path}`;
-}
-
-function endpointId(kind: "input" | "output" | "export", path: string, identity: string): string {
-	const hash = createHash("sha256").update(JSON.stringify([path, identity])).digest("hex");
-	return `endpoint:${kind}:${hash}`;
 }
 
 function safeText(value: string, limit = MAX_GRAPH_TEXT): string {
@@ -274,12 +268,6 @@ export function buildProjectGraph(input: GraphInput): ProjectGraph {
 		const document = documents.get(absolute);
 		if (!document) continue;
 
-		for (const name of exportedNamesOf(document)) {
-			const targetId = endpointId("export", path, name);
-			nodes.push({ id: targetId, kind: "endpoint", endpointKind: "export", label: safeText(`Export ${name}`, 240) });
-			addEdge(path, targetId, "export", `Export ${name}`);
-		}
-
 		try {
 			let checkResult = moduleChecks.get(absolute);
 			if (!checkResult) {
@@ -298,11 +286,6 @@ export function buildProjectGraph(input: GraphInput): ProjectGraph {
 				}
 				checkResult = moduleChecks.get(absolute) ?? checkDocument(document, absolute);
 				moduleChecks.set(absolute, checkResult);
-			}
-			for (const output of describeOutputSchemas(checkResult.exportedBindings, checkResult.exportedTypes)) {
-				const targetId = endpointId("output", path, output.name);
-				nodes.push({ id: targetId, kind: "endpoint", endpointKind: "output", label: safeText(`Output ${output.name}`, 240) });
-				addEdge(path, targetId, "data-output", `Output ${output.name}`);
 			}
 		} catch (error) {
 			const message = error instanceof Error ? error.message : "";
@@ -336,11 +319,7 @@ export function buildProjectGraph(input: GraphInput): ProjectGraph {
 				if (source === "project" && targetFile && (targetFile.kind === "csv" || targetFile.kind === "json")
 					&& input.isAllowedFile(targetAbsolute!)) {
 					addEdge(targetPath, fileId(path), "data-input", `Input ${name}`);
-					continue;
 				}
-				const sourceId = endpointId("input", path, `${source}:${name}`);
-				nodes.push({ id: sourceId, kind: "endpoint", endpointKind: "input", label: safeText(`Input ${name}`, 240) });
-				addRelationship(sourceId, fileId(path), "data-input", `Input ${name}`);
 			}
 		} catch {
 			addIssue("input-configuration", path, "Input mappings could not be inspected safely.");

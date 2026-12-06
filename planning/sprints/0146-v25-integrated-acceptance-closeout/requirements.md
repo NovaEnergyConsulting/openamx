@@ -2,19 +2,44 @@
 
 ## Document Status
 
-Architect-prepared integrated acceptance packet. Sprint 145 is
-ACCEPTED/CLOSED WITH RECORDED RESIDUALS at its documented scope. This packet
-authorizes planning only. Obtain separate exact Product Owner authorization
-before verification, builds, environment/network/cache-affecting actions,
-source fixes, or closeout disposition.
+Architect-prepared integrated acceptance packet, amended by Product Owner
+direction on 2026-12-06. Sprint 145 is ACCEPTED/CLOSED WITH RECORDED
+RESIDUALS at its documented scope. This packet authorizes planning only.
+Obtain separate exact Product Owner authorization before verification,
+builds, environment/network/cache-affecting actions, source fixes, or
+closeout disposition.
 
 ## Goal
 
-Establish integrated evidence that the S144 graph contract/discovery/settings
-and S145 Vue Flow workbench/explorer integration satisfy the approved V0.25
-scope together. Reconcile residuals without silently rewriting accepted
-sprint records, and submit a Builder closeout recommendation for separate
-Product Owner disposition.
+Establish integrated evidence that graph discovery/settings and the S145 Vue
+Flow workbench/explorer integration satisfy the amended V0.25 file-only graph
+contract. Reconcile residuals without rewriting accepted S144/S145 records,
+and submit a Builder closeout recommendation for separate Product Owner
+disposition.
+
+## Product Owner Amendment (2026-12-06)
+
+- Only listed project files may be graph nodes. No import, export, output, or
+  input declaration/endpoint node is permitted. A mapped CSV/JSON input file
+  already listed in the project remains its ordinary single file node; do
+  not create a duplicate mapping node.
+- Retain directed, labeled file-to-file import edges and edges from a
+  validated project-mapped CSV/JSON file to its consuming AMX file.
+- Show the mapped input file's project-relative path and file kind. Do not
+  show an absolute path or read/return input file contents for graph data.
+- Exported values and types are implicit in file-to-file import edges. Omit
+  export-only and output-only edges when no concrete listed file target
+  exists.
+- Omit endpoint-only nodes and edges for local, private, per-run, missing,
+  invalid, outside-root, or otherwise unlisted input/output
+  relationships. Do not expose their paths or create external file nodes.
+  Existing safe issue reporting remains in scope.
+- This amendment supersedes only the endpoint-node/endpoint-edge portions of
+  the earlier V0.25 graph contract for pending S146 acceptance. S144/S145
+  Builder evidence and accepted historical records remain unchanged.
+- This is a planning amendment, not source-change or verification
+  authorization. A separate exact code gate and Product Owner execution
+  authorization are still required.
 
 ## Authority and Inputs
 
@@ -26,17 +51,19 @@ Product Owner disposition.
 - S145 accepted implementation and limitations:
   [Sprint 145 Builder evidence](../0145-v25-vue-flow-workbench-integration/builder-evidence.md),
   [`state.md`](../../state.md), and [`decisions.md`](../../decisions.md).
-- Normative graph, persistence, and UI decisions are in the accepted S144/S145
-  packets. S146 verifies; it does not reopen those decisions.
+- S144/S145 graph, persistence, and UI decisions remain the historical
+  evidence baseline. The explicit 2026-12-06 S146 amendment supersedes only
+  endpoint representation for pending integrated acceptance; it does not
+  rewrite the accepted S144/S145 packets.
 
 ## Confirmed V0.25 Scope
 
 - Verify every project file node/kind and the agreed AMX title/snippet
   behavior, including the 240 Unicode-code-point source cap and truncation
   ellipsis.
-- Verify directed, labeled import, data-input, output, and export
-  relationships; mapped-input provenance; endpoint behavior; and safe
-  path/content disclosure.
+- Verify directed, labeled file-to-file import and validated mapped-input
+  relationships; confirm no non-file nodes or endpoint-only edges; preserve
+  project-relative path and content-disclosure rules.
 - Verify open-buffer freshness, malformed/missing/cyclic import degradation,
   per-document module-limit issues, project inventory overflow, and
   containment/symlink/ignored-path policy.
@@ -44,8 +71,8 @@ Product Owner disposition.
   and `report` settings, revision-checked writes, and approved graph-state
   bounds.
 - Verify graph entry/exit, active-node centering/no-active fit, editable-file
-  navigation, generated-output external opening, endpoint non-navigation,
-  saved positions/viewport, and explorer minimization/per-project restore.
+  navigation, generated-file external opening, file-only rendering, saved
+  positions/viewport, and explorer minimization/per-project restore.
 - Verify loading/empty/error/issue presentation, Help Center content,
   keyboard/ARIA affordances and Enter/Space activation, and responsive
   layouts.
@@ -77,8 +104,8 @@ Product Owner disposition.
 
 ## Explicit Exclusions
 
-- New graph behavior, graph DTO/service changes, accepted-contract changes,
-  unrelated V0.12 editor repairs, or broad cleanup.
+- Graph behavior beyond the explicit file-only amendment, unrelated V0.12
+  editor repairs, broad cleanup, or any other accepted-contract change.
 - Changes to AMX language/runtime, CLI, VS Code extension, language
   specifications, or numbered examples.
 - Release/version changes, packaging for distribution, publication,

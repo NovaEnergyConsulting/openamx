@@ -436,12 +436,11 @@ const request = {
 				{ id: "file-report", kind: "file", path: "report.amx", fileKind: "amx", title: "Sprint 042 report", snippet: "A graph navigation fixture." },
 				{ id: "file-second", kind: "file", path: "second.amx", fileKind: "amx", title: "Second fixture", snippet: "A second editable document." },
 				{ id: "file-data", kind: "file", path: "data.csv", fileKind: "csv", title: "data.csv", snippet: "value,amount" },
-				{ id: "file-preview", kind: "file", path: "reports/preview.html", fileKind: "html-output", title: "preview.html" },
-				{ id: "endpoint-input", kind: "endpoint", endpointKind: "input", label: "External source" }
+				{ id: "file-preview", kind: "file", path: "reports/preview.html", fileKind: "html-output", title: "preview.html" }
 			],
 			edges: [
 				{ id: "edge-import", source: "file-report", target: "file-second", relationship: "import", label: "imports" },
-				{ id: "edge-input", source: "endpoint-input", target: "file-report", relationship: "data-input", label: "data input" }
+				{ id: "edge-input", source: "file-data", target: "file-report", relationship: "data-input", label: "data input" }
 			],
 			issues: []
 		};
@@ -454,6 +453,16 @@ const request = {
 		projectGraphCalls.push({ operation: "getProjectGraphState" });
 		if (fixtureScenario === "graph-state-failure") {
 			return { ok: false as const, error: { code: "GRAPH_STATE_FAILED", message: "Simulated graph-state load failure." } };
+		}
+		if (fixtureScenario === "graph-legacy-endpoint-position") {
+			return {
+				ok: true as const,
+				graph: {
+					positions: { "endpoint:export:legacy": { x: 900, y: 900 } },
+					viewport: { x: 0, y: 0, zoom: 1 }
+				},
+				revision: String(projectGraphRevision)
+			};
 		}
 		return { ok: true as const, graph: projectGraphState, revision: String(projectGraphRevision) };
 	},

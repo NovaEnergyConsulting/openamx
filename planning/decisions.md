@@ -1,5 +1,46 @@
 # Planning Decisions
 
+## V0.25 Sprint 146 Product Owner Closeout (2026-12-06)
+
+- The Product Owner stated: “this sprint is accepted and can be closed.”
+  Accept Sprint 146 at the amended file-only graph contract with recorded
+  residuals.
+- Keep the pre-graph V0.12 RPC-contract failure and unverified S146
+  acceptance/platform rows visible; do not infer graph assertions or broader
+  platform support from the passing focused tests and web bundle.
+- S144/S145 historical evidence remains unchanged. No release, publication,
+  deployment, distribution, or certification authority follows.
+
+## V0.25 Sprint 146 Amended Graph Builder Submission (2026-12-06)
+
+- Implemented the approved file-only graph contract: only listed project
+  files are nodes; imports and validated project-mapped CSV/JSON inputs are
+  file-to-file edges; the actual mapped data file is shown once with a
+  project-relative path; endpoint-only nodes/edges and outside-root nodes
+  are omitted.
+- Exported-name analysis remains for import validation, but exports no
+  longer create graph nodes or edges. S144/S145 historical records remain
+  unchanged.
+- Verification passed at the recorded Windows scope except for the inherited
+  RPC-contract failure at the pre-graph V0.12 assertion. Keep all unrun
+  acceptance/platform residuals visible; Product Owner disposition is
+  pending.
+
+## V0.25 Sprint 146 Product Owner Amendment (2026-12-06)
+
+- Confirmed the amended graph contract for pending S146: only listed project
+  files are nodes; keep file-to-file import and validated project-mapped
+  CSV/JSON input edges. Each mapped data file appears once as a normal
+  project-file node with a project-relative path. Omit duplicate mapping
+  placeholders and endpoint-only input/output/export nodes and edges;
+  exported names are implicit through importing files; outside-root mappings
+  are omitted.
+- This supersedes the prior endpoint representation prospectively for S146
+  acceptance. Do not rewrite S144/S145 historical evidence or dispositions.
+- The planning amendment does not authorize implementation, tests, builds,
+  or closeout. Obtain a separate exact Builder code gate and Product Owner
+  verification authorization.
+
 ## V0.25 Sprint 146 Builder Submission (2026-12-06)
 
 - S146 verification ran only after separate Product Owner authorization.

@@ -1,3 +1,357 @@
+# ARCHITECT BRIEFING — V0.25 Sprint 146 Product Owner Closeout (2026-12-06)
+
+## Where things stand
+Sprint 146 is accepted and closed with recorded limits. The graph now shows
+project files only, while mapped project data files remain connected to the
+AMX files that use them. The focused checks and Windows web build passed at
+their recorded scope; an older editor check still fails before reaching the
+graph checks.
+
+## Executive summary
+**Business outcome**: The V0.25 graph now follows the approved file-only
+contract without export/output placeholders, while retaining concrete
+project-mapped data-file relationships.
+
+**Current focus**: Sprint 146 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS by
+the Product Owner on 2026-12-06.
+
+**What is proven**: 15 focused service tests and 22 selected Chromium UI
+tests passed; desktop typecheck and the authorized web bundle passed on
+Windows x64. UI evidence includes file-only graph rendering, project-mapped
+input edges, and legacy endpoint positions not producing phantom nodes.
+
+**What is not live**: The broad RPC-contract runner still fails before graph
+assertions. Some integrated acceptance rows, native/installed-app behavior,
+release packaging, non-Windows targets, and platform certification remain
+unverified.
+
+## Current status
+Sprint 146 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS at the amended file-only
+graph scope. The closeout does not upgrade the inherited RPC-contract
+failure or any unrun matrix/platform gate.
+
+## Since last sprint
+Sprint 145 delivered the accepted graph workbench and explorer behavior.
+Sprint 146 verified the amended file-only graph contract, preserving actual
+project-mapped CSV/JSON file nodes while removing endpoint-only graph nodes
+and edges.
+
+## Architecture / file map
+- [projectGraph.ts](/D:/Programming/openamx/desktop-app/src/bun/projectGraph.ts) — bounded discovery and file-to-file relationships.
+- [rpc.ts](/D:/Programming/openamx/desktop-app/src/shared/rpc.ts) — file-only graph DTO.
+- [ProjectGraphView.vue](/D:/Programming/openamx/desktop-app/src/mainview/components/ProjectGraphView.vue) — file-node layout, rendering, and navigation.
+- [projectGraph.test.ts](/D:/Programming/openamx/desktop-app/src/bun/projectGraph.test.ts), [mockRpc.ts](/D:/Programming/openamx/desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts), and [document-graph-view.pw.ts](/D:/Programming/openamx/desktop-app/tests/ui/document-graph-view.pw.ts) — service and browser regressions.
+- [Sprint 146 Builder evidence](./sprints/0146-v25-integrated-acceptance-closeout/builder-evidence.md) — commands, results, residuals, and Product Owner disposition.
+
+## Decisions
+- Only listed project files are graph nodes. Project-mapped CSV/JSON input
+  sources appear once with project-relative paths and file-to-file edges.
+- Exported names are used for import validation, not represented by graph
+  nodes or edges. Endpoint-only input/output relationships are omitted.
+- Keep the RPC-contract failure and all unrun acceptance/platform rows as
+  recorded residuals.
+- Sprint 146 closeout does not authorize release or platform certification.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Amended file-only graph behavior | passed | Focused service tests and selected UI cases passed. |
+| Desktop typecheck and Windows web bundle | passed | Both authorized commands exited 0; Vite chunk warning retained. |
+| RPC-contract runner | attention | Fails at pre-graph V0.12 `Expected Number, got Status`; graph assertions are not reached. |
+| Remaining matrix and native/platform/release gates | attention | Recorded NOT RUN in Builder evidence. |
+
+## Risks / watch-items
+- The Vite >500 kB chunk-size warning remains.
+- The graph acceptance does not establish native/installed-app behavior or
+  non-Windows support.
+- Preserve the known RPC-contract failure and the explicitly unrun matrix
+  rows; do not generalize this closeout to release readiness.
+
+## Open questions for the Architect
+- Should any of the unverified S146 matrix rows receive a separately
+  authorized follow-up?
+- How should the earlier V0.12 RPC-contract assertion be isolated or
+  dispositioned without reopening unrelated editor work?
+
+## Validation / test status
+**Tests:** 37 passing, 0 failing across the focused service and selected UI
+suites. The separate RPC-contract command failed before graph assertions.
+
+Desktop typecheck and `build:web` passed. The browser suite passed 22/22 on
+Windows Chromium at the recorded viewports. The existing Vite chunk warning
+remains; other unrun rows are listed in Builder evidence.
+
+## Evidence
+- From `desktop-app/`, `bun test src/bun/projectGraph.test.ts src/bun/configuration.test.ts src/bun/desktopWorkflow.test.ts src/bun/desktopSession.test.ts` — exit 0; 15 passed, 79 assertions.
+- From `desktop-app/`, `bun run typecheck` — exit 0; Hutch prepare and `vue-tsc --noEmit` passed.
+- From `desktop-app/`, `bun run test:ui -- tests/ui/document-graph-view.pw.ts tests/ui/project-explorer-workflows.pw.ts tests/ui/project-explorer-paths.pw.ts tests/ui/resizable-runtime.pw.ts tests/ui/workbench-comfort.pw.ts tests/ui/help-center.pw.ts` — exit 0; 22 passed, 0 failed on Chromium 156.0.8078.4 / win32/x64; 820x720, 1024x720, and 1440x900.
+- From `desktop-app/`, `bun run build:web` — exit 0; Vite 6.4.3 transformed 4,130 modules; entry 2,996.30 kB (937.58 kB gzip); 27 guide files staged; existing >500 kB chunk warning.
+- From `desktop-app/`, `bun run tests/rpc-contract-check.ts` — exit 1 at the earlier V0.12 `AMX3002: Expected Number, got Status` assertion; graph checks were not reached.
+- `git diff --check` — exit 0.
+- Detailed baseline, the first focused-test failure and repair, harness lifecycle, output provenance, and per-row residuals are in the [Sprint 146 Builder evidence](./sprints/0146-v25-integrated-acceptance-closeout/builder-evidence.md).
+
+## Plan corrections
+
+The original endpoint model produced a node per exported declaration and
+placeholder nodes for endpoint-only relationships. The Product Owner
+amended the pending contract to file-only nodes, retaining actual mapped
+project data files as ordinary nodes. Historical S144/S145 evidence remains
+unchanged; other matrix gaps remain explicitly recorded.
+
+## Recommended next Architect action
+**Do**: Review the residual matrix rows and decide whether a narrow,
+separately authorized follow-up is warranted.
+**Owner**: Architect / Product Owner.
+**Decision**: Sprint 146 is accepted and closed with residuals; this is not a
+release or platform-certification decision.
+
+---
+
+# ARCHITECT BRIEFING — V0.25 Sprint 146 Amended Graph Builder Submission (2026-12-06)
+
+## Where things stand
+The graph now shows listed project files only. A mapped project CSV/JSON
+input appears once as its normal file node, connected to the AMX file by an
+edge; export/output placeholders are gone. Focused tests, typecheck, the
+Windows browser suite, and web build passed, while the older RPC check still
+fails before reaching graph assertions. Sprint 146 awaits separate Product
+Owner disposition.
+
+## Executive summary
+**Business outcome**: Remove per-export and endpoint-only nodes while keeping
+the graph useful for project-file imports and mapped data inputs.
+
+**Current focus**: The amended S146 implementation and evidence are submitted;
+Product Owner disposition is pending.
+
+**What is proven**: The graph service returns only file nodes and
+file-to-file import/mapped-input edges in the focused tests. The selected
+Windows Chromium suite passed 22 tests; desktop typecheck and `build:web`
+passed at the authorized scope.
+
+**What is not live**: The RPC-contract runner still fails at the earlier
+V0.12 editor assertion before graph assertions. Several matrix rows and
+native/installed-app, release, non-Windows, and certification behavior remain
+unverified.
+
+## Current status
+S146 implementation is submitted for Product Owner disposition, not accepted
+or closed. S144/S145 historical evidence remains unchanged; the prior S146
+pre-amendment run is retained as historical evidence.
+
+## Since last sprint
+The Product Owner clarified that real project-mapped CSV/JSON sources should
+remain visible as ordinary file nodes, while endpoint placeholders for
+exports, outputs, and non-project input mappings should not appear. The
+implementation and focused regression/UI coverage now reflect that contract.
+
+## Architecture / file map
+- [projectGraph.ts](/D:/Programming/openamx/desktop-app/src/bun/projectGraph.ts) — bounded discovery, import validation, and mapped-input edges without endpoint nodes.
+- [rpc.ts](/D:/Programming/openamx/desktop-app/src/shared/rpc.ts) — file-only graph node and edge types.
+- [ProjectGraphView.vue](/D:/Programming/openamx/desktop-app/src/mainview/components/ProjectGraphView.vue) — file-node layout/rendering and stale-position handling.
+- [projectGraph.test.ts](/D:/Programming/openamx/desktop-app/src/bun/projectGraph.test.ts), [mockRpc.ts](/D:/Programming/openamx/desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts), and [document-graph-view.pw.ts](/D:/Programming/openamx/desktop-app/tests/ui/document-graph-view.pw.ts) — service and browser regressions.
+- [Sprint 146 Builder evidence](./sprints/0146-v25-integrated-acceptance-closeout/builder-evidence.md) — commands, first failure/repair, outcomes, and remaining matrix rows.
+
+## Decisions
+- Graph nodes are only listed project files; no declaration or endpoint
+  placeholders are emitted.
+- Keep file-to-file imports and validated project-mapped CSV/JSON input
+  edges. Each mapped data file uses one ordinary node and a project-relative
+  path; graph discovery reads no input contents.
+- Exported-name analysis remains necessary to validate imports, but exports
+  are not graph nodes or edges.
+- Outside-root, local/private, per-run, missing, and invalid input mappings
+  do not create external file nodes or disclose paths.
+- Product Owner disposition remains separate from Builder evidence.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| File-only service contract and mapped project input edges | passed | Focused graph suite passed with file-only node/edge assertions. |
+| Desktop typecheck, web bundle, and selected Windows UI suite | passed | Typecheck/build exit 0; UI 22/22. |
+| RPC-contract runner | attention | Fails before graph assertions at the inherited V0.12 `Expected Number, got Status` assertion. |
+| Full matrix and native/platform/release evidence | attention | Some S146 criteria and all native/release/non-Windows/certification gates remain NOT RUN. |
+
+## Risks / watch-items
+- The project-wide mapped-input contract remains root-contained and
+  project-relative; no outside-root mapping support was added.
+- The inherited RPC-contract runner failure remains unresolved and does not
+  establish graph RPC conformance.
+- Vite emitted the existing >500 kB chunk warning; native/installed-app and
+  release behavior were not tested.
+
+## Open questions for the Architect
+- Should the previously unverified S146 matrix rows receive a narrowly
+  authorized supplemental run before Product Owner disposition?
+- How should the pre-graph V0.12 RPC-contract failure be isolated without
+  expanding this graph change into unrelated editor work?
+
+## Validation / test status
+**Tests:** 37 passing, 0 failing across the focused service and selected UI
+suites. The separate RPC-contract command failed at the inherited V0.12
+assertion before graph assertions.
+
+The focused graph/configuration/workflow/session tests passed 15/15 with 79
+assertions; typecheck passed; the six-suite Chromium run passed 22/22; and
+`build:web` passed with a >500 kB chunk warning. Remaining unverified rows
+are recorded in the Builder evidence.
+
+## Evidence
+- Baseline: `feat/create-v0.25`, commit
+  `288c7bcb5e0523766cc22faf423664459c421c6b`; the worktree initially
+  contained the planning-only amendment files and no source/test changes.
+- From `desktop-app/`, `bun test src/bun/projectGraph.test.ts src/bun/configuration.test.ts src/bun/desktopWorkflow.test.ts src/bun/desktopSession.test.ts` — final exit 0; 15 passed, 79 assertions. First run had 3 failures because the export-name helper was also used for import validation; restoring it fixed the regression without restoring export nodes.
+- From `desktop-app/`, `bun run typecheck` — exit 0.
+- From `desktop-app/`, `bun run test:ui -- tests/ui/document-graph-view.pw.ts tests/ui/project-explorer-workflows.pw.ts tests/ui/project-explorer-paths.pw.ts tests/ui/resizable-runtime.pw.ts tests/ui/workbench-comfort.pw.ts tests/ui/help-center.pw.ts` — exit 0; 22 passed, 0 failed on Chromium 156.0.8078.4 / win32/x64.
+- From `desktop-app/`, `bun run build:web` — exit 0; 4,130 modules transformed, 27 guide files staged; entry 2,996.30 kB (937.58 kB gzip); existing chunk warning.
+- From `desktop-app/`, `bun run tests/rpc-contract-check.ts` — exit 1 at `AMX3002: Expected Number, got Status` in the earlier V0.12 assertion; graph checks were not reached.
+- The Bun-launched Playwright harness returned HTTP 200, PID 77348 was stopped, and port 4183 was clear. `git diff --check` passed.
+
+## Plan corrections
+
+The implementation retains exported-name analysis for import validation but
+does not visualize declarations as nodes. Actual mapped CSV/JSON project
+files remain ordinary nodes with project-relative paths; no duplicate
+mapping placeholder is created. The earlier S146 service/UI/build evidence
+was collected under the prior endpoint contract and remains historical.
+
+## Recommended next Architect action
+**Do**: Review this amended evidence and request separate Product Owner
+disposition, preserving the RPC failure and unrun matrix/platform rows.
+**Owner**: Product Owner / Architect.
+**Decision**: S146 remains open; this submission does not authorize release
+or platform-certification claims.
+
+---
+
+# ARCHITECT BRIEFING — V0.25 Sprint 146 Product Owner Amendment (2026-12-06)
+
+## Where things stand
+The graph is now planned to show project files only, with arrows only between
+related files. A mapped CSV/JSON input will use its one ordinary project-file
+node and project-relative path; files outside the project will not be added.
+The current implementation still creates separate boxes for exports and
+other relationships without a project-file target, so the amended behavior
+has not been implemented or tested. The next step is a separate Builder code
+gate and verification authorization.
+
+## Executive summary
+**Business outcome**: Align the project graph with the file-centric view the
+Product Owner confirmed during desktop testing.
+
+**Current focus**: S146 acceptance packet amended; implementation and
+re-verification are waiting for separate Builder code-gate approval and exact
+Product Owner authorization.
+
+**What is proven**: Before this amendment, the focused service tests and
+selected Windows Chromium UI suite passed at their recorded endpoint-based
+contract; the web build and typecheck passed at that scope.
+
+**What is not live**: The amended file-only contract is not implemented or
+verified. The earlier RPC-contract runner still fails before graph
+assertions; native/installed-app, release, non-Windows, and certification
+behavior remain unverified.
+
+## Current status
+The Product Owner amended the pending S146 acceptance contract on
+2026-12-06. Planning records are updated; no graph source, test, or runtime
+files were changed for this amendment. S146 remains open and awaits its
+separate implementation gate and later Product Owner disposition.
+
+## Since last sprint
+During manual testing, the Product Owner observed many `Export …` endpoint
+nodes and confirmed that exports should be implicit in file-to-file import
+relationships. The decision also removes endpoint-only input/output
+relationships while retaining concrete project-mapped input edges.
+
+## Architecture / file map
+- `desktop-app/src/bun/projectGraph.ts` — graph discovery currently creates
+  export, output, and input endpoint nodes.
+- `desktop-app/src/shared/rpc.ts` — current graph DTO still permits endpoint
+  node kinds and endpoint relationship types.
+- `desktop-app/src/mainview/components/ProjectGraphView.vue` — endpoint
+  layout, labels, and Vue Flow node rendering.
+- `desktop-app/src/bun/projectGraph.test.ts`,
+  `desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts`, and
+  `desktop-app/tests/ui/document-graph-view.pw.ts` — endpoint fixtures and
+  assertions to replace with file-only acceptance.
+- The relevant implementation and verification files are listed in the
+  amended [Sprint 146 blueprint](./sprints/0146-v25-integrated-acceptance-closeout/blueprint.md).
+
+## Decisions
+- Graph nodes are only listed project files.
+- Keep file-to-file import edges and validated project-mapped CSV/JSON input
+  edges; show each mapped input file once as an ordinary project-file node
+  with a project-relative path and no data content. Exports are implicit in
+  imports.
+- Omit endpoint-only nodes and edges for outputs and private, local, per-run,
+  missing, invalid, outside-root, or unlisted input mappings; disclose no
+  absolute/private paths.
+- S144/S145 historical packets and Builder evidence remain unchanged. The
+  amended S146 packet supersedes only endpoint representation for its
+  pending acceptance.
+- Planning amendment only; no implementation or verification is authorized
+  by this update.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Prior service, UI, typecheck, and web-build evidence | passed | Passed at the pre-amendment endpoint contract; see previous S146 Builder evidence. |
+| File-only contract implementation and verification | attention | Not implemented or tested; a separate code gate and execution authorization are pending. |
+| RPC-contract runner | attention | Carries the earlier V0.12 assertion failure before graph assertions. |
+| Native/installed-app, release, and platform evidence | attention | NOT RUN; no broader claim is made. |
+
+## Risks / watch-items
+- The previous S146 evidence ran before this amendment and does not prove the
+  file-only invariant.
+- Existing graph-state files may contain saved positions for endpoint IDs.
+  Those positions must not create visible phantom nodes; no migration or
+  cleanup is authorized by this planning amendment.
+- Preserve the S144 RPC-contract failure and all native/release/platform
+  limitations.
+
+## Open questions for the Architect
+- The product behavior is confirmed. The remaining gate is a separate,
+  file-by-file Builder implementation plan and exact verification/output
+  authorization.
+
+## Validation / test status
+**Tests:** 36 passing, 0 failing in the previous focused service and selected
+UI suites, before this amendment. No checks have been run against the
+file-only contract.
+
+The previous S146 run also passed typecheck and `build:web` at its recorded
+scope; the RPC-contract runner failed before graph assertions. See the prior
+[Sprint 146 Builder evidence](./sprints/0146-v25-integrated-acceptance-closeout/builder-evidence.md).
+
+## Evidence
+- The previous S146 Builder run was on `feat/create-v0.25` at commit
+  `2b60db1112bbda2fd767f26159a0afbe91d34cac`, before this planning
+  amendment. Its 15 focused service tests and 21 selected UI tests passed;
+  typecheck and web build passed; the RPC-contract command failed at the
+  pre-graph V0.12 assertion.
+- No source/test/build commands were run for this planning amendment.
+
+## Plan corrections
+
+The endpoint-node model in the S144 contract created one visible node for
+each exported name and placeholder nodes for other endpoint-only
+relationships. The Product Owner has now confirmed the file-only behavior.
+S146 acceptance and current V0.25 planning were amended prospectively;
+historical S144/S145 evidence remains unchanged.
+
+## Recommended next Architect action
+**Do**: Submit the amended packet as the current implementation contract and
+request a separate Builder code gate and exact verification authorization.
+**Owner**: Product Owner / Builder.
+**Decision**: File-only graph contract confirmed; no implementation or
+closeout authorization is implied.
+
+---
+
 # ARCHITECT BRIEFING — V0.25 Sprint 146 Builder Submission (2026-12-06)
 
 ## Where things stand

@@ -7,6 +7,18 @@ are preserved or explicitly proposed for disposition; and the Builder
 submits a closeout recommendation for separate Product Owner disposition.
 This sprint does not authorize or certify a release.
 
+## Product Owner Amendment (2026-12-06)
+
+For pending S146 acceptance, only listed project files are graph nodes.
+Retain file-to-file import and validated project-mapped CSV/JSON input edges;
+show a mapped input data file once as its ordinary project-file node with
+project-relative path and file kind; omit duplicate input-mapping and
+endpoint-only input/output/export nodes and edges. Exported values and types
+are implicit in file-to-file import edges. Outside-root mappings produce no
+external node and disclose no path. S144/S145 historical evidence remains
+unchanged. This amendment does not itself authorize source changes or
+verification.
+
 ## Entry, Authority, and Preservation
 
 - S144 and S145 dispositions are accepted at their recorded scope.
@@ -29,11 +41,24 @@ This sprint does not authorize or certify a release.
 
 - Every currently listed project file kind appears as a graph file node with
   correct title/snippet or filename/kind fallback.
+- Every graph node has `kind: "file"` and corresponds to a listed project
+  file. No endpoint, import-declaration, export-declaration, or output-
+  declaration node is returned or rendered.
+- A validated project-mapped CSV/JSON input uses its one ordinary listed file
+  node, with project-relative path and kind, and a directed edge to its AMX
+  consumer. No duplicate node is created for the `input` declaration.
 - AMX titles and 240-code-point snippets match the accepted S144 contract;
   ellipses, path scrubbing, and snippet bounds are correct.
-- Directed import, data-input, data-output, and export relationships use
-  their accepted labels/endpoints. Project mapping edges and local/private/
-  per-run endpoint behavior preserve path privacy.
+- Directed edges are limited to importer-file -> imported-file and validated
+  project-mapped CSV/JSON-file -> consuming-AMX-file relationships. Every
+  edge endpoint resolves to a listed file node.
+- Exported values and types are implicit in file-to-file import edges. No
+  per-export node/edge or output-only endpoint edge is present. Listed
+  generated HTML/PDF/DOCX files remain ordinary file nodes.
+- Local/private/per-run/outside-root/missing/invalid/unlisted input mappings
+  produce no endpoint node, duplicate mapping node, or endpoint-only edge
+  and disclose no absolute/private path. Outside-root mappings produce no
+  external file node.
 - Open-buffer text takes precedence only for open tabs; unopened files use
   disk text.
 - Malformed, unreadable, missing, unresolved, or cyclic imports retain file
@@ -50,6 +75,8 @@ This sprint does not authorize or certify a release.
 - Saved node positions and viewport survive graph-mode exit/re-entry and
   project restore within the accepted 10,000-position, +/-1,000,000
   coordinate/offset, zoom 0.1-4, and 2 MiB graph-section bounds.
+- Legacy saved positions for removed endpoint IDs do not create visible
+  phantom nodes; current graph nodes remain file-only.
 - Graph state updates preserve existing project `inputs` and `report`
   settings and retain revision-check/atomic-write behavior.
 - Explorer collapsed/expanded state persists per project in workbench/session
@@ -59,8 +86,8 @@ This sprint does not authorize or certify a release.
 - Graph mode replaces both document panes and leaves the explorer available.
   Graph and Project Files controls remain accessible in the minimized state.
 - Editable document activation uses existing unsaved-change/conflict
-  handling and returns to document view. Generated outputs open externally
-  and leave graph mode active. Endpoint nodes do not navigate.
+  handling and returns to document view. Listed generated files open
+  externally and leave graph mode active.
 
 ## Accessibility, Help, and Responsive Behavior
 
