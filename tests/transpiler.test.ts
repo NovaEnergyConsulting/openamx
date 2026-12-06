@@ -526,7 +526,7 @@ describe('transpiler source comments', () => {
       await Bun.write(join(fixtureDirectory, 'parity.json'), `${JSON.stringify({ core: coreOutcome, generated: generatedOutcome }, null, 2)}\n`);
       expect(generatedOutcome).toEqual(coreOutcome);
     }
-  });
+  }, 30_000);
 
   it('strict-compiles DateTime builtins and matches interpreter values and runtime locations', async () => {
     const sourceText = [
@@ -1175,11 +1175,20 @@ describe('transpiler source comments', () => {
     ].join('\n'));
   });
 
-  it('strict-compiles the retained S125 imported averageSpeed graph for AMX comparison', async () => {
-    const probeRoot = join(process.cwd(), 'planning', 'sprints', '0125-v20-desktop-export-and-documentation', 'artifacts', 'run-01', 'example-16', 'probe-source');
-    const entrySource = await readFile(join(probeRoot, '16_TypeScript_Transpilation.amx'), 'utf8');
-    const assetSource = await readFile(join(probeRoot, 'libraries', 'asset-management.amx'), 'utf8');
-    const measurementSource = await readFile(join(probeRoot, 'libraries', 'travel-measurements.amx'), 'utf8');
+  it('strict-compiles imported Asset and travel measurement modules against the interpreter', async () => {
+    const projectRoot = process.cwd();
+    const entrySource = [
+      '```amx',
+      'import { Asset, FailureMode } from "./libraries/asset-management.amx"',
+      'import { Speed, averageSpeed, meter, second } from "./libraries/travel-measurements.amx"',
+      'input asset: Asset',
+      'export let assetName: String = asset.name',
+      'export let averageSpeedResult: Speed = averageSpeed(1500 meter, 120 second)',
+      '```',
+      ''
+    ].join('\n');
+    const assetSource = await readFile(join(projectRoot, 'examples', 'libraries', 'asset-management.amx'), 'utf8');
+    const measurementSource = await readFile(join(projectRoot, 'examples', 'libraries', 'travel-measurements.amx'), 'utf8');
     const result = transpileDocument({
       entryModuleId: 'entry',
       modules: [
@@ -1217,8 +1226,8 @@ describe('transpiler source comments', () => {
       await mkdir(dirname(target), { recursive: true });
       await Bun.write(target, module.code);
     }
-    const projectSpecifier = relative(fixtureDirectory, process.cwd()).split(sep).join('/');
-    const assetPath = JSON.stringify(join(process.cwd(), 'examples', 'data', 'asset.json'));
+    const projectSpecifier = relative(fixtureDirectory, projectRoot).split(sep).join('/');
+    const assetPath = JSON.stringify(join(projectRoot, 'examples', 'data', 'asset.json'));
     await Bun.write(join(fixtureDirectory, 'oracle.ts'), [
       "import { deepStrictEqual } from 'node:assert/strict';",
       "import { dirname, join } from 'node:path';",

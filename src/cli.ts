@@ -10,7 +10,7 @@
 
 import { cac } from "cac";
 import { readFileSync } from "node:fs";
-import { basename, relative, resolve, sep } from "node:path";
+import { basename, isAbsolute, relative, resolve, sep } from "node:path";
 import { renderPreparedHtml } from "./renderer/renderHtml";
 import { AmxDiagnostic, AmxError } from "./diagnostics/errors";
 import { loadEntryModule } from "./runtime/moduleLoader";
@@ -92,7 +92,7 @@ function displayDiagnosticMessage(diagnostic: AmxDiagnostic): string {
 function displayDiagnosticPath(file: string): string {
   const absolute = resolve(file);
   const fromWorkingDirectory = relative(process.cwd(), absolute);
-  if (fromWorkingDirectory && fromWorkingDirectory !== '..' && !fromWorkingDirectory.startsWith(`..${sep}`)) {
+  if (fromWorkingDirectory && !isAbsolute(fromWorkingDirectory) && fromWorkingDirectory !== '..' && !fromWorkingDirectory.startsWith(`..${sep}`)) {
     return fromWorkingDirectory;
   }
   return basename(absolute);
