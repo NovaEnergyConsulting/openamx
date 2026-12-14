@@ -1,5 +1,19 @@
 # Planning Questions (Sprint 002)
 
+## V0.26 Sprint 151 Preparation (2026-12-14)
+
+- No new product-semantic decision is open for the confirmed S151 feature set.
+  Use the directly tested VS Code `^1.143.1` floor; the earliest historical
+  compatible release remains an evidence limitation, not a reason to block
+  this sprint.
+- Carry forward S150's root 834/9 result, desktop RPC `AMX3002`, Windows UI
+  server-start failure, VS Code 31/1 EBUSY failure, and 23 missing
+  host-cache entries without reclassification. Keep the existing desktop UI
+  runner issue separate from the S151 feature acceptance.
+- No automated test-file changes are permitted. New feature verification is
+  through the documented manual acceptance matrix in VS Code and desktop.
+  `planning/STATUS.json` remains untouched.
+
 ## V0.26 Sprint 150 Product Owner Closeout (2026-12-14)
 
 - No new AMX product-semantic decision was required. The implementation and

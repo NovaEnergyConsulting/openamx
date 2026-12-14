@@ -1,5 +1,23 @@
 # Planning State
 
+## V0.26 Sprint 151 Preparation (2026-12-14)
+
+- Sprint 150 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. S151 consumes only
+  public editor/parser/checker/evaluator contracts and S149's documented
+  language services; S150's private runtime-model registry and generated
+  Langium types are not editor APIs.
+- S151 owns VS Code Langium LSP integration and equivalent desktop editor
+  capabilities through existing RPC/CodeMirror. Preserve open-buffer freshness,
+  project/document revisions, original source offsets, workspace/project
+  containment, and host Markdown/TypeScript behavior.
+- Preserve S150's root 834 pass / 9 inherited failures, desktop V0.12 RPC
+  `AMX3002` and Windows UI server-start failures, VS Code 31/1 EBUSY cleanup
+  result, and recorded 23 missing host-cache entries. No residual is reopened
+  by S151 preparation.
+- No test files may be added, modified, or removed. New LSP capabilities
+  require a documented manual acceptance matrix in both clients. Preparation
+  authorizes no implementation, tests, release, or platform certification.
+
 ## V0.26 Sprint 150 Product Owner Closeout (2026-12-14)
 
 - The Product Owner accepted and closed S150 with recorded residuals at the

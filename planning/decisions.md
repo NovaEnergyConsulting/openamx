@@ -1,4 +1,21 @@
 # Planning Decisions
+## V0.26 Sprint 151 Preparation (2026-12-14)
+
+- Use a real Langium LSP server/client path in VS Code for existing and new
+  language features. Keep the directly tested VS Code floor at `^1.143.1`
+  and selected Node 22 build target; earliest historical runtime compatibility
+  remains unproven and must not be claimed.
+- Expose the same shared language/editor services to desktop through the
+  existing typed RPC and CodeMirror surfaces; do not add a second desktop LSP
+  transport. RPC payloads remain framework-neutral and preserve document
+  revision/request identity, unsaved-buffer freshness, and source offsets.
+- Implement signature help, AMX-only semantic tokens, inferred-type hints for
+  unannotated `let` bindings, project/workspace-scoped symbols, and AMX
+  declaration/nested-block folding in both clients. Preserve existing
+  providers/capabilities and Markdown/TypeScript behavior.
+- S151 must not import S150's private runtime-model registry or generated
+  Langium/Typir types, or modify any test file. Verify the new features with
+  the manual matrix required by the master plan.
 ## V0.26 Sprint 150 Product Owner Closeout (2026-12-14)
 
 - Reuse only the Langium documents already created and linked by the S149
