@@ -1,6 +1,6 @@
 # Sprint 152 Builder Evidence: V0.26 Integrated Parity and Closeout
 
-**Status: BUILDER SUBMISSION; Product Owner disposition pending.** Recommendation: **BLOCKED/OPEN** for integrated closeout because direct client-by-client visual acceptance was unavailable. No release or platform-readiness claim is made.
+**Status: ACCEPTED/CLOSED WITH RECORDED RESIDUALS by the Product Owner on 2026-12-14.** The Product Owner stated: "This sprint is accepted and can now be closed." The Builder's original recommendation remains **BLOCKED/OPEN** because direct client-by-client visual acceptance was unavailable. No release or platform-readiness claim is made.
 
 ## Authority and Baseline
 
@@ -8,7 +8,7 @@
 - Branch `feat/create-V0.26`; starting commit `cbceb187e2442c6667a626fb2e012333c1e806c0`; initial tracked worktree clean. Host Windows x64. Bun `1.4.5`; initial PATH Node `v24.13.1`; installed VS Code CLI `1.150.0` x64.
 - The pinned automated Extension Development Host was VS Code `1.143.1`. Its current `node-compile-cache/extension-host/v24.21.0-x64-c3a7e8f2` path records Extension Host Node `24.21.0`. This is automated-host runtime evidence, not visual acceptance.
 - Relevant package baseline: Langium `4.4.2`, Typir-Langium `0.3.4`, `vscode-languageclient` `12.0.0`, and resolved `vscode-languageserver` `10.1.2`; desktop package version `0.26.0`.
-- Pre-run Git/runtime facts and roots are in [pre-run environment](artifacts/pre-run-environment.txt). The user confirmed the root `.gitignore` `artifacts/` rule is theirs and intentional; it excludes S152 inventories and transcripts from Git history. The Builder did not modify that rule. No test, source, dependency, lockfile, prior-sprint evidence, or `planning/STATUS.json` file was modified by the Builder. Generated outputs/caches were left in place.
+- Pre-run Git/runtime facts and roots are in [pre-run environment](artifacts/pre-run-environment.txt). The user confirmed the root `.gitignore` `artifacts/` rule is theirs and intentional; it excludes S152 inventories and transcripts from Git history. The Builder did not modify that rule. During the original S152 verification, no test, source, dependency, lockfile, prior-sprint evidence, or `planning/STATUS.json` file was modified. Later, separately authorized follow-up changed the shared checker and focused regression/contract tests; those results are recorded below. No dependency or lockfile changes were made.
 
 ## Automated Verification
 
@@ -26,6 +26,37 @@
 | `bun run bundle-tests` | `vscode-extension/` | PASS, exit 0; retains the existing `vscode-oniguruma` `require.resolve` warning. | [vscode-bundle-tests-01.txt](artifacts/vscode-bundle-tests-01.txt) |
 | `bun run test` | `vscode-extension/` | FAIL, 31 passing / 1 failing at the inherited Windows `EBUSY` temp-workspace cleanup assertion. Extension Host exited 0; test process exited 1. Preserve S151's separate 32/0 run. | [vscode-test-01.txt](artifacts/vscode-test-01.txt) |
 | `git diff --check` | Repository root | PASS, exit 0, no output; run after the authorized planning-ledger edits. | Final repository check |
+
+## Subsequent Authorized Follow-Up
+
+These actions followed the initial S152 Builder submission and do not rewrite
+its first-run results above.
+
+- The user requested removal of the README Language Specifications subsection.
+	Its dependent README-link assertions were removed while retaining spec
+	content, example-link, runtime, and transpiler coverage.
+- The user then requested the root failures and desktop/RPC failures be fixed.
+	`src/typechecker/checkDocument.ts` now treats an enum member as its matching
+	`Number`/`String` primitive when that primitive is the expected annotation,
+	while retaining enum identity for other contexts. Regression coverage in
+	`tests/evaluator.test.ts` verifies numeric/string enum assignments and
+	same-enum annotations; existing distinct-enum and DateTimeUnit tests pass.
+	`desktop-app/tests/rpc-contract-check.ts` now expects the existing optional
+	`explorerCollapsed: undefined` field in two normalized recent-project DTOs.
+- Focused command from repository root:
+	`bun test tests/evaluator.test.ts tests/functionBodyTypeChecking.test.ts tests/transpiler.test.ts`
+	PASS, 169 tests / 0 failures / 758 assertions.
+- Final `bun test` from repository root PASS, 844 tests / 0 failures / 6,252
+	assertions across 57 files.
+- Final `bun run tests/rpc-contract-check.ts` from `desktop-app/` PASS, exit
+	0; graph RPC, session, workflow, and safety assertions all completed.
+- Final `bun run test` from `desktop-app/` PASS, 9 tests / 0 failures / 112
+	assertions, followed by the passing RPC contract script.
+- VS Code `bun run test` was not rerun after the shared checker follow-up.
+	Preserve the S152 31/1 EBUSY result and S151's separate 32/0 run; no new
+	VS Code host or visual acceptance is claimed.
+- `git diff --check` PASS, exit 0. No dependencies, packages, or lockfiles
+	changed.
 
 ## Direct Node 22 Server Probe
 
@@ -48,6 +79,15 @@ The complete per-client classification, intended actions, session setup, result,
 - S152 delta: 107 added, 17 content-changed, 434 metadata-only, 25 missing, and 7,077 unchanged. Within `.vscode-test`, 26 were added and 25 were missing. All outputs and caches remain untouched; no cleanup or restoration occurred.
 - Full inventories and per-file hashes: [pre-run-inventory.csv](artifacts/pre-run-inventory.csv), [post-run-inventory.csv](artifacts/post-run-inventory.csv), and [output-cache-delta.csv](artifacts/output-cache-delta.csv). Totals: [pre-run-inventory-summary.json](artifacts/pre-run-inventory-summary.json) and [output-cache-summary.json](artifacts/output-cache-summary.json).
 - Preserve S150's 23 missing host-cache entries and S151's 261 added / 238 missing `.vscode-test` entries as their historical deltas. S152 did not restore or reclassify them.
+- Preserve S150's 23 missing host-cache entries and S151's 261 added / 238 missing `.vscode-test` entries as their historical deltas. S152 did not restore or reclassify them.
+- After the later authorized follow-up test runs, the same ten roots were
+	re-inventoried against S152's original post-run inventory. Delta: 585 added,
+	14 content-changed, 81 metadata-only, 25 missing, and 7,515 unchanged.
+	Full records are [post-followup-inventory.csv](artifacts/post-followup-inventory.csv),
+	[followup-output-cache-delta.csv](artifacts/followup-output-cache-delta.csv),
+	and [followup-output-cache-summary.json](artifacts/followup-output-cache-summary.json).
+	Nothing was cleaned or restored; the user-confirmed `.gitignore` rule keeps
+	these inventories and transcripts out of Git history.
 
 ## First Failures, Retries, and Residual Owners
 
@@ -62,4 +102,6 @@ The complete per-client classification, intended actions, session setup, result,
 
 ## Recommendation and Disposition
 
-**Builder recommendation: BLOCKED/OPEN.** The direct Node 22.23.2 handshake and listed automated commands are evidenced, with inherited failures preserved. The required per-client visual matrix remains BLOCKED/NOT RUN, so this evidence does not establish integrated editor parity or V0.26 release readiness. Submit for separate Product Owner disposition; no Product Owner disposition is recorded here. No release, publication, deployment, distribution, certification, or broader platform claim is authorized.
+**Builder recommendation at submission: BLOCKED/OPEN.** The direct Node 22.23.2 handshake passed, but the per-client visual matrix remains BLOCKED/NOT RUN; neither builds nor the Product Owner's disposition upgrade those rows.
+
+**Product Owner disposition on 2026-12-14: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.** The original S152 failures and the later passing follow-up are both retained as separate evidence. Acceptance does not imply integrated visual parity, release readiness, publication, deployment, distribution, certification, or broader platform support.

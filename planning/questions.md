@@ -1,5 +1,22 @@
 # Planning Questions (Sprint 002)
 
+## V0.26 Sprint 152 Product Owner Closeout (2026-12-14)
+
+- **Disposition:** resolved. The Product Owner accepted and closed S152 with
+  recorded residuals. The Builder's BLOCKED/OPEN recommendation remains the
+  historical recommendation at submission time.
+- **Visual evidence:** the direct VS Code/desktop UI matrix remains
+  BLOCKED/NOT RUN because native interaction and capture were unavailable.
+  Acceptance does not claim that those rows passed; any later UAT is separate
+  work.
+- **Automated residuals:** the authorized follow-up now passes root `bun test`
+  at 844/0, desktop `bun run test` at 9/0 plus RPC contract, and standalone
+  `rpc-contract-check`. Preserve the original S152 834/9 and desktop AMX3002
+  first results as historical evidence. VS Code remains at its S152 31/1
+  EBUSY result; retain S151's separate 32/0 run.
+- Direct Node 22.23.2 handshake passed. No release or platform-certification
+  authority follows; `planning/STATUS.json` remains untouched.
+
 ## V0.26 Sprint 152 Builder Submission (2026-12-14)
 
 - **Disposition:** Product Owner closeout disposition is pending. Builder

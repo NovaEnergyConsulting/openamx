@@ -1,5 +1,27 @@
 # Planning State
 
+## V0.26 Sprint 152 Product Owner Closeout (2026-12-14)
+
+- The Product Owner stated: "This sprint is accepted and can now be closed."
+  Record S152 as ACCEPTED/CLOSED WITH RECORDED RESIDUALS. This is separate
+  from the Builder's BLOCKED/OPEN recommendation based on unavailable direct
+  visual acceptance.
+- After the initial S152 submission, the authorized README/test and enum
+  checker follow-ups cleared the nine documentation/example failures and the
+  desktop V0.12 RPC assertion. Final root `bun test` reports 844/0 across
+  844 tests and 6,252 assertions. Desktop `bun run test` reports 9/0 and its
+  RPC contract completes; standalone `rpc-contract-check` exits 0.
+- Preserve the original S152 results in the Builder evidence. The VS Code
+  host run remains 31/1 at the inherited Windows EBUSY cleanup assertion;
+  S151's separate 32/0 run remains distinct. No VS Code rerun or visual UI
+  acceptance is claimed after the follow-up checker change.
+- Node 22.23.2 server handshake remains PASS. Client-by-client visual rows
+  remain BLOCKED/NOT RUN and are not upgraded by Product Owner disposition.
+- Follow-up inventory compared with S152's original post-run baseline records
+  585 added, 14 content-changed, 81 metadata-only, 25 missing, and 7,515
+  unchanged files. All outputs/caches remain in place; no cleanup or restore.
+  `planning/STATUS.json` is unchanged. No release or platform claim follows.
+
 ## V0.26 Sprint 152 Builder Submission (2026-12-14)
 
 - The authorized unchanged root, desktop, and VS Code command matrix is
