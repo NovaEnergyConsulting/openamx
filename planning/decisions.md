@@ -1,4 +1,19 @@
 # Planning Decisions
+## V0.26 Sprint 151 Builder Findings (2026-12-14)
+
+- The approved VS Code client dependency is pinned at
+  `vscode-languageclient@12.0.0` (MIT; VS Code engine `^1.91.0`). Reuse the
+  Langium root dependency's `vscode-languageserver@10.1.2` (MIT); do not add a
+  second desktop LSP transport.
+- The new VS Code server uses the shared parser/editor contracts and standard
+  LSP protocol. Desktop workspace-symbol requests use the existing typed RPC,
+  are bounded to the active project, and carry `projectGeneration` and
+  `requestId`; open unsaved text takes precedence.
+- No AMX product-semantic decision was needed. No generated Langium/Typir API,
+  S150 private runtime registry, test file, or module-loader policy changed.
+- The user-approved uncapped retry policy was followed. Preserve all first
+  failures and retries in the S151 Builder evidence.
+
 ## V0.26 Sprint 151 Preparation (2026-12-14)
 
 - Use a real Langium LSP server/client path in VS Code for existing and new

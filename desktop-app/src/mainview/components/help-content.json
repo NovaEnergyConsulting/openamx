@@ -113,7 +113,8 @@
         "Activating an AMX document automatically analyzes it and refreshes its preview unless preview is paused. This does not run the document; Run remains explicit.",
         "Open imported modules in tabs; current unsaved module text is used for analysis.",
         "Save preserves exact text, including invalid drafts. Disk conflicts must be resolved before replacement.",
-        "Editor completion, diagnostics, navigation, and rename are derived from the shared parser and checker."
+        "Editor completion, diagnostics, navigation, and rename are derived from the shared parser and checker. Use Workspace symbols in the editor toolbar to search declarations in the current project.",
+        "Call signatures, inferred-type hints, token colors, and folding apply only to executable AMX blocks; Markdown and TypeScript remain unchanged."
       ]
     },
     {

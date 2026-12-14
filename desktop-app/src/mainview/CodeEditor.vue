@@ -5,23 +5,31 @@ import { indentWithTab } from "@codemirror/commands";
 import { autocompletion, startCompletion, type CompletionContext } from "@codemirror/autocomplete";
 import { markdown } from "@codemirror/lang-markdown";
 import { css, cssLanguage } from "@codemirror/lang-css";
-import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { foldService, HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
 import { Compartment, EditorSelection, EditorState, StateEffect, StateField } from "@codemirror/state";
-import { Decoration, EditorView as CodeMirrorView, hoverTooltip, keymap } from "@codemirror/view";
+import { Decoration, EditorView as CodeMirrorView, hoverTooltip, keymap, WidgetType } from "@codemirror/view";
 import { openSearchPanel } from "@codemirror/search";
 import type { EditorHighlightFact } from "../../../src/editor/highlighting";
-import type { TextAnalysis, TextDiagnostic } from "../shared/rpc";
+import type { DesktopWorkspaceSymbol, TextAnalysis, TextDiagnostic } from "../shared/rpc";
 
 type EditorSymbol = NonNullable<TextAnalysis["symbols"]>[number];
 type EditorAction = NonNullable<TextAnalysis["actions"]>[number];
-const props = defineProps<{ path: string; text: string; revision?: number; wrapLines?: boolean; highlights?: EditorHighlightFact[]; diagnostics?: TextDiagnostic[]; symbols?: EditorSymbol[]; actions?: EditorAction[]; complete?: (offset: number) => Promise<string[]>; rename?: (offset: number, newName: string) => Promise<boolean> }>();
-const emit = defineEmits<{ change: [text: string]; "cursor-position": [progress: number]; navigate: [path: string, offset: number]; references: [items: EditorSymbol[]] }>();
+type EditorInlayHint = NonNullable<TextAnalysis["inlayHints"]>[number];
+type EditorSignatureHelp = NonNullable<TextAnalysis["signatureHelp"]>;
+type EditorFoldingFact = NonNullable<TextAnalysis["folding"]>[number];
+const props = defineProps<{ path: string; text: string; revision?: number; wrapLines?: boolean; highlights?: EditorHighlightFact[]; inlayHints?: EditorInlayHint[]; signatureHelp?: EditorSignatureHelp; folding?: EditorFoldingFact[]; diagnostics?: TextDiagnostic[]; symbols?: EditorSymbol[]; actions?: EditorAction[]; complete?: (offset: number) => Promise<string[]>; findWorkspaceSymbols?: (query: string) => Promise<DesktopWorkspaceSymbol[]>; rename?: (offset: number, newName: string) => Promise<boolean> }>();
+const emit = defineEmits<{ change: [text: string]; "cursor-position": [progress: number]; "cursor-offset": [offset: number]; navigate: [path: string, offset: number]; references: [items: EditorSymbol[]] }>();
 const host = ref<HTMLElement | null>(null);
 const renameInput = ref<HTMLInputElement | null>(null);
 const renameTarget = ref<EditorSymbol | null>(null);
 const renameValue = ref("");
 const outlineOpen = ref(false);
+const workspaceSymbolsOpen = ref(false);
+const workspaceQuery = ref("");
+const workspaceResults = ref<DesktopWorkspaceSymbol[]>([]);
+const workspaceSearching = ref(false);
+let workspaceSearchRequest = 0;
 const states = new Map<string, EditorState>();
 const scrollPositions = new Map<string, number>();
 let editor: EditorView | undefined;
@@ -85,18 +93,31 @@ function toEditorOffset(sourceOffset: number): number {
 }
 
 function toSourceOffset(editorOffset: number): number {
+	const source = sourceText(editor?.state.doc.toString() ?? props.text);
 	const target = Math.max(0, Math.min(editorOffset, editor?.state.doc.length ?? editorOffset));
 	let sourceOffset = 0;
 	let currentEditorOffset = 0;
-	while (currentEditorOffset < target && sourceOffset < props.text.length) {
-		if (props.text[sourceOffset] === "\r" && props.text[sourceOffset + 1] === "\n") sourceOffset += 2;
+	while (currentEditorOffset < target && sourceOffset < source.length) {
+		if (source[sourceOffset] === "\r" && source[sourceOffset + 1] === "\n") sourceOffset += 2;
 		else sourceOffset++;
 		currentEditorOffset++;
 	}
 	return sourceOffset;
 }
 
-const setEditorFacts = StateEffect.define<{ highlights: EditorHighlightFact[]; diagnostics: TextDiagnostic[] }>();
+class InlayHintWidget extends WidgetType {
+	constructor(private readonly label: string) { super(); }
+	eq(other: InlayHintWidget) { return this.label === other.label; }
+	toDOM() {
+		const element = window.document.createElement("span");
+		element.className = "amx-inlay-hint";
+		element.textContent = this.label;
+		return element;
+	}
+	ignoreEvent() { return true; }
+}
+
+const setEditorFacts = StateEffect.define<{ highlights: EditorHighlightFact[]; inlayHints: EditorInlayHint[]; diagnostics: TextDiagnostic[] }>();
 const highlightField = StateField.define({
 	create: () => Decoration.none,
 	update(decorations, transaction) {
@@ -113,6 +134,12 @@ const highlightField = StateField.define({
 				const from = Math.min(line.to, line.from + Math.max(0, (item.column ?? 1) - 1));
 				const to = Math.min(line.to, from + 1);
 				if (from < to) marks.push(Decoration.mark({ class: "amx-diagnostic" }).range(from, to));
+			}
+			for (const hint of effect.value.inlayHints) {
+				const from = toEditorOffset(hint.from);
+				if (from >= 0 && from <= transaction.newDoc.length) {
+					marks.push(Decoration.widget({ widget: new InlayHintWidget(hint.label), side: 1 }).range(from));
+				}
 			}
 			decorations = Decoration.set(marks, true);
 		}
@@ -133,7 +160,7 @@ function completionSource(context: CompletionContext) {
 
 function applyEditorFacts(highlights = props.highlights, diagnostics = props.diagnostics) {
 	if (!editor || hasUnacknowledgedEdits || editor.state.doc.toString() !== normalizedEditorText(props.text)) return;
-	editor.dispatch({ effects: setEditorFacts.of({ highlights: highlights ?? [], diagnostics: diagnostics ?? [] }) });
+	editor.dispatch({ effects: setEditorFacts.of({ highlights: highlights ?? [], inlayHints: props.inlayHints ?? [], diagnostics: diagnostics ?? [] }) });
 }
 
 function symbolAt(offset: number): EditorSymbol | undefined {
@@ -167,6 +194,23 @@ function beginRename(view: CodeMirrorView) {
 
 function cancelRename() { renameTarget.value = null; }
 
+async function searchWorkspaceSymbols() {
+	if (!props.findWorkspaceSymbols) return;
+	const request = ++workspaceSearchRequest;
+	workspaceSearching.value = true;
+	try {
+		const results = await props.findWorkspaceSymbols(workspaceQuery.value);
+		if (request === workspaceSearchRequest) workspaceResults.value = results;
+	} finally {
+		if (request === workspaceSearchRequest) workspaceSearching.value = false;
+	}
+}
+
+function navigateWorkspaceSymbol(symbol: DesktopWorkspaceSymbol) {
+	workspaceSymbolsOpen.value = false;
+	emit("navigate", symbol.file, symbol.from);
+}
+
 async function confirmRename() {
 	const target = renameTarget.value;
 	if (!target || !props.rename || !/^[A-Za-z][A-Za-z0-9_]*$/.test(renameValue.value)) return;
@@ -195,6 +239,11 @@ const extensions = [keymap.of([indentWithTab, { key: "F12", run: definitionAt },
 		{ tag: tags.invalid, color: "var(--shell-danger)" }
 	], { scope: cssLanguage })), wrapping.of(props.wrapLines === false ? [] : EditorView.lineWrapping), highlightField,
 	completion.of(autocompletion(props.path.endsWith(".css") ? {} : { override: [completionSource] })),
+	foldService.of((state, _lineStart, lineEnd) => {
+		if (hasUnacknowledgedEdits || state.doc.toString() !== normalizedEditorText(props.text)) return null;
+		const range = props.folding?.find(fact => toEditorOffset(fact.from) <= lineEnd && toEditorOffset(fact.to) > lineEnd);
+		return range ? { from: toEditorOffset(range.from), to: toEditorOffset(range.to) } : null;
+	}),
 	hoverTooltip((_view, position) => {
 		const symbol = symbolAt(position);
 		if (!symbol) return null;
@@ -219,7 +268,10 @@ const extensions = [keymap.of([indentWithTab, { key: "F12", run: definitionAt },
 		hasUnacknowledgedEdits = true;
 		emit("change", sourceText(update.state.doc.toString()));
 	}
-	if (update.selectionSet || update.docChanged) emit("cursor-position", cursorProgress(update.view));
+	if (update.selectionSet || update.docChanged) {
+		emit("cursor-position", cursorProgress(update.view));
+		emit("cursor-offset", toSourceOffset(update.state.selection.main.head));
+	}
 })];
 
 function createState(text: string) {
@@ -283,7 +335,7 @@ onMounted(() => {
 		state: createState(props.text),
 		parent: host.value!
 	});
-	editor.dispatch({ effects: setEditorFacts.of({ highlights: props.highlights ?? [], diagnostics: props.diagnostics ?? [] }) });
+	editor.dispatch({ effects: setEditorFacts.of({ highlights: props.highlights ?? [], inlayHints: props.inlayHints ?? [], diagnostics: props.diagnostics ?? [] }) });
 });
 
 watch(() => [props.path, props.text, props.revision] as const, ([path, text], [oldPath]) => {
@@ -322,17 +374,37 @@ watch(() => props.wrapLines, wrapLines => {
 	if (editor) editor.dispatch({ effects: wrapping.reconfigure(wrapLines === false ? [] : EditorView.lineWrapping) });
 });
 
-watch(() => [props.highlights, props.diagnostics] as const, () => applyEditorFacts());
+watch(() => [props.highlights, props.inlayHints, props.diagnostics] as const, () => applyEditorFacts());
 
 onUnmounted(() => { editor?.destroy(); editor = undefined; });
 </script>
 
 <template>
-	<button v-if="path.endsWith('.amx')" class="editor-outline-toggle" type="button"
-		:aria-expanded="outlineOpen" aria-controls="openamx-document-outline"
-		@click="outlineOpen = !outlineOpen">{{ outlineOpen ? "Hide outline" : "Show outline" }}</button>
+	<div v-if="path.endsWith('.amx')" class="editor-tools">
+		<button class="editor-outline-toggle" type="button"
+			:aria-expanded="outlineOpen" aria-controls="openamx-document-outline"
+			@click="outlineOpen = !outlineOpen">{{ outlineOpen ? "Hide outline" : "Show outline" }}</button>
+		<button class="editor-outline-toggle" type="button"
+			:aria-expanded="workspaceSymbolsOpen" aria-controls="openamx-workspace-symbols"
+			@click="workspaceSymbolsOpen = !workspaceSymbolsOpen">Workspace symbols</button>
+	</div>
 	<div class="editor-workspace">
 		<div ref="host" class="code-editor" :aria-label="path.endsWith('.css') ? 'CSS source editor' : 'OpenAMX source editor'"></div>
+		<aside v-if="workspaceSymbolsOpen" id="openamx-workspace-symbols" class="editor-outline workspace-symbols" aria-label="Workspace symbols">
+			<form class="workspace-symbol-search" @submit.prevent="searchWorkspaceSymbols">
+				<input v-model="workspaceQuery" aria-label="Search workspace symbols" maxlength="256">
+				<button type="submit" :disabled="workspaceSearching">Search</button>
+			</form>
+			<p v-if="workspaceSearching">Searching</p>
+			<p v-else-if="!workspaceResults.length">No matching symbols.</p>
+			<ul v-else>
+				<li v-for="symbol in workspaceResults" :key="`${symbol.file}:${symbol.from}:${symbol.name}`">
+					<button type="button" @click="navigateWorkspaceSymbol(symbol)">
+						<span>{{ symbol.name }}</span><small>{{ symbol.kind }} · {{ symbol.file.split(/[\\/]/).pop() }}</small>
+					</button>
+				</li>
+			</ul>
+		</aside>
 		<nav v-show="outlineOpen" id="openamx-document-outline" class="editor-outline" aria-label="Document outline">
 			<strong>Document outline</strong>
 			<ul v-if="outlineEntries.length">
@@ -355,6 +427,10 @@ onUnmounted(() => { editor?.destroy(); editor = undefined; });
 	<div v-if="actions?.length" class="editor-code-actions" role="group" aria-label="Code actions">
 		<button v-for="action in actions" :key="`${action.code}-${action.from}-${action.revision}`" type="button" @click="applyAction(action)">{{ action.title }}</button>
 	</div>
+	<div v-if="signatureHelp" class="editor-signature-help" role="status">
+		<strong>{{ signatureHelp.label }}</strong>
+		<span v-if="signatureHelp.parameters.length">{{ signatureHelp.parameters[signatureHelp.activeParameter] }}</span>
+	</div>
 	<form v-if="renameTarget" class="editor-rename" @submit.prevent="confirmRename" @keydown.esc.prevent="cancelRename">
 		<label>Rename {{ renameTarget.name }} <input ref="renameInput" v-model="renameValue" aria-label="New symbol name" pattern="[A-Za-z][A-Za-z0-9_]*" maxlength="128"></label>
 		<button type="submit">Apply</button><button type="button" @click="cancelRename">Cancel</button>
@@ -375,6 +451,13 @@ onUnmounted(() => { editor?.destroy(); editor = undefined; });
 .editor-outline > p { margin: 4px; color: var(--shell-muted); }
 .editor-outline-toggle { align-self: flex-end; min-height: 26px; margin: 4px 8px; padding: 3px 8px; border: 1px solid var(--shell-line); border-radius: 3px; background: var(--shell-surface); color: var(--shell-ink); font: 11px "DM Sans", sans-serif; }
 .editor-outline-toggle:focus-visible { outline: 2px solid var(--shell-focus); outline-offset: 1px; }
+.editor-tools { display: flex; justify-content: flex-end; }
+.workspace-symbols { display: flex; flex-direction: column; gap: 6px; }
+.workspace-symbol-search { display: flex; gap: 4px; }
+.workspace-symbol-search input { width: 100%; min-width: 0; border: 1px solid var(--shell-line); border-radius: 3px; padding: 4px; background: var(--shell-surface); color: var(--shell-ink); }
+.workspace-symbol-search button { border: 1px solid var(--shell-line); border-radius: 3px; padding: 3px 6px; background: var(--shell-surface); color: var(--shell-ink); }
+.editor-signature-help { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding: 5px 8px; border-top: 1px solid var(--shell-line); background: var(--shell-bg); color: var(--shell-ink); font: 11px "DM Mono", monospace; }
+.editor-signature-help span { color: var(--shell-accent); }
 @media (max-width: 760px) {
 	.editor-outline { min-width: 110px; padding: 5px; }
 	.editor-outline li button small { display: none; }
@@ -386,6 +469,7 @@ onUnmounted(() => { editor?.destroy(); editor = undefined; });
 .code-editor :deep(.amx-token-type) { color: var(--amx-token-type); }
 .code-editor :deep(.amx-token-literal) { color: var(--amx-token-literal); }
 .code-editor :deep(.amx-diagnostic) { text-decoration: underline wavy #c33f49; text-underline-offset: 3px; }
+.code-editor :deep(.amx-inlay-hint) { color: var(--shell-muted); font: inherit; opacity: .78; pointer-events: none; }
 .editor-code-actions { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--shell-line); background: var(--shell-bg); }
 .editor-code-actions button { min-height: 28px; padding: 4px 8px; border: 1px solid var(--shell-line); border-radius: 3px; background: var(--shell-surface); color: var(--shell-ink); font: 11px "DM Sans", sans-serif; }
 .editor-code-actions button:hover, .editor-code-actions button:focus-visible { outline: 2px solid var(--shell-focus); outline-offset: 1px; }

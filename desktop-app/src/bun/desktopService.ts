@@ -7,7 +7,11 @@ import { parseDocumentText } from "../../../src/parser/parseDocument";
 import { analyzeEditorModules } from "../../../src/editor/moduleAnalysis";
 import { editorCompletionFacts, prepareEditorCompletion } from "../../../src/editor/completion";
 import { editorHighlightFacts } from "../../../src/editor/highlighting";
+import { editorFoldingFacts } from "../../../src/editor/folding";
+import { editorInlayHintFacts } from "../../../src/editor/inlayHints";
+import { editorSignatureHelpFacts } from "../../../src/editor/signatureHelp";
 import { editorSymbolFacts } from "../../../src/editor/symbols";
+import { editorWorkspaceSymbolFacts } from "../../../src/editor/workspaceSymbols";
 import { editorCodeActionFacts, editorRenameFact, isSafeRenameIdentifier } from "../../../src/editor/refactoring";
 import { sourceOffset } from "../../../src/editor/sourceRanges";
 import { formatAmxDocument } from "../../../src/formatter/formatAmx";
@@ -33,6 +37,8 @@ import { isBoundedTypeScriptGraphResult, type WorkerJobMessage, type WorkerJobRe
 import { materializeDesktopGuide, readDesktopAmxSkillResource } from "./guideResources";
 
 const MAX_TEXT = 2_000_000;
+const MAX_WORKSPACE_SYMBOL_FILE_BYTES = 8_000_000;
+const MAX_WORKSPACE_SYMBOL_TOTAL_BYTES = 64_000_000;
 const MAX_DATA_TEXT = 20_000_000;
 const MAX_HTML = 8_000_000;
 const MAX_FILES = 5000;
@@ -2542,16 +2548,18 @@ export function createDesktopService(
 					}
 					const offset = Number.isSafeInteger(cursorOffset) ? Math.max(0, Math.min(document.text.length, cursorOffset!)) : document.text.length;
 					let completions: string[] = [];
+					let signatureHelp: NonNullable<TextAnalysis["signatureHelp"]> | undefined;
 					let actions: NonNullable<TextAnalysis["actions"]> = [];
 					if (cursorOffset !== undefined) {
 						const prepared = prepareEditorCompletion(document.text, offset);
 						if (prepared) {
+							let completionAnalysis = prepared.text === document.text ? moduleAnalysis : undefined;
 							try {
-								const completionAnalysis = prepared.text === document.text && moduleAnalysis
-									? moduleAnalysis : analyzeEditorModules(prepared.text, entryPath, resolveEditorModule, importRoot);
+								completionAnalysis ??= analyzeEditorModules(prepared.text, entryPath, resolveEditorModule, importRoot);
 								completions = editorCompletionFacts(prepared.text, offset, prepared.document, completionAnalysis, document.text)
 									.map(item => item.label).slice(0, 200);
 							} catch { /* Withhold candidates when the reachable source graph is invalid or ambiguous. */ }
+							signatureHelp = editorSignatureHelpFacts(document.text, prepared.document, offset, completionAnalysis);
 						}
 					}
 					if (analysisError instanceof AmxError && analysisError.file === document.path && analysisError.line && analysisError.column) {
@@ -2567,7 +2575,10 @@ export function createDesktopService(
 					const result: TextAnalysis = {
 						diagnostics: analysisError ? diagnostics(analysisError, document.path) : [],
 						completions,
+						signatureHelp,
 						highlights: parsedDocument ? editorHighlightFacts(document.text, parsedDocument).slice(0, 20_000) : [],
+						folding: parsedDocument ? editorFoldingFacts(document.text, parsedDocument).slice(0, 1_000) : [],
+						inlayHints: parsedDocument && moduleAnalysis ? editorInlayHintFacts(document.text, parsedDocument, moduleAnalysis).slice(0, 2_000) : [],
 						symbols: moduleAnalysis ? editorSymbolFacts(document.text, entryPath, moduleAnalysis.document, moduleAnalysis,
 							new Map([...(moduleAnalysis.modules ?? new Map()).keys()].map(file => [file, sourceOverlay.get(file) ?? readFileSync(file, "utf8")])))
 							.slice(0, 20_000) : [],
@@ -2576,6 +2587,49 @@ export function createDesktopService(
 					return { ok: true, analysis: result };
 				} catch (error) {
 					return { ok: true, analysis: { diagnostics: diagnostics(error, current?.path), completions: [], highlights: [] } };
+				}
+			},
+			async workspaceSymbols({ query, projectGeneration, requestId }: { query: string; projectGeneration: number; requestId: number }) {
+				try {
+					if (typeof query !== "string" || query.length > 256
+						|| !Number.isSafeInteger(projectGeneration) || !Number.isSafeInteger(requestId) || requestId < 0
+						|| projectGeneration !== generation) {
+						return errorResult<{ query: string; projectGeneration: number; requestId: number; symbols: import("../shared/rpc").DesktopWorkspaceSymbol[] }>(projectError("Workspace symbol request is stale or invalid."));
+					}
+					const root = requireRoot();
+					const listing = await service.request.listProjectFiles();
+					if (!listing.ok) throw new Error(listing.error.message);
+					const startedGeneration = generation;
+					const sources: Array<{ file: string; text: string }> = [];
+					let totalBytes = 0;
+					for (const file of listing.files) {
+						if (file.kind !== "amx") continue;
+						const candidate = resolve(root, file.path);
+						if (!allowedFile(root, candidate)) continue;
+					try {
+						const canonical = realpathSync(candidate);
+						const tab = tabs.get(canonical);
+						if (!tab && statSync(canonical).size > MAX_WORKSPACE_SYMBOL_FILE_BYTES) continue;
+						const text = tab?.text ?? readFileSync(canonical, "utf8");
+						if (text.length > MAX_TEXT) continue;
+						const bytes = Buffer.byteLength(text, "utf8");
+						if (totalBytes + bytes > MAX_WORKSPACE_SYMBOL_TOTAL_BYTES) break;
+						totalBytes += bytes;
+						sources.push({ file: canonical, text });
+					} catch { continue; }
+					}
+					if (startedGeneration !== generation || projectGeneration !== generation) {
+						return errorResult<{ query: string; projectGeneration: number; requestId: number; symbols: import("../shared/rpc").DesktopWorkspaceSymbol[] }>(projectError("Workspace changed while symbols were being searched."));
+					}
+					return {
+						ok: true,
+						query,
+						projectGeneration,
+						requestId,
+						symbols: editorWorkspaceSymbolFacts(sources, query)
+					};
+				} catch (error) {
+					return errorResult<{ query: string; projectGeneration: number; requestId: number; symbols: import("../shared/rpc").DesktopWorkspaceSymbol[] }>(projectError(error instanceof Error ? error.message : String(error)));
 				}
 			},
 			async renameSymbol({ offset, newName, expectedRevision }: { offset: number; newName: string; expectedRevision: number }) {

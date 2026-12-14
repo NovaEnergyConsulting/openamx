@@ -1,5 +1,22 @@
 # Planning State
 
+## V0.26 Sprint 151 Builder Submission (2026-12-14)
+
+- Sprint 151 implementation is submitted for Product Owner disposition. VS Code
+  now uses a real LSP client/server path; desktop exposes matching shared
+  editor facts through the existing RPC and CodeMirror surfaces.
+- Root `bun test` returned 834 pass / 9 fail, matching S150's inherited
+  documentation/example group. VS Code's final pinned-host run returned 31/1
+  at the inherited Windows EBUSY cleanup assertion; a separate run returned
+  32/0, so no EBUSY fix or resolution is claimed. Desktop retains its V0.12
+  RPC `AMX3002` failure and Windows UI server-start failure.
+- Direct LSP and desktop RPC probes passed for the new service facts and
+  workspace containment. Visual editor acceptance and direct Node 22.23.2
+  execution of the new server bundle remain unverified; see S151
+  `builder-evidence.md`.
+- Preserve S150's 23 missing host-cache entries and all S151 post-run deltas.
+  No test file, `planning/STATUS.json`, release, or platform claim changed.
+
 ## V0.26 Sprint 151 Preparation (2026-12-14)
 
 - Sprint 150 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. S151 consumes only

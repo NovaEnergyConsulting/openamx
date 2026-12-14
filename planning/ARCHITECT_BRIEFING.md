@@ -1,3 +1,74 @@
+# ARCHITECT BRIEFING — V0.26 Sprint 151 Builder Submission (2026-12-14)
+
+## Where things stand
+The VS Code extension now starts a real language server, and the desktop editor exposes matching shared results through its existing RPC. Builds and focused checks pass; the root suite remains at its inherited failures, and desktop retains its known RPC and Windows UI-runner failures. Direct protocol/service probes passed for the new features, but visual editor acceptance and direct Node 22.23.2 server execution were not available, so Product Owner disposition is pending.
+
+## Executive summary
+**Business outcome**: Existing VS Code editor capabilities now route through an LSP client/server, and desktop has matching signature help, AMX-only semantic facts, inferred hints, project-scoped symbols, and folding over its existing RPC/CodeMirror transport.
+
+**Current focus**: S151 implementation is submitted for Product Owner disposition; S152 remains separate.
+
+**What is proven**: Root build passes; focused root tests pass 182/0; desktop typecheck and web build pass; direct LSP and desktop RPC probes pass for the new facts and workspace containment. The pinned VS Code host runs the LSP path and existing provider scenarios.
+
+**What is not live**: New-feature visual acceptance in either editor and direct execution of the server bundle on Node 22.23.2 are not evidenced. The final VS Code suite retains one intermittent inherited EBUSY cleanup failure; desktop retains its earlier RPC assertion and Windows UI startup failure. No release or platform certification is claimed.
+
+## Current status
+Builder implementation submitted; Product Owner disposition pending. `planning/STATUS.json` is unchanged. The S151 implementation and exact evidence scope are recorded in [Builder evidence](./sprints/0151-v26-vscode-lsp-desktop-editor-integration/builder-evidence.md).
+
+## Since last sprint
+S150 completed the runtime/core-consumer cutover behind its private compatibility boundary. S151 consumes only the public shared parser/checker/editor contracts, replaces the VS Code custom activation path with LSP, and keeps desktop on its existing RPC.
+
+## Architecture / file map
+- [S151 Builder evidence](./sprints/0151-v26-vscode-lsp-desktop-editor-integration/builder-evidence.md) — changed files, dependency/license record, verification history, direct probes, manual matrix, and output/cache deltas.
+- [Shared editor services](../src/editor/) — inlay hints, signature help, workspace symbols, folding, and existing AMX highlight/symbol facts.
+- [VS Code LSP client](../vscode-extension/src/lsp/client.ts), [server](../vscode-extension/src/lsp/server.ts), and [bundle wiring](../vscode-extension/esbuild.mjs).
+- Desktop transport and UI: [RPC schema](../desktop-app/src/shared/rpc.ts), [service](../desktop-app/src/bun/desktopService.ts), [CodeEditor](../desktop-app/src/mainview/CodeEditor.vue), and [Help Center](../desktop-app/src/mainview/components/help-content.json).
+
+## Decisions
+- Use the approved exact `vscode-languageclient@12.0.0` (MIT), with the existing Langium-resolved `vscode-languageserver@10.1.2` (MIT). The minimum directly tested VS Code host remains `^1.143.1`; do not claim an earlier historical floor.
+- VS Code features use LSP over shared OpenAMX services. Desktop remains on typed RPC/CodeMirror; workspace symbols are project-scoped, bounded, and identity-checked.
+- Preserve the public AST/checker/evaluator APIs, `moduleLoader.ts` security, S150 private runtime registry, Markdown/TypeScript host behavior, all test files, and `planning/STATUS.json`.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Root behavior/build | attention | Focused 182/0 and build pass; full 834/9 matches inherited S150 baseline. |
+| VS Code LSP host | attention | Existing host scenarios pass; final suite 31/1 at inherited EBUSY, with a separate 32/0 run. Node host 24.21.0. |
+| Desktop RPC/build | attention | Typecheck and web build pass; RPC test retains AMX3002 and Windows UI runner fails before tests. |
+| New editor acceptance | attention | Direct protocol/RPC probes pass; visual UI matrix and Node 22.23.2 runtime execution remain unverified. |
+
+## Risks / watch-items
+- VS Code EBUSY is intermittent: this session recorded both 31/1 and 32/0; no cleanup fix or residual reclassification was made.
+- S151's fresh inventory recorded 238 missing and 261 added `.vscode-test` entries, primarily timestamped host logs. Preserve all file-level deltas and S150's earlier 23 missing host-cache entries.
+- PATH Node `24.13.1` is outside the selected package engine range. VS Code's pinned host used Node `24.21.0`; direct Node `22.23.2` server execution was unavailable.
+- Direct protocol/service facts do not prove the new UI affordances were visually exercised. Review the manual matrix before acceptance.
+
+## Open questions for the Architect
+- Product Owner disposition is pending. Should S151 be accepted with the named UI/runtime evidence gaps, or should an operator complete the blocked direct UI rows and Node 22.23.2 probe first?
+- No new AMX product-semantic question was found. S150 residuals remain outside S151 scope.
+
+## Validation / test status
+**Tests:** 834 passing, 9 failing.
+
+The focused root suite passed 182/0 with 1,078 expectations; full root `bun test` returned 834/9 with 6,146 expectations (843 tests / 57 files), matching the inherited S150 result. Root build, desktop typecheck, and desktop web build passed. Desktop `bun run test` fails at inherited `AMX3002: Expected Number, got Status`; `test:ui` fails before test execution on Windows. The final VS Code run reported 31/1 at the inherited EBUSY cleanup assertion; another run reported 32/0. See the evidence file for the uncapped first-failure/retry record and direct probes.
+
+## Evidence
+- Repository root, Bun 1.4.5: `bun test tests/editor.test.ts tests/parser.test.ts tests/modules.test.ts tests/functionBodyTypeChecking.test.ts` passed 182/0; `bun test` returned 834/9; `bun run build` passed.
+- `vscode-extension/`: approved `vscode-languageclient@12.0.0` installed; `bun install --frozen-lockfile` checked 394 installs across 406 packages with no changes; final `bun run test` returned 31/1 on VS Code 1.143.1 / Extension Host Node 24.21.0.
+- `desktop-app/`: `bun run typecheck` and `bun run build:web` passed. `bun run test` retains the V0.12 AMX3002 assertion; `bun run test:ui` fails before tests start because the configured Windows webServer command is not recognized.
+- Repository root: `git diff --check` passed. Pre/post inventories and the complete delta are under [S151 artifacts](./sprints/0151-v26-vscode-lsp-desktop-editor-integration/artifacts/).
+
+## Plan corrections
+The functional plan held. The unchanged legacy TypeScript test compiler could not resolve the new `/node` conditional exports, so the client/server use statically bundled `require()` calls with local structural types; no test config or test file changed. Existing custom providers and LSP capabilities also had to be switched atomically to avoid duplicate completion results. Workspace-folder change handling must subscribe through the raw LSP notification after capability negotiation; direct workspace-feature access before initialization closed the server.
+
+## Recommended next Architect action
+**Do**: Review S151 Builder evidence and decide whether to accept with the visual/Node 22 evidence gaps or authorize a narrow operator session to complete them.
+**Owner**: Product Owner / Architect.
+**Decision**: S151 implementation is submitted; Product Owner disposition is pending. Do not start S152, release, or platform certification from this submission alone.
+
+---
+
 # ARCHITECT BRIEFING — V0.26 Sprint 150 Product Owner Closeout (2026-12-14)
 
 ## Where things stand

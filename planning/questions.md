@@ -1,5 +1,22 @@
 # Planning Questions (Sprint 002)
 
+## V0.26 Sprint 151 Builder Submission (2026-12-14)
+
+- No new product-semantic decision was discovered. Builder implementation and
+  verification results are submitted; Product Owner disposition is pending.
+- Direct visual acceptance of the new VS Code and CodeMirror UI was not
+  available in this session. The LSP protocol and desktop RPC/service probes
+  passed, but they do not prove rendered interaction. Review the NOT RUN and
+  BLOCKED manual rows in S151 `builder-evidence.md` before disposition.
+- Direct execution of the new server bundle on Node 22.23.2 was not available;
+  the pinned VS Code 1.143.1 host ran it on Node 24.21.0. Do not infer direct
+  Node 22 runtime evidence from the `node22` esbuild target.
+- Preserve the root 834/9 baseline, desktop `AMX3002`, Windows UI startup
+  failure, VS Code EBUSY observation, S150's 23 missing host-cache entries,
+  and every S151 cache delta without repair or reclassification.
+- `planning/STATUS.json` remains untouched. S152 and release/platform work
+  remain separate.
+
 ## V0.26 Sprint 151 Preparation (2026-12-14)
 
 - No new product-semantic decision is open for the confirmed S151 feature set.

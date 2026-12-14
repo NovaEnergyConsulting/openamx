@@ -145,8 +145,19 @@ export interface TextAnalysis {
 	diagnostics: TextDiagnostic[];
 	completions: string[];
 	highlights?: Array<{ from: number; to: number; kind: "keyword" | "declaration" | "reference" | "field" | "type" | "literal" }>;
+	inlayHints?: Array<{ from: number; to: number; label: string }>;
+	signatureHelp?: { label: string; parameters: string[]; activeParameter: number };
+	folding?: Array<{ from: number; to: number }>;
 	symbols?: Array<{ from: number; to: number; file: string; name: string; kind: string; detail: string; declaration: boolean; target: { file: string; from: number; to: number }; parent?: { file: string; from: number; to: number }; origin?: string }>;
 	actions?: Array<{ from: number; to: number; expected: string; replacement: string; title: string; code: string; revision: number }>;
+}
+export interface DesktopWorkspaceSymbol {
+	name: string;
+	kind: string;
+	detail: string;
+	file: string;
+	from: number;
+	to: number;
 }
 export interface RunSummary { values: Array<{ name: string; value: string | number | boolean | null }>; }
 export interface InputConfiguration {
@@ -225,6 +236,7 @@ export interface DesktopRPCClient {
 		saveDocument(): Promise<DesktopRPCResponse<{ document: OpenDocument }>>;
 		formatBuffer(): Promise<DesktopRPCResponse<{ text: string }>>;
 		analyzeBuffer(params?: { path?: string; revision?: number; cursorOffset?: number }): Promise<DesktopRPCResponse<{ analysis: TextAnalysis }>>;
+		workspaceSymbols(params: { query: string; projectGeneration: number; requestId: number }): Promise<DesktopRPCResponse<{ query: string; projectGeneration: number; requestId: number; symbols: DesktopWorkspaceSymbol[] }>>;
 		renameSymbol(params: { offset: number; newName: string; expectedRevision: number }): Promise<DesktopRPCResponse<{ document: OpenDocument; state: WorkbenchState }>>;
 		getInputConfiguration(params?: { inputMappings?: string[] }): Promise<DesktopRPCResponse<{ configuration: InputConfiguration }>>;
 		runBuffer(params?: { inputMappings?: string[]; validation?: "aggregate" | "fail-fast" }): Promise<DesktopRPCResponse<{ summary: RunSummary; diagnostics: TextAnalysis["diagnostics"] }>>;
@@ -312,6 +324,7 @@ export type DesktopRPCSchema = {
 			saveDocument: { params: Record<string, never>; response: DesktopRPCResponse<{ document: OpenDocument }> };
 			formatBuffer: { params: Record<string, never>; response: DesktopRPCResponse<{ text: string }> };
 			analyzeBuffer: { params: { path?: string; revision?: number; cursorOffset?: number }; response: DesktopRPCResponse<{ analysis: TextAnalysis }> };
+			workspaceSymbols: { params: { query: string; projectGeneration: number; requestId: number }; response: DesktopRPCResponse<{ query: string; projectGeneration: number; requestId: number; symbols: DesktopWorkspaceSymbol[] }> };
 			renameSymbol: { params: { offset: number; newName: string; expectedRevision: number }; response: DesktopRPCResponse<{ document: OpenDocument; state: WorkbenchState }> };
 			runBuffer: { params: { inputMappings?: string[]; validation?: "aggregate" | "fail-fast" }; response: DesktopRPCResponse<{ summary: RunSummary; diagnostics: TextAnalysis["diagnostics"] }> };
 			getInputConfiguration: { params: { inputMappings?: string[] }; response: DesktopRPCResponse<{ configuration: InputConfiguration }> };

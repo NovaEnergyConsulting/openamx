@@ -18,6 +18,9 @@
     "Programming Languages"
   ],
   "main": "./dist/extension.js",
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
+  },
   "contributes": {
     "languages": [
       {

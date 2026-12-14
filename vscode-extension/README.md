@@ -1,14 +1,16 @@
 # OpenAMX for VS Code
 
-The workspace extension sources implement executable-fence formatting,
-source-order completion, parser/static/local-module diagnostics, hover,
-go-to-definition, document outline, references and a diagnostic-backed quick fix
-for a missing `show` name when one preceding view is visible. Read-only navigation
-follows explicit contained exports and open unsaved dependency buffers; uncertain
-symbols, non-executable fences and standard-library functions without source
 targets do not navigate. It requires VS Code 1.85.0 or newer. Editor analysis does
-not run documents or load CSV/JSON inputs; runtime validation remains a CLI
-concern.
+The extension uses a Langium-backed Language Server Protocol client/server for
+executable AMX blocks. It provides diagnostics, completion, formatting, quick
+fixes, hover, navigation, outline, references and rename, plus signature help,
+AMX-only semantic tokens, inferred-type hints, workspace symbols and AMX folding.
+Workspace symbols stay within the active workspace; imports use contained files
+and open unsaved buffers. Markdown and TypeScript behavior remain host-owned.
+Editor analysis does not run documents or load CSV/JSON inputs; runtime
+validation remains a CLI concern. The directly tested host floor is VS Code
+1.143.1 (`engines.vscode: ^1.143.1`); earlier historical compatibility is not
+claimed.
 
 The [V0.16 numbered learning guide](../examples/00_Table_of_Contents.amx)
 provides the current example path. Its [formula-driven diagrams lesson](../examples/08_Formula_Driven_Diagrams.amx)
@@ -28,7 +30,7 @@ describe statement-bodied functions, return paths, lexical scope, and list
 argument isolation while preserving expression-bodied functions.
 
 The root package is the release version authority; the current extension
-package version is `0.8.0` and its publisher is `EngineersTools`. The quick fix rechecks document version,
+package version is `0.25.0` and its publisher is `EngineersTools`. The quick fix rechecks document version,
 token and live diagnostic when the action is resolved, but VS Code 1.85
 `WorkspaceEdit` has no apply-time version precondition; a stale already-resolved
 edit cannot be guaranteed safe. This package's contents are platform-neutral
@@ -45,7 +47,7 @@ bun run compile
 bun run test
 ```
 
-`bun run test` launches the VS Code 1.85.0 Extension Development Host. To launch it manually, open this directory in VS Code and select **Run OpenAMX Extension** from Run and Debug.
+`bun run test` launches the pinned VS Code 1.143.1 Extension Development Host. To launch it manually, open this directory in VS Code and select **Run OpenAMX Extension** from Run and Debug.
 
 ## Package and Install
 

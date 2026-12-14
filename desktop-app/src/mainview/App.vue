@@ -152,6 +152,9 @@ let exportRequest = 0;
 let typeScriptExportRequest = 0;
 let navigationRequest = 0;
 let staticRequest = 0;
+let workspaceSymbolsRequestId = 0;
+let signatureHelpRequestId = 0;
+let signatureHelpTimer: ReturnType<typeof setTimeout> | undefined;
 let pendingEdit: Promise<void> = Promise.resolve();
 let pendingInputSettings: Promise<void> = Promise.resolve();
 let dataValidationTimer: ReturnType<typeof setTimeout> | undefined;
@@ -1357,6 +1360,36 @@ async function requestCompletions(cursorOffset: number): Promise<string[]> {
 	return result.analysis.completions;
 }
 
+async function findWorkspaceSymbols(query: string) {
+	await pendingEdit;
+	const projectGeneration = workbench.value.generation;
+	const requestId = ++workspaceSymbolsRequestId;
+	const result = await props.rpc.request.workspaceSymbols({ query, projectGeneration, requestId });
+	if (!result.ok || requestId !== workspaceSymbolsRequestId || projectGeneration !== workbench.value.generation
+		|| result.projectGeneration !== projectGeneration || result.requestId !== requestId) return [];
+	return result.symbols;
+}
+
+function requestSignatureHelp(cursorOffset: number) {
+	const active = document.value;
+	const identity = workbench.value.requestIdentity;
+	const requestId = ++signatureHelpRequestId;
+	if (signatureHelpTimer) clearTimeout(signatureHelpTimer);
+	if (!active || active.kind !== "amx" || !identity) {
+		staticAnalysis.value = { ...staticAnalysis.value, signatureHelp: undefined };
+		return;
+	}
+	signatureHelpTimer = setTimeout(async () => {
+		await pendingEdit;
+		if (requestId !== signatureHelpRequestId || document.value?.path !== active.path
+			|| document.value.revision !== active.revision || !samePreviewIdentity(workbench.value.requestIdentity, identity)) return;
+		const result = await props.rpc.request.analyzeBuffer({ path: active.path, revision: active.revision, cursorOffset });
+		if (!result.ok || requestId !== signatureHelpRequestId || document.value?.path !== active.path
+			|| document.value.revision !== active.revision || !samePreviewIdentity(workbench.value.requestIdentity, identity)) return;
+		staticAnalysis.value = { ...staticAnalysis.value, signatureHelp: result.analysis.signatureHelp };
+	}, 80);
+}
+
 async function navigateSymbol(path: string, offset: number) {
 	if (document.value?.path !== path) await openDocument(path);
 	if (document.value?.path === path) requestAnimationFrame(() => editorElement.value?.selectOffset(offset));
@@ -1912,7 +1945,7 @@ async function openExportedOutput(action: DesktopExportAction) {
 			<section v-else class="editor-pane" aria-label="Document editor">
 				<WorkbenchTabs :workbench="workbench" @select="selectTab" @close="closeTab" />
 				<div class="pane-header"><strong>{{ document?.label ?? document?.path ?? "No document" }}</strong><span v-if="document?.dirty" class="dirty">Unsaved</span><span v-if="document?.conflict" class="failure">Conflict</span><span class="actions"><button :disabled="document?.kind !== 'amx' && document?.kind !== 'css'" type="button" @click="editorElement?.openSearch()">Find</button><button :disabled="document?.kind !== 'amx' || pending" type="button" @click="format">Format</button><button :disabled="!document || !document.dirty" type="button" @click="save">Save</button></span></div>
-				<CodeEditor v-if="document?.kind === 'amx'" ref="editorElement" :path="document.path" :text="document.text" :revision="document.revision" :wrap-lines="editorWrapLines" :highlights="staticAnalysis.highlights" :diagnostics="staticAnalysis.diagnostics" :symbols="staticAnalysis.symbols" :actions="staticAnalysis.actions" :complete="requestCompletions" :rename="renameSymbol" @change="updateText" @cursor-position="syncPreviewToCursor" @navigate="navigateSymbol" @references="showReferences" />
+				<CodeEditor v-if="document?.kind === 'amx'" ref="editorElement" :path="document.path" :text="document.text" :revision="document.revision" :wrap-lines="editorWrapLines" :highlights="staticAnalysis.highlights" :inlay-hints="staticAnalysis.inlayHints" :signature-help="staticAnalysis.signatureHelp" :folding="staticAnalysis.folding" :diagnostics="staticAnalysis.diagnostics" :symbols="staticAnalysis.symbols" :actions="staticAnalysis.actions" :complete="requestCompletions" :find-workspace-symbols="findWorkspaceSymbols" :rename="renameSymbol" @change="updateText" @cursor-position="syncPreviewToCursor" @cursor-offset="requestSignatureHelp" @navigate="navigateSymbol" @references="showReferences" />
 				<CodeEditor v-else-if="document?.kind === 'css'" ref="editorElement" :path="document.path" :text="document.text" :revision="document.revision" :wrap-lines="editorWrapLines" @change="updateText" />
 				<DataEditorPane v-else-if="document?.kind === 'csv' || document?.kind === 'json' || document?.kind === 'external-data'" ref="dataEditorElement" :key="document.path" :kind="document.kind === 'external-data' ? document.dataFormat ?? 'json' : document.kind" :text="document.text" :revision="document.revision" :external="document.external" :input-name="dataEditorContexts.get(document.path)?.inputName ?? document.inputName" :schema="dataEditorContexts.get(document.path)?.schema" :diagnostics="dataEditorContexts.get(document.path)?.diagnostics" @change="updateText" @navigate-declaration="navigateMappedDeclaration(document.path)" />
 				<div v-else class="file-kind-shell"><strong>{{ document?.kind ?? "document" }}</strong><p>Select a document to view its content.</p></div>
