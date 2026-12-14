@@ -1,4 +1,20 @@
 # Planning Decisions
+
+## V0.26 Sprint 152 Builder Findings (2026-12-14)
+
+- Direct execution of `vscode-extension/dist/server.js` on the existing Node
+  22.23.2 runtime passed a bounded LSP initialize/shutdown/exit handshake;
+  the server hash and full transcript are in S152 artifacts.
+- Preserve root 834/9, desktop `AMX3002`, Windows desktop UI startup failure,
+  VS Code 31/1 EBUSY, and S151's separate 32/0 run. No residual was repaired
+  or reclassified. S152 output/cache deltas remain in place.
+- S152 visual UI rows are BLOCKED/NOT RUN: available interaction tools did
+  not control native VS Code or Electrobun windows. Historical protocol/RPC
+  probes and automated host tests remain separate evidence classes.
+- No AMX product-semantic decision was discovered. Builder recommendation is
+  BLOCKED/OPEN; Product Owner disposition is pending. `planning/STATUS.json`
+  remains unchanged and no release/platform authority follows.
+
 ## V0.26 Sprint 152 Preparation (2026-12-14)
 
 - S152 is integrated parity and V0.26 closeout only. Treat S151's

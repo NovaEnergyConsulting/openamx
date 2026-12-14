@@ -1,4 +1,20 @@
 # Planning Questions (Sprint 002)
+
+## V0.26 Sprint 152 Builder Submission (2026-12-14)
+
+- **Disposition:** Product Owner closeout disposition is pending. Builder
+  recommendation is BLOCKED/OPEN; the S152 evidence is not a release or
+  platform-readiness claim.
+- **Visual acceptance prerequisite:** Provide an available native VS Code
+  and desktop interaction/capture path, then complete every row in the S152
+  manual matrix. Builds, the Node LSP handshake, S151 protocol/RPC probes,
+  and automated host results do not close these rows.
+- **Preserve residuals:** Root 834/9, desktop `AMX3002` and Windows UI
+  startup, VS Code 31/1 EBUSY plus the distinct S151 32/0 run, and all
+  S150/S151/S152 cache deltas. No cleanup or repair is authorized here.
+- No new AMX product-semantic question is open. `planning/STATUS.json` and
+  prior sprint evidence remain unchanged.
+
 ## V0.26 Sprint 152 Preparation (2026-12-14)
 
 - No new AMX product-semantic decision is open. S152's unresolved work is

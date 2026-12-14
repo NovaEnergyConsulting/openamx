@@ -1,5 +1,26 @@
 # Planning State
 
+## V0.26 Sprint 152 Builder Submission (2026-12-14)
+
+- The authorized unchanged root, desktop, and VS Code command matrix is
+  recorded in S152 `builder-evidence.md`. Root `bun test` remains 834/9;
+  desktop retains `AMX3002` and its Windows UI startup failure; VS Code
+  reports 31/1 at inherited EBUSY, with S151's separate 32/0 result retained.
+- The VS Code server bundle completed a direct Node 22.23.2 LSP
+  initialize/shutdown/exit handshake. This closes that runtime evidence gap;
+  it does not qualify visual behavior.
+- Direct VS Code and desktop visual rows remain BLOCKED/NOT RUN because no
+  native-window interaction/capture path was available. No row is inferred
+  from builds, protocol/RPC probes, automated host tests, or prior user
+  reports.
+- S152 inventories record 7,553 files / 1,983,783,894 bytes before runs and
+  7,635 / 1,983,978,928 after; 107 added, 17 content-changed, 434
+  metadata-only, 25 missing, and 7,077 unchanged. Preserve all S150/S151
+  cache deltas; nothing was cleaned or restored.
+- Builder recommendation is BLOCKED/OPEN pending direct client-by-client
+  visual evidence. Product Owner disposition remains separate and pending.
+  `planning/STATUS.json` is unchanged; no release or platform claim follows.
+
 ## V0.26 Sprint 152 Preparation (2026-12-14)
 
 - S151 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. S152 owns integrated

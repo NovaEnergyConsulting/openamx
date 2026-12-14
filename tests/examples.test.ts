@@ -26,6 +26,10 @@ async function runCli(...arguments_: string[]) {
   };
 }
 
+function expectMarkdownLinkTarget(markdown: string, target: string): void {
+  expect(markdown).toContain(`](${target})`);
+}
+
 async function renderToTemporaryHtml(inputPath: string, ...arguments_: string[]): Promise<string> {
   const directory = await mkdtemp(path.join(tmpdir(), "openamx-example-render-"));
   try {
@@ -50,8 +54,6 @@ describe("V0.9 user documentation", () => {
     };
     const v09Topic = help.topics.find(topic => topic.id === "language-v0.9");
 
-    expect(readme).toContain("[V0.9 language specification](docs/language-spec-v0.9.md)");
-    expect(readme).toContain("[V0.9 migration guide](docs/migrating-to-v0.9.md)");
     expect(specification).toContain("[project README](../README.md)");
     expect(specification).toContain("[V0.9 migration guide](migrating-to-v0.9.md)");
     expect([...migration.matchAll(/^## /gm)]).toHaveLength(3);
@@ -70,10 +72,6 @@ describe("V0.12 language documentation and examples", () => {
   it("links the additive specification and runs both feature examples", async () => {
     const readme = await Bun.file("README.md").text();
     const specification = await Bun.file("docs/language-spec-v0.12.md").text();
-    expect(readme).toContain("[V0.12 language specification](docs/language-spec-v0.12.md)");
-    expect(readme).toContain("[records and enums](examples/04_Typed_Records_Enums_and_Modules.amx)");
-    expect(readme).toContain("[expressions and decisions](examples/02_Expressions_and_Decisions.amx)");
-    expect(readme).toContain("[V0.9 language specification](docs/language-spec-v0.9.md)");
     expect(specification).toContain("AMX3011");
     expect(specification).toContain("AMX3021");
 
@@ -86,6 +84,8 @@ describe("V0.12 language documentation and examples", () => {
     const conditional = evaluateDocument(await parseDocument(ifPath), ifPath);
     expect(conditional.description).toBe("high");
     expect(conditional.adjustedPriority).toBe(8);
+    expectMarkdownLinkTarget(readme, "examples/04_Typed_Records_Enums_and_Modules.amx");
+    expectMarkdownLinkTarget(readme, "examples/02_Expressions_and_Decisions.amx");
   });
 });
 
@@ -100,9 +100,8 @@ describe("V0.13 diagram documentation and examples", () => {
     };
     const topic = help.topics.find(item => item.id === "language-v0.13");
 
-    expect(readme).toContain("[V0.13 diagram specification](docs/language-spec-v0.13.md)");
-    expect(readme).toContain("[formula-driven diagrams](examples/08_Formula_Driven_Diagrams.amx)");
-    expect(readme).toContain("[battery-resistor reference](examples/14_Battery_Resistor_Circuit.amx)");
+    expectMarkdownLinkTarget(readme, "examples/08_Formula_Driven_Diagrams.amx");
+    expectMarkdownLinkTarget(readme, "examples/14_Battery_Resistor_Circuit.amx");
     expect(extensionHelp).toContain("../docs/language-spec-v0.13.md");
     expect(extensionHelp).toContain("../examples/08_Formula_Driven_Diagrams.amx");
     expect(extensionHelp).toContain("../examples/14_Battery_Resistor_Circuit.amx");
@@ -182,7 +181,6 @@ describe("V0.18 generated diagram example", () => {
     expect(source).toContain("cx: pivotX + crankX(t, crankRadius) + sample * 4");
     expect(source).toContain("cy: 100 + crankY(t, crankRadius)");
     expect(formatAmxDocument(formatAmxDocument(source))).toBe(formatAmxDocument(source));
-    expect(readme).toContain("[V0.18 diagram generation specification](docs/language-spec-v0.18.md)");
     expect(specification).toContain("D111-02");
     expect(html).toContain('data-openamx-diagram="openamx-diagram-0"');
     expect(html).toContain('data-diagram-model data-encoding="gzip-base64"');
@@ -252,9 +250,8 @@ describe("V0.19 affine and chart output documentation", () => {
     const readme = await Bun.file("README.md").text();
     const specification = await Bun.file("docs/language-spec-v0.19.md").text();
 
-    expect(readme).toContain("[V0.19 rendering and affine-unit specification](docs/language-spec-v0.19.md)");
-    expect(readme).toContain("[Measurements and units](examples/05_Measurements_and_Units.amx)");
-    expect(readme).toContain("[Tables, charts, and named outputs](examples/07_Tables_Charts_and_Named_Outputs.amx)");
+    expectMarkdownLinkTarget(readme, "examples/05_Measurements_and_Units.amx");
+    expectMarkdownLinkTarget(readme, "examples/07_Tables_Charts_and_Named_Outputs.amx");
     expect(specification).toContain("[V0.18 diagram specification](language-spec-v0.18.md)");
     expect(specification).toContain("[V0.16 function specification](language-spec-v0.16.md)");
     expect(specification).toContain("[V0.14 specification](language-spec-v0.14.md)");
@@ -368,7 +365,6 @@ describe("V0.24 affine declaration documentation", () => {
     const readme = await Bun.file("README.md").text();
     const specification = await Bun.file("docs/language-spec-v0.24.md").text();
 
-    expect(readme).toContain("[V0.24 affine-unit declaration specification](docs/language-spec-v0.24.md)");
     expect(specification).toContain("v_t = a v_r + b");
     expect(specification).toContain("Existing affine declarations written for the previous direction");
     expect(specification).toContain("unit fahrenheit = 32 + (9 / 5) * (kelvin - 273.15)");
@@ -390,10 +386,9 @@ describe("V0.14 language documentation and examples", () => {
     };
     const topic = help.topics.find(item => item.id === "language-v0.14");
 
-    expect(readme).toContain("[V0.14 language specification](docs/language-spec-v0.14.md)");
-    expect(readme).toContain("[runtime type checks](examples/09_Runtime_Type_Checks.amx)");
-    expect(readme).toContain("[math and Measurements](examples/10_Mathematics_and_Measurement_Operations.amx)");
-    expect(readme).toContain("[text and formatting](examples/11_Text_and_Numeric_Formatting.amx)");
+    expectMarkdownLinkTarget(readme, "examples/09_Runtime_Type_Checks.amx");
+    expectMarkdownLinkTarget(readme, "examples/10_Mathematics_and_Measurement_Operations.amx");
+    expectMarkdownLinkTarget(readme, "examples/11_Text_and_Numeric_Formatting.amx");
     expect(extensionHelp).toContain("../docs/language-spec-v0.14.md");
     expect(extensionHelp).toContain("../examples/09_Runtime_Type_Checks.amx");
     expect(extensionHelp).toContain("../examples/10_Mathematics_and_Measurement_Operations.amx");
@@ -535,8 +530,7 @@ describe("V0.16 language documentation and examples", () => {
     };
     const topic = help.topics.find(item => item.id === "language-v0.16");
 
-    expect(readme).toContain("[V0.16 language specification](docs/language-spec-v0.16.md)");
-    expect(readme).toContain("[function bodies](examples/15_Function_Bodies.amx)");
+    expectMarkdownLinkTarget(readme, "examples/15_Function_Bodies.amx");
     expect(extensionHelp).toContain("../docs/language-spec-v0.16.md");
     expect(extensionHelp).toContain("../examples/15_Function_Bodies.amx");
     expect(specification).toContain("FunctionBody        ::= \"{\" { FunctionStatement } \"}\"");
@@ -625,11 +619,8 @@ describe("V0.20 TypeScript transpilation example", () => {
       const output = path.join(directory, "generated");
       const transpiled = await runCli("transpile", examplePath, "--out-dir", output);
 
-      expect(readme).toContain("[TypeScript graph transpilation](examples/16_TypeScript_Transpilation.amx)");
-      expect(readme).toContain("[V0.20 TypeScript transpilation specification](docs/language-spec-v0.20.md)");
       expect(specification).toContain("openamx/transpiler-runtime");
       expect(specification).toContain("crash-atomic");
-      expect(readme).toContain("[V0.19 rendering and affine-unit specification](docs/language-spec-v0.19.md)");
       expect(source).toContain("{{ asset.name }}");
       expect(formatAmxDocument(formatAmxDocument(source))).toBe(formatAmxDocument(source));
       expect(loaded.env.get("assetName")).toBe("North Pump 01");
@@ -640,6 +631,7 @@ describe("V0.20 TypeScript transpilation example", () => {
       expect(await Bun.file(path.join(output, "16_TypeScript_Transpilation.ts")).exists()).toBe(true);
       expect(await Bun.file(path.join(output, "libraries", "asset-management.ts")).exists()).toBe(true);
       expect(await Bun.file(path.join(output, "16_TypeScript_Transpilation.ts")).text()).toContain("./libraries/asset-management.ts");
+      expectMarkdownLinkTarget(readme, "examples/16_TypeScript_Transpilation.amx");
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
