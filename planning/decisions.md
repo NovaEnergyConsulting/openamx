@@ -1,4 +1,19 @@
 # Planning Decisions
+## V0.26 Sprint 149 Preparation (2026-12-14)
+
+- Follow the approved V0.26 master-plan S149 scope: use Langium indexing,
+  scopes/linking and validation plus Typir-Langium inference/assignability
+  for AMX semantics, adapting results to existing `CheckedType`,
+  `ModuleCheckContext`, `ModuleCheckResult`, and diagnostic contracts.
+- Keep the public parser/checker/evaluator APIs stable. Preserve import and
+  re-export visibility/order, declaration conflicts, entry-module behavior,
+  module cycles/containment, and analysis limits.
+- `moduleLoader.ts` remains the filesystem/security authority. S149 may add
+  semantic module/document services but must not replace canonical path,
+  containment, symlink, cycle, or size policies with generic Langium
+  workspace behavior.
+- S149 does not migrate evaluation traversal or editor providers; those stay
+  in S150 and S151. Existing test files remain unchanged.
 
 ## V0.26 Sprint 148 Product Owner Runtime Decision (2026-12-14)
 

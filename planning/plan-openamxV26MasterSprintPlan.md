@@ -84,6 +84,14 @@ Depends on S147.
 
 Depends on S148.
 
+- S148 directly verified the selected Langium/Typir probe on Node 22.23.2 and
+	VS Code 1.143.1's Extension Host on Node 24.21.0. Preserve its approved
+	ESM-provider test bundling; test sources and the pinned runner remain
+	unchanged. `^1.143.1` is the minimum directly tested host, not a proven
+	earliest historical runtime floor.
+- Preserve S148's 9 inherited root documentation/example failures, desktop
+	V0.12 RPC assertion and Windows Playwright startup failure, and one VS Code
+	EBUSY cleanup failure. Do not repair or reclassify these as part of S149.
 - Move module symbol indexing, scopes, cross-reference linking, and applicable diagnostics into Langium services.
 - Integrate Typir inference, assignability, custom AMX types, and AMX validation rules.
 - Preserve import/re-export order and visibility, duplicate/conflict rules, module cycles and containment, entry-module rules, analysis limits, and error contracts.

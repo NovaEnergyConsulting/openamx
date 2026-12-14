@@ -15,7 +15,10 @@
   fails before test execution because its configured web-server command is
   not recognized by Windows. This remains a recorded residual unless a
   separate runner-config scope amendment is approved.
-- Sprint 148 is not accepted or closed. Keep `planning/STATUS.json` unchanged.
+- Sprint 148 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. Keep
+  `planning/STATUS.json` unchanged. The earliest historical VS Code runtime
+  floor and Windows desktop UI runner remain evidence questions; neither
+  changes S148's accepted directly tested floor or authorizes unrelated fixes.
 
 ## V0.26 Sprint 147 Closeout and S148 Blocker (2026-12-14)
 

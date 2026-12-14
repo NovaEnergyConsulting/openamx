@@ -1,5 +1,21 @@
 # Planning State
 
+## V0.26 Sprint 149 Preparation (2026-12-14)
+
+- Sprint 148 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. S149 follows the
+  V0.26 master-plan scope: migrate module indexing/scopes/linking and
+  applicable validation/type inference to Langium/Typir while preserving
+  public checker/module contracts.
+- Keep `src/runtime/moduleLoader.ts` as the owner of filesystem canonicalization,
+  containment, symlink rejection, cycle handling, and analysis limits. S149
+  consumes only approved module text and must not weaken those policies.
+- Preserve the S148 baseline: root 834 pass / 9 fail (inherited
+  documentation/example checks); desktop RPC `AMX3002` and Windows UI server
+  startup failures; VS Code 31 pass / 1 EBUSY cleanup failure. These are not
+  authorization to fix unrelated areas.
+- No test files may be added, modified, or removed. S149 planning does not
+  authorize implementation, release, or platform certification.
+
 ## V0.26 Sprint 148 Product Owner Closeout (2026-12-14)
 
 - The Product Owner accepted and closed S148 with recorded residuals.
