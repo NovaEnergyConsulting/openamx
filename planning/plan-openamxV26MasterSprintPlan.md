@@ -1,0 +1,149 @@
+# OpenAMX V0.26 Master Sprint Plan
+
+## Problem and Proposed Approach
+
+V0.26 replaces the shared custom `.amx` document reader, parser, and type-analysis path with Langium and Typir-Langium, then migrates AMX evaluation to the Langium AST. It also introduces a Langium language server for VS Code and five new editor capabilities, with desktop using the same language services through its existing RPC.
+
+The authoritative feature requirements are the Product Owner request for V0.26.0 in the planning conversation; no separate V0.26 feature brief file exists. The latest master plan is [V0.25](plan-openamxV25MasterSprintPlan.md). The accepted V0.25 Sprint 146 closeout and residuals are recorded in [planning state](state.md), [planning decisions](decisions.md), and the [S146 closeout packet](sprints/0146-v25-integrated-acceptance-closeout/). The sprint archive ends at 0146, so V0.26 begins at Sprint 147. `planning/STATUS.json` is stale and is not numbering authority.
+
+Use Langium grammar, generated AST, document lifecycle, indexing, scopes/linking, validation registration, and LSP services where they can replace handwritten infrastructure. Integrate Typir-Langium for AMX type inference, assignability, and custom types/rules. Retain AMX-specific evaluation, filesystem/import security, runtime I/O, and rendering as OpenAMX domain behavior. Build an explicit compatibility facade so existing public entry points, AST shapes, diagnostics, and consumers retain their contract while the internal language pipeline migrates.
+
+Langium and Typir-Langium do not provide AMX program execution. The AMX evaluator remains domain-specific and is reworked to consume Langium AST nodes. S147 must establish which responsibilities can use framework services and which need focused AMX services before broad migration begins.
+
+## Confirmed Product Decisions
+
+- **Document scope:** Parse the complete `.amx` document, including YAML front matter, Markdown narrative, exact `amx` fences, and `ts` fences. Preserve current front-matter/YAML semantics, source coordinates, Markdown behavior, and TypeScript block behavior.
+- **Compatibility:** Preserve existing parser/checker/evaluator APIs and AST facade in addition to equivalent user-visible behavior. Preserve evaluation results, error and diagnostic codes, source locations, serialization, module behavior, and editor behavior.
+- **Runtime boundary:** Keep the AMX evaluator domain-specific, but move its internal traversal to Langium AST nodes.
+- **Editor architecture:** Run a real Langium LSP server in VS Code. Desktop CodeMirror calls the same Langium services through its existing RPC; do not add a separate LSP transport to desktop.
+- **Existing editor behavior:** Preserve diagnostics, completion, formatting, quick fixes, hover, definition/navigation, document symbols/outline, references, and rename.
+- **New editor features:** Add signature help for built-in, local, and imported functions with active-parameter tracking; semantic tokens for AMX code only; inferred-type inlay hints on unannotated `let` bindings; workspace symbols within the current workspace/project; and folding for AMX declarations and nested blocks. Preserve host Markdown folding and Markdown/TypeScript highlighting. Provide equivalent capabilities in VS Code and desktop through their respective transports.
+- **Test constraint:** Do not add, modify, or remove test files. Run existing suites unchanged and verify new LSP features through a documented manual acceptance matrix.
+- **Release authority:** This plan authorizes implementation, documentation, and verification only. It does not authorize release packaging for publication, version publication, deployment, distribution, certification, or broader platform claims.
+
+## Recommended Architecture
+
+- **Langium language definition:** Establish a Langium grammar for the complete document and AMX constructs, with generated AST/parser output. Candidate source locations are `src/language/amx.langium`, `src/language/amx-module.ts`, and a proposed `langium-config.json`; exact names and generation layout are S147 decisions.
+- **Compatibility facade:** Keep current public parser/checker/evaluator entry points and custom AST types stable through adapters. The internal parser, semantic analysis, and evaluator consume Langium AST; adapters translate to/from existing public contracts and map Langium diagnostics to existing `AmxError` and diagnostic shapes.
+- **Langium services:** Reuse `LangiumDocument` and `DocumentBuilder`, `IndexManager`, `ScopeComputation`, `ScopeProvider`, `Linker`, and `ValidationRegistry`/`DocumentValidator` where applicable. Add custom services for AMX document framing, module resolution, and policies not owned by Langium.
+- **Typir integration:** Register Typir-Langium as a language service. Map existing named, list, nullable, measurement, record, enum, dimension/unit, and built-in types to Typir kinds and rules. Add AMX-specific inference, assignability, and validation rules, translating results to existing `CheckedType`, `ModuleCheckResult`, and diagnostic contracts.
+- **Runtime:** Move evaluation visitors to Langium AST while retaining the current runtime value model, standard library, input validation, TypeScript bridge, module security/containment, and renderer/transpiler contracts.
+- **Editor services:** Use Langium LSP handlers for VS Code. Expose the same language services to desktop through the current RPC, preserving open-buffer freshness, document revisions, and original-source offsets.
+- **Qualification gate:** Before broad adoption, verify Langium and Typir-Langium package compatibility, licensing, grammar generation, and runtime/bundle behavior for Bun `>=1.4.4`, the desktop worker/web build, and the VS Code extension's Node 18 CommonJS bundle.
+
+## Confirmed Scope
+
+### Core Language Pipeline
+
+- Replace the custom reader/parser/type-analysis path with Langium and Typir-Langium while preserving public API and AST compatibility.
+- Preserve YAML front matter, Markdown narrative, exact fenced-block recognition, source coordinates, LF/CRLF behavior, parse recovery, and diagnostic contracts.
+- Use Langium document/index/scope/link/validation lifecycle and Typir types/inference/assignability where useful; retain custom AMX rules and runtime semantics where necessary.
+- Migrate evaluation traversal to Langium AST and preserve source-order execution, imports/re-exports, functions, records/enums, units/measurements, DateTime/Complex, inputs, TypeScript blocks, and outputs.
+- Keep CLI run/render/export/transpile, module loading, formatter, editor analysis, desktop preview/workflow, and VS Code extension behavior compatible.
+
+### VS Code and Desktop Language Services
+
+- Move the VS Code extension's existing language features onto the Langium language server.
+- Add signature help, semantic tokens, inlay hints, workspace symbols, and AMX folding with the confirmed behaviors above.
+- Keep desktop editor integration on the existing RPC and CodeMirror surfaces while consuming the shared Langium services.
+- Update the relevant VS Code and desktop editor/help documentation for discoverability. No language-spec addendum is planned because this feature adds no AMX syntax or runtime semantics.
+
+## Explicit Exclusions
+
+- AMX syntax or runtime-semantic changes, new exports or serialization formats, Markdown/TypeScript language-server behavior changes, and a second desktop LSP transport.
+- Rewriting rendering, data formats, input/output policies, or unrelated editor/workbench workflows.
+- Test-file changes of any kind.
+- Selecting a replacement language framework beyond the requested Langium and Typir-Langium without returning a blocker for Product Owner direction.
+- Reopening V0.25 residuals, changing `planning/STATUS.json`, or inferring release or platform authority.
+
+## Sprint Sequence
+
+S147 is the verified next sprint after the accepted S146 closeout. S148 depends on the feasibility and service contract from S147. S149 depends on the generated document model from S148. After S149 stabilizes the shared service contract, S150 runtime work and S151 editor integration may proceed in parallel. S152 integrates and closes the version.
+
+### Sprint 147: Langium/Typir Feasibility and Service Architecture
+
+- Verify compatible package versions, licenses, Node/Bun support, bundlers, grammar generation, and the Typir-Langium integration API.
+- Prototype complete-document framing and representative AMX expressions, including precedence and associativity currently handled by the Pratt parser.
+- Map each current reader/parser/typechecker/editor responsibility to a Langium/Typir built-in service, a custom Langium service, or retained OpenAMX domain logic.
+- Define the compatibility facade for APIs, AST nodes, diagnostics, source ranges, and evaluator access.
+- Record dependency and build results for root Bun, desktop worker/web, and the VS Code Node 18 CommonJS bundle. This sprint gates dependency and migration choices.
+
+### Sprint 148: Full-Document Grammar and Compatibility Facade
+
+Depends on S147.
+
+- Implement the full-document grammar/document factory and generated AST.
+- Preserve front matter, narrative, `amx`/`ts` fences, LF/CRLF offsets, exact fence behavior, and source locations.
+- Add adapters preserving current parser/checker/evaluator entry points and public AST shapes; translate parse diagnostics and recovery behavior.
+- Run existing tests unchanged; do not edit test files.
+
+### Sprint 149: Langium Linking, Validation, and Typir Type System
+
+Depends on S148.
+
+- Move module symbol indexing, scopes, cross-reference linking, and applicable diagnostics into Langium services.
+- Integrate Typir inference, assignability, custom AMX types, and AMX validation rules.
+- Preserve import/re-export order and visibility, duplicate/conflict rules, module cycles and containment, entry-module rules, analysis limits, and error contracts.
+- Confirm the service contract and entry criteria for parallel runtime and editor work.
+
+### Sprint 150: Runtime Migration and Core Consumer Cutover
+
+Depends on S149.
+
+- Rework evaluation over Langium AST while preserving current source-order execution and runtime semantics.
+- Preserve functions, records/enums, dimensions/units/measurements, DateTime/Complex behavior, inputs, TypeScript blocks, report outputs, and serialization.
+- Route CLI, module loader, renderer, formatter, and transpiler through the compatibility/service facade.
+- Run existing root and applicable desktop suites/builds unchanged; classify any inherited failure separately.
+
+### Sprint 151: VS Code LSP and Desktop Service Integration
+
+Depends on the S149 service contract; may proceed in parallel with S150.
+
+- Replace VS Code custom providers with Langium LSP handlers while preserving existing capabilities and diagnostics/source-coordinate behavior.
+- Add signature help, semantic tokens, inferred-type inlay hints, workspace symbols, and AMX folding with the confirmed scope and behavior.
+- Connect desktop CodeMirror through existing RPC to the same language services; preserve unsaved-buffer freshness, revisions, and original source offsets.
+- Update VS Code and desktop editor/help documentation. Run existing suites unchanged and use the manual acceptance matrix for added LSP behavior.
+
+### Sprint 152: Integrated Parity Acceptance and V0.26 Closeout
+
+Depends on S150 and S151.
+
+- Run the existing root, desktop, and VS Code test suites and build/typecheck scripts without modifying test files.
+- Verify parser, checker, runtime, CLI, and editor behavior against the existing examples and representative malformed inputs.
+- Manually verify all existing editor capabilities and the five new services in both VS Code and desktop.
+- Record exact commands, host/runtime versions, outcomes, inherited failures, and residuals. Preserve raw first failures and retry history.
+- Keep release packaging, publication, deployment, distribution, and certification outside this sprint's authority.
+
+## Relevant Files and Surfaces
+
+- [V0.25 master plan](plan-openamxV25MasterSprintPlan.md), [planning state](state.md), [planning decisions](decisions.md), and [S146 closeout packet](sprints/0146-v25-integrated-acceptance-closeout/).
+- Reader/AST: [src/parser/parseDocument.ts](../src/parser/parseDocument.ts), `src/parser/parseFrontMatter.ts`, `parseStatements.ts`, `parseExpression.ts`, `parseIf.ts`, `parseFor.ts`, and [src/ast/types.ts](../src/ast/types.ts).
+- Type/runtime: [src/typechecker/checkDocument.ts](../src/typechecker/checkDocument.ts), `src/typechecker/typescriptAnalysis.ts`, `dimensionTypes.ts`, `declarationRegistry.ts`; [src/runtime/moduleLoader.ts](../src/runtime/moduleLoader.ts), [evaluateDocument.ts](../src/runtime/evaluateDocument.ts), `evaluateExpression.ts`, `typescriptBridge.ts`, and `environment.ts`.
+- Shared consumers: `src/editor/completion.ts`, `highlighting.ts`, `moduleAnalysis.ts`, `refactoring.ts`, `symbols.ts`; `src/formatter/formatAmx.ts`; `src/transpiler/graph.ts`, `filesystemGraph.ts`; and `src/cli.ts`.
+- VS Code: [vscode-extension/src/extension.ts](../vscode-extension/src/extension.ts), `vscode-extension/src/providers/`, `vscode-extension/esbuild.mjs`, `vscode-extension/package.json`, and `vscode-extension/bun.lock`.
+- Desktop: [desktop-app/src/bun/desktopService.ts](../desktop-app/src/bun/desktopService.ts), `desktop-app/src/bun/desktopWorkflow.ts`, `desktop-app/src/shared/rpc.ts`, [desktop-app/src/mainview/CodeEditor.vue](../desktop-app/src/mainview/CodeEditor.vue), and existing package scripts.
+- Dependency/build: root `package.json`/`bun.lock`; proposed `langium-config.json` and `src/language/` grammar, services, and generated output. Do not duplicate dependencies across packages without confirming bundler/package resolution in S147.
+
+## Verification
+
+Run the existing repository scripts unchanged; no implementation test suite is authorized as part of this planning document.
+
+1. From the repository root: `bun test` and `bun run build`.
+2. From `desktop-app`: `bun run typecheck`, `bun run test`, `bun run test:ui`, and `bun run build:web`. Report the known RPC-contract failure separately if it persists.
+3. From `vscode-extension`: `bun run test`, including the Node-hosted extension bundle/runtime path.
+4. Manual parity matrix: existing `.amx` examples and representative malformed input; front matter, narrative, fenced AMX/TS blocks, source offsets, and line endings; parser/checker/runtime results and diagnostics; imports/re-exports, open-buffer overlays, cycles, and project-root containment; current completion, diagnostics, formatting, quick fixes, hover, definitions, symbols, references, and rename; and all five new features in VS Code and corresponding desktop workflows.
+5. Verify workspace symbols do not resolve or expose files outside the current workspace/project. Verify semantic tokens, inlay hints, and folding use original document coordinates and do not alter Markdown/TypeScript behavior.
+6. Record exact host and runtime versions. Existing V0.25 evidence is Windows x64 scoped; do not claim other platforms or installed-app behavior without direct evidence.
+
+## Decisions and Assumptions
+
+- **Confirmed:** Complete-document parsing; stable public APIs and AST facade; evaluator over Langium AST; real VS Code LSP; desktop access through existing RPC; existing editor capability parity; the five named new features and their contracts; and no test-file changes.
+- **Confirmed numbering:** V0.25 Sprint 146 is closed in the current state and decision records. The sprint archive ends at 0146, so V0.26 begins at S147. The S146 builder packet retains an earlier pending-status section; follow the later state/decision closeout and preserve its residuals.
+- **Inherited residuals:** S146's desktop RPC-contract command fails at the pre-graph V0.12 assertion `AMX3002: Expected Number, got Status`; its graph assertions are not reached. Other acceptance rows are recorded as NOT RUN. Do not classify these as new migration failures or resolved evidence without direct checks.
+- **Assumption:** Update relevant editor/help documentation; no language-spec addendum is needed because syntax and runtime semantics are unchanged.
+- **Recommendation:** S147 verifies whether Langium's grammar/infix facilities can preserve the current Pratt parser's precedence and associativity, and inspects the actual Typir-Langium package/API before selecting versions.
+
+## Further Considerations
+
+1. Langium's documented service injection and document lifecycle support reuse of indexing, scope/linking, validation, and LSP infrastructure. Typir-Langium's binding documentation is sparse; S147 must validate the published package API and compatibility with the established Bun and Node bundles. If the required integration cannot run in those environments, stop for Product Owner direction rather than silently selecting a replacement framework.
+2. No automated regression tests may be added or changed under the confirmed constraint. The manual acceptance matrix and unchanged suites must make this verification limitation explicit in closeout evidence.
