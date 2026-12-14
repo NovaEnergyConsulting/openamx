@@ -9,6 +9,7 @@ import { checkTypeScriptBlock } from './typescriptAnalysis';
 import type { TypeScriptOutputBinding } from './typescriptAnalysis';
 import { amxTypir, createAmxLangiumDocument, getAmxLangiumDocumentMetadata } from '../language/amx-module';
 import { linkAmxDocuments } from '../language/amx-linking';
+import { registerAmxRuntimeModels } from '../language/amx-runtime';
 import type { AmxVisibleSymbol } from '../language/amx-linking';
 import type { AmxInferenceContext } from '../language/amx-typir';
 import type { Expression as LangiumExpression } from '../language/generated/ast';
@@ -2325,5 +2326,7 @@ function checkDocumentInternal(
     units,
     baseUnits: new Map(baseUnits)
   };
-  return { result, typescriptBlocks: typescriptRuntimePlans };
+  const checked = { result, typescriptBlocks: typescriptRuntimePlans };
+  registerAmxRuntimeModels(checked, langiumDocuments);
+  return checked;
 }

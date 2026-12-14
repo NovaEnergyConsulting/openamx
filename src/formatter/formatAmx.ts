@@ -1,5 +1,5 @@
 import { parseDocumentText } from '../parser/parseDocument';
-import { parseStatements } from '../parser/parseStatements';
+import { parseAmxStatements } from '../parser/langiumAdapter';
 import { findStringLiteralEnd } from '../parser/stringScanner';
 import { DiagramContentNode, DiagramDeclarationNode, DiagramElementNode, DiagramPropertyNode, StatementNode } from '../ast/types';
 
@@ -36,7 +36,7 @@ export function formatAmx(source: string): string {
   while (lines.length > 0 && lines[lines.length - 1].trim().length === 0) lines.pop();
   if (lines.length === 0) return '';
 
-  const statements = parseStatements(lines.join('\n'));
+  const statements = parseAmxStatements(lines.join('\n'), { line: 1, column: 1 });
   const diagramsByLine = new Map<number, DiagramDeclarationNode>();
   collectDiagramDeclarations(statements, diagramsByLine);
   let depth = 0;

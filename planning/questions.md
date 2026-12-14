@@ -1,5 +1,16 @@
 # Planning Questions (Sprint 002)
 
+## V0.26 Sprint 150 Product Owner Closeout (2026-12-14)
+
+- No new AMX product-semantic decision was required. The implementation and
+  exact verification gates were authorized; the handoff's uncapped retry rule
+  was selected explicitly.
+- The Product Owner accepted and closed S150 with recorded residuals. Keep
+  the root 834/9 result,
+  desktop RPC/UI failures, VS Code 31/1 cleanup failure, and S150 output/cache
+  deltas visible for review. S151 editor/provider authorization remains
+  separate; `planning/STATUS.json` remains untouched.
+
 ## V0.26 Sprint 150 Preparation (2026-12-14)
 
 - No new product decision is open for the accepted S150 runtime scope.

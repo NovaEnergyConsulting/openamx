@@ -113,6 +113,22 @@ export function parseAmxStatements(text: string, blockStart: SourceLocation): St
   return parseStatements(text, blockStart);
 }
 
+export function parseAmxExpression(text: string, source?: SourceLocation): V02ExpressionNode {
+  const expressionStart = source ?? { line: 1, column: 1 };
+  const result = parseAmxBlock(`let __openamx_inline =\n${text}`);
+  if (result.lexerErrors.length || result.parserErrors.length) return parseExpression(text, source);
+  try {
+    const [statement] = adaptLangiumModel(result.value, {
+      line: expressionStart.line - 1,
+      column: expressionStart.column
+    });
+    if (statement?.type === 'variableDeclaration') return statement.expression;
+  } catch (error) {
+    if (!(error instanceof UnsupportedLangiumNodeError)) throw error;
+  }
+  return parseExpression(text, source);
+}
+
 export function adaptLangiumModel(model: Model, blockStart: SourceLocation): StatementNode[] {
   const sourceText = model.$cstNode?.root.fullText ?? '';
   return model.statements.map(statement => adaptStatement(statement, blockStart, sourceText));

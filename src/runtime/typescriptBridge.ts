@@ -1,6 +1,9 @@
-import { EnumDeclarationNode, OpenAmxDocument, TypeReferenceNode } from '../ast/types';
+import { EnumDeclarationNode, OpenAmxDocument, StatementNode, TypeReferenceNode } from '../ast/types';
 import { AmxError } from '../diagnostics/errors';
 import type { CheckedType, TypeScriptBlockRuntimePlan } from '../typechecker/checkDocument';
+import { getAmxLangiumDocumentMetadata } from '../language/amx-module';
+import { getAmxRuntimeModelContext } from '../language/amx-runtime';
+import { adaptLangiumModel, UnsupportedLangiumNodeError } from '../parser/langiumAdapter';
 import { Environment } from './environment';
 import { evaluateStatements, validateRuntimeValue } from './evaluateExpression';
 
@@ -172,11 +175,64 @@ export function evaluateDocumentNodes(
   plans: ReadonlyMap<number, TypeScriptBlockRuntimePlan>,
   prepared: PreparedTypeScriptBlocks
 ): void {
+  evaluateDocumentNodesInternal(doc, env, file, plans, prepared);
+}
+
+export function evaluateDocumentNodesWithRuntimeModels(
+  doc: OpenAmxDocument,
+  env: Environment,
+  file: string | undefined,
+  plans: ReadonlyMap<number, TypeScriptBlockRuntimePlan>,
+  prepared: PreparedTypeScriptBlocks,
+  runtimeContextOwner: object
+): void {
+  const statementsByBlock = new Map<number, StatementNode[]>();
+  const executableBlocks = doc.nodes.filter(node => node.type === 'executableCodeBlock');
+  for (const langiumDocument of getAmxRuntimeModelContext(runtimeContextOwner)?.documents ?? []) {
+    const metadata = getAmxLangiumDocumentMetadata(langiumDocument);
+    if (!metadata) continue;
+    const block = executableBlocks[metadata.blockIndex];
+    if (!block || langiumDocument.parseResult.lexerErrors.length || langiumDocument.parseResult.parserErrors.length) {
+      if (block) statementsByBlock.set(metadata.blockIndex, block.statements);
+      continue;
+    }
+    try {
+      const adapted = adaptLangiumModel(langiumDocument.parseResult.value, metadata.sourceStart);
+      for (let index = 0; index < adapted.length; index++) {
+        const runtimeStatement = adapted[index];
+        const checkedStatement = block.statements[index];
+        if (runtimeStatement.type === 'enumDeclaration' && checkedStatement?.type === 'enumDeclaration'
+          && runtimeStatement.name === checkedStatement.name && checkedStatement.resolvedValues) {
+          adapted[index] = { ...runtimeStatement, resolvedValues: checkedStatement.resolvedValues };
+        } else if (runtimeStatement.type === 'typeDeclaration' && checkedStatement?.type === 'typeDeclaration'
+          && runtimeStatement.name === checkedStatement.name) {
+          adapted[index] = { ...runtimeStatement, fields: checkedStatement.fields };
+        }
+      }
+      statementsByBlock.set(metadata.blockIndex, adapted);
+    } catch (error) {
+      if (!(error instanceof UnsupportedLangiumNodeError)) throw error;
+      statementsByBlock.set(metadata.blockIndex, block.statements);
+    }
+  }
+  evaluateDocumentNodesInternal(doc, env, file, plans, prepared, statementsByBlock);
+}
+
+function evaluateDocumentNodesInternal(
+  doc: OpenAmxDocument,
+  env: Environment,
+  file: string | undefined,
+  plans: ReadonlyMap<number, TypeScriptBlockRuntimePlan>,
+  prepared: PreparedTypeScriptBlocks,
+  statementsByBlock?: ReadonlyMap<number, StatementNode[]>
+): void {
+  let executableBlockIndex = 0;
   for (let nodeIndex = 0; nodeIndex < doc.nodes.length; nodeIndex++) {
     const node = doc.nodes[nodeIndex];
     env.currentDocumentNodeIndex = nodeIndex;
     if (node.type === 'executableCodeBlock') {
-      evaluateStatements(node.statements, env, file);
+      evaluateStatements(statementsByBlock?.get(executableBlockIndex) ?? node.statements, env, file);
+      executableBlockIndex++;
       continue;
     }
     if (node.type !== 'typescriptCodeBlock') continue;

@@ -1,0 +1,281 @@
+[Output too large (20KB). Full output saved to: c:\Users\gamez\AppData\Roaming\Code\copilot-terminal-output\copilot-terminal-output-2b811470-dfde-45f2-9459-058b05155016.txt]
+[Use readFile or grep to examine the full output.]
+
+$ bun run compile && bun run compile-tests && bun run bundle-tests && node ./out/vscode-extension/src/test/runTest.js
+$ node ./esbuild.mjs
+$ tsc -p ./tsconfig.test.json
+$ node ./esbuild-tests.mjs
+▲ [WARNING] "vscode-oniguruma/release/onig.wasm" should be marked as external for use with "require.resolve" [require-resolve-not-external]
+
+    src/test/providers.host.ts:639:51:
+      639 │ ...readFile(require.resolve('vscode-oniguruma/release/onig.wasm'));
+          ╵                             ~~~~
+
+[... middle of output truncated ...]
+
+ied. (0x5)
+[18388:1214/151336.909:ERROR:content\browser\network_sandbox.cc:318] Failed to grant sandbox access to SharedDictionary directory D:\Programming\openamx\vscode-extension\.vscode-test\user-data\Shared Dictionary: Access is denied. (0x5)
+[18388:1214/151336.909:ERROR:content\browser\network_sandbox.cc:501] Failed to grant sandbox access to network context data directory D:\Programming\openamx\vscode-extension\.vscode-test\user-data\Network: Access is denied. (0x5)
+[18388:1214/151336.923:ERROR:content\browser\network_service_instance_impl.cc:352] Encountered error while migrating network context data or granting sandbox access for D:\Programming\openamx\vscode-extension\.vscode-test\user-data\Network. Result: 11: The specified module could not be found. (0x7E)
+[main 2026-12-14T07:13:36.915Z] [node-compile-cache] main: packaged cache enabled (status: enabled, configured: D:\Programming\openamx\vscode-extension\.vscode-test\vscode-win32-x64-archive-1.143.1\e646868227\resources\app\node-compile-cache\main, active: D:\Programming\openamx\vscode-extension\.vscode-test\vscode-win32-x64-archive-1.143.1\e646868227\resources\app\node-compile-cache\main\v24.21.0-x64-c3a7e8f2)
+[main 2026-12-14T07:13:36.927Z] StorageMainService: creating application shared storage
+[main 2026-12-14T07:13:36.978Z] [shared storage] Creating shared storage database at ':memory:' (wasCreated: true)
+[main 2026-12-14T07:13:36.978Z] [shared storage] Initializing fallback application storage (path: in-memory)
+[main 2026-12-14T07:13:37.007Z] [shared storage] Fallback application storage initialized with 3 items
+[main 2026-12-14T07:13:37.007Z] update#setState disabled
+[main 2026-12-14T07:13:37.007Z] update#ctor - updates are disabled by the environment
+Via 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+[RemoteAgentHost] Reconciling: desired=[], current=[]
+[AgentHost:renderer] Acquiring MessagePort to agent host...
+[main 2026-12-14T07:13:37.320Z] AgentHostProcessManager: agent host started
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey=undefined conversationKey=undefined modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+[AgentHost:renderer] MessagePort acquired, creating client...
+[main 2026-12-14T07:13:37.645Z] [AgentHost:stderr] (node:42464) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `Code --trace-deprecation ...` to show where the warning was created)
+
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-1yHCZg - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-1yHCZg'
+Started local extension host with pid 42656.
+[RemoteAgentHostProtocol] Sending initialize: address=local clientId=a483ba95-8c17-4d75-a03e-7843d9b369e6 requestId=1
+[RemoteAgentHostProtocol] Initialized: address=local clientId=a483ba95-8c17-4d75-a03e-7843d9b369e6 durationMs=354
+[AgentHost:renderer] Protocol connection established; clientId=a483ba95-8c17-4d75-a03e-7843d9b369e6
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-1pWZjD - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-1pWZjD'
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-o3Uv2a - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-o3Uv2a'
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-MGgvVW - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-MGgvVW'
+Loading development extension at d:\Programming\openamx\vscode-extension
+Extension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.
+package.json (LOSES): agentSessionsWorkspace
+speech
+agentsWindowConfiguration
+chatDebug
+chatHooks
+envIsConnectionMetered
+extensionsAny
+newSymbolNamesProvider
+interactive
+codeActionAI
+activeComment
+commentReveal
+contribCommentThreadAdditionalMenu
+contribCommentsViewThreadMenus
+contribChatEditorInlineGutterMenu
+documentFiltersExclusive
+embeddings
+findTextInFiles
+findTextInFiles2
+languageModelToolSupportsModel
+findFiles2
+textSearchProvider
+terminalDataWriteEvent
+terminalExecuteCommandEvent
+terminalSelection
+terminalQuickFixProvider
+mappedEditsProvider
+aiRelatedInformation
+aiSettingsSearch
+chatParticipantAdditions
+defaultChatParticipant
+contribSourceControlInputBoxMenu
+authLearnMore
+authIssuers
+testObserver
+aiTextSearchProvider
+chatParticipantPrivate
+chatProvider
+contribDebugCreateConfiguration
+chatReferenceDiagnostic
+textSearchProvider2
+chatReferenceBinaryData
+languageModelSystem
+languageModelCapabilities
+languageModelPricing
+languageModelRateLimit
+inlineCompletionsAdditions
+chatStatusItem
+chatInputNotification
+taskProblemMatcherStatus
+contribLanguageModelToolSets
+textDocumentChangeReason
+resolvers
+taskExecutionTerminal
+dataChannels
+languageModelThinkingPart
+chatSessionsProvider
+devDeviceId
+contribEditorContentMenu
+chatPromptFiles
+mcpServerDefinitions
+tabInputMultiDiff
+workspaceTrust
+environmentPower
+terminalTitle
+toolInvocationApproveCombination
+chatSessionCustomizationProvider
+product.json (WINS): agentSessionsWorkspace
+agentsWindowConfiguration
+interactive
+terminalDataWriteEvent
+terminalExecuteCommandEvent
+terminalSelection
+terminalQuickFixProvider
+chatParticipantAdditions
+defaultChatParticipant
+embeddings
+chatProvider
+mappedEditsProvider
+aiRelatedInformation
+aiSettingsSearch
+codeActionAI
+findTextInFiles
+findTextInFiles2
+textSearchProvider
+textSearchProvider2
+activeComment
+commentReveal
+contribSourceControlInputBoxMenu
+contribCommentEditorActionsMenu
+contribCommentThreadAdditionalMenu
+contribCommentsViewThreadMenus
+contribChatEditorInlineGutterMenu
+extensionAffinity
+newSymbolNamesProvider
+findFiles2
+chatReferenceDiagnostic
+extensionsAny
+authLearnMore
+testObserver
+aiTextSearchProvider
+documentFiltersExclusive
+chatParticipantPrivate
+contribDebugCreateConfiguration
+inlineCompletionsAdditions
+chatReferenceBinaryData
+languageModelSystem
+languageModelCapabilities
+languageModelThinkingPart
+languageModelToolSupportsModel
+chatStatusItem
+taskProblemMatcherStatus
+contribLanguageModelToolSets
+textDocumentChangeReason
+resolvers
+taskExecutionTerminal
+dataChannels
+chatSessionsProvider
+chatSessionCustomizationProvider
+devDeviceId
+contribEditorContentMenu
+tokenInformation
+toolInvocationApproveCombination
+chatPromptFiles
+mcpServerDefinitions
+tabInputMultiDiff
+workspaceTrust
+chatHooks
+chatDebug
+envIsConnectionMetered
+environmentPower
+terminalTitle
+languageModelPricing
+chatInputNotification
+speech
+DELTA: authIssuers
+languageModelRateLimit
+Proceeding with EXTRA proposals (authIssuers, languageModelRateLimit) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-reOrFp - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-reOrFp'
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-eP02Av - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-eP02Av'
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-BTosfK - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-BTosfK'
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-2rMB6X - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-2rMB6X'
+Ignoring the error while validating workspace folder file:///c%3A/Users/gamez/AppData/Local/Temp/openamx-workspace-import-G92X3H - Error: ENOENT: no such file or directory, stat 'c:\Users\gamez\AppData\Local\Temp\openamx-workspace-import-G92X3H'
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="local" conversationKey="vscode-chat-session://local/ODQ4OTg1NzMtMWFhZi00YmQzLWJmMDktNTMyMzY3YTVkM2Mw" modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+[AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+
+  OpenAMX providers
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="local" conversationKey="vscode-chat-session://local/ODQ4OTg1NzMtMWFhZi00YmQzLWJmMDktNTMyMzY3YTVkM2Mw" modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="local" conversationKey="vscode-chat-session://local/ODQ4OTg1NzMtMWFhZi00YmQzLWJmMDktNTMyMzY3YTVkM2Mw" modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+[RemoteAgentHost] Reconciling: desired=[], current=[]
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="local" conversationKey="vscode-chat-session://local/ODQ4OTg1NzMtMWFhZi00YmQzLWJmMDktNTMyMzY3YTVkM2Mw" modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+Settings Sync: Account status changed from uninitialized to unavailable
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+Unknown channel: agentHostClientByokLm
+Unknown channel: agentHostClientProxy
+Unknown channel: agentHostClientProxy
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="local" conversationKey="vscode-chat-session://local/ODQ4OTg1NzMtMWFhZi00YmQzLWJmMDktNTMyMzY3YTVkM2Mw" modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+    ✔ provides V0.14 completion, type-target navigation, diagnostics, and formatting in the Extension Development Host (1485ms)
+Unknown channel: agentHostClientProxy
+    ✔ formats V0.19 chart and affine syntax and preserves invalid source diagnostics (1419ms)
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="local" conversationKey="vscode-chat-session://local/ODQ4OTg1NzMtMWFhZi00YmQzLWJmMDktNTMyMzY3YTVkM2Mw" modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+    ✔ rejects an in-root symlink import without a fabricated definition (192ms)
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-1yHCZg - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-1yHCZg'
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-1pWZjD - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-1pWZjD'
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-o3Uv2a - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-o3Uv2a'
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-MGgvVW - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-MGgvVW'
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-reOrFp - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-reOrFp'
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-eP02Av - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-eP02Av'
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-BTosfK - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-BTosfK'
+Ignoring the error while validating workspace folder file:///d%3A/AppData/Local/Temp/openamx-workspace-import-2rMB6X - Error: ENOENT: no such file or directory, stat 'd:\AppData\Local\Temp\openamx-workspace-import-2rMB6X'
+Ignoring the error while validating workspace folder file:///c%3A/Users/gamez/AppData/Local/Temp/openamx-workspace-import-G92X3H - Error: ENOENT: no such file or directory, stat 'c:\Users\gamez\AppData\Local\Temp\openamx-workspace-import-G92X3H'
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="local" conversationKey="vscode-chat-session://local/ODQ4OTg1NzMtMWFhZi00YmQzLWJmMDktNTMyMzY3YTVkM2Mw" modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+[File Watcher (node.js)] Watcher shutdown because watched path got deleted
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="local" conversationKey="vscode-chat-session://local/ODQ4OTg1NzMtMWFhZi00YmQzLWJmMDktNTMyMzY3YTVkM2Mw" modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="local" conversationKey="vscode-chat-session://local/ODQ4OTg1NzMtMWFhZi00YmQzLWJmMDktNTMyMzY3YTVkM2Mw" modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+[AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+    1) resolves imports from nested files within the containing workspace folder
+    ✔ outlines original record fields and withholds duplicate symbol targets
+    ✔ withholds cyclic targets and shadowed loop uses (180ms)
+    ✔ offers only a current diagnostic-grounded unique show edit (114ms)
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="local" conversationKey="vscode-chat-session://local/ODQ4OTg1NzMtMWFhZi00YmQzLWJmMDktNTMyMzY3YTVkM2Mw" modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+    ✔ navigates only parsed tokens and explicitly exported unsaved imports (106ms)
+    ✔ resolves imported dimension and unit symbols to their declaring module (53ms)
+    ✔ renames only a proven symbol identity and withholds collisions (130ms)
+    ✔ locates original UTF-16 tokens in CRLF and unsaved dependency text
+    ✔ formats only executable block contents and is idempotent (44ms)
+    ✔ provides scoped function completion, parameter/local navigation and rename, formatting, and diagnostics (1469ms)
+    ✔ formats V0.3 type and constructor layout without changing surrounding Markdown or V0.2 fences (56ms)
+    ✔ completes keywords, functions, preceding variables, and the active loop iterator only in amx blocks
+    ✔ tokenizes V0.9-V0.23 syntax with the actual TextMate grammar and preserves Markdown boundaries
+    ✔ accepts and formats nested V0.18 diagram controls in the Extension Development Host (2642ms)
+    ✔ provides V0.12 completion, outline, navigation, formatting, and diagnostic ranges (154ms)
+    ✔ provides V0.13 completion, outline, navigation, formatting, and source ranges (295ms)
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="local" conversationKey="vscode-chat-session://local/ODQ4OTg1NzMtMWFhZi00YmQzLWJmMDktNTMyMzY3YTVkM2Mw" modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+    ✔ completes V0.3 types, inputs, functions, imported exports, and known record fields (271ms)
+    ✔ completes source-visible V0.4 views and clears visualization diagnostics on edit (127ms)
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="local" conversationKey="vscode-chat-session://local/ODQ4OTg1NzMtMWFhZi00YmQzLWJmMDktNTMyMzY3YTVkM2Mw" modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="local" conversationKey="vscode-chat-session://local/ODQ4OTg1NzMtMWFhZi00YmQzLWJmMDktNTMyMzY3YTVkM2Mw" modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+    ✔ checks imports against open unsaved dependency buffers and refreshes dependents on edit (220ms)
+    ✔ offers scoped completions from complete statements before an incomplete V0.3 statement (84ms)
+[File Watcher (node.js)] Watcher shutdown because watched path got deleted
+    ✔ reports unavailable imports and withholds fabricated imported completions (171ms)
+    ✔ reports local import cycles at the closing edge without exposing cyclic symbols (167ms)
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="local" conversationKey="vscode-chat-session://local/ODQ4OTg1NzMtMWFhZi00YmQzLWJmMDktNTMyMzY3YTVkM2Mw" modelTarget=undefined storageKey="chat.currentLanguageModel.panel" widgetViewKind="view"
+    ✔ publishes every TypeScript diagnostic in imported files and preserves other entry owners (471ms)
+    ✔ groups diagnostics by file URI and clears only the closing entry owner
+    ✔ keeps nonmatching TypeScript fences inert and never executes an exact-ts throw during analysis (360ms)
+    ✔ publishes source-located V0.3 type errors and clears them after an unsaved edit (135ms)
+    ✔ publishes parser diagnostics at original locations and clears them after correction (209ms)
+    ✔ checks one-based list bounds and formats add/remove statements in executable AMX (162ms)
+    ✔ clears source diagnostics when a document closes (173ms)
+  31 passing (17s)
+  1 failing
+  1) OpenAMX providers
+       resolves imports from nested files within the containing workspace folder:
+     Error: EBUSY: resource busy or locked, rmdir 'C:\Users\gamez\AppData\Local\Temp\openamx-workspace-import-ChjYta'
+  
+
+Error: 1 test(s) failed
+        at d:\Programming\openamx\vscode-extension\out\vscode-extension\src\test\suite\index.js:46:53
+        at done (d:\Programming\openamx\vscode-extension\node_modules\mocha\lib\mocha.js:1028:7)
+[main 2026-12-14T07:13:55.450Z] Extension host with pid 42656 exited with code: 0, signal: unknown.
+Exit code:   1
+Extension Development Host tests failed. TestRunFailedError: Test run failed with code 1
+    at ChildProcess.onProcessClosed (D:\Programming\openamx\vscode-extension\node_modules\@vscode\test-electron\out\runTest.js:110:24)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:294:12) {
+  code: 1,
+  signal: undefined
+}
+error: script "test" exited with code 1
+
+Command exited with code 1

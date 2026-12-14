@@ -1,0 +1,45 @@
+bun test v1.4.5 (a7733435c)
+
+src\bun\guideResources.test.ts:
+✓ desktop guide resources > stages only the approved canonical closure with path and byte parity [38.17ms]
+✓ desktop guide resources > resolves only the fixed packaged or development guide resource location [1.95ms]
+✓ desktop guide resources > materializes offline guide files and project config without a default report [52.28ms]
+✓ desktop guide resources > leaves the selected folder untouched if a required resource is missing [29.17ms]
+✓ desktop guide resources > creates and opens the complete offline guide through the trusted project service [3355.69ms]
+✓ desktop guide resources > keeps ordinary project creation on the standard report path [32.28ms]
+✓ desktop guide resources > rejects nonempty, symlink, and incomplete guide destinations without partial contents [57.52ms]
+✓ desktop guide resources > preserves guide-selection transition and picker cancellation [31.16ms]
+
+src\mainview\starterExamples.test.ts:
+✓ bundled desktop starter reports > parse and evaluate each starter without external inputs [56.73ms]
+
+9 pass
+0 fail
+112 expect() calls
+Ran 9 tests across 2 files. [3.96s]
+
+116 |           revision: v012EditorDocument.document.revision,
+117 |           cursorOffset: v012EditorText.indexOf("Status.ACTIVE") + "Status.".length
+118 |   });
+119 |   assert.equal(v012EditorFacts.ok, true);
+120 |   if (!v012EditorFacts.ok) throw new Error(v012EditorFacts.error.message);
+121 |   assert.deepEqual(v012EditorFacts.analysis.diagnostics, []);
+              ^
+AssertionError: Expected values to be strictly deep-equal:
++
++ [
++   {
++     code: 'AMX3002',
++     column: 28,
++     file: 'C:\\Users\\gamez\\AppData\\Local\\Temp\\openamx-v012-editor-Ckhn20\\report.amx',
++     line: 13,
++     message: 'Expected Number, got Status'
++   }
++ ]
+-
+- []
+
+      at D:\Programming\openamx\desktop-app\tests\rpc-contract-check.ts:121:9
+
+Bun v1.4.5 (Windows x64)
+error: script "test" exited with code 1

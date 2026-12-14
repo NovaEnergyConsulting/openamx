@@ -1,0 +1,367 @@
+PS D:\Programming\openamx> 
+
+      at <anonymous> (D:\Programming\openamx\tests\examples.test.ts:371:20)
+✗ V0.24 affine declaration documentation > links the forward-formula contract and documents the required migration [1.18ms]
+388 |     const help = JSON.parse(await Bun.file("desktop-app/src/mainview/components/help-content.json").text()) as {
+389 |       topics: Array<{ id: string; terms: string; steps: string[] }>;
+390 |     };
+391 |     const topic = help.topics.find(item => item.id === "language-v0.14");
+392 | 
+393 |     expect(readme).toContain("[V0.14 language specification](docs/language-spec-v0.14.md)");
+                         ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "[V0.14 language specification](docs/language-spec-v0.14.md)"
+Received: "# OpenAMX\r\n\r\n![OpenAMX](./docs/images/open_amx_screenshot.png)\r\n\r\nOpenAMX is a text-based format and toolset for **computable documents**. Write\r\nan explanation in Markdown, add calculations in executable `amx` code blocks,\r\nand refer to their results inline with `{{ expressions }}`. The document,\r\nanalysis, and report stay together in a readable, versionable `.amx` file.\r\n\r\nOpenAMX is domain-neutral: you define the calculations and data structures for\r\nyour domain and use those types throughout your documents.\r\n\r\nEvery `.amx` file is plain text, so you can create and edit it with any text\r\neditor.\r\n\r\n## Why OpenAMX?\r\n\r\nFor 30 years, I have practiced engineering and built tools to support my work.\r\nOpenAMX is my latest attempt to bring the representation and computation of\r\nengineering knowledge together.\r\n\r\nMany tasks are repetitive or low-value. One challenge I have seen among\r\ncolleagues is having to describe the same concept twice: once as a narrative\r\nand again as a calculation. Keeping the two in sync is difficult.\r\n\r\nI have written more about [computable documents](https://engineers.tools/articles/computable-documents/)\r\non [Engineers Tools](https://engineers.tools).\r\n\r\nOpenAMX brings explanation, calculation, and reporting together in one\r\ndocument. You can develop a model and present its results in HTML, PDF, or\r\nWord.\r\n\r\n## What you can do\r\n\r\n- **Write and calculate in one document.** Markdown provides the narrative; only exact, case-sensitive `amx` fences execute. Inline expressions display evaluated results in the report.\r\n- **Model domain data.** Use typed records, enums, pure functions, and local modules. Map JSON or CSV inputs explicitly, validate them, and export named results.\r\n- **Work with measured quantities.** Define dimensions and units, convert quantities, and use them in calculations.\r\n- **Build visual explanations.** Create tables, charts, and formula-driven 2D diagrams alongside the narrative.\r\n- **Use TypeScript workflows.** Transpile AMX calculations and data workflows to TypeScript, or use TypeScript blocks with AMX.\r\n- **Publish reports in familiar formats.** Render standalone, offline HTML or export PDF and DOCX. Charts are interactive in HTML.\r\n- **Choose your authoring environment.** Use the command-line interface (CLI), the offline-first desktop workbench, or the VS Code extension.\r\n\r\n## A small example\r\n\r\nAn `.amx` document combines Markdown with executable `amx` blocks. You can\r\nrefer to calculated values directly in the narrative:\r\n\r\nSave this as `hello_world.amx`:\r\n\r\n````markdown\r\n# My first OpenAMX document\r\n\r\nThis document combines an explanation with a calculation.\r\n\r\n```amx\r\nlet world = \"AMX World!\"\r\n```\r\n\r\nHello {{ world }}.\r\n````\r\n\r\nThe desktop preview renders it like this:\r\n\r\n![OpenAMX Hello World](./docs/images/open_amx_hello_world.png)\r\n\r\n## Installing OpenAMX\r\n\r\nOpenAMX provides a VS Code extension for editing, a CLI for terminal\r\nworkflows, and an offline-first desktop workbench for project-based authoring.\r\n\r\n### VS Code extension\r\n\r\nThe extension is available through the Visual Studio Marketplace. It provides\r\nformatting, completion, diagnostics, hover, navigation, outline, references,\r\nand contextual fixes. It analyzes source; running documents and validating\r\nCSV/JSON inputs are CLI or desktop workbench tasks. See the\r\n[VS Code guide](vscode-extension/README.md) for compatibility and setup details.\r\n\r\n![OpenAMX VSCode Extension](./docs/images/open_amx_vscode_extension.png)\r\n\r\n### CLI\r\n\r\nTo parse and run `*.amx` files on your terminal, we have made a CLI tool available.\r\n\r\nThe CLI is published to npm as `@nova-energy/openamx` and runs on\r\n[Bun](https://bun.sh/). Node.js and Deno are not supported. See the\r\n[package metadata](package.json) for the current Bun requirement.\r\n\r\n1. Install Bun using the instructions at [bun.sh](https://bun.sh/).\r\n2. Install OpenAMX:\r\n\r\n   ```sh\r\n   bun add -g @nova-energy/openamx\r\n   ```\r\n\r\n3. Verify it:\r\n\r\n   ```sh\r\n   openamx --version\r\n   openamx --help\r\n   ```\r\n\r\nTo try it without a global install, run `bunx @nova-energy/openamx --help`.\r\nTo uninstall the global package, run `bun remove -g @nova-energy/openamx`.\r\n\r\nUse `openamx run` to evaluate a document, `openamx render` to produce HTML, or\r\n`openamx export` to create PDF or DOCX reports.\r\n\r\n### Desktop app\r\n\r\nThe offline-first desktop workbench lets you create, organize, run, and preview\r\ndocuments within a project. It includes its own runtime, so Bun and Node.js are\r\nnot required.\r\n\r\nDownload the installer for your platform from the\r\n[Releases page](https://github.com/NovaEnergyConsulting/openamx/releases). The\r\napp includes its own runtime; Bun and Node.js are not required.\r\n\r\n- **Linux x64:** extract the `OpenAMX-Desktop-<version>-linux-x64.tar.gz`\r\n  archive and run `./installer`. The app requires WebKitGTK 4.1, GTK, and\r\n  related system libraries. The current Linux x64 installer has been reported\r\n  to launch and work, but broad Linux compatibility has not been established.\r\n- **Windows:** extract the Setup `.zip` and run the Setup program it contains.\r\n- **macOS:** open the `.dmg` and follow the installer.\r\n\r\nWindows, macOS, and Linux arm64 builds have not been formally verified. See the\r\n[desktop guide](desktop-app/README.md) for current platform notes and\r\ninstallation details.\r\n\r\n## Try OpenAMX\r\n\r\nWith the CLI installed, run a document, render it to HTML, or export a PDF:\r\n\r\n```sh\r\nopenamx run examples/01_First_Computable_Document.amx\r\nopenamx render examples/01_First_Computable_Document.amx --out first-computable-document.html\r\nopenamx export pdf examples/01_First_Computable_Document.amx --out first-computable-document.pdf\r\nopenamx transpile examples/16_TypeScript_Transpilation.amx --out-dir ./typescript-output\r\n```\r\n\r\nFor documents that use external data, map each declared logical input\r\nexplicitly with `--input name=path`. See the\r\n[mapped-data lesson](examples/06_Mapped_Data_and_Validation.amx) and the CLI\r\nhelp for all options. The desktop workbench offers project browsing, live\r\npreview, structured JSON/CSV editing, input mapping, report settings, and a\r\nunified HTML/PDF/DOCX export workflow.\r\n\r\n## Examples and documentation\r\n\r\nThe examples provide an offline learning path and focused feature references.\r\nIn the desktop app, choose **Starter examples** to create a project containing\r\nthe guided tour.\r\n\r\n- [OpenAMX learning guide](examples/00_Table_of_Contents.amx) is the offline,\r\n  numbered path from the first computable document to a complete report.\r\n- [First computable document](examples/01_First_Computable_Document.amx) is\r\n  the guide's small, input-free first lesson.\r\n- [Measurements and units](examples/05_Measurements_and_Units.amx) covers affine\r\n  temperature conversions, PI/E declarations, subtraction, and physical aggregates.\r\n- [Mapped data and validation](examples/06_Mapped_Data_and_Validation.amx)\r\n  introduces explicit JSON/CSV input mappings.\r\n- [Tables, charts, and named outputs](examples/07_Tables_Charts_and_Named_Outputs.amx)\r\n  demonstrates omitted, false, true, and expression-controlled chart tables.\r\n- [Complete asset screening report](examples/12_Complete_Asset_Screening_Report.amx)\r\n  is the guided destination. Standalone references include\r\n  [route measurements](examples/13_Route_Measurement_Report.amx), the\r\n  [battery-resistor circuit](examples/14_Battery_Resistor_Circuit.amx),\r\n  [function bodies](examples/15_Function_Bodies.amx),\r\n  [TypeScript graph transpilation](examples/16_TypeScript_Transpilation.amx),\r\n  and [TypeScript blocks](examples/17_TypeScript_Blocks.amx).\r\n- Focused lessons cover [expressions and decisions](examples/02_Expressions_and_Decisions.amx),\r\n  [collections and functions](examples/03_Collections_and_Functions.amx),\r\n  [records, enums, and modules](examples/04_Typed_Records_Enums_and_Modules.amx),\r\n  [formula-driven diagrams](examples/08_Formula_Driven_Diagrams.amx),\r\n  [runtime type checks](examples/09_Runtime_Type_Checks.amx),\r\n  [math and measurement operations](examples/10_Mathematics_and_Measurement_Operations.amx),\r\n  and [text and numeric formatting](examples/11_Text_and_Numeric_Formatting.amx).\r\n\r\n## Licensing\r\n\r\nOpenAMX is offered under a dual-licensing model. You may use it under either:\r\n\r\n1. The [GNU Affero General Public License v3.0 (AGPLv3)](LICENSE.md), subject\r\n   to its terms, including the source-code obligations that apply to covered\r\n   modified versions used over a network.\r\n2. A separate written commercial license from Nova Energy Consulting Pty Ltd,\r\n   for organizations that need rights outside the AGPLv3 terms.\r\n\r\nThe [commercial license overview](COMMERCIAL-LICENSE.md) describes the\r\ncommercial option; the definitive terms are set out in a separately executed\r\nagreement. For inquiries, contact\r\n[licensing@novaenergy.digital](mailto:licensing@novaenergy.digital).\r\n\r\n## Scope and limitations\r\n\r\nOpenAMX is designed for local documents, local modules, and explicitly mapped\r\nlocal data files; it does not load remote packages or data. Hiding source in a\r\nreport is a presentation choice, not a confidentiality boundary. Protect source\r\nfiles and inputs independently. Report formats work offline, but exact visual\r\nparity across HTML, PDF, DOCX, and office applications is not guaranteed.\r\n\r\nThe Asset Management library and examples are opt-in demonstrations and have\r\nnot been domain-certified. Review the calculations and obtain appropriate\r\ndomain validation before relying on results.\r\n\r\n## Contributing\r\n\r\nContributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for\r\ndevelopment and contribution guidance.\r\n"
+
+      at <anonymous> (D:\Programming\openamx\tests\examples.test.ts:393:20)
+✗ V0.14 language documentation and examples > links the additive specification and indexes searchable desktop Help [1.41ms]
+✓ V0.14 language documentation and examples > analyzes and executes the three standalone examples with stable results and idempotent formatting [1710.18ms]
+✓ V0.14 language documentation and examples > keeps malformed formatter diagnostics at the accepted original source range [0.67ms]
+533 |     const help = JSON.parse(await Bun.file("desktop-app/src/mainview/components/help-content.json").text()) as {
+534 |       topics: Array<{ id: string; terms: string; steps: string[] }>;
+535 |     };
+536 |     const topic = help.topics.find(item => item.id === "language-v0.16");
+537 | 
+538 |     expect(readme).toContain("[V0.16 language specification](docs/language-spec-v0.16.md)");
+                         ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "[V0.16 language specification](docs/language-spec-v0.16.md)"
+Received: "# OpenAMX\r\n\r\n![OpenAMX](./docs/images/open_amx_screenshot.png)\r\n\r\nOpenAMX is a text-based format and toolset for **computable documents**. Write\r\nan explanation in Markdown, add calculations in executable `amx` code blocks,\r\nand refer to their results inline with `{{ expressions }}`. The document,\r\nanalysis, and report stay together in a readable, versionable `.amx` file.\r\n\r\nOpenAMX is domain-neutral: you define the calculations and data structures for\r\nyour domain and use those types throughout your documents.\r\n\r\nEvery `.amx` file is plain text, so you can create and edit it with any text\r\neditor.\r\n\r\n## Why OpenAMX?\r\n\r\nFor 30 years, I have practiced engineering and built tools to support my work.\r\nOpenAMX is my latest attempt to bring the representation and computation of\r\nengineering knowledge together.\r\n\r\nMany tasks are repetitive or low-value. One challenge I have seen among\r\ncolleagues is having to describe the same concept twice: once as a narrative\r\nand again as a calculation. Keeping the two in sync is difficult.\r\n\r\nI have written more about [computable documents](https://engineers.tools/articles/computable-documents/)\r\non [Engineers Tools](https://engineers.tools).\r\n\r\nOpenAMX brings explanation, calculation, and reporting together in one\r\ndocument. You can develop a model and present its results in HTML, PDF, or\r\nWord.\r\n\r\n## What you can do\r\n\r\n- **Write and calculate in one document.** Markdown provides the narrative; only exact, case-sensitive `amx` fences execute. Inline expressions display evaluated results in the report.\r\n- **Model domain data.** Use typed records, enums, pure functions, and local modules. Map JSON or CSV inputs explicitly, validate them, and export named results.\r\n- **Work with measured quantities.** Define dimensions and units, convert quantities, and use them in calculations.\r\n- **Build visual explanations.** Create tables, charts, and formula-driven 2D diagrams alongside the narrative.\r\n- **Use TypeScript workflows.** Transpile AMX calculations and data workflows to TypeScript, or use TypeScript blocks with AMX.\r\n- **Publish reports in familiar formats.** Render standalone, offline HTML or export PDF and DOCX. Charts are interactive in HTML.\r\n- **Choose your authoring environment.** Use the command-line interface (CLI), the offline-first desktop workbench, or the VS Code extension.\r\n\r\n## A small example\r\n\r\nAn `.amx` document combines Markdown with executable `amx` blocks. You can\r\nrefer to calculated values directly in the narrative:\r\n\r\nSave this as `hello_world.amx`:\r\n\r\n````markdown\r\n# My first OpenAMX document\r\n\r\nThis document combines an explanation with a calculation.\r\n\r\n```amx\r\nlet world = \"AMX World!\"\r\n```\r\n\r\nHello {{ world }}.\r\n````\r\n\r\nThe desktop preview renders it like this:\r\n\r\n![OpenAMX Hello World](./docs/images/open_amx_hello_world.png)\r\n\r\n## Installing OpenAMX\r\n\r\nOpenAMX provides a VS Code extension for editing, a CLI for terminal\r\nworkflows, and an offline-first desktop workbench for project-based authoring.\r\n\r\n### VS Code extension\r\n\r\nThe extension is available through the Visual Studio Marketplace. It provides\r\nformatting, completion, diagnostics, hover, navigation, outline, references,\r\nand contextual fixes. It analyzes source; running documents and validating\r\nCSV/JSON inputs are CLI or desktop workbench tasks. See the\r\n[VS Code guide](vscode-extension/README.md) for compatibility and setup details.\r\n\r\n![OpenAMX VSCode Extension](./docs/images/open_amx_vscode_extension.png)\r\n\r\n### CLI\r\n\r\nTo parse and run `*.amx` files on your terminal, we have made a CLI tool available.\r\n\r\nThe CLI is published to npm as `@nova-energy/openamx` and runs on\r\n[Bun](https://bun.sh/). Node.js and Deno are not supported. See the\r\n[package metadata](package.json) for the current Bun requirement.\r\n\r\n1. Install Bun using the instructions at [bun.sh](https://bun.sh/).\r\n2. Install OpenAMX:\r\n\r\n   ```sh\r\n   bun add -g @nova-energy/openamx\r\n   ```\r\n\r\n3. Verify it:\r\n\r\n   ```sh\r\n   openamx --version\r\n   openamx --help\r\n   ```\r\n\r\nTo try it without a global install, run `bunx @nova-energy/openamx --help`.\r\nTo uninstall the global package, run `bun remove -g @nova-energy/openamx`.\r\n\r\nUse `openamx run` to evaluate a document, `openamx render` to produce HTML, or\r\n`openamx export` to create PDF or DOCX reports.\r\n\r\n### Desktop app\r\n\r\nThe offline-first desktop workbench lets you create, organize, run, and preview\r\ndocuments within a project. It includes its own runtime, so Bun and Node.js are\r\nnot required.\r\n\r\nDownload the installer for your platform from the\r\n[Releases page](https://github.com/NovaEnergyConsulting/openamx/releases). The\r\napp includes its own runtime; Bun and Node.js are not required.\r\n\r\n- **Linux x64:** extract the `OpenAMX-Desktop-<version>-linux-x64.tar.gz`\r\n  archive and run `./installer`. The app requires WebKitGTK 4.1, GTK, and\r\n  related system libraries. The current Linux x64 installer has been reported\r\n  to launch and work, but broad Linux compatibility has not been established.\r\n- **Windows:** extract the Setup `.zip` and run the Setup program it contains.\r\n- **macOS:** open the `.dmg` and follow the installer.\r\n\r\nWindows, macOS, and Linux arm64 builds have not been formally verified. See the\r\n[desktop guide](desktop-app/README.md) for current platform notes and\r\ninstallation details.\r\n\r\n## Try OpenAMX\r\n\r\nWith the CLI installed, run a document, render it to HTML, or export a PDF:\r\n\r\n```sh\r\nopenamx run examples/01_First_Computable_Document.amx\r\nopenamx render examples/01_First_Computable_Document.amx --out first-computable-document.html\r\nopenamx export pdf examples/01_First_Computable_Document.amx --out first-computable-document.pdf\r\nopenamx transpile examples/16_TypeScript_Transpilation.amx --out-dir ./typescript-output\r\n```\r\n\r\nFor documents that use external data, map each declared logical input\r\nexplicitly with `--input name=path`. See the\r\n[mapped-data lesson](examples/06_Mapped_Data_and_Validation.amx) and the CLI\r\nhelp for all options. The desktop workbench offers project browsing, live\r\npreview, structured JSON/CSV editing, input mapping, report settings, and a\r\nunified HTML/PDF/DOCX export workflow.\r\n\r\n## Examples and documentation\r\n\r\nThe examples provide an offline learning path and focused feature references.\r\nIn the desktop app, choose **Starter examples** to create a project containing\r\nthe guided tour.\r\n\r\n- [OpenAMX learning guide](examples/00_Table_of_Contents.amx) is the offline,\r\n  numbered path from the first computable document to a complete report.\r\n- [First computable document](examples/01_First_Computable_Document.amx) is\r\n  the guide's small, input-free first lesson.\r\n- [Measurements and units](examples/05_Measurements_and_Units.amx) covers affine\r\n  temperature conversions, PI/E declarations, subtraction, and physical aggregates.\r\n- [Mapped data and validation](examples/06_Mapped_Data_and_Validation.amx)\r\n  introduces explicit JSON/CSV input mappings.\r\n- [Tables, charts, and named outputs](examples/07_Tables_Charts_and_Named_Outputs.amx)\r\n  demonstrates omitted, false, true, and expression-controlled chart tables.\r\n- [Complete asset screening report](examples/12_Complete_Asset_Screening_Report.amx)\r\n  is the guided destination. Standalone references include\r\n  [route measurements](examples/13_Route_Measurement_Report.amx), the\r\n  [battery-resistor circuit](examples/14_Battery_Resistor_Circuit.amx),\r\n  [function bodies](examples/15_Function_Bodies.amx),\r\n  [TypeScript graph transpilation](examples/16_TypeScript_Transpilation.amx),\r\n  and [TypeScript blocks](examples/17_TypeScript_Blocks.amx).\r\n- Focused lessons cover [expressions and decisions](examples/02_Expressions_and_Decisions.amx),\r\n  [collections and functions](examples/03_Collections_and_Functions.amx),\r\n  [records, enums, and modules](examples/04_Typed_Records_Enums_and_Modules.amx),\r\n  [formula-driven diagrams](examples/08_Formula_Driven_Diagrams.amx),\r\n  [runtime type checks](examples/09_Runtime_Type_Checks.amx),\r\n  [math and measurement operations](examples/10_Mathematics_and_Measurement_Operations.amx),\r\n  and [text and numeric formatting](examples/11_Text_and_Numeric_Formatting.amx).\r\n\r\n## Licensing\r\n\r\nOpenAMX is offered under a dual-licensing model. You may use it under either:\r\n\r\n1. The [GNU Affero General Public License v3.0 (AGPLv3)](LICENSE.md), subject\r\n   to its terms, including the source-code obligations that apply to covered\r\n   modified versions used over a network.\r\n2. A separate written commercial license from Nova Energy Consulting Pty Ltd,\r\n   for organizations that need rights outside the AGPLv3 terms.\r\n\r\nThe [commercial license overview](COMMERCIAL-LICENSE.md) describes the\r\ncommercial option; the definitive terms are set out in a separately executed\r\nagreement. For inquiries, contact\r\n[licensing@novaenergy.digital](mailto:licensing@novaenergy.digital).\r\n\r\n## Scope and limitations\r\n\r\nOpenAMX is designed for local documents, local modules, and explicitly mapped\r\nlocal data files; it does not load remote packages or data. Hiding source in a\r\nreport is a presentation choice, not a confidentiality boundary. Protect source\r\nfiles and inputs independently. Report formats work offline, but exact visual\r\nparity across HTML, PDF, DOCX, and office applications is not guaranteed.\r\n\r\nThe Asset Management library and examples are opt-in demonstrations and have\r\nnot been domain-certified. Review the calculations and obtain appropriate\r\ndomain validation before relying on results.\r\n\r\n## Contributing\r\n\r\nContributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for\r\ndevelopment and contribution guidance.\r\n"
+
+      at <anonymous> (D:\Programming\openamx\tests\examples.test.ts:538:20)
+✗ V0.16 language documentation and examples > links the additive specification and indexes searchable Help [6.81ms]
+✓ V0.16 language documentation and examples > runs the standalone reference and preserves expression-body results [1115.79ms]
+✓ V0.16 language documentation and examples > keeps the missing-return fixture negative and anchors AMXF4001 at its closing brace [4.06ms]
+624 |     try {
+625 |       const output = path.join(directory, "generated");
+626 |       const transpiled = await runCli("transpile", examplePath, "--out-dir", output);
+627 | 
+628 |       expect(readme).toContain("[TypeScript graph transpilation](examples/16_TypeScript_Transpilation.amx)");
+629 |       expect(readme).toContain("[V0.20 TypeScript transpilation specification](docs/language-spec-v0.20.md)");
+                           ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "[V0.20 TypeScript transpilation specification](docs/language-spec-v0.20.md)"
+Received: "# OpenAMX\r\n\r\n![OpenAMX](./docs/images/open_amx_screenshot.png)\r\n\r\nOpenAMX is a text-based format and toolset for **computable documents**. Write\r\nan explanation in Markdown, add calculations in executable `amx` code blocks,\r\nand refer to their results inline with `{{ expressions }}`. The document,\r\nanalysis, and report stay together in a readable, versionable `.amx` file.\r\n\r\nOpenAMX is domain-neutral: you define the calculations and data structures for\r\nyour domain and use those types throughout your documents.\r\n\r\nEvery `.amx` file is plain text, so you can create and edit it with any text\r\neditor.\r\n\r\n## Why OpenAMX?\r\n\r\nFor 30 years, I have practiced engineering and built tools to support my work.\r\nOpenAMX is my latest attempt to bring the representation and computation of\r\nengineering knowledge together.\r\n\r\nMany tasks are repetitive or low-value. One challenge I have seen among\r\ncolleagues is having to describe the same concept twice: once as a narrative\r\nand again as a calculation. Keeping the two in sync is difficult.\r\n\r\nI have written more about [computable documents](https://engineers.tools/articles/computable-documents/)\r\non [Engineers Tools](https://engineers.tools).\r\n\r\nOpenAMX brings explanation, calculation, and reporting together in one\r\ndocument. You can develop a model and present its results in HTML, PDF, or\r\nWord.\r\n\r\n## What you can do\r\n\r\n- **Write and calculate in one document.** Markdown provides the narrative; only exact, case-sensitive `amx` fences execute. Inline expressions display evaluated results in the report.\r\n- **Model domain data.** Use typed records, enums, pure functions, and local modules. Map JSON or CSV inputs explicitly, validate them, and export named results.\r\n- **Work with measured quantities.** Define dimensions and units, convert quantities, and use them in calculations.\r\n- **Build visual explanations.** Create tables, charts, and formula-driven 2D diagrams alongside the narrative.\r\n- **Use TypeScript workflows.** Transpile AMX calculations and data workflows to TypeScript, or use TypeScript blocks with AMX.\r\n- **Publish reports in familiar formats.** Render standalone, offline HTML or export PDF and DOCX. Charts are interactive in HTML.\r\n- **Choose your authoring environment.** Use the command-line interface (CLI), the offline-first desktop workbench, or the VS Code extension.\r\n\r\n## A small example\r\n\r\nAn `.amx` document combines Markdown with executable `amx` blocks. You can\r\nrefer to calculated values directly in the narrative:\r\n\r\nSave this as `hello_world.amx`:\r\n\r\n````markdown\r\n# My first OpenAMX document\r\n\r\nThis document combines an explanation with a calculation.\r\n\r\n```amx\r\nlet world = \"AMX World!\"\r\n```\r\n\r\nHello {{ world }}.\r\n````\r\n\r\nThe desktop preview renders it like this:\r\n\r\n![OpenAMX Hello World](./docs/images/open_amx_hello_world.png)\r\n\r\n## Installing OpenAMX\r\n\r\nOpenAMX provides a VS Code extension for editing, a CLI for terminal\r\nworkflows, and an offline-first desktop workbench for project-based authoring.\r\n\r\n### VS Code extension\r\n\r\nThe extension is available through the Visual Studio Marketplace. It provides\r\nformatting, completion, diagnostics, hover, navigation, outline, references,\r\nand contextual fixes. It analyzes source; running documents and validating\r\nCSV/JSON inputs are CLI or desktop workbench tasks. See the\r\n[VS Code guide](vscode-extension/README.md) for compatibility and setup details.\r\n\r\n![OpenAMX VSCode Extension](./docs/images/open_amx_vscode_extension.png)\r\n\r\n### CLI\r\n\r\nTo parse and run `*.amx` files on your terminal, we have made a CLI tool available.\r\n\r\nThe CLI is published to npm as `@nova-energy/openamx` and runs on\r\n[Bun](https://bun.sh/). Node.js and Deno are not supported. See the\r\n[package metadata](package.json) for the current Bun requirement.\r\n\r\n1. Install Bun using the instructions at [bun.sh](https://bun.sh/).\r\n2. Install OpenAMX:\r\n\r\n   ```sh\r\n   bun add -g @nova-energy/openamx\r\n   ```\r\n\r\n3. Verify it:\r\n\r\n   ```sh\r\n   openamx --version\r\n   openamx --help\r\n   ```\r\n\r\nTo try it without a global install, run `bunx @nova-energy/openamx --help`.\r\nTo uninstall the global package, run `bun remove -g @nova-energy/openamx`.\r\n\r\nUse `openamx run` to evaluate a document, `openamx render` to produce HTML, or\r\n`openamx export` to create PDF or DOCX reports.\r\n\r\n### Desktop app\r\n\r\nThe offline-first desktop workbench lets you create, organize, run, and preview\r\ndocuments within a project. It includes its own runtime, so Bun and Node.js are\r\nnot required.\r\n\r\nDownload the installer for your platform from the\r\n[Releases page](https://github.com/NovaEnergyConsulting/openamx/releases). The\r\napp includes its own runtime; Bun and Node.js are not required.\r\n\r\n- **Linux x64:** extract the `OpenAMX-Desktop-<version>-linux-x64.tar.gz`\r\n  archive and run `./installer`. The app requires WebKitGTK 4.1, GTK, and\r\n  related system libraries. The current Linux x64 installer has been reported\r\n  to launch and work, but broad Linux compatibility has not been established.\r\n- **Windows:** extract the Setup `.zip` and run the Setup program it contains.\r\n- **macOS:** open the `.dmg` and follow the installer.\r\n\r\nWindows, macOS, and Linux arm64 builds have not been formally verified. See the\r\n[desktop guide](desktop-app/README.md) for current platform notes and\r\ninstallation details.\r\n\r\n## Try OpenAMX\r\n\r\nWith the CLI installed, run a document, render it to HTML, or export a PDF:\r\n\r\n```sh\r\nopenamx run examples/01_First_Computable_Document.amx\r\nopenamx render examples/01_First_Computable_Document.amx --out first-computable-document.html\r\nopenamx export pdf examples/01_First_Computable_Document.amx --out first-computable-document.pdf\r\nopenamx transpile examples/16_TypeScript_Transpilation.amx --out-dir ./typescript-output\r\n```\r\n\r\nFor documents that use external data, map each declared logical input\r\nexplicitly with `--input name=path`. See the\r\n[mapped-data lesson](examples/06_Mapped_Data_and_Validation.amx) and the CLI\r\nhelp for all options. The desktop workbench offers project browsing, live\r\npreview, structured JSON/CSV editing, input mapping, report settings, and a\r\nunified HTML/PDF/DOCX export workflow.\r\n\r\n## Examples and documentation\r\n\r\nThe examples provide an offline learning path and focused feature references.\r\nIn the desktop app, choose **Starter examples** to create a project containing\r\nthe guided tour.\r\n\r\n- [OpenAMX learning guide](examples/00_Table_of_Contents.amx) is the offline,\r\n  numbered path from the first computable document to a complete report.\r\n- [First computable document](examples/01_First_Computable_Document.amx) is\r\n  the guide's small, input-free first lesson.\r\n- [Measurements and units](examples/05_Measurements_and_Units.amx) covers affine\r\n  temperature conversions, PI/E declarations, subtraction, and physical aggregates.\r\n- [Mapped data and validation](examples/06_Mapped_Data_and_Validation.amx)\r\n  introduces explicit JSON/CSV input mappings.\r\n- [Tables, charts, and named outputs](examples/07_Tables_Charts_and_Named_Outputs.amx)\r\n  demonstrates omitted, false, true, and expression-controlled chart tables.\r\n- [Complete asset screening report](examples/12_Complete_Asset_Screening_Report.amx)\r\n  is the guided destination. Standalone references include\r\n  [route measurements](examples/13_Route_Measurement_Report.amx), the\r\n  [battery-resistor circuit](examples/14_Battery_Resistor_Circuit.amx),\r\n  [function bodies](examples/15_Function_Bodies.amx),\r\n  [TypeScript graph transpilation](examples/16_TypeScript_Transpilation.amx),\r\n  and [TypeScript blocks](examples/17_TypeScript_Blocks.amx).\r\n- Focused lessons cover [expressions and decisions](examples/02_Expressions_and_Decisions.amx),\r\n  [collections and functions](examples/03_Collections_and_Functions.amx),\r\n  [records, enums, and modules](examples/04_Typed_Records_Enums_and_Modules.amx),\r\n  [formula-driven diagrams](examples/08_Formula_Driven_Diagrams.amx),\r\n  [runtime type checks](examples/09_Runtime_Type_Checks.amx),\r\n  [math and measurement operations](examples/10_Mathematics_and_Measurement_Operations.amx),\r\n  and [text and numeric formatting](examples/11_Text_and_Numeric_Formatting.amx).\r\n\r\n## Licensing\r\n\r\nOpenAMX is offered under a dual-licensing model. You may use it under either:\r\n\r\n1. The [GNU Affero General Public License v3.0 (AGPLv3)](LICENSE.md), subject\r\n   to its terms, including the source-code obligations that apply to covered\r\n   modified versions used over a network.\r\n2. A separate written commercial license from Nova Energy Consulting Pty Ltd,\r\n   for organizations that need rights outside the AGPLv3 terms.\r\n\r\nThe [commercial license overview](COMMERCIAL-LICENSE.md) describes the\r\ncommercial option; the definitive terms are set out in a separately executed\r\nagreement. For inquiries, contact\r\n[licensing@novaenergy.digital](mailto:licensing@novaenergy.digital).\r\n\r\n## Scope and limitations\r\n\r\nOpenAMX is designed for local documents, local modules, and explicitly mapped\r\nlocal data files; it does not load remote packages or data. Hiding source in a\r\nreport is a presentation choice, not a confidentiality boundary. Protect source\r\nfiles and inputs independently. Report formats work offline, but exact visual\r\nparity across HTML, PDF, DOCX, and office applications is not guaranteed.\r\n\r\nThe Asset Management library and examples are opt-in demonstrations and have\r\nnot been domain-certified. Review the calculations and obtain appropriate\r\ndomain validation before relying on results.\r\n\r\n## Contributing\r\n\r\nContributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for\r\ndevelopment and contribution guidance.\r\n"
+
+      at <anonymous> (D:\Programming\openamx\tests\examples.test.ts:629:22)
+✗ V0.20 TypeScript transpilation example > links the additive spec and transpiles the standalone multi-module example [592.96ms]
+✓ V0.2 canonical examples > renders the basic example without executing its ordinary fence [551.11ms]
+✓ V0.2 canonical examples > evaluates transformer failure modes and renders the final adjusted score [563.83ms]
+✓ V0.2 canonical examples > evaluates fleet risk and leaves ordinary code and bare declarations inert [578.81ms]
+✓ V0.2 canonical examples > accepts the typed asset analysis through production CLI paths [2843.61ms]
+✓ Kitchen-sink example > runs without inputs and renders its syntax, snapshots, and every chart shape [1973.97ms]
+✓ V0.9 measurement report example > runs imported JSON measurements through exports and unit-aware HTML reports [1136.89ms]
+✓ V0.5 branded example > runs typed inputs, contained imports, views, and all report formats [2438.48ms]
+
+tests\formatter.test.ts:
+✓ formatAmxDocument > formats the hello-world document without treating front matter as statements [0.75ms]
+✓ formatAmxDocument > preserves surrounding text while formatting multiple blocks idempotently [1.91ms]
+✓ formatAmxDocument > preserves CRLF in front matter, narrative, fences, and executable content [0.44ms]
+✓ formatAmxDocument > uses each executable block's own line endings [0.20ms]
+✓ formatAmxDocument > formats statement function bodies idempotently without changing surrounding text or expression spelling [4.13ms]
+✓ formatAmxDocument > leaves illustrative fences and documents without executable blocks unchanged [0.11ms]
+✓ formatAmxDocument > handles empty executable blocks without changing fences or final newline state [0.12ms]
+✓ formatAmxDocument > rejects invalid later blocks with document-relative error locations [0.20ms]
+✓ formatAmxDocument > rejects malformed front matter and unclosed executable fences [0.86ms]
+✓ formatAmx > preserves the legacy IF-V01 conditional expression formatting [0.10ms]
+✓ formatAmx > formats V0.12 declarations and braced conditionals without changing meaning [5.51ms]
+✓ formatAmx > normalizes line endings, edge whitespace, and final newline [0.13ms]
+✓ formatAmx > formats nested for and match bodies and remains idempotent [0.30ms]
+✓ formatAmx > preserves expression spelling and braces inside strings [0.06ms]
+✓ formatAmx > preserves interpolation meaning and remains idempotent [0.97ms]
+✓ formatAmx > formats parser-valid V0.3 declarations and braced expressions idempotently [0.30ms]
+✓ formatAmx > formats parser-valid V0.4 visualization declarations and show [0.10ms]
+✓ formatAmx > formats showTable without reordering or rewriting its expression [0.16ms]
+✓ formatAmx > preserves LF and CRLF showTable document formatting and source-relative order [0.64ms]
+✓ formatAmx > formats valid multiline constructors idempotently and refuses legacy constructor colons [0.19ms]
+✓ formatAmx > preserves evaluated meaning when formatting a typed multiline record [0.87ms]
+✓ formatAmx > formats V0.19 affine declarations and showTable expressions idempotently [0.18ms]
+✓ formatAmx > formats V0.9 measurements and list mutation meaning-preservingly and idempotently [2.40ms]
+✓ formatAmx > formats recursive diagram controls canonically and preserves the content tree [1.22ms]
+
+tests\inputData.test.ts:
+✓ Sprint 036 in-memory input validation > reuses strict JSON conversion, defaults, field order, and duplicate-key diagnostics [0.42ms]
+✓ Sprint 036 in-memory input validation > uses RI-V01 effective fields for input schema and JSON validation [0.76ms]
+✓ Sprint 036 in-memory input validation > exposes strict raw-editor parsing without relaxing duplicate-key or RFC 4180 behavior [0.43ms]
+✓ Sprint 036 in-memory input validation > reuses RFC 4180 CSV parsing and preserves diagnostic locations in memory [0.26ms]
+✓ AMX enum input validation > validates JSON enum members recursively and applies enum defaults [0.56ms]
+✓ AMX enum input validation > validates CSV enum record fields using their resolved primitive values [0.52ms]
+✓ Sprint 016 JSON input conversion > materializes nested records, nullable omissions, declaration order, and fresh defaults [1.55ms]
+✓ Sprint 016 JSON input conversion > rejects duplicate keys with pointer and data coordinates [1.01ms]
+✓ Sprint 016 JSON input conversion > preserves field declaration order for aggregates and shares traversal with fail-fast [1.65ms]
+✓ Sprint 016 JSON input conversion > rejects malformed JSON and invalid DateTime values with distinct diagnostic families [3.42ms]
+✓ Sprint 016 JSON input conversion > preserves nine-digit DateTime fractions and rejects offset-free input [0.16ms]
+✓ Sprint 016 JSON input conversion > uses shared DateTime validation for CSV cells [0.38ms]
+✓ Sprint 016 CSV input conversion > handles BOM, CRLF, quoted commas/newlines, nullable blanks, quoted empty strings, and conversions [1.08ms]
+✓ Sprint 016 CSV input conversion > aggregates scalar conversion and row-width failures, and rejects nested CSV shapes [2.06ms]
+✓ Sprint 016 CSV input conversion > validates header names, omitted defaults, RFC separators, and quoted empty scalar cells [3.75ms]
+
+tests\listSemantics.test.ts:
+✓ V0.9 one-based list reads and mutation statements > reads first, last, computed and chained nullable elements with their checked types [2.89ms]
+✓ V0.9 one-based list reads and mutation statements > statically rejects provable invalid indices and reports LF/CRLF source positions [2.37ms]
+✓ V0.9 one-based list reads and mutation statements > validates dynamic reads and returns AMX1008 for non-finite, wrong, and out-of-range values [0.33ms]
+✓ V0.9 one-based list reads and mutation statements > appends, inserts at one-based positions and preserves local alias identity [0.72ms]
+✓ V0.9 one-based list reads and mutation statements > accepts balanced multiline mutation values and preserves their order [3.23ms]
+✓ V0.9 one-based list reads and mutation statements > implements interval removal and validates-but-ignores the no-at count magnitude [0.83ms]
+✓ V0.9 one-based list reads and mutation statements > rejects invalid dynamic mutations atomically and catches static element type errors [3.76ms]
+✓ V0.9 one-based list reads and mutation statements > parses only named-list statement targets and forbids mutations in expression loops [1.54ms]
+✓ V0.9 one-based list reads and mutation statements > iterates the original list snapshot while the live list is mutated [3.19ms]
+✓ V0.9 one-based list reads and mutation statements > keeps emitted view data isolated from later list mutation [0.89ms]
+✓ V0.9 one-based list reads and mutation statements > protects imported, nested, and aliased list objects at runtime [9.19ms]
+✓ V0.9 one-based list reads and mutation statements > wires list syntax into shared editor facts and keeps formatter behavior stable [1.95ms]
+
+tests\measurementData.test.ts:
+✓ Sprint 057 measurement data contracts > captures immutable chart unit descriptors alongside normalized values [154.76ms]
+✓ Sprint 057 measurement data contracts > loads exact nested JSON measurement objects and rejects bare values and malformed shapes [3.54ms]
+✓ Sprint 057 measurement data contracts > parses restricted visible compound unit expressions in CSV with record and column locations [3.18ms]
+✓ Sprint 057 measurement data contracts > describes measurement expectations and round-trips JSON/CSV value and unit text [2.53ms]
+✓ Sprint 057 measurement data contracts > loads file-backed measurements using the already checked entry-visible registry [4.71ms]
+✓ Sprint 057 measurement data contracts > resolves imported record measurement fields and unit text in the declaring module [15.51ms]
+✓ Sprint 057 measurement data contracts > AFF-EXTERNAL-01/AFF-EXTERNAL-ALIAS-01 accepts atomic affine and alias unit text with internal offset [1.19ms]
+✓ Sprint 057 measurement data contracts > AFF-EXTERNAL-COMPOUND-01 rejects affine external factors with AMX4004 and data paths [1.11ms]
+✓ Sprint 057 measurement data contracts > AFF-EXTERNAL-SHAPE-01/S118-OUTPUT-SHAPE-01 preserves exact public JSON/CSV shape [0.78ms]
+
+tests\measurements.test.ts:
+✓ Sprint 056 measurement expressions > parses approved attachment, power, unary, and conversion precedence [0.20ms]
+✓ Sprint 056 measurement expressions > converts and computes values with preserved display units and physical scales [4.31ms]
+✓ Sprint 056 measurement expressions > compares compatible measurements using normalized physical values [1.00ms]
+✓ Sprint 056 measurement expressions > consumes the approved Sprint 055 SI registry through explicit module imports [6.01ms]
+✓ Sprint 056 measurement expressions > preserves type and display metadata through bindings, functions, records, lists, and nullable values [3.15ms]
+✓ Sprint 056 measurement expressions > implements measurement aggregates, math functions, and typed empty sum [17.91ms]
+✓ Sprint 056 measurement expressions > rejects incompatible operations and statically invalid dimensions/domains with approved diagnostics [6.35ms]
+✓ Sprint 056 measurement expressions > reports dynamic measurement division faults at the original operator location [0.79ms]
+✓ Sprint 056 measurement expressions > reports dynamic square-root domain failures without losing the measurement type [0.66ms]
+✓ Sprint 118 affine measurement runtime > AFF-FORWARD-DECL-01 converts formulas from the reference unit to the declared unit [1.55ms]
+✓ Sprint 118 affine measurement runtime > S118-UNIT-OFFSET-01/S118-PHYSICAL-01/S118-COMPOSE-01 copies immutable metadata and centralizes conversion [0.93ms]
+✓ Sprint 118 affine measurement runtime > AFF-CONV-INVARIANT-01/AFF-CONV-REVERSE-01/AFF-ROUNDTRIP-01 preserves physical and display units [0.85ms]
+✓ Sprint 118 affine measurement runtime > AFF-EQUAL-01 compares canonical physical values for equality and ordering [1.58ms]
+✓ Sprint 118 affine measurement runtime > AFF-SUB-SAME-01/AFF-SUB-MIX-01 uses physical subtraction with the left display unit [0.74ms]
+✓ Sprint 118 affine measurement runtime > AFF-ADD-01/AFF-MUL-01/AFF-DIV-01/AFF-POW-01/AFF-SQRT-01 rejects unsupported affine operations [2.35ms]
+✓ Sprint 118 affine measurement runtime > AFF-SUM-01/AFF-SUM-MIX-01/AFF-MEAN-01 aggregates physical values into the first display unit [0.87ms]
+✓ Sprint 118 affine measurement runtime > AFF-MINMAX-01/AFF-ABSROUND-01/AFF-NEG-01/S118-EMPTY-SUM-01 selects and transforms display values [3.78ms]
+✓ Sprint 118 affine measurement runtime > AFF-DISPLAY-01/AFF-INCOMPAT-01/AFF-NUMBER-REG-01 preserves display and existing linear behavior [1.66ms]
+✓ Sprint 118 affine measurement runtime > S118-SI-IMPORT-01 executes conversions and aliases from the published SI library [5.61ms]
+✓ Sprint 118 affine measurement runtime > AFF-FINITE-01/S118-CHECKER-FINITE-01 checks static and dynamic physical overflow [0.72ms]
+
+tests\modules.test.ts:
+✓ S122 transpiler runtime boundary > routes operators, interpolation, list operations, and builtins through public helpers [2.37ms]
+✓ S122 transpiler runtime boundary > matches AMX arithmetic, comparison, measurement, range, and list diagnostics [1.11ms]
+✓ S122 transpiler runtime boundary > exercises every public standard-library builtin and its domain diagnostics [0.47ms]
+✓ S122 transpiler runtime boundary > validates recursive values, exact enum primitives, defaults, and JSON Pointer paths [0.83ms]
+✓ S122 transpiler runtime boundary > preserves measurement builtin units and source diagnostics [0.42ms]
+✓ S122 transpiler runtime boundary > validates exact recursive measurement inputs and descriptor boundaries [0.33ms]
+✓ S122 transpiler runtime boundary > provides typed scalar and enum input checks with source-path errors [0.14ms]
+✓ S122 transpiler runtime boundary > validates measurement shape and preserves conversion and physical equality [0.08ms]
+✓ S122 transpiler runtime boundary > constructs distinct frozen table, chart, and declaration-time diagram DTOs [0.42ms]
+✓ S122 transpiler runtime boundary > detaches view snapshots and exposes structured diagram data beside legacy DTOs [0.32ms]
+✓ Sprint 015 pure functions > calls typed functions, including nested standard-library and earlier-function calls [7.11ms]
+✓ Sprint 015 pure functions > rejects a function body that captures a document binding [1.76ms]
+✓ Sprint 015 pure functions > rejects a recursive function call [1.31ms]
+✓ Sprint 015 pure functions > rejects a forward call to a function declared later [2.03ms]
+✓ Sprint 015 pure functions > rejects a for expression inside a function body [1.62ms]
+✓ Sprint 015 pure functions > rejects a function name that shadows a standard-library function [1.24ms]
+✓ Sprint 015 pure functions > rejects invalid arity and argument types on a user function call [2.17ms]
+✓ Sprint 015 modules, imports, and exports > resolves nested imports within an explicitly selected project root [8.90ms]
+✓ Sprint 015 modules, imports, and exports > evaluates an imported type, function, and value, deterministically once, and isolates unrelated module bindings [4.53ms]
+✓ Sprint 015 modules, imports, and exports > imports and evaluates an exported statement-bodied function [2.71ms]
+✓ Sprint 015 modules, imports, and exports > implements RI-V04 for an imported and exported record parent [2.98ms]
+✓ Sprint 015 modules, imports, and exports > preserves static identity for imported enums with primitive member values [2.94ms]
+✓ Sprint 015 modules, imports, and exports > validates file-backed input values against an imported enum [11.13ms]
+✓ Sprint 015 modules, imports, and exports > validates imported numeric enums in file-backed JSON and CSV inputs [11.17ms]
+✓ Sprint 015 modules, imports, and exports > rejects EN-I09 when an imported enum is not exported [2.93ms]
+✓ Sprint 015 modules, imports, and exports > rejects RI-I10 when an imported record parent is not exported [2.59ms]
+✓ Sprint 015 modules, imports, and exports > statically rejects an invalid untyped imported module before loading its exports [2.77ms]
+✓ Sprint 015 modules, imports, and exports > preserves AMX3006 for legacy constructor syntax through file-backed module loading [1.50ms]
+✓ Sprint 015 modules, imports, and exports > evaluates a diamond dependency graph once and shares the same exported value by reference [3.61ms]
+✓ Sprint 015 modules, imports, and exports > prefers contained unsaved imported modules and leaves their files unchanged [2.77ms]
+✓ Sprint 015 modules, imports, and exports > uses saved dependency text when no overlay is supplied and rejects outside overlay paths [3.06ms]
+✓ Sprint 015 modules, imports, and exports > inspects mapped data in memory against imported types without evaluating AMX or writing files [2.84ms]
+✓ Sprint 015 modules, imports, and exports > discovers eligible explicit outputs through unsaved imports without loading inputs or evaluating [7.16ms]
+✓ Sprint 015 modules, imports, and exports > rejects assignment to and redeclaration of an immutable imported binding [8.76ms]
+✓ Sprint 015 modules, imports, and exports > rejects a missing export name with AMX5002 [19.79ms]
+✓ Sprint 015 modules, imports, and exports > rejects a duplicate imported name and an import/local name collision with AMX5002 [3.24ms]
+✓ Sprint 015 modules, imports, and exports > rejects invalid import paths (absolute, backslash, missing relative prefix, wrong extension, outside entry root) [4.96ms]
+✓ Sprint 015 modules, imports, and exports > rejects a direct import cycle with AMX5003 and reports the ordered cycle [2.15ms]
+✓ Sprint 015 modules, imports, and exports > rejects an unavailable module path with AMX5001 [1.26ms]
+✓ Sprint 015 opt-in Asset Management library > keeps the six library types absent from the core environment until explicitly imported [1.35ms]
+✓ Sprint 015 opt-in Asset Management library > imports and constructs the six approved Asset Management schemas from the real library file [10.69ms]
+✓ Sprint 016 entry inputs and CLI mappings > runs current entry text through local imports and JSON/CSV validation without writing it [4.79ms]
+✓ Sprint 016 entry inputs and CLI mappings > keeps current-buffer validation diagnostics located in the unsaved source [2.16ms]
+✓ Sprint 016 entry inputs and CLI mappings > enforces entry-root containment for imports from current-buffer text [1.92ms]
+✓ Sprint 016 entry inputs and CLI mappings > validates and injects JSON inputs before entry evaluation [2.03ms]
+✓ Sprint 016 entry inputs and CLI mappings > reports unknown, duplicate, and missing mappings as AMX4001 in stable order [2.04ms]
+✓ Sprint 016 entry inputs and CLI mappings > orders failures by input declarations rather than CLI mapping order [2.70ms]
+✓ Sprint 016 entry inputs and CLI mappings > prevents evaluation when an input is invalid and rejects inputs in imported modules [5.78ms]
+✓ Sprint 016 entry inputs and CLI mappings > validates computed typed records in declaration order and honors fail-fast [3.20ms]
+✓ Sprint 016 entry inputs and CLI mappings > does not expose input file paths to expressions or pure functions [1.70ms]
+✓ Sprint 016 entry inputs and CLI mappings > accepts repeated CLI --input options and preserves no-output run JSON [549.28ms]
+✓ Sprint 016 entry inputs and CLI mappings > supports render inputs and keeps V0.2 no-input run behavior [1073.29ms]
+✓ Sprint 016 entry inputs and CLI mappings > does not write rendered HTML when input validation fails [551.10ms]
+✓ Sprint 021 module visualization boundaries > returns entry view emissions without adding view names to the binding object [3.17ms]
+✓ Sprint 021 module visualization boundaries > rejects view declarations in imported modules [4.03ms]
+
+tests\outputData.test.ts:
+✓ Sprint 017 output serialization > describes only explicitly exported values with supported JSON and CSV formats [0.31ms]
+✓ Sprint 017 output serialization > writes deterministic JSON with declaration-order fields, DateTime, null, and final LF [0.22ms]
+✓ Sprint 017 output serialization > preserves full DateTime precision in JSON and CSV and rejects invalid output values [0.34ms]
+✓ Sprint 017 output serialization > uses RI-V01 effective fields and their order in output schemas and serialization [2.77ms]
+✓ Sprint 017 output serialization > writes declaration-order CSV headers and preserves null versus quoted empty strings [0.10ms]
+✓ Sprint 017 output serialization > serializes branded Complex values as JSON objects and canonical CSV text [0.20ms]
+✓ Sprint 017 output serialization > emits declared CSV headers for empty record lists and rejects unsupported shapes [0.16ms]
+✓ Sprint 017 output serialization > rejects non-finite JSON values and verifies mappings and render path conflicts [3.09ms]
+
+tests\renderer.test.ts:
+✓ renderer - headings paragraphs bullets > renders # as h1, ## as h2, ### as h3 [0.39ms]
+✓ renderer - headings paragraphs bullets > renders paragraphs and bullet lists [0.58ms]
+✓ renderer - executable code display > renders formatted executable declarations [0.58ms]
+✓ renderer - inline substitution > substitutes simple {{ var }} [0.36ms]
+✓ renderer - inline substitution > substitutes complex expressions (arithmetic, comparisons, logicals, conditionals, lists, stdlib) [1.01ms]
+✓ renderer - inline substitution > handles multiple substitutions in one narrative block [0.39ms]
+✓ renderer - inline substitution > surfaces AMX1004 for undefined var inside {{ }} [0.18ms]
+✓ renderer - title and determinism > uses frontmatter title in <title> when present [0.10ms]
+✓ renderer - title and determinism > applies resolved report identity metadata and hides source when explicitly disabled [0.77ms]
+✓ renderer - title and determinism > falls back to 'OpenAMX Document' when no title [0.11ms]
+✓ renderer - title and determinism > produces identical output for identical input (stable) [0.56ms]
+✓ renderer - title and determinism > executes blocks before interpolation and safely displays code in document order [0.49ms]
+✓ renderer - title and determinism > preserves ordinary Markdown fences and does not execute bare declarations [0.44ms]
+✓ renderer - report Markdown security policy > keeps legacy HTML sanitization and renders prepared raw HTML as inert literal text [1.22ms]
+✓ renderer - full pipeline smoke test (in-memory) > parseStatements → renderHtml produces expected structure and substitution [0.72ms]
+✓ renderer - V0.4 captured views > places a shown table after its owning source and preserves snapshots [8.86ms]
+✓ renderer - V0.4 captured views > renders true chart accessibility, data alternatives, and print markup [14.15ms]
+✓ renderer - V0.4 captured views > omits false chart tables, table payload, and table accessibility references [4.96ms]
+✓ renderer - V0.4 captured views > keeps a false empty chart plot and removes its table payload [3.95ms]
+✓ renderer - V0.4 captured views > renders measurement table cells in their own units and normalizes chart values to the first unit [7.20ms]
+✓ renderer - V0.4 captured views > normalizes each measurement series and scatter axis independently without changing row order [167.17ms]
+
+tests\reportPreparation.test.ts:
+✓ shared report preparation > preserves imported and entry diagram insertion order around report items [8.40ms]
+✓ shared report preparation > loads project-relative CSS and rejects unsafe stylesheet paths [4.77ms]
+✓ shared report preparation > ignores project graph state while loading report settings and rejects unknown top-level keys [2.98ms]
+✓ shared report preparation > resolves identity once, sanitizes a contained logo, and preserves source/view order [7.47ms]
+✓ shared report preparation > normalizes Markdown, headings, links, line breaks, code, HTML, and interpolation once [7.47ms]
+✓ shared report preparation > sanitizes contained PNG/JPEG narrative assets and fits them without upscaling [13.91ms]
+✓ shared report preparation > rejects unsafe, missing, deceptive, unsupported, and over-limit narrative images [2379.34ms]
+✓ shared report preparation > enforces the selected local-link target allowlist and safe source-relative resolution [4.63ms]
+✓ shared report preparation > rejects raw, traversal, and symlink logo paths before serialization [3.53ms]
+✓ shared report preparation > rejects logo bytes whose decoded format does not match the declared extension [1.96ms]
+✓ shared report preparation > rejects missing, malformed, and oversized logo assets [4.99ms]
+✓ shared report preparation > rejects invalid report fields and does not let frontmatter mask project errors [3.00ms]
+
+tests\transpiler.test.ts:
+✓ transpiler source comments > encodes prose as inert one-line comments across source separators [0.08ms]
+✓ transpiler source comments > emits narrative-only documents through the typed source API [1.38ms]
+✓ transpiler source comments > returns checker diagnostics without partial generated modules [0.63ms]
+✓ transpiler source comments > strict-compiles Complex expressions and matches interpreter/generated behavior [1651.98ms]
+✓ transpiler source comments > carries checked TypeScript block plans through graph preparation [116.58ms]
+✓ transpiler source comments > emits mixed TypeScript blocks in source order with mutable bridge writeback [103.92ms]
+✓ transpiler source comments > strict-compiles and runs a mixed graph against core without executing during transpilation [1259.88ms]
+✓ transpiler source comments > validates generated TypeScript outputs and mutable writebacks against core [3714.81ms]
+✓ transpiler source comments > strict-compiles DateTime builtins and matches interpreter values and runtime locations [1116.21ms]
+✓ transpiler source comments > keeps DateTime builtins and DateTimeUnit outside TypeScript-block visibility [95.66ms]
+✓ transpiler source comments > checks, evaluates, compiles, and compares example 17 [1434.53ms]
+✓ transpiler source comments > attaches source identity to parser failures [0.55ms]
+✓ transpiler source comments > lowers records, enums, functions, matches, loops, and constructors [2.37ms]
+✓ transpiler source comments > emits resolved imports in dependency-first initialization order [0.75ms]
+✓ transpiler source comments > rejects cyclic, missing-target, and unreachable in-memory graphs [0.25ms]
+✓ transpiler source comments > marks imported list mutation helpers immutable [0.53ms]
+✓ transpiler source comments > emits recursive input descriptors for imported records [1.08ms]
+✓ transpiler source comments > uses declaration-visible units for imported measurement record inputs [1.23ms]
+✓ transpiler source comments > mangles wrapper-like AMX names and is deterministic across checkout roots [0.49ms]
+✓ transpiler source comments > emits table/chart snapshots and structured-v2 diagram declarations [142.90ms]
+✓ transpiler source comments > generates a strict multi-module oracle fixture with recursive inputs and ordered view parity [48.02ms]
+✓ transpiler source comments > uses graph-wide Measurement identities for imported units and equal-vector aliases [8.28ms]
+✓ transpiler source comments > strict-compiles imported Asset and travel measurement modules against the interpreter [11.98ms]
+
+tests\transpilerGolden.test.ts:
+✓ transpiler source goldens > keeps empty lines, comment terminators, and interpolation inert [0.03ms]
+✓ transpiler source goldens > preserves raw frontmatter and narrative across mixed ECMAScript line separators [1.30ms]
+✓ transpiler source goldens > keeps non-AMX fences and prose around AMX blocks inert and source ordered [0.69ms]
+
+tests\transpilerGraph.test.ts:
+✓ S124 filesystem graph resolution > builds the exact source-preserving S123 graph in dependency-first order [5.18ms]
+✓ S124 filesystem graph resolution > uses captured entry and dependency overlays without writing source files [3.28ms]
+✓ S124 filesystem graph resolution > maps a nested single-module entry under the default import root [1.92ms]
+✓ S124 filesystem graph resolution > resolves a nested shared dependency once in deterministic depth-first order [4.11ms]
+✓ S124 filesystem graph resolution > uses a canonical explicit root and rejects a dependency that escapes it [2.15ms]
+✓ S124 filesystem graph resolution > mirrors nested source paths relative to an explicit root that contains the entry [2.75ms]
+✓ S124 filesystem graph resolution > deduplicates in-root symlink aliases and rejects symlinks that escape the import root [5.25ms]
+✓ S124 filesystem graph resolution > reports cycles at the importing source and parses without evaluating statements [3.38ms]
+✓ S124 filesystem graph resolution > rejects invalid import syntax and imports after executable code [1.82ms]
+✓ S124 filesystem graph resolution > rejects missing targets and unsupported import path forms [5.03ms]
+✓ S124 filesystem graph resolution > preserves imported visibility, duplicate-name, and dimension/unit diagnostics [8.44ms]
+✓ S124 filesystem graph resolution > preserves visibility for exported types, enums, functions, bindings, dimensions, and units [6.56ms]
+✓ S124 filesystem graph resolution > reports malformed and type-invalid dependencies without publishing a graph [3.25ms]
+✓ S124 filesystem graph resolution > passes only reachable modules and preserves entry-only input rules [5.08ms]
+✓ S124 filesystem graph resolution > refuses all existing graph targets before writing and preserves unrelated files [6.42ms]
+✓ S124 filesystem graph resolution > overwrites only graph-owned targets after explicit authorization [9.06ms]
+✓ S124 filesystem graph resolution > inspects exact graph conflicts and rejects target changes after approval [7.35ms]
+✓ S124 filesystem graph resolution > revalidates approved targets after staging and before publication [9.93ms]
+✓ S124 filesystem graph resolution > rolls back earlier published files when a later publish fails [6.08ms]
+✓ S124 filesystem graph resolution > retains a rollback backup and reports unrecovered paths when rollback fails [6.96ms]
+✓ S124 filesystem graph resolution > cleans a staged graph after injected staging and first-publish failures [8.13ms]
+✓ S124 filesystem graph resolution > restores original bytes after an overwrite publish failure [17.51ms]
+✓ S124 filesystem graph resolution > rejects invalid, case-fold colliding, file-directory, and source-tree destinations before writes [10.14ms]
+✓ S124 filesystem graph resolution > rejects output symlinks that escape the selected output directory [7.34ms]
+
+tests\typescriptBlocks.test.ts:
+✓ Sprint 134 TypeScript analysis > captures source-ordered runtime plans without changing the module result shape [80.20ms]
+✓ Sprint 134 TypeScript analysis > executes TypeScript in source order and exposes outputs to later AMX blocks [97.32ms]
+✓ Sprint 134 TypeScript analysis > runs TypeScript through the module loader after graph preflight [100.80ms]
+✓ Sprint 134 TypeScript analysis > matches the shared S136 value and failure fixtures at the core evaluator [324.75ms]
+✓ Sprint 134 TypeScript analysis > bridges imported values, imported enums, and file-backed inputs [95.23ms]
+✓ Sprint 134 TypeScript analysis > writes back mutable AMX lists and TypeScript let outputs across blocks [170.43ms]
+✓ Sprint 134 TypeScript analysis > validates runtime outputs and locates TypeScript exceptions at the source body [256.32ms]
+55 |   return { code, message, ...context };
+56 | }
+57 | 
+58 | export function throwInputErrors(diagnostics: AmxDiagnostic[]): never {
+59 |   const first = diagnostics[0] ?? inputError('AMX4001', 'Input validation failed');
+60 |   throw new AmxError(first, diagnostics);
+                                            ^
+AmxError: Expected a member value of enum 'Status'
+      at throwInputErrors (D:\Programming\openamx\src\diagnostics\errors.ts:60:40)
+      at validateRuntimeValue (D:\Programming\openamx\src\runtime\evaluateExpression.ts:244:27)
+      at evaluateTypeScriptBlock (D:\Programming\openamx\src\runtime\typescriptBridge.ts:152:5)
+      at evaluateDocumentNodesInternal (D:\Programming\openamx\src\runtime\typescriptBridge.ts:238:5)
+      at evaluateDocumentNodesWithRuntimeModels (D:\Programming\openamx\src\runtime\typescriptBridge.ts:206:3)
+      at evaluateDocumentEnvironment (D:\Programming\openamx\src\runtime\evaluateDocument.ts:30:3)
+      at evaluateDocument (D:\Programming\openamx\src\runtime\evaluateDocument.ts:17:10)
+      at <anonymous> (D:\Programming\openamx\tests\typescriptBlocks.test.ts:227:12)
+✗ Sprint 134 TypeScript analysis > supplies immutable enum objects and validates enum, record, and dense-array outputs [85.84ms]
+✓ Sprint 134 TypeScript analysis > makes supported annotated outputs visible to later AMX checks with mutability [92.23ms]
+✓ Sprint 134 TypeScript analysis > maps compiler diagnostics through CRLF front matter to original locations [78.18ms]
+✓ Sprint 134 TypeScript analysis > does not expose future AMX bindings to an earlier TypeScript block [98.35ms]
+✓ Sprint 134 TypeScript analysis > reports a later TypeScript error before an earlier AMX runtime failure [75.93ms]
+✓ Sprint 134 TypeScript analysis > rejects unsupported module, async, top-level await, var, and output types [1040.45ms]
+✓ Sprint 134 TypeScript analysis > keeps TS let outputs mutable and rejects assignments to TS const outputs [473.20ms]
+✓ Sprint 134 TypeScript analysis > preserves named record inheritance and enum identity across the AMX view [175.17ms]
+✓ Sprint 134 TypeScript analysis > exposes imported values as immutable bindings to TypeScript [236.96ms]
+✓ Sprint 134 TypeScript analysis > rejects output collisions and optional-field records [342.98ms]
+✓ Sprint 134 TypeScript analysis > keeps unannotated top-level helpers local to their TypeScript block [83.68ms]
+✓ Sprint 134 TypeScript analysis > maps diagnostics from a later TypeScript block without synthetic offsets [158.26ms]
+✓ Sprint 134 TypeScript analysis > checks DateTime reads with a branded type but rejects DateTime outputs [75.41ms]
+✓ Sprint 134 TypeScript analysis > rejects TypeScript assignments that violate AMX types and AMX redeclarations of TS outputs [163.44ms]
+✓ Sprint 134 TypeScript analysis > rejects local type declarations that shadow bridge mapping names [188.79ms]
+
+11 tests failed:
+✗ Sprint 014 activated checking and records > preserves enum types while evaluating primitive values and implicit numbering [2.81ms]
+✗ V0.9 user documentation > links the README and specification and keeps migration/help contracts searchable [12.69ms]
+✗ V0.12 language documentation and examples > links the additive specification and runs both feature examples [1.11ms]
+✗ V0.13 diagram documentation and examples > links the approved specification and indexes the desktop and VS Code help [1.68ms]
+✗ V0.18 generated diagram example > runs Example 08 with three stable, animated generated trace points [594.70ms]
+✗ V0.19 affine and chart output documentation > links the additive specification and documents the exact migration boundary [1.13ms]
+✗ V0.24 affine declaration documentation > links the forward-formula contract and documents the required migration [1.18ms]
+✗ V0.14 language documentation and examples > links the additive specification and indexes searchable desktop Help [1.41ms]
+✗ V0.16 language documentation and examples > links the additive specification and indexes searchable Help [6.81ms]
+✗ V0.20 TypeScript transpilation example > links the additive spec and transpiles the standalone multi-module example [592.96ms]
+✗ Sprint 134 TypeScript analysis > supplies immutable enum objects and validates enum, record, and dense-array outputs [85.84ms]
+
+ 413 pass
+ 11 fail
+ 2509 expect() calls
+Ran 424 tests across 17 files. [37.20s]
+
+Command exited with code 1

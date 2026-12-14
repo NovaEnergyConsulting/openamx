@@ -1,7 +1,7 @@
 import { OpenAmxDocument } from '../ast/types';
 import { Environment } from './environment';
 import { checkDocumentWithRuntimePlan } from '../typechecker/checkDocument';
-import { evaluateDocumentNodes, prepareTypeScriptBlocks } from './typescriptBridge';
+import { evaluateDocumentNodesWithRuntimeModels, prepareTypeScriptBlocks } from './typescriptBridge';
 
 /**
  * Evaluate an OpenAmxDocument in source order.
@@ -27,7 +27,7 @@ export function evaluateDocumentEnvironment(doc: OpenAmxDocument, file?: string)
     baseUnits: checked.result.baseUnits
   });
   for (const [name, type] of checked.result.bindingTypes) env.bindingTypes.set(name, type);
-  evaluateDocumentNodes(doc, env, file, checked.typescriptBlocks, prepared);
+  evaluateDocumentNodesWithRuntimeModels(doc, env, file, checked.typescriptBlocks, prepared, checked);
 
   return env;
 }

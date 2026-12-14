@@ -8,7 +8,7 @@ import sanitizeHtml from 'sanitize-html';
 import type { EChartsOption } from 'echarts';
 import { OpenAmxDocument } from '../ast/types';
 import { AmxError } from '../diagnostics/errors';
-import { parseExpression } from '../parser/parseExpression';
+import { parseAmxExpression } from '../parser/langiumAdapter';
 import { evaluateExpression } from '../runtime/evaluateExpression';
 import { evaluateDocumentEnvironment } from '../runtime/evaluateDocument';
 import { Environment } from '../runtime/environment';
@@ -683,7 +683,7 @@ function substituteInlines(
     }
     // Attach approximate source for better diagnostics (narrative block start line).
     const source = narrativeLine !== undefined ? { line: narrativeLine, column: 1 } : undefined;
-    const exprNode = parseExpression(trimmed, source);
+    const exprNode = parseAmxExpression(trimmed, source);
     const value = evaluateExpression(exprNode, env, file);
     return escapeHtml(formatAmxValue(value));
   });

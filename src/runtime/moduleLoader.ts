@@ -13,7 +13,7 @@ import {
 } from '../ast/types';
 import { parseDocument, parseDocumentText } from '../parser/parseDocument';
 import { checkDocumentWithRuntimePlan, CheckedType, ModuleCheckResult, TypeScriptBlockRuntimePlan } from '../typechecker/checkDocument';
-import { evaluateDocumentNodes, prepareTypeScriptBlocks } from './typescriptBridge';
+import { evaluateDocumentNodesWithRuntimeModels, prepareTypeScriptBlocks } from './typescriptBridge';
 import type { PreparedTypeScriptBlocks } from './typescriptBridge';
 import { Environment } from './environment';
 import { AmxError, moduleError, staticError, throwInputErrors, type AmxDiagnostic } from '../diagnostics/errors';
@@ -36,6 +36,7 @@ interface ModuleRecord {
   canonicalPath: string;
   doc: OpenAmxDocument;
   checkResult: ModuleCheckResult;
+  runtimeContextOwner: object;
   typescriptBlocks: ReadonlyMap<number, TypeScriptBlockRuntimePlan>;
   importedTypes: Map<string, TypeDeclarationNode>;
   importedEnums: Map<string, EnumDeclarationNode>;
@@ -360,6 +361,7 @@ export async function loadEntryModule(entryPath: string, options: ModuleLoadOpti
       canonicalPath,
       doc,
       checkResult: checked.result,
+      runtimeContextOwner: checked,
       typescriptBlocks: checked.typescriptBlocks,
       importedTypes,
       importedEnums,
@@ -492,12 +494,13 @@ export async function loadEntryModule(entryPath: string, options: ModuleLoadOpti
     if (canonicalPath === realEntry) {
       for (const [name, value] of inputValues) env.set(name, value);
     }
-    evaluateDocumentNodes(
+    evaluateDocumentNodesWithRuntimeModels(
       record.doc,
       env,
       canonicalPath,
       record.typescriptBlocks,
-      preparedTypeScript.get(canonicalPath)!
+      preparedTypeScript.get(canonicalPath)!,
+      record.runtimeContextOwner
     );
     evaluatedEnvironments.set(canonicalPath, env);
   }

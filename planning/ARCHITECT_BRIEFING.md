@@ -1,3 +1,73 @@
+# ARCHITECT BRIEFING — V0.26 Sprint 150 Product Owner Closeout (2026-12-14)
+
+## Where things stand
+The runtime now takes executable blocks from the already-linked language models and passes them through a private compatibility adapter. Root tests and build match the inherited baseline; desktop and VS Code retain their known failures. The Product Owner accepted and closed S150 with those residuals recorded; editor integration remains separate.
+
+## Executive summary
+**Business outcome**: Runtime and core report/formatting paths now use the S149-linked Langium models behind existing public contracts.
+
+**Current focus**: S150 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS by the Product Owner on 2026-12-14.
+
+**What is proven**: Focused root suites report 415 passing with only the nine inherited failures; full root tests report 834/9; root build, desktop typecheck/web build, and `git diff --check` pass.
+
+**What is not live**: S151 editor/provider and desktop RPC integration is not implemented. Desktop retains its RPC assertion and Windows UI startup failures; VS Code retains one Windows EBUSY cleanup failure. No release or platform certification is claimed.
+
+## Current status
+S150 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS at the evidence scope in the S150 Builder evidence. `planning/STATUS.json` is unchanged; no release or platform-certification authority follows.
+
+## Since last sprint
+S149 established the memory-only linking and Typir service contract. S150 reuses those linked documents for runtime execution through a private compatibility adapter and routes formatter/report expression parsing through the Langium-backed facade.
+
+## Architecture / file map
+- [S150 Builder evidence](./sprints/0150-v26-runtime-migration-core-consumer-cutover/builder-evidence.md) — changed files, internal runtime boundary, focused/full outcomes, output/cache deltas, failures, and S151 entry contract.
+- [Private runtime context](../src/language/amx-runtime.ts), [runtime bridge](../src/runtime/typescriptBridge.ts), and [module loader](../src/runtime/moduleLoader.ts).
+- [Langium parser adapter](../src/parser/langiumAdapter.ts), [formatter](../src/formatter/formatAmx.ts), and [report preparation](../src/renderer/reportPreparation.ts).
+
+## Decisions
+- Reuse only S149-linked memory documents; keep generated AST and Typir details private and public result shapes unchanged.
+- Retain the module loader's filesystem/import/security policy and all existing runtime value/diagnostic behavior.
+- Follow the explicitly selected uncapped retry policy; retain all first failures and retries.
+- Keep S151, test-file edits, dependencies, `planning/STATUS.json`, and release/platform work out of S150.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Focused runtime/core-consumer suite | attention | 415 pass / 9 inherited fail; no new failures. |
+| Full root suite and build | attention | 834/9 matches S149; build passes. |
+| Desktop | attention | Typecheck/web build pass; inherited RPC and Windows UI startup failures remain. |
+| VS Code host | attention | 31 pass / 1 inherited EBUSY cleanup failure. |
+
+## Risks / watch-items
+- The runtime adapter deliberately preserves the existing compatibility visitor and copies checker-derived enum values/effective record fields. Keep this internal and verify the S151 service boundary against the evidence.
+- Preserve the desktop RPC/UI and VS Code EBUSY residuals, plus the nine inherited root documentation/example failures.
+- S150 cache comparison reports 23 missing VS Code host-cache entries and other build/test deltas; all outputs were left in place.
+
+## Open questions for the Architect
+- No new product-semantic question was found. S150 closeout is complete at the recorded evidence scope.
+- Keep S151 editor/provider and desktop RPC authorization separate.
+
+## Validation / test status
+**Tests:** 834 passing, 9 failing.
+
+The focused command returned 415 passing / 9 inherited failures (424 tests, 2,522 assertions). Full root `bun test` returned 834 passing / 9 failing (843 tests, 6,146 assertions), matching S149. Root build, desktop typecheck/web build, and final `git diff --check` passed. Desktop `bun run test` fails at the inherited `AMX3002` RPC assertion; `test:ui` fails before tests start on Windows. VS Code reports 31/1 at the inherited EBUSY cleanup case.
+
+## Evidence
+- Repository root, Bun 1.4.5: exact focused command in [S150 evidence](./sprints/0150-v26-runtime-migration-core-consumer-cutover/builder-evidence.md) returned 415/9 after four recorded runs; `bun test` returned 834/9; `bun run build` passed.
+- `desktop-app/`: `bun run typecheck` passed; `bun run test` failed at `AMX3002: Expected Number, got Status` after 9 guide/starter passes; `bun run test:ui` failed before execution because `'.' is not recognized`; `bun run build:web` passed.
+- `vscode-extension/`: `bun run test` reported 31 pass / 1 EBUSY failure on VS Code 1.143.1 / Extension Host Node 24.21.0.
+- Repository root: `git diff --check` passed. Pre/post hash inventories and all retained suite transcripts are under the S150 artifact directory.
+
+## Plan corrections
+The blueprint did not explicitly require carrying checker-derived enum `resolvedValues` and effective inherited record fields from compatibility nodes into freshly adapted Langium runtime declarations. The first focused run exposed this gap; the private adapter now transfers those facts without changing public contracts.
+
+## Recommended next Architect action
+**Do**: Plan S151 from the accepted S149/S150 service boundary and obtain its separate implementation and verification authorization.
+**Owner**: Product Owner / Architect.
+**Decision**: S150 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS; no S151, release, or platform scope is authorized here.
+
+---
+
 # ARCHITECT BRIEFING — V0.26 Sprint 149 Builder Submission (2026-12-14)
 
 ## Where things stand

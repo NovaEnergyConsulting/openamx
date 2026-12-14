@@ -1,4 +1,24 @@
 # Planning Decisions
+## V0.26 Sprint 150 Product Owner Closeout (2026-12-14)
+
+- Reuse only the Langium documents already created and linked by the S149
+  checker path. Retain them in a private WeakMap keyed by the specific
+  checker invocation; do not change public checker/runtime-plan results.
+- Generated models are the executable-block source for runtime preparation;
+  a private compatibility adapter retains the existing runtime visitor and
+  semantic helpers. Carry checker-derived enum `resolvedValues` and effective
+  inherited record fields into adapted declarations. Fallback to compatibility
+  statements only for Langium parse errors or an explicitly unsupported node.
+- `moduleLoader.ts` remains the only filesystem/import/security authority.
+  Formatter and report inline expressions enter through the Langium-backed
+  parser adapter. S151 must not import generated AST, Typir, or S150 private
+  runtime-context APIs.
+- The Product Owner selected the handoff's uncapped retry policy over the
+  `/build` prompt's two-repair limit. Preserve every first failure and retry.
+- The Product Owner accepted and closed S150 with recorded residuals.
+  Preserve the S149 root, desktop, and VS Code residuals; do not alter
+  `planning/STATUS.json` or infer release/platform readiness.
+
 ## V0.26 Sprint 150 Preparation (2026-12-14)
 
 - Consume the S149 memory-only Langium documents and services only for AMX

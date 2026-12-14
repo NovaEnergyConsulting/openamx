@@ -1,0 +1,229 @@
+[Output too large (55KB). Full output saved to: c:\Users\gamez\AppData\Roaming\Code\copilot-terminal-output\copilot-terminal-output-be2fa0a3-151c-44a8-a588-6f596c54d504.txt]
+[Use readFile or grep to examine the full output.]
+
+PS D:\Programming\openamx> 
+✓ V0.9 string parsing > maps interpolation parse diagnostics to original LF and CRLF source positions [0.48ms]
+✓ Sprint 015 function, import, and export parsing > parses a source-located function declaration with typed parameters and an expression body [0.12ms]
+✓ Sprint 015 function, import, and export parsing > anchors function parameter and type locations to their exact signature tokens [0.21ms]
+✓ Sprint 015 function, import, and export parsing > parses a multi-line
+
+[... middle of output truncated ...]
+
+ing statements [3.50ms]
+✓ S124 filesystem graph resolution > rejects invalid import syntax and imports after executable code [2.13ms]
+✓ S124 filesystem graph resolution > rejects missing targets and unsupported import path forms [4.52ms]
+✓ S124 filesystem graph resolution > preserves imported visibility, duplicate-name, and dimension/unit diagnostics [7.62ms]
+✓ S124 filesystem graph resolution > preserves visibility for exported types, enums, functions, bindings, dimensions, and units [7.34ms]
+✓ S124 filesystem graph resolution > reports malformed and type-invalid dependencies without publishing a graph [3.54ms]
+✓ S124 filesystem graph resolution > passes only reachable modules and preserves entry-only input rules [3.91ms]
+✓ S124 filesystem graph resolution > refuses all existing graph targets before writing and preserves unrelated files [6.22ms]
+✓ S124 filesystem graph resolution > overwrites only graph-owned targets after explicit authorization [8.92ms]
+✓ S124 filesystem graph resolution > inspects exact graph conflicts and rejects target changes after approval [8.15ms]
+✓ S124 filesystem graph resolution > revalidates approved targets after staging and before publication [9.67ms]
+✓ S124 filesystem graph resolution > rolls back earlier published files when a later publish fails [5.58ms]
+✓ S124 filesystem graph resolution > retains a rollback backup and reports unrecovered paths when rollback fails [6.89ms]
+✓ S124 filesystem graph resolution > cleans a staged graph after injected staging and first-publish failures [7.04ms]
+✓ S124 filesystem graph resolution > restores original bytes after an overwrite publish failure [7.26ms]
+✓ S124 filesystem graph resolution > rejects invalid, case-fold colliding, file-directory, and source-tree destinations before writes [6.20ms]
+✓ S124 filesystem graph resolution > rejects output symlinks that escape the selected output directory [3.53ms]
+
+tests\typescriptBlocks.test.ts:
+✓ Sprint 134 TypeScript analysis > captures source-ordered runtime plans without changing the module result shape [104.02ms]
+✓ Sprint 134 TypeScript analysis > executes TypeScript in source order and exposes outputs to later AMX blocks [116.91ms]
+✓ Sprint 134 TypeScript analysis > runs TypeScript through the module loader after graph preflight [92.92ms]
+✓ Sprint 134 TypeScript analysis > matches the shared S136 value and failure fixtures at the core evaluator [323.51ms]
+✓ Sprint 134 TypeScript analysis > bridges imported values, imported enums, and file-backed inputs [130.20ms]
+✓ Sprint 134 TypeScript analysis > writes back mutable AMX lists and TypeScript let outputs across blocks [153.99ms]
+✓ Sprint 134 TypeScript analysis > validates runtime outputs and locates TypeScript exceptions at the source body [270.35ms]
+✓ Sprint 134 TypeScript analysis > supplies immutable enum objects and validates enum, record, and dense-array outputs [621.26ms]
+✓ Sprint 134 TypeScript analysis > makes supported annotated outputs visible to later AMX checks with mutability [75.52ms]
+✓ Sprint 134 TypeScript analysis > maps compiler diagnostics through CRLF front matter to original locations [78.12ms]
+✓ Sprint 134 TypeScript analysis > does not expose future AMX bindings to an earlier TypeScript block [81.03ms]
+✓ Sprint 134 TypeScript analysis > reports a later TypeScript error before an earlier AMX runtime failure [89.91ms]
+✓ Sprint 134 TypeScript analysis > rejects unsupported module, async, top-level await, var, and output types [1029.54ms]
+✓ Sprint 134 TypeScript analysis > keeps TS let outputs mutable and rejects assignments to TS const outputs [466.93ms]
+✓ Sprint 134 TypeScript analysis > preserves named record inheritance and enum identity across the AMX view [160.59ms]
+✓ Sprint 134 TypeScript analysis > exposes imported values as immutable bindings to TypeScript [239.98ms]
+✓ Sprint 134 TypeScript analysis > rejects output collisions and optional-field records [338.49ms]
+✓ Sprint 134 TypeScript analysis > keeps unannotated top-level helpers local to their TypeScript block [76.70ms]
+✓ Sprint 134 TypeScript analysis > maps diagnostics from a later TypeScript block without synthetic offsets [153.45ms]
+✓ Sprint 134 TypeScript analysis > checks DateTime reads with a branded type but rejects DateTime outputs [85.64ms]
+✓ Sprint 134 TypeScript analysis > rejects TypeScript assignments that violate AMX types and AMX redeclarations of TS outputs [175.38ms]
+✓ Sprint 134 TypeScript analysis > rejects local type declarations that shadow bridge mapping names [175.87ms]
+
+tests\v14MathLibrary.test.ts:
+✓ Sprint 086 mathematical standard library > evaluates all approved constants and unary functions within the accepted tolerance [5.30ms]
+✓ Sprint 086 mathematical standard library > normalizes non-unit-scale dimensionless Measurement inputs and returns a Number [0.55ms]
+✓ Sprint 086 mathematical standard library > accepts both inverse-trigonometric endpoints and rejects both atanh endpoints [2.33ms]
+✓ Sprint 086 mathematical standard library > reports exact arity, type, dimensional-input, domain, and finite diagnostics [3.38ms]
+✓ Sprint 086 Measurement standard library compatibility > preserves approved Measurement values, displayed units, and typed-empty sum [5.99ms]
+✓ Sprint 086 Measurement standard library compatibility > retains exact incompatibility, empty aggregate, and sqrt regression diagnostics [12.92ms]
+✓ Sprint 141 Complex adapter > normalizes signed zero and preserves principal branch behavior [0.31ms]
+✓ Sprint 141 Complex adapter > uses stable magnitude and rejects domain and non-finite results [0.33ms]
+
+tests\v14TextFormatting.test.ts:
+✓ Sprint 087 text and numeric formatting > evaluates the approved text and format bindings with exact outputs [3.87ms]
+✓ Sprint 087 text and numeric formatting > counts list elements and slices strings by code point, not grapheme cluster [3.29ms]
+✓ Sprint 087 text and numeric formatting > trims precisely the approved Unicode 15.1 White_Space set [0.23ms]
+✓ Sprint 087 text and numeric formatting > rounds from shortest decimal spellings and keeps formatting locale-independent [0.84ms]
+✓ Sprint 087 text and numeric formatting > reports exact text arity, type, and invalid count diagnostics [1.73ms]
+✓ Sprint 087 text and numeric formatting > reports exact format arity, value, pattern, locale, and finite diagnostics [1.97ms]
+✓ Sprint 087 text and numeric formatting > rejects unsupported pattern forms and malformed locale values explicitly [2.14ms]
+✓ Sprint 087 text and numeric formatting > defensively rejects malformed internal non-finite Measurement values [0.14ms]
+✓ Sprint 087 text and numeric formatting > rejects percent scaling that produces a non-finite formatted value [0.09ms]
+✓ Sprint 087 text and numeric formatting > keeps diagnostic columns correct in original CRLF documents with non-BMP text [0.38ms]
+
+tests\valueSerialization.test.ts:
+✓ AMX value serialization > pretty-prints objects recursively [0.04ms]
+✓ AMX value serialization > keeps arrays comma-separated and supports formatted objects inside arrays [0.05ms]
+✓ AMX value serialization > preserves caller-selected null formatting [0.02ms]
+✓ AMX value serialization > keeps offset-bearing DateTime values as scalar text
+✓ AMX value serialization > formats Complex values canonically in reports and nested display values [0.04ms]
+
+desktop-app\spikes\sprint035-feasibility\cancellation.test.ts:
+{"workerCloseMilliseconds":1.944,"serializedMessageCharacters":64}
+✓ Bun worker termination closes a non-yielding job without a commit message [7.71ms]
+
+desktop-app\spikes\sprint035-feasibility\editor-analysis.test.ts:
+✓ shared parser facts produce stable UTF-16 declaration ranges and source-order completions [0.74ms]
+✓ shared checker diagnostics retain core codes and original source coordinates [0.29ms]
+
+desktop-app\src\bun\appMetadata.test.ts:
+✓ desktop app metadata bundle > embeds package metadata without a runtime sibling manifest [6.01ms]
+
+desktop-app\src\bun\configuration.test.ts:
+✓ trusted configuration writes > merges recognized project fields and atomically preserves existing report settings [5.30ms]
+✓ trusted configuration writes > validates strict bounded graph state and rejects graph state in local configuration [7.71ms]
+✓ trusted configuration writes > rejects stale, malformed, unknown, and insecure local configuration without changing bytes [3.92ms]
+✓ trusted configuration writes > creates private local mappings with owner-only permissions [2.44ms]
+
+desktop-app\src\bun\desktopCssEditor.test.ts:
+✓ editable project CSS files > lists, opens, edits, and saves CSS without running AMX and protects disk conflicts [5.59ms]
+✓ editable project CSS files > uses unsaved CSS for preview and HTML export and reverts after discarding the tab [1369.19ms]
+✓ editable project CSS files > creates, duplicates, moves, trashes, and restores CSS project files [12.25ms]
+✓ editable project CSS files > recovers unsaved CSS without writing it to disk [8.45ms]
+✓ editable project CSS files > autosaves CSS source text through the normal save path [223.13ms]
+
+desktop-app\src\bun\desktopDataEditor.test.ts:
+✓ Sprint 041 mapped data document boundary > opens a private mapped input with an opaque tab identity and path-free session state [6.77ms]
+✓ Sprint 041 mapped data document boundary > autosaves exact invalid external text and preserves an external edit on conflict [227.52ms]
+✓ Sprint 041 mapped data document boundary > validates a mapped external tab against its owner AMX schema without returning its private path [503.99ms]
+✓ Sprint 041 mapped data document boundary > supersedes mapped-data validation when its owner changes before completion [8.93ms]
+✓ Sprint 041 mapped data document boundary > keeps failed mapped-data diagnostics free of private paths and source contents [478.30ms]
+✓ Sprint 041 mapped data document boundary > cancels external autosave on discard and saves before closing on request [167.66ms]
+✓ Sprint 041 mapped data document boundary > opens and atomically saves a bounded 100,000-row CSV above the AMX text limit [43.36ms]
+✓ Sprint 041 mapped data document boundary > inspects visible measurement units before evaluation on an in-memory data path [487.48ms]
+
+desktop-app\src\bun\desktopDocxExport.test.ts:
+✓ desktop DOCX export uses the validated final destination for local links [526.70ms]
+✓ desktop DOCX export packages native charts with embedded workbooks [532.76ms]
+
+desktop-app\src\bun\desktopPdfExport.test.ts:
+✓ desktop PDF export materializes local links from the validated final destination [548.76ms]
+
+desktop-app\src\bun\desktopPreviewNavigation.test.ts:
+✓ preview navigation confirms opaque targets and opens only mapped HTTP or contained local files [888.82ms]
+✓ host revalidation rejects unsafe schemes, traversal, missing files, symlinks, and disallowed types [6.86ms]
+✓ preview AMX links open a visible in-project document tab without attachment confirmation [435.82ms]
+
+desktop-app\src\bun\desktopSession.test.ts:
+✓ desktop recent-project workbench state > persists explorer collapse independently for each project across service restart [4.79ms]
+
+desktop-app\src\bun\desktopSettings.test.ts:
+✓ current-buffer report settings edits > preserves narrative, unrelated YAML keys, comments, and line endings [4.74ms]
+✓ current-buffer report settings edits > adds frontmatter without changing the existing document body [0.68ms]
+✓ current-buffer report settings edits > refuses malformed existing frontmatter [0.33ms]
+✓ Sprint 039 trusted settings RPC > persists private mappings, explicitly promotes contained files, and invalidates request identity [31.06ms]
+✓ Sprint 039 trusted settings RPC > rejects a picker result after the active document changes [3.68ms]
+✓ Sprint 039 trusted settings RPC > merges scoped report settings, rejects stale writes, and preserves current-buffer YAML/body [12.94ms]
+✓ Sprint 039 trusted settings RPC > validates picker-selected report logos before returning project-relative paths [7.93ms]
+✓ Sprint 039 trusted settings RPC > selects and persists project-relative report stylesheets at project and document scope [12.77ms]
+
+desktop-app\src\bun\desktopWorkflow.test.ts:
+✓ desktop input resolution > does not pass unrelated project defaults to the active document [2.25ms]
+✓ desktop input resolution > allows project graph state without changing project inputs and keeps local configuration strict [2.71ms]
+
+desktop-app\src\bun\guideResources.test.ts:
+✓ desktop guide resources > stages only the approved canonical closure with path and byte parity [33.20ms]
+✓ desktop guide resources > resolves only the fixed packaged or development guide resource location [2.41ms]
+✓ desktop guide resources > materializes offline guide files and project config without a default report [52.33ms]
+✓ desktop guide resources > leaves the selected folder untouched if a required resource is missing [28.89ms]
+✓ desktop guide resources > creates and opens the complete offline guide through the trusted project service [3353.16ms]
+✓ desktop guide resources > keeps ordinary project creation on the standard report path [29.54ms]
+✓ desktop guide resources > rejects nonempty, symlink, and incomplete guide destinations without partial contents [56.87ms]
+✓ desktop guide resources > preserves guide-selection transition and picker cancellation [30.49ms]
+
+desktop-app\src\bun\jobWorker.test.ts:
+✓ desktop worker matches S136 fixture values for evaluation-dependent jobs [3250.96ms]
+✓ desktop worker serializes S136 mixed-language PDF and DOCX reports [1395.33ms]
+✓ desktop worker preserves S136 preflight and first runtime failure locations [1339.55ms]
+✓ trusted worker runs AMX and returns bounded path-free progress and result [460.55ms]
+✓ trusted worker resolves nested imports within the selected project root [504.47ms]
+✓ trusted worker transpires the active graph overlays without evaluating generated code [510.47ms]
+✓ worker graph payload validation enforces module and UTF-8 transfer limits [33.62ms]
+✓ worker rejects malformed and operation-incompatible graph requests [848.56ms]
+✓ trusted worker serializes only explicitly exported compatible data bindings [470.01ms]
+✓ trusted worker keeps preview targets opaque and standalone HTML links relative to the final output [854.85ms]
+✓ trusted worker renders shared diagram models into preview and standalone HTML [982.03ms]
+✓ trusted worker fails explicitly when rendered report HTML exceeds its limit [694.88ms]
+✓ trusted worker rejects an invalid untyped program before returning a run result [465.20ms]
+✓ trusted worker exports shared-model chart SVG in searchable PDF output [596.55ms]
+
+desktop-app\src\bun\projectGraph.test.ts:
+✓ project graph construction > keeps all listed file kinds and derives bounded AMX nodes and directed relationships from overlays [9.63ms]
+✓ project graph construction > omits private and per-run input relationships without exposing their paths [2.74ms]
+✓ project graph construction > preserves malformed and cyclic files while isolating invalid import edges [11.86ms]
+✓ project graph construction > localizes the 101-module analysis bound to the importing document [223.93ms]
+✓ project graph construction > returns an explicit graph limit error when project inventory exceeds explorer bounds [824.20ms]
+✓ project graph construction > serves graph nodes through the typed desktop RPC [2.57ms]
+✓ project graph construction > persists graph state by revision and preserves existing project settings [5.20ms]
+✓ project graph construction > reports missing active project without exposing a filesystem path [0.23ms]
+
+desktop-app\src\bun\updateApply.test.ts:
+✓ quit-safe update apply > requires a ready update before opening the quit guard [0.28ms]
+✓ quit-safe update apply > awaits the save guard before applying and allows one matching event pair [0.17ms]
+✓ quit-safe update apply > Save All and Discard All approvals both reach apply only after confirmation [0.25ms]
+✓ quit-safe update apply > Cancel retains ready state and never starts native apply [0.11ms]
+✓ quit-safe update apply > save/conflict errors block apply and preserve the ready update [0.06ms]
+✓ quit-safe update apply > does not apply if readiness changes during the asynchronous guard [0.08ms]
+✓ quit-safe update apply > coalesces duplicate apply interactions [0.09ms]
+✓ quit-safe update apply > clears the permit on native failure and allows a later guarded retry [0.14ms]
+✓ quit-safe update apply > expires an unmatched will-close permit after the apply call returns [10.40ms]
+
+desktop-app\src\bun\updater.test.ts:
+✓ main-process updater coordinator > reports no update without downloading [0.35ms]
+✓ main-process updater coordinator > reports an available version without downloading [0.05ms]
+✓ main-process updater coordinator > maps check errors to a stable typed failure [0.06ms]
+✓ main-process updater coordinator > maps download errors to a stable typed failure [0.14ms]
+✓ main-process updater coordinator > reports ready only after explicit download preparation succeeds [0.05ms]
+✓ main-process updater coordinator > gates development and non-direct builds before local or host requests [0.19ms]
+✓ main-process updater coordinator > rejects local host or app identity mismatches before checking [0.08ms]
+✓ main-process updater coordinator > matches the native display name when the bundle name is normalized [0.05ms]
+✓ main-process updater coordinator > coalesces startup and explicit checks [0.11ms]
+✓ main-process updater coordinator > coalesces duplicate downloads and blocks checks while preparing [0.08ms]
+
+desktop-app\src\mainview\diagnosticSummary.test.ts:
+✓ diagnostic summary privacy > exports bounded state and diagnostic codes without private values [0.22ms]
+✓ diagnostic summary privacy > rejects arbitrary timestamp text [0.04ms]
+✓ diagnostic summary privacy > caps tab and diagnostic counts [0.36ms]
+
+desktop-app\src\mainview\starterExamples.test.ts:
+✓ bundled desktop starter reports > parse and evaluate each starter without external inputs [0.79ms]
+
+9 tests failed:
+✗ V0.9 user documentation > links the README and specification and keeps migration/help contracts searchable [17.43ms]
+✗ V0.12 language documentation and examples > links the additive specification and runs both feature examples [0.86ms]
+✗ V0.13 diagram documentation and examples > links the approved specification and indexes the desktop and VS Code help [1.34ms]
+✗ V0.18 generated diagram example > runs Example 08 with three stable, animated generated trace points [582.55ms]
+✗ V0.19 affine and chart output documentation > links the additive specification and documents the exact migration boundary [0.95ms]
+✗ V0.24 affine declaration documentation > links the forward-formula contract and documents the required migration [1.07ms]
+✗ V0.14 language documentation and examples > links the additive specification and indexes searchable desktop Help [1.31ms]
+✗ V0.16 language documentation and examples > links the additive specification and indexes searchable Help [6.51ms]
+✗ V0.20 TypeScript transpilation example > links the additive spec and transpiles the standalone multi-module example [572.15ms]
+
+ 834 pass
+ 9 fail
+ 6146 expect() calls
+Ran 843 tests across 57 files. [127.68s]
+
+Command exited with code 1

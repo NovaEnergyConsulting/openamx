@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import type { OpenAmxDocument } from '../ast/types';
 import { AmxError } from '../diagnostics/errors';
 import { formatAmx } from '../formatter/formatAmx';
-import { parseExpression } from '../parser/parseExpression';
+import { parseAmxExpression } from '../parser/langiumAdapter';
 import { evaluateExpression } from '../runtime/evaluateExpression';
 import type { DiagramEmission, Environment, ViewEmission } from '../runtime/environment';
 import { formatAmxValue } from '../runtime/valueSerialization';
@@ -73,7 +73,7 @@ export async function prepareReport(doc: OpenAmxDocument, env: Environment, opti
     file: options.file,
     projectRoot: options.projectRoot,
     interpolate: (expression, line) => {
-      const value = evaluateExpression(parseExpression(expression, line === undefined ? undefined : { line, column: 1 }), env, options.file);
+      const value = evaluateExpression(parseAmxExpression(expression, line === undefined ? undefined : { line, column: 1 }), env, options.file);
       return formatAmxValue(value);
     }
   });

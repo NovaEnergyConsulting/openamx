@@ -1,0 +1,194 @@
+$ bun run ../scripts/build-diagram-runtime.ts && hutch electrobun prepare && vite build && bun run scripts/stage-guide-resources.ts && bun build src/bun/jobWorker.ts --target=bun --outfile=dist/jobWorker.js && bun run scripts/copy-sharp-runtime.ts && bun run scripts/copy-pdfmake-fonts.ts
+electrobun prepare complete: D:\Programming\openamx\desktop-app/.hutch/devkit
+vite v6.4.3 building for production...
+✓ 4130 modules transformed.
+../../dist/index.html                                                  0.40 kB │ gzip:   0.28 kB
+../../dist/assets/newsreader-vietnamese-500-normal-CL6a8tp2.woff2      5.44 kB
+../../dist/assets/iconfont.1790757600308-CU0gNtbY.woff                 5.88 kB
+../../dist/assets/newsreader-vietnamese-500-normal-BEAbKU8A.woff       7.04 kB
+../../dist/assets/dm-sans-latin-ext-400-normal-BtiwyxMk.woff2          7.36 kB
+../../dist/assets/dm-sans-latin-ext-600-normal-4vooXBpG.woff2          7.42 kB
+../../dist/assets/dm-sans-latin-ext-500-normal-BJfUCQsA.woff2          7.43 kB
+../../dist/assets/dm-sans-latin-ext-700-normal-CJIcxD6K.woff2          7.45 kB
+../../dist/assets/dm-mono-latin-ext-400-normal-1aZr6b2b.woff           7.50 kB
+../../dist/assets/dm-mono-latin-ext-400-normal-C2zvOubV.woff2          9.55 kB
+../../dist/assets/dm-sans-latin-ext-400-normal-BjWJ59Pq.woff           9.98 kB
+../../dist/assets/dm-sans-latin-ext-700-normal-BLI3TTWz.woff          10.01 kB
+../../dist/assets/dm-sans-latin-ext-600-normal-DRtaDpgU.woff          10.02 kB
+../../dist/assets/dm-sans-latin-ext-500-normal-DR84L5F-.woff          10.07 kB
+../../dist/assets/iconfont.1790757600308-CVw51Xp6.ttf                 10.56 kB
+../../dist/assets/dm-mono-latin-400-normal--0xN8mdc.woff              11.21 kB
+../../dist/assets/dm-sans-latin-600-normal-Aqo67rzb.woff2             14.14 kB
+../../dist/assets/dm-sans-latin-400-normal-CW0RaeGs.woff2             14.20 kB
+../../dist/assets/dm-sans-latin-500-normal-B9HHJjqV.woff2             14.30 kB
+../../dist/assets/dm-sans-latin-700-normal-DvUfVpUG.woff2             14.35 kB
+../../dist/assets/dm-mono-latin-400-normal-4GdczIuU.woff2             14.82 kB
+../../dist/assets/newsreader-latin-ext-500-normal-BNHmvKvI.woff2      15.07 kB
+../../dist/assets/dm-sans-latin-600-normal-BmdmIIQ2.woff              18.32 kB
+../../dist/assets/dm-sans-latin-400-normal-BwCSEQnW.woff              18.36 kB
+../../dist/assets/dm-sans-latin-700-normal-CUSSCpQX.woff              18.50 kB
+../../dist/assets/dm-sans-latin-500-normal-Dr3UlScf.woff              18.52 kB
+../../dist/assets/newsreader-latin-ext-500-normal-CZruMFou.woff       19.30 kB
+../../dist/assets/newsreader-latin-500-normal-B66TYsaK.woff2          23.62 kB
+../../dist/assets/dataText.worker-C5sFY4Sb.js                         29.07 kB
+../../dist/assets/newsreader-latin-500-normal-DFwuUcdu.woff           29.64 kB
+../../dist/assets/iconfont.1790757619500-CP3KGbRQ.woff                32.63 kB
+../../dist/assets/dataText-Dv7TXR7b.js                                34.64 kB
+../../dist/assets/iconfont.1790757619500-CUciZ-UB.ttf                 57.49 kB
+../../dist/assets/index-CHjQCU6G.css                                 666.88 kB │ gzip: 113.15 kB
+../../dist/assets/vanilla-picker-l5rcX3cq.js                          18.81 kB │ gzip:   6.81 kB
+../../dist/assets/index-CiA-XjH3.js                                2,996.31 kB │ gzip: 937.58 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 7.16s
+{
+  "source": "D:\\Programming\\openamx\\examples",
+  "staged": "D:\\Programming\\openamx\\desktop-app\\dist\\guide",
+  "fileCount": 27,
+  "files": [
+    {
+      "path": "00_Table_of_Contents.amx",
+      "bytes": 4578,
+      "sha256": "e49c88723c4fb8df5f75959b8ebfaa3f87dc9af9644f54d456f548b9b3698c15"
+    },
+    {
+      "path": "01_First_Computable_Document.amx",
+      "bytes": 1430,
+      "sha256": "01faf7a7a8f073377292f2604be00a2c14cf780bf615de2408936144de5acfc1"
+    },
+    {
+      "path": "02_Expressions_and_Decisions.amx",
+      "bytes": 2162,
+      "sha256": "d9b43c187aba1abbf1645a6a459acbf72b0f0cd10131716053ba41f3e2c14750"
+    },
+    {
+      "path": "03_Collections_and_Functions.amx",
+      "bytes": 2396,
+      "sha256": "2d5aa15e207f54af00540f292ae47bd80786e1ffdb491304d7f7ce4dcdf34dfd"
+    },
+    {
+      "path": "04_Typed_Records_Enums_and_Modules.amx",
+      "bytes": 3752,
+      "sha256": "e79b34fecf752268d706d172800bc9cb2d4d974876fbf47576b34fe000f6ea36"
+    },
+    {
+      "path": "05_Measurements_and_Units.amx",
+      "bytes": 5466,
+      "sha256": "ada3b1374dbef502992b6ee82793c9866b5e2f57333cdd56762a5556bb7c31f8"
+    },
+    {
+      "path": "06_Mapped_Data_and_Validation.amx",
+      "bytes": 3337,
+      "sha256": "be566edcf680f0b6528225f167c3d284fd190b85771109f588500196abe13d32"
+    },
+    {
+      "path": "07_Tables_Charts_and_Named_Outputs.amx",
+      "bytes": 5154,
+      "sha256": "c3d8988f5880cbf7f0ce9b038da1eb704715cc0a36362399fb2e9eb76be4afda"
+    },
+    {
+      "path": "08_Formula_Driven_Diagrams.amx",
+      "bytes": 5008,
+      "sha256": "fc3c46fad0ccecb5ae6eabc2cdd13d1e73c1948c2b0db692111f5b8d12060deb"
+    },
+    {
+      "path": "09_Runtime_Type_Checks.amx",
+      "bytes": 4383,
+      "sha256": "a1c5cc4f04be3e72c4b68c50d48889ea1784cdc685afb3e55425ff5755da6955"
+    },
+    {
+      "path": "10_Mathematics_and_Measurement_Operations.amx",
+      "bytes": 6443,
+      "sha256": "f2f94e64ad83bd356a570ff42691c3140c64c2303ddc43c01d8fc47ce73f40d8"
+    },
+    {
+      "path": "11_Text_and_Numeric_Formatting.amx",
+      "bytes": 4176,
+      "sha256": "7f7ee8d66d62a1032d32c3022bab5a4492fd1ba6124ca7a9b1543000eb0a6b0a"
+    },
+    {
+      "path": "12_Complete_Asset_Screening_Report.amx",
+      "bytes": 5889,
+      "sha256": "98fc1c83372fed8b9fba74594b9df94c1675ae2c27789068201adafad8c0ff66"
+    },
+    {
+      "path": "13_Route_Measurement_Report.amx",
+      "bytes": 3282,
+      "sha256": "2ff935e3c159d0f321ed120978cab49353236ecd3b09e3a9ac6b4b8aea7635eb"
+    },
+    {
+      "path": "14_Battery_Resistor_Circuit.amx",
+      "bytes": 3772,
+      "sha256": "9e5a2690542d77ee9a4d10b1574be3f1ba36a488e69b4e4fd219e1ff86dbe1d0"
+    },
+    {
+      "path": "15_Function_Bodies.amx",
+      "bytes": 4087,
+      "sha256": "b61590238df64e1ba5bb4038db518fdb6b6822bd0c4871b61aad42f93898787f"
+    },
+    {
+      "path": "data/asset.json",
+      "bytes": 412,
+      "sha256": "39af082804bacde56944a1a2c4ed5b59105dfc8692a20aab07cbeafb1caf5dde"
+    },
+    {
+      "path": "data/screenings.csv",
+      "bytes": 107,
+      "sha256": "6871940b82a1debc6f4e16df7f42b305522c6ee4d23a6cb3e99d16bd8fb5fc8b"
+    },
+    {
+      "path": "data/reviewed-at.json",
+      "bytes": 24,
+      "sha256": "38b0c16e739cae7103842677e9f1d560db4d7cacfc47128fc4f69b83ecf5f732"
+    },
+    {
+      "path": "data/measurement-trips.json",
+      "bytes": 293,
+      "sha256": "0a9f404dff4dbd8d10665045f8d60c2f675c01a7edc5835ccb2a65982351121e"
+    },
+    {
+      "path": "fixtures/invalid/asset.json",
+      "bytes": 102,
+      "sha256": "01f208dc31b6ef7de93d8d741e68efc80fe6ca168e6cda562ac706b235c6d78a"
+    },
+    {
+      "path": "fixtures/invalid/screenings.csv",
+      "bytes": 102,
+      "sha256": "2645c7d1a4f60850c5d0c22b8d20d91303e7f609d967f6d25643d7deedd6cbeb"
+    },
+    {
+      "path": "fixtures/invalid/missing-function-return.amx",
+      "bytes": 163,
+      "sha256": "0fb0d70d8fdde2cd7140f85b3f0239a4710d3fcccac8c1118aceaad2895692a8"
+    },
+    {
+      "path": "libraries/asset-management.amx",
+      "bytes": 919,
+      "sha256": "9e12d74c5a483f77a4376302c9a5a7fed64780de9201a4c0f18ccc8089c228b6"
+    },
+    {
+      "path": "libraries/screening.amx",
+      "bytes": 127,
+      "sha256": "af3b159c659ee257be4b6d2db016b3b38390f1a3285fcc1358bbb78b04502dfc"
+    },
+    {
+      "path": "libraries/travel-measurements.amx",
+      "bytes": 516,
+      "sha256": "9c2556a2dfe78a097790e1d3f3f87d5c619c6ca6950b5a3cd1ea4fd9d234282b"
+    },
+    {
+      "path": ".openamx/skills/amx/SKILL.md",
+      "bytes": 29442,
+      "sha256": "81b17256ff72a85771356e9804d8d5c019a9a89bb549f017ed3d9081c08b4861"
+    }
+  ]
+}
+Bundled 1321 modules in 190ms
+
+  jobWorker.js  19.31 MB  (entry point)
+
+Copied host-native sharp runtime for win32-x64.
+Copied 4 pdfmake Roboto fonts into desktop resources.

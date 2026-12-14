@@ -1,5 +1,26 @@
 # Planning State
 
+## V0.26 Sprint 150 Product Owner Closeout (2026-12-14)
+
+- The Product Owner accepted and closed S150 with recorded residuals at the
+  implementation and verification scope in the Builder evidence.
+- Runtime evaluation now consumes S149-linked memory-only Langium models
+  through a private compatibility adapter. Public AST/checker/evaluator
+  shapes and module-loader filesystem/import/security policy remain unchanged;
+  no test files, manifests, locks, or desktop/VS Code editor sources changed.
+- The first focused run reported 413 pass / 11 fail: the nine inherited
+  documentation/example failures plus two enum runtime metadata regressions.
+  The adapter now carries checker-derived enum values and inherited fields;
+  later focused runs report 415 pass / 9 inherited failures. Full root
+  `bun test` matches S149 at 834 pass / 9 fail.
+- Root build and desktop typecheck/web build pass. Desktop retains its RPC
+  `AMX3002` failure and Windows UI startup failure; VS Code retains 31 pass /
+  1 Windows EBUSY cleanup failure. Fresh S150 output/cache inventories and
+  exact deltas are recorded in the S150 Builder evidence.
+- See [S150 Builder evidence](sprints/0150-v26-runtime-migration-core-consumer-cutover/builder-evidence.md).
+  Preserve the inherited root, desktop, and VS Code failures. S151 remains
+  separate; no release or platform claim is implied.
+
 ## V0.26 Sprint 150 Preparation (2026-12-14)
 
 - Sprint 149 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. Its in-memory
