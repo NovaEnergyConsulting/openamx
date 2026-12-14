@@ -1,13 +1,11 @@
 # Planning Questions (Sprint 002)
 
-## V0.26 Sprint 148 Builder Follow-up (2026-12-14)
+## V0.26 Sprint 148 Product Owner Closeout (2026-12-14)
 
-- **VS Code test runtime:** May the Builder receive a separate narrow code
-  gate for `vscode-extension/package.json` and one new test-bundling script
-  (proposed `vscode-extension/esbuild-tests.mjs`), so the test entry is bundled
-  with Langium while `vscode-extension/src/test/**` and the pinned 1.143.1
-  runner remain unchanged? The approved tsconfig mapping makes compilation
-  pass, but CJS test output fails at runtime because Langium exports ESM only.
+- **Disposition:** The Product Owner accepted and closed S148 with recorded
+  residuals on 2026-12-14. This closeout retains the root documentation/
+  example failures, desktop V0.12 RPC assertion, Windows UI web-server startup
+  failure, and one VS Code EBUSY cleanup failure.
 - **Minimum VS Code floor:** Is the directly tested 1.143.1 release acceptable
   as the conservative declared floor, or is further official evidence
   required to establish the earliest compatible VS Code release? The direct

@@ -1,4 +1,79 @@
-# ARCHITECT BRIEFING — V0.26 Sprint 147 Product Owner Closeout (2026-12-14)
+# ARCHITECT BRIEFING — V0.26 Sprint 148 Builder Submission (2026-12-14)
+
+## Where things stand
+The S148 parser/facade implementation is in place and the selected framework ran on its supported Node runtime. Root behavior is broadly preserved, with documentation/example failures recorded against S147. The VS Code host suite runs and reports one Windows cleanup failure; desktop checks also retain known failures. The Product Owner accepted and closed S148 with these residuals on 2026-12-14.
+
+## Executive summary
+**Business outcome**: OpenAMX executable AMX blocks now parse through generated Langium AST behind the existing complete-document facade while preserving the public AST and outer-document framing.
+
+**Current focus**: S148 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS by the Product Owner on 2026-12-14.
+
+**What is proven**: Node 22.23.2 directly executes the selected Langium/Typir probe; VS Code 1.143.1 Extension Host uses Node 24.21.0; focused parser/diagram/view/runtime checks pass; root, desktop, and VS Code commands were run unchanged.
+
+**What is not live**: No S149 linking/type migration, S150 evaluator migration, S151 editor-provider migration, release, or platform certification is claimed. Root has nine inherited documentation/example failures; desktop RPC/UI and one VS Code cleanup test remain failing at recorded scopes.
+
+## Current status
+S148 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS by the Product Owner on 2026-12-14. `planning/STATUS.json` is unchanged; this closeout grants no release or platform-certification authority.
+
+## Since last sprint
+S147 established the aligned Langium/Typir package set and runtime boundary. S148 qualified the supported runtimes, generated the parser/AST, routed executable blocks through the compatibility facade, and aligned the VS Code Node target.
+
+## Architecture / file map
+- [S148 Builder evidence](./sprints/0148-v26-langium-ast-complete-document-facade/builder-evidence.md) — exact files, commands, results, first failures, output/cache changes, and residuals.
+- [Langium grammar](../src/language/amx.langium), generated AST/parser under `../src/language/generated/`, and service in `../src/language/amx-module.ts`.
+- [Complete-document parser adapter](../src/parser/langiumAdapter.ts) and retained YAML/Markdown/fence boundary in `../src/parser/parseDocument.ts`.
+- VS Code runtime contract: `../vscode-extension/esbuild.mjs`, `../vscode-extension/package.json`, test bundle `../vscode-extension/esbuild-tests.mjs`, and test compiler config `../vscode-extension/tsconfig.test.json`.
+
+## Decisions
+- Use Langium 4.4.2, Langium CLI 4.4.1, and Typir-Langium 0.3.4 with one Langium copy.
+- Retain OpenAMX YAML/front matter, Markdown, exact fences, public AST/API, diagnostics, recovery, and original source locations. Checker/evaluator implementations remain unchanged.
+- Target Node 22 and declare VS Code `^1.143.1`, the minimum directly tested host floor. Earliest historical compatibility is not claimed from the release notes reviewed.
+- Keep tests and the pinned VS Code 1.143.1 runner unchanged. The provider test graph is bundled through the approved `esbuild-tests.mjs` step.
+- Product Owner acceptance is separate from Builder evidence. No release or certification authority follows.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Node 22.23.2 and selected package runtime | passed | Isolated candidate CJS probe passed directly on Node 22.23.2. |
+| VS Code host runtime floor | passed | Pinned 1.143.1 Extension Host reports Node 24.21.0. |
+| Parser/facade compatibility | passed | Focused parser, diagram, chart/evaluator, list, function, source-location, and diagnostic suites pass. |
+| Integrated cross-surface verification | attention | Root 834/9; desktop RPC and UI runner fail; VS Code 31/1 with EBUSY cleanup. |
+
+## Risks / watch-items
+- Preserve the nine root documentation/example failures against the S147 baseline and the inherited desktop V0.12 `Expected Number, got Status` assertion.
+- Desktop Playwright `test:ui` cannot start its configured web server on Windows (`'.' is not recognized`). No test/config change was made.
+- VS Code 1.143.1 tests report 31 passing and one `EBUSY` temp-directory cleanup failure. Runtime evidence is direct for Node 24.21.0.
+- VS Code 1.143.1 is directly tested, but not proven as the earliest release with a compatible Extension Host runtime.
+
+## Open questions for the Architect
+- Should any accepted S148 residual receive a separately scoped follow-up, or should V0.27 proceed with the current evidence boundary?
+- Is the conservative directly tested VS Code floor `^1.143.1` sufficient, or is historical earliest-release evidence required?
+- Should the Windows Playwright webServer launch issue receive a separate runner-config amendment, or remain a residual?
+
+## Validation / test status
+**Tests:** 834 passing, 9 failing.
+
+The root suite ran 843 tests across 57 files with 6,146 assertions. The nine failures are the inherited documentation/example group. Desktop typecheck and `build:web` pass; desktop guide/starter tests pass 9/0, while the RPC contract and UI startup fail as recorded. VS Code `bun run compile-tests` and `bun run bundle-tests` pass; the Extension Host suite reports 31 passing / 1 failing (EBUSY cleanup).
+
+## Evidence
+- S148 spike: Node v22.23.2; Bun 1.4.5; `bun install --frozen-lockfile` checked 33/59 with no changes; generation, probe, Node 22 bundle, and direct `node dist/probe.cjs` passed.
+- Root: `bun install --frozen-lockfile` checked 111/146 with no changes; `bun run build` exited 0; final `bun test` reported 834 pass / 9 fail.
+- Desktop: `bun run typecheck` and `bun run build:web` passed; `bun run test` fails at the V0.12 `AMX3002` assertion; `bun run test:ui` fails before tests start on the Windows webServer command.
+- VS Code: `bun run compile-tests` and `bun run bundle-tests` passed; `bun run test` ran VS Code 1.143.1 / Extension Host Node 24.21.0 and reported 31 pass / 1 EBUSY failure.
+- `git diff --check` passed. Full raw transcripts, first failures/retries, and verified output/cache deltas are in [S148 Builder evidence](./sprints/0148-v26-langium-ast-complete-document-facade/builder-evidence.md).
+
+## Plan corrections
+The plan did not specify how the pinned CommonJS VS Code test runner should load the selected ESM-only Langium package. The approved test-bundling amendment resolved that boundary without changing tests or the runner. The Windows Playwright server startup issue and earliest VS Code runtime transition remain open evidence limits.
+
+## Recommended next Architect action
+**Do**: Plan the next V0.26 sprint from the approved language-service boundaries, carrying the named root, desktop, and VS Code residuals forward without reopening S148 scope.
+**Owner**: Product Owner / Architect.
+**Decision**: S148 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. No release/platform readiness is claimed.
+
+---
+
+# ARCHITECT BRIEFING — V0.26 Sprint 147 Product Owner Closeout (Historical, 2026-12-14)
 
 ## Where things stand
 Sprint 147 is accepted and closed with recorded limits. The isolated prototype

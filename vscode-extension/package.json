@@ -47,7 +47,8 @@
   "scripts": {
     "compile": "node ./esbuild.mjs",
     "compile-tests": "tsc -p ./tsconfig.test.json",
-    "test": "bun run compile && bun run compile-tests && node ./out/vscode-extension/src/test/runTest.js",
+    "bundle-tests": "node ./esbuild-tests.mjs",
+    "test": "bun run compile && bun run compile-tests && bun run bundle-tests && node ./out/vscode-extension/src/test/runTest.js",
     "package": "node ./package-local.mjs",
     "install-local": "node ./install-local.mjs"
   },

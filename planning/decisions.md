@@ -34,12 +34,16 @@
   parser regressions were repaired. All remaining failures are the inherited
   documentation/example group. Desktop and VS Code residuals are recorded in
   the Builder evidence and are not reclassified as passes.
-- The approved `vscode-extension/tsconfig.test.json` mapping makes
-  `compile-tests` pass, but the complete host run fails when its CommonJS test
-  output calls `require("langium")`; Langium 4.4.2 exposes no CommonJS export.
-  A bundled or ESM-aware test execution path needs a separate exact code gate.
-  Test source and the pinned runner remain unchanged. No new AMX semantic
-  decision was made; Sprint 148 remains open pending verification disposition.
+- The approved `vscode-extension/tsconfig.test.json` mapping and
+  `esbuild-tests.mjs` bundle the provider test graph for Node 22 CJS. The
+  complete pinned VS Code 1.143.1 host suite now runs and reports 31 passing /
+  1 failing at the inherited Windows EBUSY cleanup assertion. Test source and
+  the pinned runner remain unchanged.
+- The Product Owner accepted and closed S148 with recorded residuals on
+  2026-12-14. Preserve the root documentation/example failures and desktop
+  RPC/UI-runner residuals. No new AMX semantic decision was made; S149-S151
+  remain the owners of their respective migrations. No release or
+  platform-certification authority follows from this closeout.
 
 ## V0.26 Sprint 147 Product Owner Closeout (2026-12-14)
 

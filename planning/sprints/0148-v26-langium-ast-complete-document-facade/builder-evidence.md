@@ -1,6 +1,6 @@
 # Sprint 148 Builder Evidence: Runtime Entry Gate
 
-**Status: RUNTIME ENTRY GATE PASS; IMPLEMENTATION SUBMITTED WITH BLOCKERS; NOT CLOSED.** The selected package set executed directly on Node 22.23.2, and the pinned VS Code 1.143.1 Extension Development Host ran with Node 24.21.0. Production parser/facade work is present and the root suite returns to the inherited documentation/example failures after two local regressions were repaired. Final VS Code verification is blocked by its unchanged legacy TypeScript module-resolution config; desktop UI startup also failed on Windows. Do not treat this submission as accepted or complete.
+**Status: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.** On 2026-12-14 the Product Owner accepted and closed Sprint 148 at the evidence scope below. The selected package set executed directly on Node 22.23.2, and the pinned VS Code 1.143.1 Extension Development Host ran with Node 24.21.0. The Langium grammar/facade and bundled VS Code test path are implemented; all required verification commands were run. The root, desktop, and VS Code suites retain documented failures. No release or platform-certification authority is implied.
 
 ## Scope and Baseline
 
@@ -53,13 +53,13 @@ The first `bun run generate` attempt exited 1 because PowerShell treated the npm
 
 ## Production Work and Compatibility
 
-- Production files changed: root `package.json` and `bun.lock`; `langium-config.json`; `src/language/amx.langium`, `src/language/amx-module.ts`, and generated `src/language/generated/{ast.ts,grammar.ts,module.ts}`; `src/parser/langiumAdapter.ts` and `src/parser/parseDocument.ts`; `vscode-extension/esbuild.mjs` and `vscode-extension/package.json`.
-- After the separate VS Code gate amendment, `vscode-extension/tsconfig.test.json` also changed: CommonJS/Node settings remain, with a narrow `paths` mapping to the root Langium declaration entry. Test files and `src/test/runTest.ts` remain unchanged.
+- Production files changed: root `package.json` and `bun.lock`; `langium-config.json`; `src/language/amx.langium`, `src/language/amx-module.ts`, and generated `src/language/generated/{ast.ts,grammar.ts,module.ts}`; `src/parser/langiumAdapter.ts` and `src/parser/parseDocument.ts`; `vscode-extension/esbuild.mjs`, `vscode-extension/package.json`, and new `vscode-extension/esbuild-tests.mjs`.
+- Under the separate test-gate amendment, `vscode-extension/tsconfig.test.json` maps the Langium declaration entry while retaining the existing CommonJS/Node compiler mode. The bundle script compiles `src/test/providers.host.ts` and its Langium graph as Node 22 CJS at the existing `out` path. `src/test/runTest.ts` and every test source remain unchanged.
 - The root manifest pins Langium 4.4.2 and Typir-Langium 0.3.4, adds Langium CLI 4.4.1 and `generate:language`, and resolves one Langium copy. The frozen root lock check reported 111 installs across 146 packages with no changes.
 - The generated grammar covers the existing public statement and expression variants, including module declarations, functions, types/enums, loops/conditionals, measurements, match, records, tables/charts, and recursive diagrams. Generated nodes are adapted to the pre-existing public AST; `src/ast/types.ts`, checker, and evaluator were not changed.
 - `parseDocumentText` still owns YAML/front-matter, Markdown narrative, exact fence recognition, TS opacity, and source-order framing. Executable `amx` contents go through Langium; parser errors and unsupported adapter cases use the unchanged handwritten parser to preserve diagnostics/recovery. Focused LF/CRLF and source-location tests pass.
 - VS Code now bundles for `node22` and declares `engines.vscode: ^1.143.1`. Direct Extension Host evidence for 1.143.1 is Node 24.21.0. Official 1.141–1.143 release notes did not identify an Extension Host Node upgrade, so 1.143.1 is the minimum directly tested floor, not a proven earliest historical release.
-- The approved test-tsconfig amendment makes `bun run compile-tests` pass. The complete unchanged `bun run test` now launches VS Code 1.143.1 on Extension Host Node 24.21.0 but fails while loading the compiled provider suite: `Error: No "exports" main defined in .../node_modules/langium/package.json`. The CJS output calls `require("langium")`, while Langium 4.4.2 exposes no CommonJS export. The host exits with code 0; Mocha tests do not start. No test source or runner was changed. Raw output: `spike/artifacts/vscode-test-phase2-02.txt`; the earlier Node16 config failure is `spike/artifacts/vscode-compile-tests-node16-01.txt`.
+- The approved test-tsconfig amendment makes `bun run compile-tests` pass. `bun run bundle-tests` bundles `providers.host.ts` and its Langium graph into the existing provider-host path. The final unchanged `bun run test` runs on VS Code 1.143.1 / Extension Host Node 24.21.0 and reports 31 passing, 1 failing. The remaining failure is the same Windows `EBUSY` temp-workspace cleanup error observed in Stage 1. The host exits with code 0; no provider assertion fails. Raw output: `spike/artifacts/vscode-test-phase3-01.txt`. The prior unbundled `No "exports" main defined` failure remains preserved at `spike/artifacts/vscode-test-phase2-02.txt`.
 - No test source or runner file changed. No public AST shape, AMX semantics, typechecker/linker, evaluator, renderer, formatter, transpiler, desktop app, or editor provider source changed.
 
 ## Verification Outcomes
@@ -78,8 +78,10 @@ The first `bun run generate` attempt exited 1 because PowerShell treated the npm
 | `bun run test:ui` | `desktop-app/` | FAIL before tests: Playwright webServer reports `'.' is not recognized` on Windows. No config/test edits or retry. |
 | `bun run build:web` | `desktop-app/` | PASS; Vite, worker, Sharp, and font staging completed. Existing output warnings, if any, are retained in `spike/artifacts/desktop-build-web-01.txt`. |
 | `bun run compile-tests` | `vscode-extension/` | PASS after the approved test-tsconfig path mapping; Node 22.23.2. |
+| `bun run bundle-tests` | `vscode-extension/` | PASS; bundles the provider test graph for Node 22 CJS, leaving `vscode` external. Esbuild reports the `require.resolve` WASM warning. |
 | `bun run test` first amendment attempt | `vscode-extension/` | FAIL with Node16 module settings due extensionless imports and CJS/ESM diagnostics across existing source. Preserved at `spike/artifacts/vscode-compile-tests-node16-01.txt`. |
 | `bun run test` after tsconfig amendment | `vscode-extension/` | FAIL while loading provider tests: CJS `require("langium")` cannot resolve Langium's ESM-only exports. VS Code 1.143.1 / Extension Host Node 24.21.0; no Mocha tests started. Output: `spike/artifacts/vscode-test-phase2-02.txt`. |
+| `bun run test` after provider bundling | `vscode-extension/` | FAIL: 31 passing / 1 failing; single EBUSY cleanup failure, same test as Stage 1. VS Code 1.143.1 / Extension Host Node 24.21.0. Output: `spike/artifacts/vscode-test-phase3-01.txt`. |
 | `git diff --check` | Repository root | PASS; only the existing bun.lock line-ending warning was printed by Git. |
 
 ## Final Preservation Audit
@@ -87,12 +89,12 @@ The first `bun run generate` attempt exited 1 because PowerShell treated the npm
 - Root `dist`: 20 generated files added and 2 changed; desktop `dist/jobWorker.js` changed; desktop `test-results/.last-run.json` changed after the UI command. These outputs are retained.
 - Root `node_modules/.cache/openamx-transpiler-tests`: 162 files added by the full suite. No cleanup was run.
 - Desktop `.hutch`, `desktop-app/build`, `desktop-app/artifacts`, and the protected `src/renderer/diagramBrowserRuntime.ts` hash remained unchanged.
-- The final VS Code run changed 20 host-cache files, added 23, and removed none; see `spike/artifacts/vscode-test-phase2-final-delta.csv`. `vscode-extension/dist` has one changed file; `out` has one changed and five added files. No output or cache cleanup was performed.
+- The final provider-bundled VS Code run changed 26 host-cache files, added 30, and had 46 missing metadata entries versus the pre-bundle inventory; see `spike/artifacts/vscode-test-phase3-delta.csv`. `vscode-extension/dist` is unchanged from the pre-bundle snapshot; `out` has one changed file (the provider bundle). No output or cache cleanup was performed.
 - The verified output delta is `spike/artifacts/phase2-protected-output-delta-verified.csv`; the initial coarse scan is retained as `spike/artifacts/phase2-output-delta-scan-01.csv`. The exact protected diagram runtime hash matched, and the Phase 2 VS Code host-cache delta is `spike/artifacts/vscode-test-phase2-delta.csv` (0 changes). No artifacts or caches were cleaned or restored.
 
 ## Scope Boundary and Next Gate
 
 - No test source or pinned runner file changed. `planning/STATUS.json` remains untouched. S148 planning records now reflect the Builder submission and open questions.
-- Runtime entry gate: PASS. Root, desktop, and VS Code commands were run at the documented scopes. The final VS Code test remains blocked at runtime because direct CJS compilation cannot load Langium's ESM-only package exports.
-- Required narrow amendment: approve an ESM-aware/bundled VS Code test execution path, likely changing the extension test build script/config while keeping every test source and the pinned 1.143.1 runner unchanged. The Windows Playwright webServer issue and desktop RPC assertion remain recorded residuals unless separately amended. The directly tested VS Code floor remains conservative, not proven earliest.
-- Do not mark S148 ACCEPTED/CLOSED, change `planning/STATUS.json`, or infer release/platform readiness. No release or certification authority follows.
+- Runtime entry gate: PASS. Root, desktop, and VS Code commands were run at the documented scopes. Provider bundling resolves the Langium ESM/CJS load failure; the unchanged suite now has 31 passing and one EBUSY cleanup failure.
+- Builder recommendation: ACCEPT WITH RECORDED RESIDUALS. Preserve the nine root documentation/example failures, desktop V0.12 RPC assertion, Windows Playwright webServer startup failure, and one VS Code EBUSY cleanup failure. `^1.143.1` is the minimum directly tested host floor; official release notes reviewed do not prove it is the earliest compatible release.
+- Product Owner acceptance and closeout: ACCEPTED/CLOSED WITH RECORDED RESIDUALS on 2026-12-14. `planning/STATUS.json` remains unchanged. No release or platform-certification authority follows.
