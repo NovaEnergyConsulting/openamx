@@ -1,5 +1,25 @@
 # Planning Decisions
 
+## V0.26 Sprint 148 Product Owner Runtime Decision (2026-12-14)
+
+- The Product Owner selected raising the VS Code runtime floor rather than
+  retaining Node 18 or changing to the older framework line. Use the S147
+  range-aligned candidate: Langium 4.4.2, Langium CLI 4.4.1, and
+  Typir-Langium 0.3.4, whose supported Node intersection is
+  `^22.23.2 || ^24.15.0 || >=26`.
+- S148 must prove direct execution on Node 22.23.2 and verify the actual Node
+  runtime of the minimum supported VS Code Extension Host before production
+  adoption. Only then may the bundle target and `engines.vscode` be aligned to
+  the evidenced host floor. A successful Node 18-targeted compile is not
+  runtime evidence.
+- S148 retains OpenAMX's existing YAML/front-matter, Markdown, and exact
+  fence-framing boundary; Langium parses executable AMX blocks behind the
+  complete-document facade. The S147 spike did not qualify replacing outer
+  document framing with a Langium grammar.
+- Keep the existing public parser/checker/evaluator contracts. Type analysis,
+  linking, evaluator traversal, and editor-provider/LSP migration remain in
+  S149-S151. No test files may be changed.
+
 ## V0.26 Sprint 147 Product Owner Closeout (2026-12-14)
 
 - The Product Owner accepted and closed S147, stating: “This sprint is

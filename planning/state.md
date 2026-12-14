@@ -1,5 +1,24 @@
 # Planning State
 
+## V0.26 Sprint 148 Preparation (2026-12-14)
+
+- The Product Owner resolved S147's production runtime question by choosing
+  to raise the VS Code runtime floor to the S147-compatible package range
+  `^22.23.2 || ^24.15.0 || >=26` (Langium 4.4.2, CLI 4.4.1,
+  Typir-Langium 0.3.4).
+- Sprint 148 is prepared as the Langium AST and complete-document
+  compatibility-facade sprint. S147 directly proved Langium parsing of
+  executable blocks after existing OpenAMX framing; it did not prove a
+  Langium grammar replacing YAML/Markdown/fence handling. Keep that framing
+  boundary in S148.
+- Production dependency/source changes are gated on direct Node 22.23.2
+  probe execution and evidence that the minimum supported VS Code host
+  satisfies the approved range. If unavailable, stop before adoption and
+  report the gate as BLOCKED.
+- Preserve the S147 root test baseline (833 pass, 10 fail), supported-Node
+  runtime gap, and Hutch cache pre-inventory limitation. No release or
+  platform-certification authority follows from this preparation.
+
 ## V0.26 Sprint 147 Product Owner Closeout (2026-12-14)
 
 - The Product Owner stated: “This sprint is finished and can be closed.”

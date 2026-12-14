@@ -8,11 +8,10 @@
 
 - **Production Node target:** The S147 spike now uses Langium 4.4.2 and
   Typir-Langium 0.3.4 with engine range `^22.23.2 || ^24.15.0 || >=26`.
-  This resolves the package dependency split, but conflicts with the V0.26
-  plan's Node 18 VS Code bundle target. Should the Architect amend the V0.26
-  production target/acceptance to Node 22.23.2 or another supported engine,
-  or replan around packages that still support Node 18? S148 remains BLOCKED
-  until the plan and verification target agree.
+  The initial V0.26 Node 18 VS Code bundle target conflicted with this
+  package range. The Product Owner resolved the choice on 2026-12-14 by
+  selecting the raised runtime floor; see the Sprint 148 decision and plan
+  amendment. Runtime proof remains an S148 entry gate.
 - **Supported-runtime evidence:** The host has Node v24.13.1, which is not
   in the selected Langium engine range. The CJS bundle compiles, but no
   supported Node runtime is available here; none was installed or
