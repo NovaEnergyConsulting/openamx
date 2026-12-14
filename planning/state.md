@@ -11,15 +11,16 @@
 - After repairing two local parser regressions, the full unchanged root suite
   reports 834 passing / 9 failing, compared with S147's 833 / 10. The nine
   failures remain in inherited documentation/example checks.
-- S148 is NOT ACCEPTED/CLOSED. The final VS Code test command stops during
-  TypeScript test compilation because the unchanged test tsconfig uses legacy
-  `moduleResolution: Node` for Langium package exports. Desktop `test:ui`
-  could not start its configured web server on Windows, and the desktop RPC
-  contract retains its earlier V0.12 `Expected Number, got Status` failure.
-  See S148 `builder-evidence.md` for exact commands, outputs, and preservation
-  deltas.
-- A separate narrow code-gate amendment is required before changing
-  `vscode-extension/tsconfig.test.json` or any desktop test-runner config.
+- S148 is NOT ACCEPTED/CLOSED. The approved `tsconfig.test.json` mapping lets
+  test compilation pass, but the final VS Code host run fails while loading
+  CommonJS tests because Langium 4.4.2 exposes no CommonJS package export.
+  Desktop `test:ui` could not start its configured web server on Windows, and
+  the desktop RPC contract retains its earlier V0.12
+  `Expected Number, got Status` failure. See S148 `builder-evidence.md` for
+  exact commands, outputs, and preservation deltas.
+- A separate exact code-gate amendment is required for an ESM-aware or
+  bundled VS Code test execution path; keep test source and the pinned runner
+  unchanged. Do not edit desktop runner configuration without its own gate.
   `planning/STATUS.json` remains untouched. No release or platform claim is
   implied.
 

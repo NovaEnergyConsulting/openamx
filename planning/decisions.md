@@ -34,10 +34,12 @@
   parser regressions were repaired. All remaining failures are the inherited
   documentation/example group. Desktop and VS Code residuals are recorded in
   the Builder evidence and are not reclassified as passes.
-- The VS Code test compile requires a separately approved adjustment to
-  `vscode-extension/tsconfig.test.json` to resolve package exports. No test
-  source or runner change is approved. No new product-semantic decision was
-  made; Sprint 148 remains open pending verification disposition.
+- The approved `vscode-extension/tsconfig.test.json` mapping makes
+  `compile-tests` pass, but the complete host run fails when its CommonJS test
+  output calls `require("langium")`; Langium 4.4.2 exposes no CommonJS export.
+  A bundled or ESM-aware test execution path needs a separate exact code gate.
+  Test source and the pinned runner remain unchanged. No new AMX semantic
+  decision was made; Sprint 148 remains open pending verification disposition.
 
 ## V0.26 Sprint 147 Product Owner Closeout (2026-12-14)
 

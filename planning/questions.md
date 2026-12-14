@@ -2,12 +2,12 @@
 
 ## V0.26 Sprint 148 Builder Follow-up (2026-12-14)
 
-- **VS Code test compilation:** May the Builder receive a narrow code-gate
-  amendment for `vscode-extension/tsconfig.test.json` only, to use a TypeScript
-  module-resolution mode that resolves Langium package exports, while keeping
-  every test file and the pinned 1.143.1 runner unchanged? The current
-  `vscode-extension bun run test` stops at `compile-tests` before launching a
-  host.
+- **VS Code test runtime:** May the Builder receive a separate narrow code
+  gate for `vscode-extension/package.json` and one new test-bundling script
+  (proposed `vscode-extension/esbuild-tests.mjs`), so the test entry is bundled
+  with Langium while `vscode-extension/src/test/**` and the pinned 1.143.1
+  runner remain unchanged? The approved tsconfig mapping makes compilation
+  pass, but CJS test output fails at runtime because Langium exports ESM only.
 - **Minimum VS Code floor:** Is the directly tested 1.143.1 release acceptable
   as the conservative declared floor, or is further official evidence
   required to establish the earliest compatible VS Code release? The direct
