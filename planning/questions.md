@@ -1,4 +1,17 @@
 # Planning Questions (Sprint 002)
+## V0.26 Sprint 152 Preparation (2026-12-14)
+
+- No new AMX product-semantic decision is open. S152's unresolved work is
+  evidence classification: direct Node 22.23.2 execution of the server bundle
+  and client-by-client visual acceptance of the existing/new editor features.
+- Preserve S151's accepted residuals: root 834/9; desktop RPC `AMX3002` and
+  Windows UI server-start failure; VS Code 31/1 EBUSY with a separate 32/0
+  run; direct probes passed only at protocol/RPC scope; visual new-feature
+  rows remain NOT RUN/BLOCKED; Node 22.23.2 server execution is unverified.
+- Preserve the S151 output/cache deltas, including 238 missing
+  `.vscode-test` entries, and S150's earlier cache entries. No cleanup or
+  reclassification follows from planning. `planning/STATUS.json` remains
+  untouched.
 
 ## V0.26 Sprint 151 Product Owner Closeout (2026-12-14)
 

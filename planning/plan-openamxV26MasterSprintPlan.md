@@ -4,7 +4,7 @@
 
 V0.26 replaces the shared custom `.amx` document reader, parser, and type-analysis path with Langium and Typir-Langium, then migrates AMX evaluation to the Langium AST. It also introduces a Langium language server for VS Code and five new editor capabilities, with desktop using the same language services through its existing RPC.
 
-The authoritative feature requirements are the Product Owner request for V0.26.0 in the planning conversation; no separate V0.26 feature-brief file exists. The latest master plan is [V0.25](plan-openamxV25MasterSprintPlan.md). The accepted V0.25 Sprint 146 closeout and residuals are recorded in [planning state](state.md), [planning decisions](decisions.md), and the [S146 closeout packet](sprints/0146-v25-integrated-acceptance-closeout/). Sprints 147-150 are ACCEPTED/CLOSED WITH RECORDED RESIDUALS. S147 qualified the package/runtime boundary, S148 implemented the parser/facade, S149 established linking/type services, and S150 completed the runtime/core-consumer cutover. Sprint 151 is next. `planning/STATUS.json` is stale and is not numbering authority.
+The authoritative feature requirements are the Product Owner request for V0.26.0 in the planning conversation; no separate V0.26 feature-brief file exists. The latest master plan is [V0.25](plan-openamxV25MasterSprintPlan.md). The accepted V0.25 Sprint 146 closeout and residuals are recorded in [planning state](state.md), [planning decisions](decisions.md), and the [S146 closeout packet](sprints/0146-v25-integrated-acceptance-closeout/). Sprints 147-151 are ACCEPTED/CLOSED WITH RECORDED RESIDUALS. S147 qualified the package/runtime boundary, S148 implemented the parser/facade, S149 established linking/type services, S150 completed runtime/core-consumer cutover, and S151 integrated editor services. Sprint 152 owns integrated parity and closeout. `planning/STATUS.json` is stale and is not numbering authority.
 
 Use Langium and Typir-Langium for syntax and semantic services where they replace handwritten infrastructure. AMX evaluation, filesystem/import security, runtime I/O, rendering, and compatibility remain OpenAMX domain behavior over private Langium models. S147-S150 have established the package, parser, linking/type, and runtime boundaries; S151 owns editor integration.
 
@@ -57,7 +57,7 @@ Use Langium and Typir-Langium for syntax and semantic services where they replac
 
 ## Sprint Sequence
 
-S147-S149 are ACCEPTED/CLOSED WITH RECORDED RESIDUALS. S148 depends on S147's feasibility and service contract; S149 depends on S148's generated document model. S150 now consumes S149's shared semantic service contract for runtime migration. S151 editor integration may proceed in parallel from the same S149 service contract. S152 integrates and closes the version.
+S147-S151 are ACCEPTED/CLOSED WITH RECORDED RESIDUALS. S148 depends on S147's feasibility and service contract; S149 depends on S148's generated document model. S150 consumed S149's semantic service contract for runtime migration. S151 integrated editor services from the same contract. S152 now owns integrated parity and V0.26 closeout.
 
 ### Sprint 147: Langium/Typir Feasibility and Service Architecture
 
@@ -124,13 +124,38 @@ Langium `Model` types, or private Typir types.
 
 ### Sprint 152: Integrated Parity Acceptance and V0.26 Closeout
 
-Depends on S150 and S151.
+Depends on S150 and S151. Both are ACCEPTED/CLOSED WITH RECORDED RESIDUALS.
 
-- Run the existing root, desktop, and VS Code test suites and build/typecheck scripts without modifying test files.
-- Verify parser, checker, runtime, CLI, and editor behavior against the existing examples and representative malformed inputs.
-- Manually verify all existing editor capabilities and the five new services in both VS Code and desktop.
-- Record exact commands, host/runtime versions, outcomes, inherited failures, and residuals. Preserve raw first failures and retry history.
-- Keep release packaging, publication, deployment, distribution, and certification outside this sprint's authority.
+- Record the S151 automated baseline and residuals: root `bun test` 834/9;
+	desktop RPC `AMX3002: Expected Number, got Status`; desktop Windows
+	`test:ui` server startup failure; VS Code 31/1 EBUSY with a separate 32/0
+	run. Preserve S151's output/cache inventory and 238 missing VS Code host
+	cache entries; do not clean or restore them.
+- Run existing root, desktop, and VS Code suites/build/typechecks unchanged.
+	Compare results with S151, preserve all first failures and uncapped retries,
+	and distinguish test failures, user-reported verification, direct protocol
+	probes, and visual application evidence.
+- Directly execute the VS Code Node 22 server bundle on Node 22.23.2, or mark
+	that runtime row BLOCKED with the missing prerequisite. Do not treat
+	`esbuild --target=node22`, Bun execution, or Extension Host Node 24.21.0 as
+	direct Node 22.23.2 evidence.
+- Complete and record the manual matrix for all existing capabilities and
+	five new editor features in both VS Code and desktop. The S151 protocol/RPC
+	probes do not count as visual editor acceptance. If direct interaction is
+	unavailable, mark the exact client/row BLOCKED or NOT RUN; do not infer a
+	pass from builds, protocol results, or the Product Owner's broad report.
+- Verify parser/checker/runtime/CLI/report/transpiler parity against existing
+	examples and representative malformed/imported documents, including source
+	coordinates, open-buffer freshness, workspace/project containment, stale
+	request rejection, Markdown/TypeScript preservation, and serialization.
+- Record exact commands/CWDs, host/runtime versions, manual setup, all matrix
+	statuses, inherited/new failures, cache/output deltas, first failures and
+	retries, residual owners, and closeout recommendation. Do not modify test
+	files.
+- S152 owns integrated acceptance and V0.26 closeout only. Release packaging,
+	publication, deployment, distribution, certification, and broader platform
+	claims remain outside its authority.
+- **Confirmed numbering:** V0.25 Sprint 146 and V0.26 Sprints 147-151 are closed in the current state and decision records. Sprint 152 is next.
 
 ## Relevant Files and Surfaces
 
@@ -156,7 +181,7 @@ Run the existing repository scripts unchanged; no implementation test suite is a
 ## Decisions and Assumptions
 
 - **Confirmed:** Complete-document parsing; stable public APIs and AST facade; evaluator over Langium AST; real VS Code LSP; desktop access through existing RPC; existing editor capability parity; the five named new features and their contracts; and no test-file changes.
-- **Confirmed numbering:** V0.25 Sprint 146 and V0.26 Sprints 147-150 are closed in the current state and decision records. Sprint 151 is next. The S146 builder packet retains an earlier pending-status section; follow the later state/decision closeout and preserve its residuals.
+- **Confirmed numbering:** V0.25 Sprint 146 and V0.26 Sprints 147-151 are closed in the current state and decision records. Sprint 152 is next. The S146 builder packet retains an earlier pending-status section; follow the later state/decision closeout and preserve its residuals.
 - **Confirmed runtime decision (2026-12-14):** The Product Owner selected raising the VS Code runtime floor to the S147 package intersection `^22.23.2 || ^24.15.0 || >=26`. S148 must directly verify Node 22.23.2 and a compatible minimum VS Code Extension Host before production adoption; update the bundle target to `node22` and `engines.vscode` only from direct/official evidence.
 - **S147 plan correction:** The spike framed complete source with the existing `parseDocumentText` implementation and passed framed AMX bodies to Langium. It did not replace Markdown/YAML framing with a Langium full-document grammar. S148 keeps that existing framing boundary and provides a complete-document facade over Langium executable-block documents.
 - **Inherited residuals:** S146's desktop RPC-contract command fails at the pre-graph V0.12 assertion `AMX3002: Expected Number, got Status`; its graph assertions are not reached. Other acceptance rows are recorded as NOT RUN. Do not classify these as new migration failures or resolved evidence without direct checks.
@@ -166,4 +191,5 @@ Run the existing repository scripts unchanged; no implementation test suite is a
 ## Further Considerations
 
 1. S150 captured its own pre/post output/cache inventory. Preserve its recorded 23 missing VS Code host-cache entries and other deltas as observations; do not clean/restore them or infer source regressions from cache metadata alone.
-2. No automated regression tests may be added or changed under the confirmed constraint. The manual acceptance matrix and unchanged suites must make this verification limitation explicit in closeout evidence.
+2. S151's direct UI matrix remains NOT RUN/BLOCKED for new editor features, and direct Node 22.23.2 execution of the server bundle is unverified. S152 must classify these explicitly; the accepted S151 disposition does not upgrade the evidence.
+3. No automated regression tests may be added or changed under the confirmed constraint. The manual acceptance matrix and unchanged suites must make this verification limitation explicit in closeout evidence.

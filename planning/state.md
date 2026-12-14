@@ -1,5 +1,22 @@
 # Planning State
 
+## V0.26 Sprint 152 Preparation (2026-12-14)
+
+- S151 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. S152 owns integrated
+  V0.26 parity and closeout; it does not add feature scope or infer release
+  readiness from prior sprint acceptance.
+- Preserve S151 root `bun test` at 834/9; desktop RPC `AMX3002`, Windows UI
+  server-start failure; VS Code 31/1 EBUSY and the separate 32/0 run; direct
+  protocol/RPC probe scope; and the untouched output/cache inventory with 238
+  missing `.vscode-test` entries.
+- S152 must directly run the Node 22.23.2 server bundle or classify that row
+  BLOCKED, and complete client-by-client visual acceptance for existing and
+  new editor capabilities or record exact NOT RUN/BLOCKED rows. Protocol/RPC
+  probes and user-reported builds are not visual acceptance.
+- Do not add, modify, or remove test files. Preparation authorizes no
+  implementation, destructive cache/output action, release, or platform
+  certification. `planning/STATUS.json` remains untouched.
+
 ## V0.26 Sprint 151 Product Owner Closeout (2026-12-14)
 
 - The Product Owner accepted and closed S151 with recorded residuals. The

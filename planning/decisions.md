@@ -1,4 +1,21 @@
 # Planning Decisions
+## V0.26 Sprint 152 Preparation (2026-12-14)
+
+- S152 is integrated parity and V0.26 closeout only. Treat S151's
+  ACCEPTED/CLOSED WITH RECORDED RESIDUALS as acceptance at its recorded
+  scope, not as evidence that unobserved UI rows passed.
+- Direct Node 22.23.2 execution of the VS Code server bundle is a required
+  S152 evidence row; `node22` compile, Bun probe execution, and VS Code host
+  Node 24.21.0 do not establish it. If the runtime is unavailable, record
+  BLOCKED without downloading/substituting a runtime unless separately
+  authorized.
+- Complete the VS Code and desktop manual parity matrix for all existing
+  capabilities and the five new features. Keep protocol/RPC probes,
+  automated host tests, and visual application observations as separate
+  evidence classes.
+- Preserve S151's root/desktop/VS Code failures, the intermittent 31/1 and
+  32/0 VS Code results, S150/S151 output-cache deltas, and test-file freeze.
+  No release, publication, deployment, distribution, or platform claim.
 ## V0.26 Sprint 151 Product Owner Closeout (2026-12-14)
 
 - The Product Owner stated that Sprint 151 is accepted and can be closed.
