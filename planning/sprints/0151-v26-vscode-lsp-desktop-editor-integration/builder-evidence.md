@@ -1,11 +1,11 @@
 # Sprint 151 Builder Evidence: VS Code LSP and Desktop Editor Integration
 
-**Status: IMPLEMENTATION SUBMITTED; PRODUCT OWNER DISPOSITION PENDING.** The
-authorized implementation is in place and the existing host/build checks ran.
-New server/RPC facts passed direct protocol/service probes, but visual manual
-acceptance in both editor surfaces and direct Node 22.23.2 server execution
-were not available in this session. No release or platform-readiness claim is
-made.
+**Status: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.** On 2026-12-14, the
+Product Owner stated: “This sprint is accepted and can be closed.” The Product
+Owner reports that the CLI, desktop app, and VS Code extension build correctly
+and that desktop functionality appears correct. This user-reported
+verification is recorded separately from direct probe evidence and raw
+automated results. No release or platform-readiness claim is made.
 
 ## Authority and Baseline
 
@@ -160,6 +160,27 @@ editor UI.
   echoed request/project identity, hidden/outside-root exclusion, and stale
   project-generation rejection all passed. PASS at RPC/service scope; the
   CodeMirror presentation was not directly observed.
+
+## Product Owner Closeout
+
+- **Disposition:** ACCEPTED/CLOSED WITH RECORDED RESIDUALS on 2026-12-14.
+- **User-reported verification:** “I've verified that the CLI, the Desktop
+  App and the VSCode extension all build correctly. I also checked the Desktop
+  App and all functionality seems to be correct.” No command transcripts,
+  host/runtime versions, or row-specific Desktop observations accompanied the
+  disposition. Treat this as Product Owner acceptance, not as a replacement
+  for the recorded command outputs or a claim that the Builder directly
+  observed each UI row.
+- **Residual evidence preserved:** Full root suite remains 834/9 at the S150
+  baseline; desktop tests retain `AMX3002: Expected Number, got Status` and
+  the Windows UI startup failure; final VS Code suite is 31/1 at inherited
+  EBUSY with a separate 32/0 run. Direct Node 22.23.2 execution and earliest
+  historical VS Code runtime compatibility are not proven. The manual matrix
+  retains its original NOT RUN/BLOCKED statuses; the user's broad Desktop
+  verification is recorded separately.
+- No test files or `planning/STATUS.json` were changed. S150's 23 missing
+  host-cache entries and all S151 output/cache deltas remain untouched and
+  recorded. No S152, release, or platform-certification work was performed.
 
 ## Manual Acceptance Matrix
 

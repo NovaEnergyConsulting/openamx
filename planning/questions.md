@@ -1,5 +1,18 @@
 # Planning Questions (Sprint 002)
 
+## V0.26 Sprint 151 Product Owner Closeout (2026-12-14)
+
+- **Disposition:** resolved. The Product Owner accepted and closed S151 with
+  recorded residuals. They report the CLI, desktop app, and VS Code extension
+  build correctly and desktop functionality appears correct. No exact host
+  versions, command transcripts, or row-specific desktop observations were
+  supplied; retain the raw automated results and matrix statuses separately.
+- Preserve root 834/9 inherited failures, desktop V0.12 `AMX3002`, Windows UI
+  startup failure, and VS Code 31/1 EBUSY result (plus the separate 32/0 run).
+- Direct Node 22.23.2 server execution and earliest historical VS Code host
+  compatibility remain unverified. No release/platform authority follows.
+  `planning/STATUS.json` remains untouched.
+
 ## V0.26 Sprint 151 Builder Submission (2026-12-14)
 
 - No new product-semantic decision was discovered. Builder implementation and

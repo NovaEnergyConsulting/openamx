@@ -1,5 +1,25 @@
 # Planning State
 
+## V0.26 Sprint 151 Product Owner Closeout (2026-12-14)
+
+- The Product Owner accepted and closed S151 with recorded residuals. The
+  Product Owner reports that the CLI, desktop app, and VS Code extension build
+  correctly and that desktop functionality appears correct. This is recorded
+  as user-reported acceptance, not as a substitute for the raw automated
+  outcomes or row-level manual observations in the Builder evidence.
+- Preserve root `bun test` at 834 pass / 9 inherited documentation/example
+  failures; desktop `bun run test` at the inherited V0.12
+  `AMX3002: Expected Number, got Status`; desktop `test:ui` at the inherited
+  Windows web-server startup failure; and VS Code's final 31/1 Windows EBUSY
+  result (with a separate 32/0 run). No residual was repaired or
+  reclassified.
+- Direct LSP and desktop RPC feature probes passed. Product Owner visual
+  confirmation is recorded separately from probe evidence; direct Node
+  22.23.2 server execution and the earliest historical VS Code runtime floor
+  remain unproven. Preserve the S150 23 missing host-cache entries and S151
+  output/cache deltas. `planning/STATUS.json` is unchanged. No release or
+  platform-certification authority follows.
+
 ## V0.26 Sprint 151 Builder Submission (2026-12-14)
 
 - Sprint 151 implementation is submitted for Product Owner disposition. VS Code

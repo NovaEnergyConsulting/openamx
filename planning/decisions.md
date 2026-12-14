@@ -1,4 +1,17 @@
 # Planning Decisions
+## V0.26 Sprint 151 Product Owner Closeout (2026-12-14)
+
+- The Product Owner stated that Sprint 151 is accepted and can be closed.
+  Record ACCEPTED/CLOSED WITH RECORDED RESIDUALS at the evidence and
+  user-reported verification scope in S151 `builder-evidence.md`.
+- Preserve all automated failures and evidence classifications. The Product
+  Owner's report that desktop functionality looks correct is separate from
+  the unobserved row-by-row manual matrix and from the desktop automated
+  `AMX3002`/Windows UI runner outcomes.
+- Keep direct Node 22.23.2 execution and earliest historical VS Code runtime
+  compatibility unproven. S152, release, and platform certification remain
+  separate; `planning/STATUS.json` is unchanged.
+
 ## V0.26 Sprint 151 Builder Findings (2026-12-14)
 
 - The approved VS Code client dependency is pinned at
