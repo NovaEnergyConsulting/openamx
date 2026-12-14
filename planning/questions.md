@@ -1,5 +1,27 @@
 # Planning Questions (Sprint 002)
 
+## V0.26 Sprint 147 Closeout and S148 Blocker (2026-12-14)
+
+- **Sprint disposition:** resolved. The Product Owner stated: “This sprint
+  is finished and can be closed.” S147 is ACCEPTED/CLOSED WITH RECORDED
+  RESIDUALS; this does not resolve or authorize S148.
+
+- **Production Node target:** The S147 spike now uses Langium 4.4.2 and
+  Typir-Langium 0.3.4 with engine range `^22.23.2 || ^24.15.0 || >=26`.
+  This resolves the package dependency split, but conflicts with the V0.26
+  plan's Node 18 VS Code bundle target. Should the Architect amend the V0.26
+  production target/acceptance to Node 22.23.2 or another supported engine,
+  or replan around packages that still support Node 18? S148 remains BLOCKED
+  until the plan and verification target agree.
+- **Supported-runtime evidence:** The host has Node v24.13.1, which is not
+  in the selected Langium engine range. The CJS bundle compiles, but no
+  supported Node runtime is available here; none was installed or
+  substituted. `node dist/probe.cjs` was not run.
+- **Historical spike directories:** The root ignore rule targets singular
+  `spike/` directories. Existing tracked plural `desktop-app/spikes/`
+  fixtures are referenced by current Playwright configuration and prior
+  sprint evidence, so they were not untracked or removed in S147.
+
 ## V0.14 Sprint 089 Builder Execution (2026-10-16)
 
 - **Execution authorization and exact verification/evidence plan:** resolved.

@@ -1,5 +1,45 @@
 # Planning State
 
+## V0.26 Sprint 147 Product Owner Closeout (2026-12-14)
+
+- The Product Owner stated: “This sprint is finished and can be closed.”
+  Record S147 as ACCEPTED/CLOSED WITH RECORDED RESIDUALS at the evidence
+  scope in `planning/sprints/0147-v26-langium-typir-feasibility/builder-evidence.md`.
+- The isolated package set is range-aligned at Langium 4.4.2, CLI 4.4.1,
+  and Typir-Langium 0.3.4; its Node engine range is
+  `^22.23.2 || ^24.15.0 || >=26`. No production manifests or source changed.
+- Preserve the root test result (833 pass, 10 fail), the unsupported/unrun
+  supported-Node runtime probe, the unchanged V0.26 VS Code Node 18 target,
+  and the Hutch cache pre-inventory gap. S148 remains BLOCKED pending plan
+  resolution and supported-Node evidence. No release/platform authority follows.
+
+## V0.26 Sprint 147 Builder Submission (2026-12-14)
+
+- The final isolated candidate is Langium 4.4.2, Langium CLI 4.4.1, and
+  Typir-Langium 0.3.4. It satisfies Typir's `langium: ~4.4.0` range, and
+  the final lock has a single Langium version. The spike package declares
+  the supported Node engine intersection `^22.23.2 || ^24.15.0 || >=26`.
+- Langium generation, the direct Typir additional-services/inference/
+  assignability probe, LF/CRLF framing and AST parity, Bun bundle/runtime,
+  and Node 18-targeted CJS compilation pass at their recorded scope. The
+  CJS runtime was not run: Node v24.13.1 is outside the package engine range,
+  and no supported Node runtime was installed or substituted.
+- The V0.26 plan's existing VS Code Node 18 target remains unchanged and
+  is not compatible with this candidate. S147 recommends BLOCKED for S148
+  entry until the Architect/Product Owner resolves the production Node
+  target and obtains direct runtime evidence on a supported Node version.
+- The root baseline records 833 passing and 10 failing tests; root build,
+  desktop typecheck/web build, and VS Code compile passed at their recorded
+  scope. Preserve the desktop chunk warning, raw root test output, test-cache
+  additions, and pre-run output snapshots in S147 `builder-evidence.md` and
+  `spike/pre-run-artifacts/`.
+- Root `.gitignore` now ignores directories named exactly `spike/`; durable
+  prototype findings are summarized in S147 `builder-evidence.md`. Existing
+  tracked plural `desktop-app/spikes/` fixtures remain unchanged because
+  current browser tests and prior evidence reference them.
+- The probe is feasibility evidence only; no production migration, release,
+  or platform claim follows.
+
 ## V0.25 Sprint 146 Product Owner Closeout (2026-12-06)
 
 - The Product Owner stated: “this sprint is accepted and can be closed.”

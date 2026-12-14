@@ -1,5 +1,43 @@
 # Planning Decisions
 
+## V0.26 Sprint 147 Product Owner Closeout (2026-12-14)
+
+- The Product Owner accepted and closed S147, stating: “This sprint is
+  finished and can be closed.” Record ACCEPTED/CLOSED WITH RECORDED
+  RESIDUALS at the exact scope in S147 `builder-evidence.md`.
+- The final isolated candidate uses Langium 4.4.2, CLI 4.4.1, and
+  Typir-Langium 0.3.4, with the package Node engine intersection
+  `^22.23.2 || ^24.15.0 || >=26`. This resolves the package range split
+  without changing production dependencies.
+- The V0.26 VS Code Node 18 target remains unchanged and is not qualified
+  with this package set. Keep S148 blocked until the Architect/Product Owner
+  updates the target/plan and supported-runtime evidence is obtained. No
+  release, publication, deployment, distribution, or certification follows.
+- Root `.gitignore` excludes singular local `spike/` directories; existing
+  tracked plural desktop test-harness spikes remain unchanged.
+
+## V0.26 Sprint 147 Product Owner Direction and Builder Findings (2026-12-14)
+
+- The Product Owner directed S147 to reconcile Langium with Typir's
+  dependency range and raise the Node minimum as needed. The isolated spike
+  now pins Langium 4.4.2, CLI 4.4.1, and Typir-Langium 0.3.4; both consumers
+  accept `langium: ~4.4.0`. The spike engine is
+  `^22.23.2 || ^24.15.0 || >=26`. No production manifest or lockfile changed.
+- The requested latest Langium 4.5.0 was directly probed first, but it
+  produced a duplicate 4.4.2 Langium copy under Typir-Langium 0.3.4 and was
+  replaced by the latest range-compatible 4.4.x release. The final direct
+  probe and generated API checks pass on Bun 1.4.5.
+- The V0.26 plan's VS Code Node 18 target remains unchanged and does not
+  meet the new package engine range. Keep S148 blocked pending an Architect/
+  Product Owner plan decision and direct testing on a supported Node runtime.
+- Root `.gitignore` now ignores singular local `spike/` directories. The
+  existing tracked plural `desktop-app/spikes/` test fixtures remain because
+  current workflows reference them. No AMX behavior or release/platform
+  state changed.
+- Preserve the root test baseline failure (833 pass, 10 fail), all build
+  outcomes and warnings, and artifact-provenance limits in S147 Builder
+  evidence. No unrelated test or source fixes were made.
+
 ## V0.25 Sprint 146 Product Owner Closeout (2026-12-06)
 
 - The Product Owner stated: “this sprint is accepted and can be closed.”

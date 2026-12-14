@@ -9,6 +9,8 @@ build/
 /releases/
 
 # Temporary agent files
+# Local-only prototypes; keep durable results in sprint evidence.
+spike/
 run-01/
 run-02/
 run-03/

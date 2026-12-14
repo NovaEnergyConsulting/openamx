@@ -1,3 +1,98 @@
+# ARCHITECT BRIEFING — V0.26 Sprint 147 Product Owner Closeout (2026-12-14)
+
+## Where things stand
+Sprint 147 is accepted and closed with recorded limits. The isolated prototype
+proved the compatible Langium/Typir package set can generate and run a
+representative OpenAMX probe on Bun. The next migration sprint remains blocked
+until the project resolves the Node 22+ package requirement against the
+existing VS Code Node 18 target.
+
+## Executive summary
+**Business outcome**: An evidence-backed Langium/Typir feasibility gate and
+compatibility-facade direction are recorded for V0.26.
+
+**Current focus**: S147 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS by the
+Product Owner on 2026-12-14; S148 is not ready to begin.
+
+**What is proven**: Langium 4.4.2 with CLI 4.4.1 and Typir-Langium 0.3.4
+generates the isolated grammar. The direct Bun probe matches representative
+expression ASTs, source locations, LF/CRLF framing, Typir inference, and
+assignability.
+
+**What is not live**: No production migration or editor integration was made.
+The supported Node runtime probe was not run, the current VS Code Node 18
+target remains unresolved, and the root test baseline has ten failures.
+
+## Current status
+S147 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. The final candidate is
+range-aligned and declares `^22.23.2 || ^24.15.0 || >=26` in its isolated
+spike package. This does not update production support claims. S148 remains
+BLOCKED until the Architect/Product Owner resolves the Node target and
+supported-runtime verification.
+
+## Since last sprint
+S146 closed V0.25's amended file-only project graph with recorded residuals.
+S147 tested the requested language-framework boundary without changing
+production code, tests, or dependency manifests.
+
+## Architecture / file map
+- [S147 Builder evidence](./sprints/0147-v26-langium-typir-feasibility/builder-evidence.md) — package decision, responsibility matrix, compatibility facade, commands, results, failures, and residuals.
+- [S147 spike package](./sprints/0147-v26-langium-typir-feasibility/spike/package.json) — local-only candidate manifest; singular `spike/` directories are ignored by `.gitignore`.
+- [S147 probe](./sprints/0147-v26-langium-typir-feasibility/spike/src/probe.ts) — full-document boundary and direct Langium/Typir probe, retained locally for reproducibility.
+- [Planning state](./state.md), [decisions](./decisions.md), and [open questions](./questions.md) — S147 disposition and unresolved S148 Node-target decision.
+
+## Decisions
+- Use Langium 4.4.2, Langium CLI 4.4.1, and Typir-Langium 0.3.4 in the isolated spike; this is the latest Langium version within Typir's declared `~4.4.0` range.
+- Raise the spike package's Node engine to `^22.23.2 || ^24.15.0 || >=26`; do not infer that the production VS Code extension target has changed.
+- Keep full-document framing, module security, evaluation, formatting, and public OpenAMX contracts behind the proposed compatibility facade and retained OpenAMX services.
+- Ignore singular local `spike/` directories; keep the existing tracked plural desktop test harnesses because current workflows reference them.
+- S147 closure grants no S148 implementation, release, or platform-certification authority.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Aligned Langium/Typir dependency graph | passed | Final isolated lock has one Langium 4.4.2 satisfying both consumers. |
+| Generated grammar and Typir API probe on Bun | passed | LF/CRLF framing, AST precedence, source locations, inference, and assignability passed. |
+| Production Node target compatibility | attention | Candidate requires Node 22.23.2 or supported later ranges; V0.26 still names a Node 18 VS Code bundle target. |
+| Repository root test baseline | attention | 833 passed, 10 failed; failures and raw first output are recorded in S147 evidence. |
+| Root/desktop/VS Code build baselines | passed | Root build, desktop typecheck/web build, and VS Code compile exited successfully; existing Vite chunk warning retained. |
+
+## Risks / watch-items
+- Host Node is v24.13.1, which is outside the selected Langium engine range; no supported Node runtime was installed or substituted.
+- The root test suite's nine documentation/example failures and one 5-second release-packaging timeout remain unmodified.
+- The desktop Vite >500 kB chunk warning remains. Hutch's pre-run cache contents were not fingerprinted before `prepare`, so byte-for-byte preservation there is unverified.
+- S147's large spike/build snapshots remain local-only under the ignored singular `spike/` folder; the durable summary and API/service notes are in Builder evidence.
+
+## Open questions for the Architect
+- Should V0.26 revise the VS Code package/runtime target to the supported Node engine range, or should S148 be replanned around a package set that supports Node 18?
+- Which supported Node version and host will provide the direct runtime evidence before S148 adoption?
+- The existing plural `desktop-app/spikes/` paths include referenced browser-harness fixtures and remain tracked; any retirement needs a separately scoped migration.
+
+## Validation / test status
+**Tests:** 833 passing, 10 failing.
+
+The root suite ran 843 tests across 57 files and reported 6,146 assertions. Root build, desktop typecheck, desktop `build:web`, and VS Code compile passed. The desktop bundle retained its >500 kB chunk warning. The candidate Node 18 CJS bundle compiled, but its runtime was not executed.
+
+## Evidence
+- From the repository root, `bun --version` reported `1.4.5` and `node --version` reported `v24.13.1`.
+- From the S147 spike, final `bun install --frozen-lockfile` checked 33 installs across 59 packages with no changes; `bun run generate`, `bun run probe`, `bun run build:bun`, `bun run build:node18`, and `bun dist/probe.bun.js` passed. `node dist/probe.cjs` was NOT RUN because Node was not v18 and the selected package engines exclude Node 18.
+- From the repository root, `bun test` failed with 833 pass / 10 fail; the full transcript is locally preserved under the ignored spike and the durable failure summary is in S147 Builder evidence. `bun run build` exited 0.
+- From `desktop-app/`, `bun run typecheck` and `bun run build:web` exited 0; Vite 6.4.3 transformed 4,130 modules, the entry bundle was 2,996.31 kB (937.58 kB gzip), 27 guide files were staged, and the existing chunk warning remained.
+- From `vscode-extension/`, `bun run compile` exited 0.
+- `git diff --check` exited 0 after the closeout edits.
+- Exact metadata queries, initial failures/retries, cache/artifact provenance, and the full responsibility matrix are recorded in [S147 Builder evidence](./sprints/0147-v26-langium-typir-feasibility/builder-evidence.md).
+
+## Plan corrections
+Latest Langium 4.5.0 did not satisfy Typir-Langium 0.3.4's declared `~4.4.0` range and installed a second Langium copy. The final spike uses the latest compatible Langium 4.4.2 instead. Raising the isolated package's Node engine does not automatically change the V0.26 production VS Code target; the Architect must resolve that boundary before S148.
+
+## Recommended next Architect action
+**Do**: Decide whether to revise V0.26's VS Code Node target and S148 acceptance to the selected engine range, or replan around a Node 18-compatible language-framework set; then request supported-host runtime evidence.
+**Owner**: Architect / Product Owner.
+**Decision**: S147 is accepted and closed with residuals; S148 remains blocked, and no release/platform readiness is claimed.
+
+---
+
 # ARCHITECT BRIEFING — V0.25 Sprint 146 Product Owner Closeout (2026-12-06)
 
 ## Where things stand
