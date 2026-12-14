@@ -716,12 +716,12 @@ export function isFunctionParameter(item: unknown): item is FunctionParameter {
 export interface Identifier extends langium.AstNode {
     readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'Identifier';
-    name: string;
+    target: langium.Reference<NamedDeclaration>;
 }
 
 export const Identifier = {
     $type: 'Identifier',
-    name: 'name'
+    target: 'target'
 } as const;
 
 export function isIdentifier(item: unknown): item is Identifier {
@@ -908,6 +908,16 @@ export const Model = {
 
 export function isModel(item: unknown): item is Model {
     return reflection.isInstance(item, Model.$type);
+}
+
+export type NamedDeclaration = ChartDeclaration | DiagramDeclaration | DimensionDeclaration | EnumDeclaration | FunctionDeclaration | FunctionParameter | InputDeclaration | TableDeclaration | TypeDeclaration | UnitDeclaration | VariableDeclaration;
+
+export const NamedDeclaration = {
+    $type: 'NamedDeclaration'
+} as const;
+
+export function isNamedDeclaration(item: unknown): item is NamedDeclaration {
+    return reflection.isInstance(item, NamedDeclaration.$type);
 }
 
 export interface NullLiteral extends langium.AstNode {
@@ -1319,6 +1329,7 @@ export type openamxAstType = {
     MeasurementAttachment: MeasurementAttachment
     MeasurementConversion: MeasurementConversion
     Model: Model
+    NamedDeclaration: NamedDeclaration
     NullLiteral: NullLiteral
     NumberLiteral: NumberLiteral
     RangeExpression: RangeExpression
@@ -1460,7 +1471,7 @@ export class openamxAstReflection extends langium.AbstractAstReflection {
                     optional: true
                 }
             },
-            superTypes: [Statement.$type]
+            superTypes: [NamedDeclaration.$type, Statement.$type]
         },
         ChartDescription: {
             name: ChartDescription.$type,
@@ -1553,7 +1564,7 @@ export class openamxAstReflection extends langium.AbstractAstReflection {
                     name: DiagramDeclaration.name
                 }
             },
-            superTypes: [Statement.$type]
+            superTypes: [NamedDeclaration.$type, Statement.$type]
         },
         DiagramElement: {
             name: DiagramElement.$type,
@@ -1660,7 +1671,7 @@ export class openamxAstReflection extends langium.AbstractAstReflection {
                     name: DimensionDeclaration.name
                 }
             },
-            superTypes: [Statement.$type]
+            superTypes: [NamedDeclaration.$type, Statement.$type]
         },
         EnumDeclaration: {
             name: EnumDeclaration.$type,
@@ -1679,7 +1690,7 @@ export class openamxAstReflection extends langium.AbstractAstReflection {
                     name: EnumDeclaration.name
                 }
             },
-            superTypes: [Statement.$type]
+            superTypes: [NamedDeclaration.$type, Statement.$type]
         },
         EnumMember: {
             name: EnumMember.$type,
@@ -1816,7 +1827,7 @@ export class openamxAstReflection extends langium.AbstractAstReflection {
                     name: FunctionDeclaration.returnType
                 }
             },
-            superTypes: [Statement.$type]
+            superTypes: [NamedDeclaration.$type, Statement.$type]
         },
         FunctionExpressionBody: {
             name: FunctionExpressionBody.$type,
@@ -1837,13 +1848,14 @@ export class openamxAstReflection extends langium.AbstractAstReflection {
                     name: FunctionParameter.name
                 }
             },
-            superTypes: []
+            superTypes: [NamedDeclaration.$type]
         },
         Identifier: {
             name: Identifier.$type,
             properties: {
-                name: {
-                    name: Identifier.name
+                target: {
+                    name: Identifier.target,
+                    referenceType: NamedDeclaration.$type
                 }
             },
             superTypes: [Expression.$type]
@@ -1880,7 +1892,7 @@ export class openamxAstReflection extends langium.AbstractAstReflection {
                     name: InputDeclaration.name
                 }
             },
-            superTypes: [Statement.$type]
+            superTypes: [NamedDeclaration.$type, Statement.$type]
         },
         ListAccess: {
             name: ListAccess.$type,
@@ -1979,6 +1991,12 @@ export class openamxAstReflection extends langium.AbstractAstReflection {
                     defaultValue: [],
                     optional: true
                 }
+            },
+            superTypes: []
+        },
+        NamedDeclaration: {
+            name: NamedDeclaration.$type,
+            properties: {
             },
             superTypes: []
         },
@@ -2141,7 +2159,7 @@ export class openamxAstReflection extends langium.AbstractAstReflection {
                     optional: true
                 }
             },
-            superTypes: [Statement.$type]
+            superTypes: [NamedDeclaration.$type, Statement.$type]
         },
         TableOption: {
             name: TableOption.$type,
@@ -2180,7 +2198,7 @@ export class openamxAstReflection extends langium.AbstractAstReflection {
                     optional: true
                 }
             },
-            superTypes: [Statement.$type]
+            superTypes: [NamedDeclaration.$type, Statement.$type]
         },
         TypeReference: {
             name: TypeReference.$type,
@@ -2240,7 +2258,7 @@ export class openamxAstReflection extends langium.AbstractAstReflection {
                     name: UnitDeclaration.name
                 }
             },
-            superTypes: [Statement.$type]
+            superTypes: [NamedDeclaration.$type, Statement.$type]
         },
         VariableDeclaration: {
             name: VariableDeclaration.$type,
@@ -2261,7 +2279,7 @@ export class openamxAstReflection extends langium.AbstractAstReflection {
                     name: VariableDeclaration.name
                 }
             },
-            superTypes: [Statement.$type]
+            superTypes: [NamedDeclaration.$type, Statement.$type]
         }
     } as const satisfies langium.AstMetaData
 }

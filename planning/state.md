@@ -1,5 +1,18 @@
 # Planning State
 
+## V0.26 Sprint 149 Product Owner Closeout (2026-12-14)
+
+- The Product Owner accepted and closed S149 with recorded residuals.
+  Langium indexing/scopes/linking and Typir
+  inference/assignability/annotated-binding validation are adapted behind
+  existing checker/module contracts.
+- The final root suite matches S148 at 834 passing / 9 failing; all nine are
+  inherited documentation/example failures. Desktop retains its V0.12 RPC
+  `AMX3002` failure; VS Code retains its 31/1 Windows EBUSY cleanup failure.
+- `moduleLoader.ts` security/containment, public AST/checker/evaluator APIs,
+  and test sources remain unchanged. `planning/STATUS.json` remains
+  untouched. No release or platform claim is implied.
+
 ## V0.26 Sprint 149 Preparation (2026-12-14)
 
 - Sprint 148 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. S149 follows the

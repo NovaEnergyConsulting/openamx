@@ -331,7 +331,7 @@ function adaptExpression(
     case 'NullLiteral':
       return { type: 'nullLiteral', source: nodeSource };
     case 'Identifier':
-      return { type: 'identifier', name: (expression as Identifier).name, source: nodeSource };
+      return { type: 'identifier', name: (expression as Identifier).target.$refText, source: nodeSource };
     case 'BinaryExpression': {
       const binary = expression as BinaryExpression;
       return {

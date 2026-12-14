@@ -1,4 +1,28 @@
 # Planning Decisions
+## V0.26 Sprint 149 Product Owner Closeout (2026-12-14)
+
+- The Product Owner accepted and closed S149 with recorded residuals at the
+  evidence scope in the Sprint 149 `builder-evidence.md`.
+- Implemented Langium declaration indexing, scopes, and identifier linking
+  over only explicitly supplied in-memory block documents, combining local
+  declarations with symbols admitted through existing checker context.
+- Added an AMX Typir custom type adapter for existing `CheckedType` values,
+  source-order inference context, Typir assignability, and AMX-coded
+  annotation validation. Existing AMX checker diagnostics remain the public
+  compatibility authority where specialized rules apply.
+- Each synthetic Langium document carries private module identity, block
+  index, and original source start metadata. `moduleLoader.ts` remains the
+  canonical filesystem/security authority.
+- User explicitly approved adding only Typir declaration mappings to
+  `vscode-extension/tsconfig.test.json` after the unchanged test workflow
+  could not resolve package exports. S148 provider bundling and pinned runner
+  remain unchanged.
+- Preserve the final 834/9 root result,
+  desktop RPC failure, VS Code EBUSY failure, and missing pre-run cache
+  inventory. No tests, dependencies, `planning/STATUS.json`, or runtime/
+  editor integrations changed. No release or platform-certification claim
+  follows.
+
 ## V0.26 Sprint 149 Preparation (2026-12-14)
 
 - Follow the approved V0.26 master-plan S149 scope: use Langium indexing,

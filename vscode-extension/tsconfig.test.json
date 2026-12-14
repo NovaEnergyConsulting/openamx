@@ -4,7 +4,9 @@
     "module": "CommonJS",
     "moduleResolution": "Node",
     "paths": {
-      "langium": ["../node_modules/langium/lib/index.d.ts"]
+      "langium": ["../node_modules/langium/lib/index.d.ts"],
+      "typir": ["../node_modules/typir/lib/index.d.ts"],
+      "typir-langium": ["../node_modules/typir-langium/lib/index.d.ts"]
     },
     "strict": true,
     "esModuleInterop": true,

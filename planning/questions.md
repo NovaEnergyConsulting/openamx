@@ -1,5 +1,13 @@
 # Planning Questions (Sprint 002)
 
+## V0.26 Sprint 149 Product Owner Closeout (2026-12-14)
+
+- The Product Owner accepted and closed S149 with recorded residuals. No
+  unresolved product decision was discovered within S149's accepted
+  semantics and public contracts; S150/S151 authorization remains separate.
+- Carry the inherited root documentation/example, desktop RPC, desktop UI
+  startup, and VS Code EBUSY residuals forward without reclassification.
+
 ## V0.26 Sprint 148 Product Owner Closeout (2026-12-14)
 
 - **Disposition:** The Product Owner accepted and closed S148 with recorded

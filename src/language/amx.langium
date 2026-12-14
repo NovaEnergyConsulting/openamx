@@ -3,6 +3,11 @@ grammar AMX
 entry Model:
     statements+=Statement*;
 
+type NamedDeclaration =
+    VariableDeclaration | InputDeclaration | TypeDeclaration | EnumDeclaration | FunctionParameter
+    | FunctionDeclaration | DimensionDeclaration | UnitDeclaration | TableDeclaration
+    | ChartDeclaration | DiagramDeclaration;
+
 Statement:
     VariableDeclaration | AssignmentStatement | ShowStatement | ImportDeclaration
     | ExportNamesDeclaration | DimensionDeclaration | UnitDeclaration | InputDeclaration
@@ -209,7 +214,7 @@ NullLiteral infers NullLiteral:
     {infer NullLiteral} 'null';
 
 Identifier infers Identifier:
-    name=ID;
+    target=[NamedDeclaration:ID];
 
 FunctionCall infers FunctionCall:
     callee=ID '(' (arguments+=Expression (',' arguments+=Expression)*)? ')';

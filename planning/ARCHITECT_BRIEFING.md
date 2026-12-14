@@ -1,3 +1,76 @@
+# ARCHITECT BRIEFING — V0.26 Sprint 149 Builder Submission (2026-12-14)
+
+## Where things stand
+The shared checker now uses Langium documents built only from already-admitted AMX blocks, with Typir supplying core inference, assignability, and annotated-binding validation. Existing checker results and module-loader security remain intact. Root tests match S148's baseline; desktop and VS Code retain their known failures. The Product Owner accepted and closed S149 with those residuals recorded.
+
+## Executive summary
+**Business outcome**: OpenAMX has a shared Langium/Typir semantic service boundary for downstream runtime and editor work without changing public checker/module contracts.
+
+**Current focus**: S149 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS by the Product Owner on 2026-12-14.
+
+**What is proven**: The focused root suite passes 223/0; the full root suite matches S148 at 834/9; root build passes; desktop typecheck/web build pass; Langium documents are memory-only and use loader-supplied module identities and text.
+
+**What is not live**: S150 evaluator traversal and S151 editor/provider adoption are not implemented. Root retains nine inherited documentation/example failures; desktop RPC and VS Code EBUSY failures remain. No release or platform certification is claimed.
+
+## Current status
+S149 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS by the Product Owner on 2026-12-14. `planning/STATUS.json` is unchanged; the closeout grants no release or platform-certification authority.
+
+## Since last sprint
+S148 established the generated AST and complete-document facade. S149 adds private Langium document metadata, bounded symbol scopes/linking, and a Typir adapter for the existing checker type system.
+
+## Architecture / file map
+- [S149 Builder evidence](./sprints/0149-v26-langium-linking-typir-type-system/builder-evidence.md) — changed files, service architecture, compatibility matrices, commands, baselines, failures, cache limitation, and S150/S151 entry criteria.
+- [Langium module](../src/language/amx-module.ts), [linking service](../src/language/amx-linking.ts), [Typir adapter](../src/language/amx-typir.ts), and [generated grammar](../src/language/amx.langium).
+- [Checker adapter](../src/typechecker/checkDocument.ts) and existing source compatibility adapter [langiumAdapter](../src/parser/langiumAdapter.ts).
+- Module filesystem authority remains [moduleLoader](../src/runtime/moduleLoader.ts); it was not changed.
+
+## Decisions
+- Keep `CheckedType`, `ModuleCheckContext`, `ModuleCheckResult`, `checkDocument`, and runtime-plan result shapes unchanged.
+- Langium receives only parsed executable-block text and explicit visible-name context. Its URIs are memory-only; `moduleLoader.ts` continues to own canonicalization, containment, symlinks, cycles, and limits.
+- Typir custom types represent named/list/nullable/null/measurement variants. Specialized AMX diagnostics continue through the existing checker adapter.
+- After explicit approval, `vscode-extension/tsconfig.test.json` gained only declaration mappings for `typir` and `typir-langium`; the S148 bundle script, output path, pinned runner, and tests are unchanged.
+- S149 closeout authorizes no S150/S151 implementation, release, or platform certification.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Focused parser/module/type/runtime-plan behavior | passed | 223 tests / 0 failures / 1,395 assertions. |
+| Full root baseline | attention | 834 passing / 9 failing; nine failures match the inherited documentation/example group. |
+| Desktop | attention | Typecheck and web build pass; test command retains the V0.12 RPC `AMX3002` assertion. |
+| VS Code host | attention | Compile and bundle pass; pinned 1.143.1 host reports 31 passing / 1 EBUSY cleanup failure. |
+
+## Risks / watch-items
+- The pre-run ignored output/cache inventory was not captured; outputs were preserved, but exact before/after deltas are unavailable.
+- Preserve the desktop RPC failure, Windows desktop UI startup residual, VS Code EBUSY cleanup failure, and root documentation/example failures without reclassification.
+- Typir inference falls back to existing AMX-specific validation for contextual and domain rules; S150/S151 should consume the documented adapter rather than Typir internals.
+
+## Open questions for the Architect
+- No new S149 product question was identified. Review the service contract and evidence before separately authorizing S150/S151.
+- The inherited S148 residuals remain open only at their previously recorded evidence scope.
+
+## Validation / test status
+**Tests:** 834 passing, 9 failing.
+
+The focused root suite passed 223/0 with 1,395 assertions. Full root `bun test` ran 843 tests across 57 files and returned the S148 baseline of 834/9 with 6,146 assertions. Root `bun run build` passed. Desktop typecheck and `build:web` passed; desktop tests retain the RPC assertion. VS Code compile/bundle pass and the Extension Host reports 31/1 at the inherited EBUSY cleanup case.
+
+## Evidence
+- From repository root, `bun run generate:language` passed and the exact focused root command returned 223 pass / 0 fail / 1,395 assertions.
+- From repository root, final `bun test` returned 834 pass / 9 fail / 6,146 assertions; final `bun run build` exited 0.
+- From `desktop-app/`, `bun run typecheck` and `bun run build:web` exited 0. `bun run test` fails at the inherited V0.12 `Expected Number, got Status` assertion; guide/starter tests pass 9/0. Existing >500 kB Vite warning retained.
+- From `vscode-extension/`, `bun run test` compiled and bundled successfully, then ran VS Code 1.143.1 / Extension Host Node 24.21.0 and reported 31 pass / 1 EBUSY failure.
+- `git diff --check` exited 0 after the evidence and planning edits. Full command transcripts were retained in the session output; first-failure excerpts and retries are summarized in [S149 Builder evidence](./sprints/0149-v26-langium-linking-typir-type-system/builder-evidence.md).
+
+## Plan corrections
+The S149 packet did not enumerate the existing test compiler's package-export mappings. The new Typir imports exposed a Node-resolution failure in `compile-tests`; a narrowly approved `tsconfig.test.json` mapping resolved declarations without changing the approved ESM provider bundle or runner. The missed pre-run cache inventory remains an evidence limitation.
+
+## Recommended next Architect action
+**Do**: Use the accepted S149 service contract to plan S150/S151 entry; obtain their separate implementation and verification authorization.
+**Owner**: Product Owner / Architect.
+**Decision**: S149 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. No release/platform readiness is claimed.
+
+---
+
 # ARCHITECT BRIEFING — V0.26 Sprint 148 Builder Submission (2026-12-14)
 
 ## Where things stand

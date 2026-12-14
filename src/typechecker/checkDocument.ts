@@ -1,3 +1,4 @@
+import type { AstNode } from 'langium';
 import { ChartDeclarationNode, ChartFieldOptionNode, ChartSeriesOptionNode, DiagramContentNode, DiagramDeclarationNode, DiagramElementNode, DiagramPropertyNode, DimensionDeclarationNode, EnumDeclarationNode, ExportNamesDeclarationNode, FunctionDeclarationNode, InputDeclarationNode, OpenAmxDocument, RecordFieldNode, SourceLocation, StatementNode, TableDeclarationNode, TypeDeclarationNode, TypeReferenceNode, TypeScriptCodeBlockNode, UnitDeclarationNode, V02ExpressionNode, VisualizationOptionNode } from '../ast/types';
 import { moduleError, staticError } from '../diagnostics/errors';
 import { physicalValue } from '../runtime/measurement';
@@ -6,6 +7,54 @@ import type { DimensionMetadata, DimensionUnitRegistry, UnitMetadata } from './d
 import { fieldRegistry, setDeclaringRegistry } from './declarationRegistry';
 import { checkTypeScriptBlock } from './typescriptAnalysis';
 import type { TypeScriptOutputBinding } from './typescriptAnalysis';
+import { amxTypir, createAmxLangiumDocument, getAmxLangiumDocumentMetadata } from '../language/amx-module';
+import { linkAmxDocuments } from '../language/amx-linking';
+import type { AmxVisibleSymbol } from '../language/amx-linking';
+import type { AmxInferenceContext } from '../language/amx-typir';
+import type { Expression as LangiumExpression } from '../language/generated/ast';
+
+function visitLangiumNodes(node: AstNode, visit: (node: AstNode) => void): void {
+  visit(node);
+  for (const [key, value] of Object.entries(node)) {
+    if (key.startsWith('$')) continue;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item && typeof item === 'object' && '$type' in item) {
+          visitLangiumNodes(item as AstNode, visit);
+        }
+      }
+    } else if (value && typeof value === 'object' && '$type' in value) {
+      visitLangiumNodes(value as AstNode, visit);
+    }
+  }
+}
+
+function langiumExpressionType(expression: V02ExpressionNode): string | undefined {
+  switch (expression.type) {
+    case 'numberLiteral': return 'NumberLiteral';
+    case 'imaginaryLiteral': return 'ImaginaryLiteral';
+    case 'booleanLiteral': return 'BooleanLiteral';
+    case 'stringLiteral': return 'StringLiteral';
+    case 'nullLiteral': return 'NullLiteral';
+    case 'identifier': return 'Identifier';
+    case 'unaryExpression': return 'UnaryExpression';
+    case 'binaryExpression': return `BinaryExpression:${expression.operator}`;
+    case 'conditionalExpression': return 'ConditionalExpression';
+    case 'typeTestExpression': return 'TypeTestExpression';
+    case 'rangeExpression': return 'RangeExpression';
+    case 'measurementAttachment': return 'MeasurementAttachment';
+    case 'measurementConversion': return 'MeasurementConversion';
+    case 'functionCall': return 'FunctionCall';
+    case 'listLiteral': return 'ListLiteral';
+    case 'fieldAccess': return 'FieldAccess';
+    case 'listAccess': return 'ListAccess';
+    case 'recordConstructor': return 'RecordConstructor';
+    case 'bracedIfExpression': return 'BracedIfExpression';
+    case 'forExpression': return 'ForExpression';
+    case 'matchExpression': return 'MatchExpression';
+    default: return undefined;
+  }
+}
 
 export type CheckedType =
   | { kind: 'named'; name: string }
@@ -107,9 +156,7 @@ function equal(left: CheckedType, right: CheckedType): boolean {
 }
 
 function assignable(actual: CheckedType, expected: CheckedType): boolean {
-  if (equal(actual, expected)) return true;
-  if (expected.kind === 'nullable') return actual.kind === 'null' || assignable(actual, expected.element);
-  return actual.kind === 'list' && expected.kind === 'list' && assignable(actual.element, expected.element);
+  return amxTypir.isAssignable(actual, expected);
 }
 
 function common(left: CheckedType, right: CheckedType): CheckedType | undefined {
@@ -370,6 +417,61 @@ function checkDocumentInternal(
   const baseUnits = context?.baseUnits ?? new Map<string, UnitMetadata>();
   const moduleRegistry: DimensionUnitRegistry = { dimensions, units, baseUnits };
   const moduleIdentity = context?.moduleIdentity ?? file ?? '<memory>';
+  const langiumExpressions = new Map<string, LangiumExpression>();
+  const langiumDeclarations = new Map<string, AstNode>();
+  const langiumDocuments: ReturnType<typeof createAmxLangiumDocument>[] = [];
+  const expressionTypes = new Set([
+    'NumberLiteral', 'ImaginaryLiteral', 'BooleanLiteral', 'StringLiteral', 'NullLiteral',
+    'Identifier', 'UnaryExpression', 'BinaryExpression', 'ConditionalExpression',
+    'TypeTestExpression', 'RangeExpression', 'MeasurementConversion', 'MeasurementAttachment',
+    'FunctionCall', 'ListLiteral', 'FieldAccess', 'ListAccess', 'RecordConstructor',
+    'BracedIfExpression', 'ForExpression', 'MatchExpression'
+  ]);
+  for (const node of doc.nodes) {
+    if (node.type !== 'executableCodeBlock') continue;
+    const blockStartLine = node.source?.line ?? 1;
+    const langiumDocument = createAmxLangiumDocument(node.content, {
+      moduleIdentity,
+      blockIndex: langiumDocuments.length,
+      sourceStart: { line: blockStartLine + 1, column: 1 }
+    });
+    langiumDocuments.push(langiumDocument);
+    const parseResult = langiumDocument.parseResult;
+    if (parseResult.lexerErrors.length || parseResult.parserErrors.length) continue;
+    const documentMetadata = getAmxLangiumDocumentMetadata(langiumDocument)!;
+    visitLangiumNodes(parseResult.value, astNode => {
+      const cst = astNode.$cstNode;
+      if (!expressionTypes.has(astNode.$type) || !cst) return;
+      const astType = astNode.$type === 'BinaryExpression' && 'operator' in astNode
+        ? `${astNode.$type}:${String(astNode.operator)}`
+        : astNode.$type;
+      const sourceLine = documentMetadata.sourceStart.line + cst.range.start.line;
+      const sourceColumn = documentMetadata.sourceStart.column + cst.range.start.character;
+      const key = `${sourceLine}:${sourceColumn}:${astType}`;
+      if (!langiumExpressions.has(key)) langiumExpressions.set(key, astNode as LangiumExpression);
+      if (astNode.$type === 'VariableDeclaration' && 'name' in astNode && typeof astNode.name === 'string') {
+        langiumDeclarations.set(`${sourceLine}:${astNode.name}`, astNode);
+      }
+    });
+  }
+  const importedSymbols: AmxVisibleSymbol[] = [
+    ...[...(context?.types?.keys() ?? [])].map(name => ({ name, type: 'TypeDeclaration' })),
+    ...[...(context?.enums?.keys() ?? [])].map(name => ({ name, type: 'EnumDeclaration' })),
+    ...[...(context?.functions?.keys() ?? [])].map(name => ({ name, type: 'FunctionDeclaration' })),
+    ...[...(context?.bindings?.keys() ?? [])].map(name => ({ name, type: 'VariableDeclaration' })),
+    ...[...(context?.dimensions?.keys() ?? [])].map(name => ({ name, type: 'DimensionDeclaration' })),
+    ...[...(context?.units?.keys() ?? [])].map(name => ({ name, type: 'UnitDeclaration' }))
+  ];
+  const builtinSymbols: AmxVisibleSymbol[] = [
+    { name: 'PI', type: 'VariableDeclaration' },
+    { name: 'E', type: 'VariableDeclaration' },
+    ...[...builtInTypes].map(name => ({ name, type: 'TypeDeclaration' })),
+    { name: 'DateTimeUnit', type: 'EnumDeclaration' },
+    ...[...new Set([...stdlibNames, ...Object.keys(signatures)])]
+      .filter(name => name !== 'PI' && name !== 'E')
+      .map(name => ({ name, type: 'FunctionDeclaration' }))
+  ];
+  linkAmxDocuments(langiumDocuments, importedSymbols, builtinSymbols);
   const immutableNames = new Set<string>([...(context?.bindings?.keys() ?? []), ...(context?.functions?.keys() ?? []), ...(context?.types?.keys() ?? []), ...(context?.enums?.keys() ?? []), ...(context?.dimensions?.keys() ?? []), ...(context?.units?.keys() ?? [])]);
   const inputNames = new Set<string>();
   const typescriptOutputNames = new Set<string>();
@@ -925,6 +1027,47 @@ function checkDocumentInternal(
   }
 
   function infer(expression: V02ExpressionNode, expected?: CheckedType): CheckedType {
+    const source = expression.source;
+    const astType = langiumExpressionType(expression);
+    const langiumNode = !expected && source && astType
+      ? langiumExpressions.get(`${source.line}:${source.column}:${astType}`)
+      : undefined;
+    const inferred = langiumNode
+      ? amxTypir.inferExpression(langiumNode, amxInferenceContext())
+      : undefined;
+    const checked = inferWithAmxRules(expression, expected);
+    return inferred ?? checked;
+  }
+
+  function amxInferenceContext(): AmxInferenceContext {
+    return {
+        resolveIdentifier: name => bindings.get(name)
+          ?? (enums.has(name) ? named(name) : dimensions.has(name) ? { kind: 'measurement', vector: dimensions.get(name)!.vector } : undefined),
+        resolveUnit: name => units.get(name)?.vector,
+        resolveFunction: name => {
+          const declaration = functions.get(name);
+          if (!declaration) return undefined;
+          try {
+            return resolve(declaration.returnType);
+          } catch {
+            return undefined;
+          }
+        },
+        resolveNamedType: name => dimensions.has(name)
+          ? { kind: 'measurement', vector: dimensions.get(name)!.vector }
+          : builtInTypes.has(name) || types.has(name) || enums.has(name) ? named(name) : undefined,
+        resolveField: (receiver, fieldName) => {
+          if (receiver.kind !== 'named') return undefined;
+          const enumeration = enums.get(receiver.name);
+          if (enumeration?.members.some(member => member.name === fieldName)) return named(receiver.name);
+          const record = types.get(receiver.name);
+          const field = record?.fields.find(item => item.name === fieldName);
+          return field ? resolve(field.annotation, field) : undefined;
+        }
+    };
+  }
+
+  function inferWithAmxRules(expression: V02ExpressionNode, expected?: CheckedType): CheckedType {
     switch (expression.type) {
       case 'numberLiteral': return named('Number');
       case 'imaginaryLiteral': return named('Complex');
@@ -1998,6 +2141,13 @@ function checkDocumentInternal(
         if (types.has(statement.name) || enums.has(statement.name) || functions.has(statement.name) || views.has(statement.name) || dimensions.has(statement.name) || units.has(statement.name)) fail('AMX3005', `Binding '${statement.name}' conflicts with another declaration`, statement.source);
         if (inputNames.has(statement.name)) fail('AMX3005', `Binding '${statement.name}' conflicts with an input`, statement.source);
         if (immutableNames.has(statement.name)) moduleError('AMX5002', `Cannot redeclare imported binding '${statement.name}'`, statement.source, file);
+        const langiumDeclaration = statement.source
+          ? langiumDeclarations.get(`${statement.source.line}:${statement.name}`)
+          : undefined;
+        const validationIssue = langiumDeclaration
+          ? amxTypir.validateNode(langiumDeclaration, amxInferenceContext())[0]
+          : undefined;
+        if (validationIssue) fail(validationIssue.code, validationIssue.message, statement.expression.source ?? statement.source);
         const target = statement.annotation ? resolve(statement.annotation) : bindings.get(statement.name);
         const actual = infer(statement.expression, target);
         if (!target && actual.kind === 'null') fail('AMX3002', 'Null needs a nullable type annotation', statement.expression.source);
