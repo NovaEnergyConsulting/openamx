@@ -1,5 +1,15 @@
 # Planning Questions (Sprint 002)
 
+## V0.26 Sprint 150 Preparation (2026-12-14)
+
+- No new product decision is open for the accepted S150 runtime scope.
+- Preserve the S149 834/9 root result, desktop RPC and Windows UI startup
+  failures, VS Code 31/1 EBUSY result, and missing pre-run cache inventory.
+  S150 should directly classify its own outcomes against these baselines;
+  the missing S149 inventory cannot be retroactively reconstructed.
+- S151 editor/provider implementation and verification authorization remains
+  separate. `planning/STATUS.json` remains untouched.
+
 ## V0.26 Sprint 149 Product Owner Closeout (2026-12-14)
 
 - The Product Owner accepted and closed S149 with recorded residuals. No

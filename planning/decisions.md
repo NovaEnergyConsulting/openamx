@@ -1,4 +1,19 @@
 # Planning Decisions
+## V0.26 Sprint 150 Preparation (2026-12-14)
+
+- Consume the S149 memory-only Langium documents and services only for AMX
+  blocks and module text admitted by `moduleLoader`. Reuse private module,
+  block, and original-source metadata; do not create file-backed Langium
+  workspaces or expose generated AST nodes through public AST/checker APIs.
+- Move evaluator traversal and runtime expression/statement dispatch to
+  generated Langium AST while preserving OpenAMX runtime semantics, source
+  ordering, diagnostics, and public compatibility adapters.
+- Keep `moduleLoader.ts` as the filesystem/security authority, and retain the
+  existing TypeScript bridge, report/view/diagram emissions, data validation,
+  and serialization behavior. Do not start S151 editor/provider migration.
+- Preserve the S148/S149 provider-test bundling and Typir test declaration
+  mappings; no test files may change. Record a fresh output/cache baseline
+  before S150 verification writes.
 ## V0.26 Sprint 149 Product Owner Closeout (2026-12-14)
 
 - The Product Owner accepted and closed S149 with recorded residuals at the

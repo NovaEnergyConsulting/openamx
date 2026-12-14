@@ -1,5 +1,21 @@
 # Planning State
 
+## V0.26 Sprint 150 Preparation (2026-12-14)
+
+- Sprint 149 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. Its in-memory
+  Langium document, linking, Typir, and checker-adapter contracts are the
+  accepted semantic input for S150.
+- S150 owns evaluator traversal over generated Langium AST and core consumer
+  cutover. Preserve all runtime behavior and public parser/checker/evaluator
+  contracts; keep `moduleLoader.ts` as the sole filesystem/import/security
+  authority. S151 remains the editor/provider and desktop-service sprint.
+- Carry forward root `bun test` at 834 pass / 9 fail, desktop V0.12 RPC
+  `AMX3002`, Windows desktop UI server startup, and VS Code 31/1 EBUSY as
+  inherited residuals. S149's pre-run output/cache inventory was not captured;
+  S150 must establish its own baseline before verification writes.
+- No test files may be added, modified, or removed. Preparation authorizes no
+  implementation, verification, release, or platform certification.
+
 ## V0.26 Sprint 149 Product Owner Closeout (2026-12-14)
 
 - The Product Owner accepted and closed S149 with recorded residuals.

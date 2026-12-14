@@ -4,11 +4,13 @@
 
 V0.26 replaces the shared custom `.amx` document reader, parser, and type-analysis path with Langium and Typir-Langium, then migrates AMX evaluation to the Langium AST. It also introduces a Langium language server for VS Code and five new editor capabilities, with desktop using the same language services through its existing RPC.
 
-The authoritative feature requirements are the Product Owner request for V0.26.0 in the planning conversation; no separate V0.26 feature brief file exists. The latest master plan is [V0.25](plan-openamxV25MasterSprintPlan.md). The accepted V0.25 Sprint 146 closeout and residuals are recorded in [planning state](state.md), [planning decisions](decisions.md), and the [S146 closeout packet](sprints/0146-v25-integrated-acceptance-closeout/). Sprint 147 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. The Product Owner decided on 2026-12-14 to raise the VS Code runtime floor to use the S147-compatible Langium/Typir package set; S148 must directly prove the supported runtime and VS Code host before production adoption. `planning/STATUS.json` is stale and is not numbering authority.
+The authoritative feature requirements are the Product Owner request for V0.26.0 in the planning conversation; no separate V0.26 feature-brief file exists. The latest master plan is [V0.25](plan-openamxV25MasterSprintPlan.md). The accepted V0.25 Sprint 146 closeout and residuals are recorded in [planning state](state.md), [planning decisions](decisions.md), and the [S146 closeout packet](sprints/0146-v25-integrated-acceptance-closeout/). Sprints 147, 148, and 149 are ACCEPTED/CLOSED WITH RECORDED RESIDUALS. The S147 package/runtime decision was proven in S148; S149 established the shared semantic service contract. Sprint 150 is next. `planning/STATUS.json` is stale and is not numbering authority.
 
 Use Langium grammar, generated AST, document lifecycle, indexing, scopes/linking, validation registration, and LSP services where they can replace handwritten infrastructure. Integrate Typir-Langium for AMX type inference, assignability, and custom types/rules. Retain AMX-specific evaluation, filesystem/import security, runtime I/O, and rendering as OpenAMX domain behavior. Build an explicit compatibility facade so existing public entry points, AST shapes, diagnostics, and consumers retain their contract while the internal language pipeline migrates.
+Use Langium grammar, generated AST, document lifecycle, indexing, scopes/linking, validation registration, and LSP services where they can replace handwritten infrastructure. Integrate Typir-Langium for AMX type inference, assignability, and custom types/rules. S149 supplies memory-only Langium documents and type/linking adapters for loader-admitted blocks; S150 migrates evaluation visitors over those generated nodes while retaining OpenAMX execution semantics, filesystem/import security, runtime I/O, and rendering. Keep the compatibility facade so public entry points, AST shapes, diagnostics, and consumers retain their contracts.
 
 Langium and Typir-Langium do not provide AMX program execution. The AMX evaluator remains domain-specific and is reworked to consume Langium AST nodes. S147 must establish which responsibilities can use framework services and which need focused AMX services before broad migration begins.
+Langium and Typir-Langium do not provide AMX program execution. The AMX evaluator remains domain-specific and is reworked to consume Langium AST nodes. S147 qualified the framework boundary, S148 implemented the parser/facade, and S149 established linking/type services. S150 now owns the evaluator and core-consumer cutover; S151 owns editor integration.
 
 ## Confirmed Product Decisions
 
@@ -59,7 +61,7 @@ Langium and Typir-Langium do not provide AMX program execution. The AMX evaluato
 
 ## Sprint Sequence
 
-S147 is the verified next sprint after the accepted S146 closeout. S148 depends on the feasibility and service contract from S147. S149 depends on the generated document model from S148. After S149 stabilizes the shared service contract, S150 runtime work and S151 editor integration may proceed in parallel. S152 integrates and closes the version.
+S147-S149 are ACCEPTED/CLOSED WITH RECORDED RESIDUALS. S148 depends on S147's feasibility and service contract; S149 depends on S148's generated document model. S150 now consumes S149's shared semantic service contract for runtime migration. S151 editor integration may proceed in parallel from the same S149 service contract. S152 integrates and closes the version.
 
 ### Sprint 147: Langium/Typir Feasibility and Service Architecture
 
@@ -101,9 +103,12 @@ Depends on S148.
 
 Depends on S149.
 
-- Rework evaluation over Langium AST while preserving current source-order execution and runtime semantics.
-- Preserve functions, records/enums, dimensions/units/measurements, DateTime/Complex behavior, inputs, TypeScript blocks, report outputs, and serialization.
-- Route CLI, module loader, renderer, formatter, and transpiler through the compatibility/service facade.
+- Consume only Langium documents/models created for loader-admitted executable blocks through the S149 memory-only service contract. Reuse its private module/block/source metadata; do not expose Langium nodes through public AST/checker APIs or create file-backed Langium workspace documents.
+- Rework statement and expression evaluation over generated Langium AST, preserving source-order execution, function call frames/returns, loops/conditionals/match, mutation, and all current diagnostic/source-location behavior.
+- Preserve functions, records/enums, dimensions/units/measurements, DateTime/Complex behavior, inputs/outputs, TypeScript bridge visibility and writeback, report/view/diagram emissions, serialization, and runtime validation.
+- Keep `moduleLoader.ts` as the sole filesystem/import/security authority. Route its evaluation call sites and the existing CLI, renderer, formatter, and transpiler through the compatibility/service boundary without changing import containment, cycle/order, output, or public API contracts.
+- Preserve S149's service contracts and Typir adapter boundary; do not duplicate or bypass type inference/assignability with private Typir implementation details.
+- Preserve the approved VS Code test compiler declaration mappings from S149 and the S148 provider test bundler/runner. Do not edit tests.
 - Run existing root and applicable desktop suites/builds unchanged; classify any inherited failure separately.
 
 ### Sprint 151: VS Code LSP and Desktop Service Integration
@@ -158,5 +163,5 @@ Run the existing repository scripts unchanged; no implementation test suite is a
 
 ## Further Considerations
 
-1. S147 directly exercised Langium 4.4.2 and Typir-Langium 0.3.4 on Bun, but did not run the candidate on a supported Node version. S148 must establish that result and the minimum VS Code Extension Host runtime before production adoption. If the selected host cannot satisfy the approved engine range, stop and return for a plan decision; do not silently lower the package version or support claim.
+1. S149 did not capture pre-run inventories of ignored outputs/caches. S150 must record its own baseline before write-capable verification and preserve all artifacts; it cannot claim S149 cache deltas that were not captured.
 2. No automated regression tests may be added or changed under the confirmed constraint. The manual acceptance matrix and unchanged suites must make this verification limitation explicit in closeout evidence.
