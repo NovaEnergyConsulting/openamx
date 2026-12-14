@@ -1,6 +1,6 @@
 import { OpenAmxDocument } from '../ast/types';
 import { parseFrontMatter } from './parseFrontMatter';
-import { parseStatements } from './parseStatements';
+import { parseAmxStatements } from './langiumAdapter';
 
 /**
  * Parse an .amx document from disk.
@@ -88,7 +88,7 @@ function parseDocumentBody(body: string, startLine: number) {
     const contentEnd = lines[closingIndex].start;
     const content = body.slice(contentStart, contentEnd);
     if (isExecutable) {
-      const statements = parseStatements(content, {
+      const statements = parseAmxStatements(content, {
         line: startLine + index + 1,
         column: 1
       });

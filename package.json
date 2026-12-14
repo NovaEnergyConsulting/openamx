@@ -16,6 +16,7 @@
   },
   "scripts": {
     "build": "bun run scripts/build-diagram-runtime.ts && tsc",
+    "generate:language": "langium generate",
     "test": "bun test",
     "release:prepare": "bun run scripts/release.ts prepare",
     "release:check": "bun run scripts/release.ts check",
@@ -39,18 +40,21 @@
     "csv-parse": "^7.0.3",
     "docx": "^9.14.0",
     "echarts": "6.1.0",
+    "langium": "4.4.2",
     "marked": "^14.1.4",
     "pdfmake": "0.3.11",
     "sanitize-html": "2.17.0",
     "sharp": "^0.35.5",
     "typescript": "^5.9.3",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "typir-langium": "0.3.4"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",
     "@types/node": "^22.20.5",
     "@types/sanitize-html": "2.16.0",
     "jszip": "3.10.1",
+    "langium-cli": "4.4.1",
     "pdfjs-dist": "6.3.289"
   },
   "engines": {

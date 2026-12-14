@@ -1,6 +1,6 @@
 # Sprint 148 Builder Evidence: Runtime Entry Gate
 
-**Status: RUNTIME ENTRY GATE PASS; PRODUCTION IMPLEMENTATION NOT STARTED.** The selected package set executed directly on Node 22.23.2, and the pinned VS Code 1.143.1 Extension Development Host ran with Node 24.21.0. The unchanged VS Code suite reported 31 passing and one EBUSY cleanup failure. A separate production code-gate approval is still required.
+**Status: RUNTIME ENTRY GATE PASS; IMPLEMENTATION SUBMITTED WITH BLOCKERS; NOT CLOSED.** The selected package set executed directly on Node 22.23.2, and the pinned VS Code 1.143.1 Extension Development Host ran with Node 24.21.0. Production parser/facade work is present and the root suite returns to the inherited documentation/example failures after two local regressions were repaired. Final VS Code verification is blocked by its unchanged legacy TypeScript module-resolution config; desktop UI startup also failed on Windows. Do not treat this submission as accepted or complete.
 
 ## Scope and Baseline
 
@@ -51,8 +51,45 @@ The first `bun run generate` attempt exited 1 because PowerShell treated the npm
 - The Bun cache path was observed as `C:\Users\gamez\.bun\install\cache`, and the npm cache path as `C:\Users\gamez\AppData\Local\npm-cache`. A file-count/size inventory was not captured before the first S148 `bun install`; this is an evidence limitation. No npm install was run.
 - The root transpiler cache was inventoried before Stage 1 at 1,137 files / 2,476,061 bytes. Root and desktop tests/builds were not run in this stage.
 
+## Production Work and Compatibility
+
+- Production files changed: root `package.json` and `bun.lock`; `langium-config.json`; `src/language/amx.langium`, `src/language/amx-module.ts`, and generated `src/language/generated/{ast.ts,grammar.ts,module.ts}`; `src/parser/langiumAdapter.ts` and `src/parser/parseDocument.ts`; `vscode-extension/esbuild.mjs` and `vscode-extension/package.json`.
+- The root manifest pins Langium 4.4.2 and Typir-Langium 0.3.4, adds Langium CLI 4.4.1 and `generate:language`, and resolves one Langium copy. The frozen root lock check reported 111 installs across 146 packages with no changes.
+- The generated grammar covers the existing public statement and expression variants, including module declarations, functions, types/enums, loops/conditionals, measurements, match, records, tables/charts, and recursive diagrams. Generated nodes are adapted to the pre-existing public AST; `src/ast/types.ts`, checker, and evaluator were not changed.
+- `parseDocumentText` still owns YAML/front-matter, Markdown narrative, exact fence recognition, TS opacity, and source-order framing. Executable `amx` contents go through Langium; parser errors and unsupported adapter cases use the unchanged handwritten parser to preserve diagnostics/recovery. Focused LF/CRLF and source-location tests pass.
+- VS Code now bundles for `node22` and declares `engines.vscode: ^1.143.1`. Direct Extension Host evidence for 1.143.1 is Node 24.21.0. Official 1.141–1.143 release notes did not identify an Extension Host Node upgrade, so 1.143.1 is the minimum directly tested floor, not a proven earliest historical release.
+- No test source or runner file changed. No public AST shape, AMX semantics, typechecker/linker, evaluator, renderer, formatter, transpiler, desktop app, or editor provider source changed.
+
+## Verification Outcomes
+
+| Command | CWD | Result |
+| --- | --- | --- |
+| `bun install` | Repository root | PASS; selected Langium/Typir packages installed. |
+| `bun install --frozen-lockfile` | Repository root | PASS; 111 installs / 146 packages, no changes. |
+| `bun run generate:language` | Repository root | PASS; generated AST/parser/module under `src/language/generated/`. |
+| Focused parser, list, function, dimensions, chart/evaluator, and diagram suites | Repository root | PASS at final focused scopes: 106/0 expression/function set; 29/0 dimension/type-test set; 207/0 parser/chart/evaluator set; 26/0 diagram set. Earlier 71/0 and 104/0 runs are retained in artifacts. |
+| `bun test` first full run | Repository root | FAIL: 832 pass / 11 fail / 6,140 assertions. Nine inherited documentation/example failures plus two parser regressions (AMX3008 module-scope declaration and invalid `is` suffix); raw output `spike/artifacts/root-bun-test-01.txt`. |
+| `bun test` after local repairs | Repository root | FAIL: 834 pass / 9 fail / 6,146 assertions across 843 tests / 57 files. The nine remaining documentation/example failures match the S147 categories; the release-packaging timeout did not recur. Raw output `spike/artifacts/root-bun-test-02.txt`. S147 baseline: 833 pass / 10 fail / 6,146 assertions. |
+| `bun run build` | Repository root | PASS, exit 0. |
+| `bun run typecheck` | `desktop-app/` | PASS after removing one unused adapter argument; first failure and successful retry are both preserved. |
+| `bun run test` | `desktop-app/` | FAIL: guide/starter tests pass 9/0; RPC contract fails at inherited V0.12 `AMX3002: Expected Number, got Status` before graph checks. No retry. |
+| `bun run test:ui` | `desktop-app/` | FAIL before tests: Playwright webServer reports `'.' is not recognized` on Windows. No config/test edits or retry. |
+| `bun run build:web` | `desktop-app/` | PASS; Vite, worker, Sharp, and font staging completed. Existing output warnings, if any, are retained in `spike/artifacts/desktop-build-web-01.txt`. |
+| `bun run test` | `vscode-extension/` | FAIL in `compile-tests` before launching VS Code. TypeScript's unchanged `moduleResolution: Node` cannot resolve Langium package exports; it also reports generated reflection/CST types missing as a consequence. The extension bundle compile completed first. Full output: `spike/artifacts/vscode-test-phase2-01.txt`. |
+| `git diff --check` | Repository root | PASS; only the existing bun.lock line-ending warning was printed by Git. |
+
+## Final Preservation Audit
+
+- Root `dist`: 20 generated files added and 2 changed; desktop `dist/jobWorker.js` changed; desktop `test-results/.last-run.json` changed after the UI command. These outputs are retained.
+- Root `node_modules/.cache/openamx-transpiler-tests`: 162 files added by the full suite. No cleanup was run.
+- Desktop `.hutch`, `desktop-app/build`, `desktop-app/artifacts`, and the protected `src/renderer/diagramBrowserRuntime.ts` hash remained unchanged.
+- VS Code `dist/extension.js` changed to the Node 22 bundle; `vscode-extension/out` remained unchanged. The Phase 2 `.vscode-test` metadata delta count is zero because the final test stopped before launching a host.
+- The verified output delta is `spike/artifacts/phase2-protected-output-delta-verified.csv`; the initial coarse scan is retained as `spike/artifacts/phase2-output-delta-scan-01.csv`. The exact protected diagram runtime hash matched, and the Phase 2 VS Code host-cache delta is `spike/artifacts/vscode-test-phase2-delta.csv` (0 changes). No artifacts or caches were cleaned or restored.
+
 ## Scope Boundary and Next Gate
 
 - No production manifest, lockfile, source, public AST, parser, test, desktop, or extension source file was changed. `planning/STATUS.json` and the planning state/decision/question ledgers remain untouched.
 - The S147 root baseline remains 833 passing / 10 failing; it was not rerun in Stage 1. Root, desktop, and final post-integration VS Code commands remain unrun.
-- Runtime entry gate: PASS. Production adoption remains pending a separate Builder code-gate approval of an exact production file list, acceptance boundary, and verification/output plan. No release or platform-support claim follows from this Stage 1 evidence.
+- Runtime entry gate: PASS. Production implementation is not complete because the existing VS Code test compile cannot resolve Langium with the approved file list. The minimum-version claim is conservative and directly tested, but official release notes do not prove that 1.143.1 is the earliest compatible VS Code release.
+- Required narrow amendment: authorize `vscode-extension/tsconfig.test.json` only if needed to use a TypeScript module-resolution mode that understands package exports, without editing any test or runner source; then rerun the unchanged `vscode-extension bun run test`. Decide separately whether the Windows Playwright webServer command needs a scoped runner-config amendment or remains an accepted residual.
+- Do not mark S148 ACCEPTED/CLOSED, change `planning/STATUS.json`, or infer release/platform readiness. No release or certification authority follows.

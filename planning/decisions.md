@@ -20,6 +20,25 @@
   linking, evaluator traversal, and editor-provider/LSP migration remain in
   S149-S151. No test files may be changed.
 
+## V0.26 Sprint 148 Builder Findings (2026-12-14)
+
+- Direct runtime evidence passes for Node 22.23.2 and for the pinned VS Code
+  1.143.1 Extension Development Host on Node 24.21.0. The root lock resolves
+  one Langium 4.4.2 with Langium CLI 4.4.1 and Typir-Langium 0.3.4.
+- The production VS Code manifest and bundle now declare `^1.143.1` and
+  `node22`, respectively. 1.143.1 is the minimum directly tested host; the
+  official 1.141-1.143 release notes reviewed do not identify the earliest
+  VS Code release to ship a compatible Extension Host Node runtime. Do not
+  claim that historical earliest floor without more evidence.
+- The complete root suite returns 834 passing / 9 failing after two local
+  parser regressions were repaired. All remaining failures are the inherited
+  documentation/example group. Desktop and VS Code residuals are recorded in
+  the Builder evidence and are not reclassified as passes.
+- The VS Code test compile requires a separately approved adjustment to
+  `vscode-extension/tsconfig.test.json` to resolve package exports. No test
+  source or runner change is approved. No new product-semantic decision was
+  made; Sprint 148 remains open pending verification disposition.
+
 ## V0.26 Sprint 147 Product Owner Closeout (2026-12-14)
 
 - The Product Owner accepted and closed S147, stating: “This sprint is

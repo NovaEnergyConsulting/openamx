@@ -1,0 +1,11 @@
+{
+  "projectName": "openamx",
+  "languages": [
+    {
+      "id": "amx",
+      "grammar": "src/language/amx.langium",
+      "fileExtensions": [".amx"]
+    }
+  ],
+  "out": "src/language/generated"
+}

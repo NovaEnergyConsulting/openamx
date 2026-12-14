@@ -1,5 +1,28 @@
 # Planning State
 
+## V0.26 Sprint 148 Builder Submission (2026-12-14)
+
+- The supported-runtime entry gate passed: the aligned Langium candidate
+  executed directly on Node 22.23.2, and the pinned VS Code 1.143.1
+  Extension Development Host used Node 24.21.0.
+- The generated Langium grammar, public-AST adapter, and complete-document
+  facade are implemented within the S148-owned language/parser surfaces.
+  Existing parser/evaluator/checker APIs and tests were not changed.
+- After repairing two local parser regressions, the full unchanged root suite
+  reports 834 passing / 9 failing, compared with S147's 833 / 10. The nine
+  failures remain in inherited documentation/example checks.
+- S148 is NOT ACCEPTED/CLOSED. The final VS Code test command stops during
+  TypeScript test compilation because the unchanged test tsconfig uses legacy
+  `moduleResolution: Node` for Langium package exports. Desktop `test:ui`
+  could not start its configured web server on Windows, and the desktop RPC
+  contract retains its earlier V0.12 `Expected Number, got Status` failure.
+  See S148 `builder-evidence.md` for exact commands, outputs, and preservation
+  deltas.
+- A separate narrow code-gate amendment is required before changing
+  `vscode-extension/tsconfig.test.json` or any desktop test-runner config.
+  `planning/STATUS.json` remains untouched. No release or platform claim is
+  implied.
+
 ## V0.26 Sprint 148 Preparation (2026-12-14)
 
 - The Product Owner resolved S147's production runtime question by choosing

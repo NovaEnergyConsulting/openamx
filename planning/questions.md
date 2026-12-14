@@ -1,5 +1,24 @@
 # Planning Questions (Sprint 002)
 
+## V0.26 Sprint 148 Builder Follow-up (2026-12-14)
+
+- **VS Code test compilation:** May the Builder receive a narrow code-gate
+  amendment for `vscode-extension/tsconfig.test.json` only, to use a TypeScript
+  module-resolution mode that resolves Langium package exports, while keeping
+  every test file and the pinned 1.143.1 runner unchanged? The current
+  `vscode-extension bun run test` stops at `compile-tests` before launching a
+  host.
+- **Minimum VS Code floor:** Is the directly tested 1.143.1 release acceptable
+  as the conservative declared floor, or is further official evidence
+  required to establish the earliest compatible VS Code release? The direct
+  1.143.1 Extension Host reports Node 24.21.0; the official 1.141-1.143 notes
+  reviewed do not specify the runtime transition.
+- **Desktop UI runner:** The unchanged `desktop-app bun run test:ui` command
+  fails before test execution because its configured web-server command is
+  not recognized by Windows. This remains a recorded residual unless a
+  separate runner-config scope amendment is approved.
+- Sprint 148 is not accepted or closed. Keep `planning/STATUS.json` unchanged.
+
 ## V0.26 Sprint 147 Closeout and S148 Blocker (2026-12-14)
 
 - **Sprint disposition:** resolved. The Product Owner stated: “This sprint

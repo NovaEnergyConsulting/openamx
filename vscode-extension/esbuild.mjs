@@ -6,7 +6,7 @@ await build({
   bundle: true,
   platform: 'node',
   format: 'cjs',
-  target: 'node18',
+  target: 'node22',
   external: ['vscode'],
   sourcemap: false
 });
