@@ -152,6 +152,29 @@ describe("Sprint 014 activated checking and records", () => {
     expect(typeof values.priority).toBe('number');
   });
 
+  it('uses enum members as their underlying primitive types without losing enum annotations', () => {
+    const values = run([
+      'enum Status = {',
+      '  DRAFT,',
+      '  ACTIVE',
+      '}',
+      'enum State = {',
+      '  OPEN = "open",',
+      '  CLOSED = "closed"',
+      '}',
+      'let numericStatus: Number = Status.ACTIVE',
+      'let stringState: String = State.OPEN',
+      'let typedStatus: Status = Status.ACTIVE',
+      'let nextStatus: Status = Status.ACTIVE'
+    ].join('\n'));
+    expect(values).toMatchObject({
+      numericStatus: 2,
+      stringState: 'open',
+      typedStatus: 2,
+      nextStatus: 2
+    });
+  });
+
   it('exposes DateTimeUnit with static enum identity and primitive string values', () => {
     const source = [
       'let units: DateTimeUnit[] = [',

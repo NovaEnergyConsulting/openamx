@@ -1040,6 +1040,14 @@ function checkDocumentInternal(
     return inferred ?? checked;
   }
 
+  function enumMemberPrimitiveType(enumeration: NonNullable<ReturnType<typeof enums.get>>): 'Number' | 'String' {
+    const firstValue = enumeration.resolvedValues?.[0];
+    const firstMember = enumeration.members[0];
+    const isString = typeof firstValue === 'string'
+      || (firstValue === undefined && firstMember?.value?.type === 'stringLiteral');
+    return isString ? 'String' : 'Number';
+  }
+
   function amxInferenceContext(): AmxInferenceContext {
     return {
         resolveIdentifier: name => bindings.get(name)
@@ -1174,7 +1182,12 @@ function checkDocumentInternal(
           if (enumeration) {
             const member = enumeration.members.find(item => item.name === expression.field);
             if (!member) fail('AMX3001', `Unknown enum member '${enumeration.name}.${expression.field}'`, expression.source);
-            return named(enumeration.name);
+            const expectedType = expected?.kind === 'nullable' ? expected.element : expected;
+            const primitiveName = enumMemberPrimitiveType(enumeration);
+            return expectedType?.kind === 'named'
+              && (expectedType.name === enumeration.name || expectedType.name === primitiveName)
+              ? expectedType.name === enumeration.name ? named(enumeration.name) : named(primitiveName)
+              : named(enumeration.name);
           }
         }
         const receiver = infer(expression.receiver);

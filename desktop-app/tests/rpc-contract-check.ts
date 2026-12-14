@@ -1911,7 +1911,7 @@ const poisonedSession = createDesktopService(undefined, undefined, sessionFile);
 const safeRecents = await poisonedSession.request.getRecents();
 assert.equal(safeRecents.ok, true);
 if (!safeRecents.ok) throw new Error(safeRecents.error.message);
-assert.deepEqual(safeRecents.projects, [{ root, active: undefined, explorerWidth: undefined, previewWidth: undefined }]);
+assert.deepEqual(safeRecents.projects, [{ root, active: undefined, explorerWidth: undefined, previewWidth: undefined, explorerCollapsed: undefined }]);
 console.log("Sprint 029 external conflict and substituted session assertions passed");
 
 const migrationActive = join("nested", "module.amx");
@@ -1922,7 +1922,7 @@ const migratedSession = createDesktopService(undefined, undefined, sessionFile, 
 const migratedRecent = await migratedSession.request.getRecents();
 assert.equal(migratedRecent.ok, true);
 if (!migratedRecent.ok) throw new Error(migratedRecent.error.message);
-assert.deepEqual(migratedRecent.projects, [{ root, active: migrationActive, explorerWidth: 240, previewWidth: 40 }]);
+assert.deepEqual(migratedRecent.projects, [{ root, active: migrationActive, explorerWidth: 240, previewWidth: 40, explorerCollapsed: undefined }]);
 const migratedProject = await migratedSession.request.restoreProject({ root });
 assert.equal(migratedProject.ok, true);
 const migratedDocument = await migratedSession.request.readDocument();
