@@ -5,15 +5,18 @@
 - **Disposition:** ACCEPTED/CLOSED WITH RECORDED RESIDUALS. The Product
   Owner stated, "This sprint is accepted and can now be closed."
 - Preserve the Builder's BLOCKED/OPEN recommendation as the original
-  evidence-based recommendation; acceptance does not upgrade the manual UI
-  matrix. Native VS Code/desktop visual rows remain BLOCKED/NOT RUN.
+  evidence-based recommendation. The Product Owner reports completing and
+  accepting every manual row; record this separately from Builder observation.
+  Builder direct statuses remain BLOCKED/NOT RUN because row-level host,
+  action, result, and artifact details were not supplied.
 - Authorized follow-up resolved the README-link failures and the V0.12
   enum-to-primitive checker mismatch while preserving distinct enum identity.
   Final root suite is 844/0; the desktop package test and standalone RPC
   contract both pass. No package or lockfile dependency changes were needed.
 - Keep the S152 VS Code 31/1 EBUSY result and S151's distinct 32/0 result
-  visible. No VS Code rerun after the checker follow-up, release, or platform
-  certification is claimed. `planning/STATUS.json` remains unchanged.
+  visible. No VS Code rerun after the checker follow-up or Builder-observed
+  visual acceptance is claimed. `planning/STATUS.json` remains unchanged;
+  no release or platform-certification authority follows.
 
 ## V0.26 Sprint 152 Builder Findings (2026-12-14)
 

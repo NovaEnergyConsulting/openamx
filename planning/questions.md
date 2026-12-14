@@ -5,10 +5,11 @@
 - **Disposition:** resolved. The Product Owner accepted and closed S152 with
   recorded residuals. The Builder's BLOCKED/OPEN recommendation remains the
   historical recommendation at submission time.
-- **Visual evidence:** the direct VS Code/desktop UI matrix remains
-  BLOCKED/NOT RUN because native interaction and capture were unavailable.
-  Acceptance does not claim that those rows passed; any later UAT is separate
-  work.
+- **Visual evidence:** the Product Owner reports completing and accepting all
+  listed rows. Per-row host/runtime, workspace, exact action/result, and
+  screenshot/transcript details were not supplied. Keep this PO report separate
+  from Builder evidence, whose direct UI classifications remain BLOCKED/NOT
+  RUN; the accepted closeout does not assert Builder-observed visual passes.
 - **Automated residuals:** the authorized follow-up now passes root `bun test`
   at 844/0, desktop `bun run test` at 9/0 plus RPC contract, and standalone
   `rpc-contract-check`. Preserve the original S152 834/9 and desktop AMX3002

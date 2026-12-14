@@ -68,9 +68,9 @@ its first-run results above.
 
 ## Manual UI Acceptance
 
-No native VS Code or Electrobun window interaction/capture tool was available; the available UI tools control browser pages. The installed VS Code CLI was not launched for manual acceptance, and the documented desktop path `bun run run:app` was not launched. No AMX document/project was opened in either client. S151 protocol/RPC probes and the Extension Host assertions are retained as separate evidence classes and do not satisfy these visual rows.
+The Builder did not perform a native VS Code or Electrobun window session because available UI tools control browser pages. The installed VS Code CLI was not launched by the Builder, and the documented desktop path `bun run run:app` was not launched by the Builder. No AMX document/project was opened in a Builder session.
 
-The complete per-client classification, intended actions, session setup, result, and evidence gaps are in [manual-ui-matrix.md](artifacts/manual-ui-matrix.md). Existing UI behaviors are NOT RUN; new feature presentation and cross-client freshness rows are BLOCKED. No row is PASS or FAIL, and no screenshot exists. The desktop application's runtime was not directly observed. Do not infer visual acceptance from the successful builds or the S151 Product Owner report.
+On 2026-12-14, the Product Owner reported: "I've performed all the tests listed above and the rows can be marked as completed and accepted." The [manual-ui-matrix.md](artifacts/manual-ui-matrix.md) records ACCEPTED (PO-reported complete) for each row in a separate disposition column. No per-row host/runtime, workspace/project, document state, exact action/result, screenshot, or transcript was supplied, so Builder evidence classifications remain NOT RUN/BLOCKED and no direct visual PASS is claimed. S151 protocol/RPC probes and Extension Host assertions remain separate evidence classes. The desktop application's runtime was not directly observed by the Builder.
 
 ## Output and Cache Inventory
 
@@ -78,7 +78,6 @@ The complete per-client classification, intended actions, session setup, result,
 - S152 pre-run: 7,553 files / 1,983,783,894 bytes. Post-run: 7,635 files / 1,983,978,928 bytes.
 - S152 delta: 107 added, 17 content-changed, 434 metadata-only, 25 missing, and 7,077 unchanged. Within `.vscode-test`, 26 were added and 25 were missing. All outputs and caches remain untouched; no cleanup or restoration occurred.
 - Full inventories and per-file hashes: [pre-run-inventory.csv](artifacts/pre-run-inventory.csv), [post-run-inventory.csv](artifacts/post-run-inventory.csv), and [output-cache-delta.csv](artifacts/output-cache-delta.csv). Totals: [pre-run-inventory-summary.json](artifacts/pre-run-inventory-summary.json) and [output-cache-summary.json](artifacts/output-cache-summary.json).
-- Preserve S150's 23 missing host-cache entries and S151's 261 added / 238 missing `.vscode-test` entries as their historical deltas. S152 did not restore or reclassify them.
 - Preserve S150's 23 missing host-cache entries and S151's 261 added / 238 missing `.vscode-test` entries as their historical deltas. S152 did not restore or reclassify them.
 - After the later authorized follow-up test runs, the same ten roots were
 	re-inventoried against S152's original post-run inventory. Delta: 585 added,
