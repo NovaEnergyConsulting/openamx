@@ -19,6 +19,7 @@ const REQUIRED_VSIX_FILES = [
 	"extension/LICENSE.md",
 	"extension/readme.md",
 	"extension/dist/extension.js",
+	"extension/dist/server.js",
 ];
 const OPTIONAL_LEGAL_FILES = [
 	"extension/LICENSE",
@@ -181,6 +182,7 @@ export async function runExtensionRelease(rootDirectory = process.cwd()): Promis
 			await cp(path.join(extensionDirectory, relativePath), path.join(packageDirectory, relativePath));
 		}
 		await cp(path.join(extensionDirectory, "dist/extension.js"), path.join(packageDirectory, "dist/extension.js"));
+		await cp(path.join(extensionDirectory, "dist/server.js"), path.join(packageDirectory, "dist/server.js"));
 		await cp(path.join(rootDirectory, "LICENSE.md"), path.join(packageDirectory, "LICENSE.md"));
 		const vsce = path.join(extensionDirectory, "node_modules", ".bin", process.platform === "win32" ? "vsce.cmd" : "vsce");
 		run(vsce, ["package", "--no-dependencies", "--out", vsixPath], packageDirectory);

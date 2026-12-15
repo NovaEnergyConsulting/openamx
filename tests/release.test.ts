@@ -662,7 +662,7 @@ describe("VS Code extension release packaging", () => {
 			name: "openamx-vscode", version: "0.6.0", publisher: "EngineersTools", main: "./dist/extension.js",
 		}));
 		const zip = new JSZip();
-		for (const file of ["[Content_Types].xml", "extension.vsixmanifest", "extension/LICENSE.md", "extension/amx.tmGrammar.json", "extension/language-configuration.json", "extension/readme.md", "extension/dist/extension.js"]) zip.file(file, "fixture");
+		for (const file of ["[Content_Types].xml", "extension.vsixmanifest", "extension/LICENSE.md", "extension/amx.tmGrammar.json", "extension/language-configuration.json", "extension/readme.md", "extension/dist/extension.js", "extension/dist/server.js"]) zip.file(file, "fixture");
 		zip.file("extension/package.json", JSON.stringify({ name: "openamx-vscode", version: "0.6.0", publisher: "EngineersTools", main: "./dist/extension.js" }));
 		const bytes = await zip.generateAsync({ type: "uint8array" });
 		const inspection = await inspectVsix(bytes, directory);
@@ -671,7 +671,20 @@ describe("VS Code extension release packaging", () => {
 			platformNeutral: true, licenseReadiness: { status: "blocked" },
 		});
 		expect(inspection.files.map(({ file }) => file)).toContain("extension/amx.tmGrammar.json");
+		expect(inspection.files.map(({ file }) => file)).toContain("extension/dist/server.js");
 		expect(inspection.sha256).toHaveLength(64);
+	});
+
+	test("rejects a VSIX missing its language server bundle", async () => {
+		const directory = await fixture();
+		await writeFile(path.join(directory, "vscode-extension/package.json"), JSON.stringify({
+			name: "openamx-vscode", version: "0.6.0", publisher: "EngineersTools", main: "./dist/extension.js",
+		}));
+		const zip = new JSZip();
+		for (const file of ["[Content_Types].xml", "extension.vsixmanifest", "extension/LICENSE.md", "extension/amx.tmGrammar.json", "extension/language-configuration.json", "extension/readme.md", "extension/dist/extension.js"]) zip.file(file, "fixture");
+		zip.file("extension/package.json", JSON.stringify({ name: "openamx-vscode", version: "0.6.0", publisher: "EngineersTools", main: "./dist/extension.js" }));
+		const bytes = await zip.generateAsync({ type: "uint8array" });
+		await expect(inspectVsix(bytes, directory)).rejects.toThrow("extension/dist/server.js");
 	});
 
 	test("rejects unsafe archive paths and missing required runtime assets", async () => {
@@ -738,7 +751,7 @@ describe("release collection and verification", () => {
 		let artifactBytes = installerArchive;
 		if (kind === "extension") {
 			const zip = new JSZip();
-			for (const file of ["[Content_Types].xml", "extension.vsixmanifest", "extension/LICENSE.md", "extension/amx.tmGrammar.json", "extension/language-configuration.json", "extension/readme.md", "extension/dist/extension.js"]) zip.file(file, "fixture");
+			for (const file of ["[Content_Types].xml", "extension.vsixmanifest", "extension/LICENSE.md", "extension/amx.tmGrammar.json", "extension/language-configuration.json", "extension/readme.md", "extension/dist/extension.js", "extension/dist/server.js"]) zip.file(file, "fixture");
 			zip.file("extension/package.json", JSON.stringify({ name: "openamx-vscode", version, publisher: "EngineersTools", main: "./dist/extension.js", license: "SEE LICENSE IN LICENSE.md" }));
 			artifactBytes = Buffer.from(await zip.generateAsync({ type: "uint8array" }));
 		}
@@ -1002,7 +1015,7 @@ describe("explicit GitHub release publication", () => {
 						: Buffer.from(`asset bytes ${path.basename(file)}`);
 			if (role === "vscode-extension") {
 				const zip = new JSZip();
-				for (const item of ["[Content_Types].xml", "extension.vsixmanifest", "extension/amx.tmGrammar.json", "extension/language-configuration.json", "extension/readme.md", "extension/dist/extension.js", "extension/LICENSE.md", "extension/NOTICE"]) zip.file(item, "test fixture only");
+				for (const item of ["[Content_Types].xml", "extension.vsixmanifest", "extension/amx.tmGrammar.json", "extension/language-configuration.json", "extension/readme.md", "extension/dist/extension.js", "extension/dist/server.js", "extension/LICENSE.md", "extension/NOTICE"]) zip.file(item, "test fixture only");
 				zip.file("extension/package.json", JSON.stringify({ name: "openamx-vscode", version: "0.6.0", publisher: "EngineersTools", main: "./dist/extension.js", license: "SEE LICENSE IN LICENSE.md" }));
 				bytes = Buffer.from(await zip.generateAsync({ type: "uint8array" }));
 			}
