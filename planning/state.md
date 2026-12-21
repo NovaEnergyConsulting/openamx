@@ -1,5 +1,30 @@
 # Planning State
 
+## V0.27 Sprint 154 Architect Pack (2026-12-22)
+
+- The Product Owner accepted Sprint 153's GO recommendation for exact
+  `numpy-ts@1.8.0` when asked whether to accept it for Sprint 154 planning.
+  This unlocks planning the pinned root dependency and static API catalog;
+  Builder source/manifest/test changes remain subject to the separate code
+  gate. No release, deployment, publication, or distribution authority is
+  granted.
+- Sprint 154 pack is prepared for qualified `an` calls and a catalog derived
+  from the accepted S153 inventory. Numerical runtime execution is reserved
+  for S155; editor-surface wiring and transpilation remain later sprints.
+- Carried forward the S153 plan correction: inventory resolved OS temp roots,
+  including the actual VS Code runner roots, before any host-test run. S153's
+  missing historical temp-root delta cannot be reconstructed.
+
+## V0.27 Sprint 153 Product Owner Decision (2026-12-22)
+
+- Product Owner accepted the Builder's GO recommendation for exact
+  `numpy-ts@1.8.0` for Sprint 154 planning. The package was qualified on the
+  five S153 hosts, but remains absent from production manifests until the
+  approved S154 Builder code gate and implementation.
+- Preserve S153's root 845/0, desktop 9/0 and build/typecheck results, desktop
+  Windows `test:ui` startup failure, and VS Code 31/1 EBUSY result. S152 and
+  S151 histories remain separately recorded.
+
 ## V0.27 Sprint 153 Builder Closeout (2026-12-21)
 
 - Builder recommendation: GO for exact candidate `numpy-ts@1.8.0`, based on

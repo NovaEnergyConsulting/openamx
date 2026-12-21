@@ -1,5 +1,17 @@
 # Planning Decisions
 
+## V0.27 Sprint 153 Product Owner Candidate Acceptance (2026-12-22)
+
+- The Product Owner accepted Sprint 153's GO recommendation for the exact
+  `numpy-ts@1.8.0` candidate for Sprint 154 planning. Keep this exact version
+  pinned; if the latest stable candidate or integrity changes before
+  implementation, stop and obtain a new Product Owner decision.
+- Sprint 154 may add the package at the repository root and build the static
+  catalog from the accepted S153 inventory. This is product candidate
+  acceptance, not Builder code-gate approval and not release authority.
+- S153's plan correction is incorporated: inventory resolved OS temporary
+  roots before host tests and record their deltas without cleanup/restoration.
+
 ## V0.27 Sprint 153 Builder Findings and Recommendation (2026-12-21)
 
 - The registry's latest stable release was `numpy-ts@1.8.0` (MIT, Node

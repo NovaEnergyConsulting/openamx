@@ -39,6 +39,11 @@ Code bundles before committing to production integration.
   implementation begins and pin its exact version. Research at plan drafting
   found `1.8.0`, which declares Node `>=22`; the version is a planning baseline,
   not permission to float the dependency.
+- **Sprint 153 candidate decision:** On 2026-12-22, the Product Owner accepted
+  the S153 GO recommendation for the exact `numpy-ts@1.8.0` candidate. S154
+  may plan its root production dependency and static catalog; implementation
+  remains subject to the Builder's separate code gate. Do not upgrade if a
+  newer stable release appears without a new Product Owner decision.
 - **API boundary:** Expose the pinned package's public callable numerical API,
   including submodule functions and ndarray instance methods. Record every
   callable as included or explicitly excluded in a versioned API inventory.
@@ -200,8 +205,9 @@ Code bundles before committing to production integration.
 ## Sprint Sequence
 
 V0.26 Sprint 152 is the latest accepted closeout. V0.25 Sprint 146 and V0.26
-Sprints 147-152 are closed; **Sprint 153 is next**. Keep the S152 record and
-residuals unchanged.
+Sprints 147-152 are closed. Sprint 153's Builder GO recommendation for
+`numpy-ts@1.8.0` was accepted by the Product Owner on 2026-12-22;
+**Sprint 154 is next**. Keep all S152/S153 evidence and residuals unchanged.
 
 ### Sprint 153: numpy-ts Qualification and Numerical Contract
 
@@ -223,7 +229,10 @@ and affected surface for Product Owner direction.
 
 ### Sprint 154: Qualified Namespace Syntax and Static API Catalog
 
-Depends on S153's package qualification and approved API inventory.
+Depends on S153's package qualification and approved API inventory. The
+Product Owner accepted exact `numpy-ts@1.8.0` for this planning scope on
+2026-12-22. Add the root dependency/catalog only after the Builder code gate;
+runtime dispatch remains Sprint 155.
 
 - Add qualified native-call syntax rooted at `an`, AST representation, name
   resolution, namespace conflict diagnostics, and preservation of old

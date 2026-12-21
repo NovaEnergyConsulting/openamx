@@ -1,3 +1,20 @@
+# ARCHITECT UPDATE — V0.27 Sprint 154 Planning (2026-12-22)
+
+## Product Owner decision
+The Product Owner accepted Sprint 153's GO recommendation for the exact
+`numpy-ts@1.8.0` candidate for Sprint 154 planning. This updates the
+recommendation's disposition; S153's original Builder evidence and residuals
+remain unchanged. Sprint 154 implementation still requires the Builder code
+gate, and no release or publication authority follows.
+
+## Current Architect action
+Sprint 154's pack plans qualified `an` syntax and the versioned static catalog
+from the accepted S153 inventory. It carries forward S153's correction to
+inventory OS temporary roots before host tests. Numerical execution remains
+in Sprint 155.
+
+---
+
 # ARCHITECT BRIEFING — V0.27 Sprint 153 Builder Closeout (2026-12-21)
 
 ## Where things stand

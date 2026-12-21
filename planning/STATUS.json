@@ -1,5 +1,5 @@
 {
-  "phase": "sprint-closed",
-  "sprint": "153",
-  "note": "Sprint 153 Builder closeout complete with a GO recommendation for numpy-ts@1.8.0. Product Owner disposition is pending; no production dependency adoption or release work is authorized."
+  "phase": "apply-pack",
+  "sprint": "154",
+  "note": "Sprint 154 Architect pack prepared for qualified an namespace syntax and the static API catalog using the Product-Owner-accepted numpy-ts@1.8.0 candidate. Builder code gate remains required; no release work is authorized."
 }

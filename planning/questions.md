@@ -1,5 +1,19 @@
 # Planning Questions (Sprint 002)
 
+## V0.27 Sprint 153 Product Owner Decision (2026-12-22)
+
+- **Disposition:** resolved. The Product Owner accepted the S153 GO
+  recommendation for exact `numpy-ts@1.8.0` for Sprint 154 planning. Do not
+  silently adopt a newer version if registry latest changes; request a new
+  candidate decision.
+- **Builder authority:** the candidate decision does not approve code edits.
+  Sprint 154 Builder must present a file-by-file code-gate plan and wait for
+  explicit approval before changing source, tests, manifests, lockfiles, or
+  generated files.
+- **Evidence-process correction:** before Sprint 154 host tests, resolve and
+  inventory `%TEMP%`, `%TMP%`, and all actual runner temp roots, including
+  the prior observed roots when present. No cleanup/restoration is authorized.
+
 ## V0.27 Sprint 153 Builder Recommendation (2026-12-21)
 
 - **Product Owner decision required:** accept or reject the Builder's GO
