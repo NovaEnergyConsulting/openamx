@@ -1,0 +1,5 @@
+﻿Command: bun run build
+CWD: D:\Programming\openamx
+Exit code: 0
+
+$ bun run scripts/build-diagram-runtime.ts && tsc

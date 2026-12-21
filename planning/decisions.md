@@ -1,5 +1,31 @@
 # Planning Decisions
 
+## V0.27 Sprint 153 Builder Findings and Recommendation (2026-12-21)
+
+- The registry's latest stable release was `numpy-ts@1.8.0` (MIT, Node
+  `>=22`); pin, package integrity, all 700 published-file hashes, and package
+  sizes are recorded in S153 evidence. Do not float the version.
+- The version-specific API inventory contains 2,047 callable rows across
+  `.`, `./node`, and `./core`: 1,203 proposed and 844 explicitly excluded,
+  with no missing or undeclared runtime callables. The proposed AMX mapping
+  uses reserved root `an`, no `np` alias, and no receiver-call syntax.
+- The Builder recommends GO for the candidate: root Bun, direct Node 22.23.2,
+  VS Code-style CommonJS Node 22, desktop Bun worker, and actual Chromium/Vite
+  probes all passed. The operation-level numerical/Measurement contract,
+  including explicit unsupported cases, is in S153 `numerical-contract.md`.
+- This is a Builder recommendation, not a Product Owner decision or
+  production dependency approval. The Product Owner must accept/reject the
+  candidate before S154 integration. No production source, manifest,
+  lockfile, generated bundle, or test changed in S153.
+- Preserve current baselines separately: root 845/0 and build pass; desktop
+  typecheck, test/RPC, and web build pass; desktop `test:ui` fails before tests
+  on the inherited Windows command; VS Code remains 31/1 at inherited EBUSY.
+  S152's earlier and follow-up outcomes remain time-scoped and unchanged.
+- The Builder did not clean or restore outputs/caches. S153's pre/post
+  inventory evidence records all inventoried roots; OS temp roots were not
+  pre-inventoried, so their exact delta is unknown. A targeted post-run
+  observation records the remaining empty EBUSY directory.
+
 ## V0.26 Sprint 152 Product Owner Closeout (2026-12-14)
 
 - **Disposition:** ACCEPTED/CLOSED WITH RECORDED RESIDUALS. The Product

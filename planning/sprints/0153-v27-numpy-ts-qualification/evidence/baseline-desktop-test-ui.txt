@@ -1,0 +1,10 @@
+﻿Command: bun run test:ui
+CWD: D:\Programming\openamx\desktop-app
+Exit code: 1
+
+$ playwright test
+[WebServer] '.' is not recognized as an internal or external command,
+[WebServer] operable program or batch file.
+Error: Process from config.webServer was not able to start. Exit code: 1
+
+error: script "test:ui" exited with code 1

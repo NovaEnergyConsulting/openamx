@@ -1,0 +1,13 @@
+﻿Post-run observations for exact VS Code test temp paths logged in baseline-vscode-test.txt. These are not a pre/post inventory of the OS temp root; no cleanup was performed.
+c:\Users\gamez\AppData\Local\Temp\openamx-workspace-import-ebsg1e | absent
+c:\Users\gamez\AppData\Local\Temp\openamx-workspace-import-MMiucO | absent
+d:\AppData\Local\Temp\openamx-workspace-import-1yHCZg | absent
+d:\AppData\Local\Temp\openamx-workspace-import-1pWZjD | absent
+d:\AppData\Local\Temp\openamx-workspace-import-o3Uv2a | absent
+d:\AppData\Local\Temp\openamx-workspace-import-MGgvVW | absent
+d:\AppData\Local\Temp\openamx-workspace-import-reOrFp | absent
+d:\AppData\Local\Temp\openamx-workspace-import-eP02Av | absent
+d:\AppData\Local\Temp\openamx-workspace-import-BTosfK | absent
+d:\AppData\Local\Temp\openamx-workspace-import-2rMB6X | absent
+c:\Users\gamez\AppData\Local\Temp\openamx-workspace-import-G92X3H | absent
+C:\Users\gamez\AppData\Local\Temp\openamx-workspace-import-P67QHh | exists | files=0 | bytes=0

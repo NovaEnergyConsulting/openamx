@@ -1,0 +1,24 @@
+﻿Command: bun run inventory
+CWD: D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike
+Exit code: 1
+
+$ bun run ./scripts/inventory.ts
+546 |   } else if (item.type.flags & ts.TypeFlags.Object) {
+547 |     auditNamespaceRuntime(item.entry, packagePath, item.type, runtimeValue);
+548 |   }
+549 | }
+550 | if (runtimeUndeclared.length) {
+551 |   throw new Error(`Runtime callable exports lack inventory rows:\n${runtimeUndeclared.join('\n')}`);
+                  ^
+error: Runtime callable exports lack inventory rows:
+./core::ArrayStorage.prototype.dispose
+./core::ArrayStorage.prototype.iget
+./core::ArrayStorage.prototype.iset
+./core::ArrayStorage.prototype.get
+./core::ArrayStorage.prototype.set
+./core::ArrayStorage.prototype.copy
+./core::ArrayStorage.prototype[Symbol.dispose]
+      at D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike\scripts\inventory.ts:551:13
+System.Management.Automation.RemoteException
+Bun v1.4.5 (Windows x64)
+error: script "inventory" exited with code 1

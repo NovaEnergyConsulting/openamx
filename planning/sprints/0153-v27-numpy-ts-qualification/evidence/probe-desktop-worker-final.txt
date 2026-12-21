@@ -1,0 +1,5 @@
+﻿Command: bun .\planning\sprints\0153-v27-numpy-ts-qualification\artifacts\desktop-worker\probe.js
+CWD: D:\Programming\openamx
+Exit code: 0
+
+S153_NUMPY_RESULT={"version":"1.8.0","wasm":{"freeBytesBefore":251658240,"freeBytesAfter":251658120},"inverse":{"shape":[2,2],"values":[[0.6000000000000001,-0.7000000000000001],[-0.2,0.4]]},"generator":{"seed":2027,"values":[0.008005460405767217,0.3858825508850847,0.08252061560863677]}}

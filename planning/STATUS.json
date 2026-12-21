@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
+  "phase": "sprint-closed",
   "sprint": "153",
-  "note": "Sprint 153 Architect pack prepared for Builder handoff: V0.27 numpy-ts qualification and numerical contract. Planning only; no dependency adoption or implementation authorized."
+  "note": "Sprint 153 Builder closeout complete with a GO recommendation for numpy-ts@1.8.0. Product Owner disposition is pending; no production dependency adoption or release work is authorized."
 }

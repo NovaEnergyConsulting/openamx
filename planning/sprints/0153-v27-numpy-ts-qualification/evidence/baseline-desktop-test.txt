@@ -1,0 +1,66 @@
+﻿Command: bun run test
+CWD: D:\Programming\openamx\desktop-app
+Exit code: 0
+
+$ bun test src/bun/guideResources.test.ts src/mainview/starterExamples.test.ts && bun run tests/rpc-contract-check.ts
+bun test v1.4.5 (a7733435c)
+System.Management.Automation.RemoteException
+src\bun\guideResources.test.ts:
+(pass) desktop guide resources > stages only the approved canonical closure with path and byte parity [68.58ms]
+(pass) desktop guide resources > resolves only the fixed packaged or development guide resource location [3.34ms]
+(pass) desktop guide resources > materializes offline guide files and project config without a default report [87.90ms]
+(pass) desktop guide resources > leaves the selected folder untouched if a required resource is missing [39.70ms]
+(pass) desktop guide resources > creates and opens the complete offline guide through the trusted project service [3504.57ms]
+(pass) desktop guide resources > keeps ordinary project creation on the standard report path [42.26ms]
+(pass) desktop guide resources > rejects nonempty, symlink, and incomplete guide destinations without partial contents [81.61ms]
+(pass) desktop guide resources > preserves guide-selection transition and picker cancellation [35.55ms]
+System.Management.Automation.RemoteException
+src\mainview\starterExamples.test.ts:
+(pass) bundled desktop starter reports > parse and evaluate each starter without external inputs [58.01ms]
+System.Management.Automation.RemoteException
+ 9 pass
+ 0 fail
+ 112 expect() calls
+Ran 9 tests across 2 files. [4.25s]
+Typed RPC and webview boundary contract passed (4 assertions)
+Actual desktop service setPanelSizes A/B persistence passed (14 assertions)
+Delayed source-dependent preview remains current after autosave
+Worker result followed by immediate close does not fail atomic export commit
+Sprint 038 project creation assertions passed
+Document-aware desktop formatting contract passed
+Sprint 038 autosave assertions passed
+Sprint 038 recovery assertions passed
+Sprint 038 trash and restore assertions passed
+Sprint 038 file operation assertions passed
+Sprint 038 transactional AMX move assertions passed
+Sprint 038 stale move conflict assertions passed
+Sprint 105 AMX duplicate import rejection assertions passed
+Sprint 105 inbound-import delete rejection is atomic
+Sprint 105 delete/restore/empty Trash safeguards preserve files on failure
+Sprint 105 native project-item operations accept only revalidated listed targets
+Desktop session contract passed (11 assertions)
+Sprint 042 five-format serialization: JSON=557.4 ms; CSV=528.4 ms; HTML=533.6 ms; PDF=17270 bytes; DOCX=10139 bytes
+Sprint 042 PDF serialization cancellation: stage=serializing, ack=0.22 ms, worker close observed, RSS delta=-290816 bytes
+Sprint 036 real JSON validation cancellation: ack=0.03 ms; payload=3250001 chars; RSS delta=-64155648 bytes; worker close observed
+Sprint 042 real pipelines: preview=509.4 ms/3582 chars; HTML=515.2 ms/667 bytes; PDF=568.0 ms/15080 bytes; DOCX=562.9 ms/10093 bytes
+Desktop workflow contract passed (precedence, validation, current-buffer, HTML/PDF safety)
+Sprint 029 picker, tab guard and entry assertions passed
+Sprint 029 private session restore assertions passed
+Sprint 029 stale picker response assertions passed
+Sprint 029 external conflict and substituted session assertions passed
+Sprint 043 V0.5 session migration assertions passed
+Sprint 029 transition cancel, conflict and discard assertions passed
+Sprint 029 picker project-switch confirmation assertions passed
+Sprint 029 quit confirmation assertions passed
+Sprint 029 save-all switch and guarded recent restore assertions passed
+Sprint 029 native project selection restores validated recent tabs
+Sprint 029 multi-tab save preflight assertions passed
+Sprint 125 graph RPC/service contract passed: overlays, multi-file output, cancel, overwrite, stale source/disk, mutation, and output identity
+Sprint 125 worker-preparation cancellation leaves graph output untouched
+Sprint 125 service reports real S124 writer rollback path states
+Sprint 125 stage failure reports staged paths and leaves final targets untouched
+Sprint 125 service exposes unrecovered paths after injected incomplete rollback
+Sprint 125 stale active-document selection is rejected before worker startup
+Sprint 125 service rejects malformed worker graph payload before output preflight
+Sprint 125 cancellation during prepublication remains safe and writes no graph files
+Final active resources: []

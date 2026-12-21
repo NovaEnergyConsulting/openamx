@@ -1,0 +1,10 @@
+﻿Command: bun run typecheck
+CWD: D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike
+Exit code: 2
+
+$ tsc --noEmit -p tsconfig.json
+scripts/contract.ts(4,31): error TS2339: Property 'dir' does not exist on type 'ImportMeta'.
+scripts/inventory.ts(67,3): error TS4104: The type 'readonly Signature[]' is 'readonly' and cannot be assigned to the mutable type 'Signature[]'.
+scripts/probe.ts(6,35): error TS5097: An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.
+scripts/probe.ts(12,8): error TS5097: An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.
+../../../../src/parser/parseDocument.ts(17,25): error TS2868: Cannot find name 'Bun'. Do you need to install type definitions for Bun? Try `npm i --save-dev @types/bun` and then add 'bun' to the types field in your tsconfig.

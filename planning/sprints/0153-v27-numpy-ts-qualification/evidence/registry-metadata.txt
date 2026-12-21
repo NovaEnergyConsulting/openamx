@@ -1,0 +1,35 @@
+﻿Command: npm view numpy-ts@latest version license engines exports repository dist.integrity dist.unpackedSize deprecated --json
+CWD: D:\Programming\openamx
+Exit code: 0
+
+{
+  "version": "1.8.0",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "browser": "./dist/numpy-ts.browser.js",
+      "default": "./dist/esm/index.js"
+    },
+    "./core": {
+      "types": "./dist/types/core.d.ts",
+      "import": "./dist/esm/core.js",
+      "default": "./dist/esm/core.js"
+    },
+    "./node": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    }
+  },
+  "repository": {
+    "url": "git+https://github.com/dupontcyborg/numpy-ts.git",
+    "type": "git"
+  },
+  "dist.integrity": "sha512-ZhVAy86NHvUoxYS2Kbl2tOODXTXLafyuZG5TpvgGiv8H67ObS8v78RlQHqG5DBpv3tEWUhcd8kTgqBLnFXKjig==",
+  "dist.unpackedSize": 6790222
+}

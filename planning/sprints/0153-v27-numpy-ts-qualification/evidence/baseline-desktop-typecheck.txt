@@ -1,0 +1,6 @@
+﻿Command: bun run typecheck
+CWD: D:\Programming\openamx\desktop-app
+Exit code: 0
+
+$ hutch electrobun prepare && vue-tsc --noEmit
+electrobun prepare complete: D:\Programming\openamx\desktop-app/.hutch/devkit

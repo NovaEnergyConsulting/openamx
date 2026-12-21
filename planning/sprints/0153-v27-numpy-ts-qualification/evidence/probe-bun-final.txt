@@ -1,0 +1,130 @@
+﻿Command: bun run probe:bun
+CWD: D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike
+Exit code: 0
+
+$ bun run ./scripts/probe.ts bun
+{
+  "package": "numpy-ts",
+  "version": "1.8.0",
+  "wasm": {
+    "freeBytesBefore": 251658240,
+    "freeBytesAfter": 251657672
+  },
+  "dtypeProbe": {
+    "integerDefault": {
+      "dtype": "float64",
+      "itemType": "number",
+      "itemText": "1"
+    },
+    "integerExplicitFloat64": {
+      "dtype": "float64",
+      "itemType": "number",
+      "itemText": "1"
+    },
+    "booleanDefault": {
+      "dtype": "bool",
+      "itemType": "number",
+      "itemText": "1",
+      "listValues": [
+        1
+      ],
+      "allResultType": "boolean",
+      "allResultText": "true"
+    },
+    "complexDefault": {
+      "dtype": "complex128",
+      "itemType": "object",
+      "itemText": "(1+2j)"
+    }
+  },
+  "inverse": {
+    "input": [
+      [
+        4,
+        7
+      ],
+      [
+        2,
+        6
+      ]
+    ],
+    "shape": [
+      2,
+      2
+    ],
+    "output": [
+      [
+        0.6000000000000001,
+        -0.7000000000000001
+      ],
+      [
+        -0.2,
+        0.4
+      ]
+    ]
+  },
+  "nestedConversion": {
+    "input": [
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "shape": [
+      2,
+      2
+    ],
+    "dtype": "float64",
+    "output": [
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        4
+      ]
+    ]
+  },
+  "measurementMean": {
+    "operation": "mean",
+    "normalizedPhysicalInputs": [
+      1000,
+      1000
+    ],
+    "result": {
+      "value": 1000,
+      "unit": "m",
+      "physicalValue": 1000
+    }
+  },
+  "seededGenerator": {
+    "signature": "default_rng(seedValue?: number) -> GeneratorApi; GeneratorApi.random(size?)",
+    "requiredAdapterSeed": 2027,
+    "equalSeedSequencesMatch": true,
+    "interleavedIndependentGeneratorsMatch": true,
+    "sample": [
+      0.008005460405767217,
+      0.3858825508850847,
+      0.08252061560863677,
+      0.4979015857627619
+    ]
+  },
+  "methodOnly": {
+    "method": "NDArray.slice(...sliceStrs: string[])",
+    "output": [
+      20,
+      30
+    ]
+  },
+  "transpilerBoundary": {
+    "amxSource": "export let answer: Number = sqrt(9)",
+    "existingBuiltinBoundary": "__amxBuiltin",
+    "result": 3,
+    "generatedProbe": "artifacts/transpiled-call.ts"
+  }
+}

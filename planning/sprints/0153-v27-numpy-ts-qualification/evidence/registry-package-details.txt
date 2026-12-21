@@ -1,0 +1,52 @@
+﻿Command: npm view numpy-ts@1.8.0 version time.1.8.0 license engines dependencies optionalDependencies peerDependencies exports dist --json
+CWD: D:\Programming\openamx
+Exit code: 0
+
+{
+  "version": "1.8.0",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "browser": "./dist/numpy-ts.browser.js",
+      "default": "./dist/esm/index.js"
+    },
+    "./core": {
+      "types": "./dist/types/core.d.ts",
+      "import": "./dist/esm/core.js",
+      "default": "./dist/esm/core.js"
+    },
+    "./node": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    }
+  },
+  "dist": {
+    "shasum": "1f1cb5e0e8ccdfa5024e83d876150b27c1025d73",
+    "tarball": "https://registry.npmjs.org/numpy-ts/-/numpy-ts-1.8.0.tgz",
+    "fileCount": 700,
+    "integrity": "sha512-ZhVAy86NHvUoxYS2Kbl2tOODXTXLafyuZG5TpvgGiv8H67ObS8v78RlQHqG5DBpv3tEWUhcd8kTgqBLnFXKjig==",
+    "signatures": [
+      {
+        "sig": "MEYCIQCm2AClBUro4LfO9g0L0eEzGwbCfOfswxgUae53D0INMAIhAJSfiGrNeDQ8Kz3eeU5GTNQWvASIg8/rpzCdG96E6Get",
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      },
+      {
+        "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+        "sig": "MEUCIQDEm37oGjohi3fTQ870q25Vi69YFX6xWQMFssRpjvt3jQIgbx69eaVuQELYBl8FGLSLLGqJeNQvUtZOSedrXIJPaPY="
+      }
+    ],
+    "attestations": {
+      "url": "https://registry.npmjs.org/-/npm/v1/attestations/numpy-ts@1.8.0",
+      "provenance": {
+        "predicateType": "https://slsa.dev/provenance/v1"
+      }
+    },
+    "unpackedSize": 6790222
+  }
+}

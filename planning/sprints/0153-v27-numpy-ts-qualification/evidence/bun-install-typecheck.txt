@@ -1,0 +1,12 @@
+﻿Command: bun install
+CWD: D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike
+Exit code: 0
+
+bun install v1.4.5 (a7733435c)
+Resolving dependencies
+Resolved, downloaded and extracted [1]
+Saved lockfile
+
++ @types/node@22.20.5
+
+2 packages installed [168.00ms]

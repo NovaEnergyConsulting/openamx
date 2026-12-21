@@ -1,0 +1,21 @@
+﻿Command: bun run bundle:vscode-node22
+CWD: D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike
+Exit code: 0
+
+$ bun run ./scripts/bundle-vscode-node22.ts
+{
+  "command": "esbuild src/host-probe.ts --bundle --platform=node --format=cjs --target=node22",
+  "package": "numpy-ts@1.8.0",
+  "hostTarget": "CommonJS node22",
+  "numpyRoots": [
+    "node_modules/numpy-ts"
+  ],
+  "numpyInputCount": 340,
+  "bundle": {
+    "path": "D:\\Programming\\openamx\\planning\\sprints\\0153-v27-numpy-ts-qualification\\artifacts\\vscode-node22\\probe.cjs",
+    "rawBytes": 2927065,
+    "gzipBytes": 620225,
+    "sha256": "d4172c40eb7c5aa3e66cde78b9c4b34f2a8779bbac77cc0fc50b2f60087d4ad0"
+  },
+  "metafile": "D:\\Programming\\openamx\\planning\\sprints\\0153-v27-numpy-ts-qualification\\artifacts\\vscode-node22\\metafile.json"
+}

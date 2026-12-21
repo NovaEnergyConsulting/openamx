@@ -1,0 +1,73 @@
+﻿Command: bun run probe:browser
+CWD: D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike
+Exit code: 0
+
+$ bun run ./scripts/probe-browser.ts
+{
+  "browser": {
+    "name": "Chromium",
+    "version": "156.0.8078.4"
+  },
+  "package": "numpy-ts@1.8.0",
+  "directRuntime": "PASS",
+  "probe": {
+    "version": "1.8.0",
+    "wasm": {
+      "freeBytesBefore": 251658240,
+      "freeBytesAfter": 251658120
+    },
+    "inverse": {
+      "shape": [
+        2,
+        2
+      ],
+      "values": [
+        [
+          0.6000000000000001,
+          -0.7000000000000001
+        ],
+        [
+          -0.2,
+          0.4
+        ]
+      ]
+    },
+    "generator": {
+      "seed": 2027,
+      "values": [
+        0.008005460405767217,
+        0.3858825508850847,
+        0.08252061560863677
+      ]
+    }
+  },
+  "moduleGraph": {
+    "numpyRoots": [
+      "D:/Programming/openamx/planning/sprints/0153-v27-numpy-ts-qualification/spikenode_modules/numpy-ts"
+    ],
+    "numpyModuleCount": 1,
+    "path": "D:\\Programming\\openamx\\planning\\sprints\\0153-v27-numpy-ts-qualification\\artifacts\\browser\\module-graph.json"
+  },
+  "bundles": [
+    {
+      "path": "D:\\Programming\\openamx\\planning\\sprints\\0153-v27-numpy-ts-qualification\\artifacts\\browser\\assets\\__vite-browser-external-2Ng8QIWW.js",
+      "rawBytes": 81,
+      "gzipBytes": 80,
+      "sha256": "2250e568dffafb83650aac263f3dae34ef7b28acf07fb3ac030a41ed943da31b"
+    },
+    {
+      "path": "D:\\Programming\\openamx\\planning\\sprints\\0153-v27-numpy-ts-qualification\\artifacts\\browser\\assets\\index-FVZjaYxK.js",
+      "rawBytes": 2753356,
+      "gzipBytes": 581386,
+      "sha256": "01b0ac4a0af7285bcf0a17332c0ef3f531cbfeb43bfa3ea3ef46a9752400a774"
+    },
+    {
+      "path": "D:\\Programming\\openamx\\planning\\sprints\\0153-v27-numpy-ts-qualification\\artifacts\\browser\\assets\\index-r3WizVmA.js",
+      "rawBytes": 2753170,
+      "gzipBytes": 581343,
+      "sha256": "3ea1830e2a9e3e85aff00e178e81d073d8c4a5a8536b56bb22adad59f5e393c2"
+    }
+  ],
+  "pageErrors": [],
+  "profile": "D:\\Programming\\openamx\\planning\\sprints\\0153-v27-numpy-ts-qualification\\artifacts\\browser\\browser-profile"
+}

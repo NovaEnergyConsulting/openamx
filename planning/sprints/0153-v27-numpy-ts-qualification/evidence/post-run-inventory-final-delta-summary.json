@@ -1,0 +1,9 @@
+﻿{
+    "Comparison":  "Root + full path; changed means byte count or LastWriteTimeUtc differs, not a content hash.",
+    "Added":  4358,
+    "Changed":  453,
+    "Unchanged":  109287,
+    "Missing":  29,
+    "PreRunFiles":  109769,
+    "PostRunFiles":  114098
+}

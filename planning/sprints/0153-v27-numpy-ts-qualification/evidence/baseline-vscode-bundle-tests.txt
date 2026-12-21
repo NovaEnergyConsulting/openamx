@@ -1,0 +1,11 @@
+﻿Command: bun run bundle-tests
+CWD: D:\Programming\openamx\vscode-extension
+Exit code: 0
+
+$ node ./esbuild-tests.mjs
+▲ [WARNING] "vscode-oniguruma/release/onig.wasm" should be marked as external for use with "require.resolve" [require-resolve-not-external]
+System.Management.Automation.RemoteException
+    src/test/providers.host.ts:639:51:
+      639 │ ....readFile(require.resolve('vscode-oniguruma/release/onig.wasm'));
+          ╵                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+System.Management.Automation.RemoteException

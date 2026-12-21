@@ -1,5 +1,17 @@
 # Planning Questions (Sprint 002)
 
+## V0.27 Sprint 153 Builder Recommendation (2026-12-21)
+
+- **Product Owner decision required:** accept or reject the Builder's GO
+  recommendation for exact `numpy-ts@1.8.0` before any S154 production
+  dependency adoption. Sprint 153 itself does not authorize adoption.
+- No unresolved operation-level numerical or Measurement decision remains
+  within the proposed API contract; unsupported package surfaces and
+  Measurement combinations are explicitly excluded or rejected.
+- The Builder did not pre-inventory the OS temporary roots later used by the
+  VS Code suite. The current EBUSY workspace directory is empty and left
+  untouched; a complete pre/post temp-root delta cannot be reconstructed.
+
 ## V0.26 Sprint 152 Product Owner Closeout (2026-12-14)
 
 - **Disposition:** resolved. The Product Owner accepted and closed S152 with

@@ -1,0 +1,18 @@
+﻿Command: bun run bundle:vscode-node22
+CWD: D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike
+Exit code: 1
+
+$ bun run ./scripts/bundle-vscode-node22.ts
+23 |   };
+24 | }
+25 | 
+26 | export function requireSinglePackageRoot(roots: string[]): void {
+27 |   if (roots.length !== 1) {
+28 |     throw new Error(`Expected exactly one bundled numpy-ts root; found ${roots.length}: ${roots.join(', ')}`);
+                   ^
+error: Expected exactly one bundled numpy-ts root; found 0: 
+      at requireSinglePackageRoot (D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike\scripts\bundle-utils.ts:28:15)
+      at D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike\scripts\bundle-vscode-node22.ts:27:1
+System.Management.Automation.RemoteException
+Bun v1.4.5 (Windows x64)
+error: script "bundle:vscode-node22" exited with code 1

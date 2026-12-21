@@ -1,0 +1,3516 @@
+﻿[
+  {
+    "id": "numpy-ts@1.8.0",
+    "name": "numpy-ts",
+    "version": "1.8.0",
+    "size": 1597656,
+    "unpackedSize": 6790222,
+    "shasum": "1f1cb5e0e8ccdfa5024e83d876150b27c1025d73",
+    "integrity": "sha512-ZhVAy86NHvUoxYS2Kbl2tOODXTXLafyuZG5TpvgGiv8H67ObS8v78RlQHqG5DBpv3tEWUhcd8kTgqBLnFXKjig==",
+    "filename": "numpy-ts-1.8.0.tgz",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 1071,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 5264,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/broadcasting.js",
+        "size": 1818,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/complex.js",
+        "size": 1311,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/dtype-promotion.js",
+        "size": 0,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/dtype.js",
+        "size": 6550,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/float16-conv.js",
+        "size": 841,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/internal/compute.js",
+        "size": 10839,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/internal/dtype-loops.js",
+        "size": 4564,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/internal/indexing.js",
+        "size": 1292,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/internal/strided-copy.js",
+        "size": 5842,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ndarray-core.js",
+        "size": 7336,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/numeric-buffer.js",
+        "size": 942,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/advanced.js",
+        "size": 24008,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/arithmetic.js",
+        "size": 37156,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/bitwise.js",
+        "size": 11960,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/comparison.js",
+        "size": 7123,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/complex.js",
+        "size": 2621,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/exponential.js",
+        "size": 10317,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/fft.js",
+        "size": 13590,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/formatting.js",
+        "size": 10354,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/gradient.js",
+        "size": 10627,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/hyperbolic.js",
+        "size": 2494,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/linalg.js",
+        "size": 85766,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/logic.js",
+        "size": 17786,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/random.js",
+        "size": 27624,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/reduction.js",
+        "size": 59048,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/rounding.js",
+        "size": 4067,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/sets.js",
+        "size": 11390,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/shape.js",
+        "size": 18237,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/sorting.js",
+        "size": 18382,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/statistics.js",
+        "size": 19282,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/ops/trig.js",
+        "size": 7217,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/slicing.js",
+        "size": 1570,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/storage.js",
+        "size": 6352,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/abs.js",
+        "size": 1170,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/add.js",
+        "size": 1941,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/all_equal.js",
+        "size": 1001,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/all_finite.js",
+        "size": 573,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/arccos.js",
+        "size": 1964,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/arccosh.js",
+        "size": 2257,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/arcsin.js",
+        "size": 1968,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/arcsinh.js",
+        "size": 2257,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/arctan.js",
+        "size": 2243,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/arctan2.js",
+        "size": 2508,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/arctanh.js",
+        "size": 2257,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/argpartition.js",
+        "size": 2863,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/argsort.js",
+        "size": 2657,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/argwhere.js",
+        "size": 1147,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/abs.wasm.js",
+        "size": 5422,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/add.wasm.js",
+        "size": 10450,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/all_equal.wasm.js",
+        "size": 3826,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/all_finite.wasm.js",
+        "size": 1643,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/alloc.wasm.js",
+        "size": 2197,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/arccos.wasm.js",
+        "size": 3182,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/arccosh-relaxed.wasm.js",
+        "size": 20426,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/arccosh.wasm.js",
+        "size": 21386,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/arcsin.wasm.js",
+        "size": 2950,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/arcsinh-relaxed.wasm.js",
+        "size": 19994,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/arcsinh.wasm.js",
+        "size": 20030,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/arctan-relaxed.wasm.js",
+        "size": 16678,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/arctan.wasm.js",
+        "size": 17210,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/arctan2-relaxed.wasm.js",
+        "size": 19574,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/arctan2.wasm.js",
+        "size": 20294,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/arctanh-relaxed.wasm.js",
+        "size": 21930,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/arctanh.wasm.js",
+        "size": 22890,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/argpartition.wasm.js",
+        "size": 39474,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/argsort.wasm.js",
+        "size": 46750,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/argwhere.wasm.js",
+        "size": 2762,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/bitwise_and.wasm.js",
+        "size": 2908,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/bitwise_count.wasm.js",
+        "size": 4602,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/bitwise_not.wasm.js",
+        "size": 3360,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/bitwise_or.wasm.js",
+        "size": 2896,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/bitwise_xor.wasm.js",
+        "size": 2908,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/cholesky.wasm.js",
+        "size": 6908,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/clip.wasm.js",
+        "size": 7162,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/compare.wasm.js",
+        "size": 35956,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/conj.wasm.js",
+        "size": 1264,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/convolve.wasm.js",
+        "size": 3558,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/copysign.wasm.js",
+        "size": 10768,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/correlate-relaxed.wasm.js",
+        "size": 4070,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/correlate.wasm.js",
+        "size": 4094,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/cos-relaxed.wasm.js",
+        "size": 40084,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/cos.wasm.js",
+        "size": 42112,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/cosh-relaxed.wasm.js",
+        "size": 24018,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/cosh.wasm.js",
+        "size": 26578,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/cross.wasm.js",
+        "size": 3574,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/cumulative.wasm.js",
+        "size": 8614,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/deg2rad.wasm.js",
+        "size": 3806,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/diff.wasm.js",
+        "size": 9046,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/divide.wasm.js",
+        "size": 10100,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/divmod.wasm.js",
+        "size": 12458,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/dot_float-relaxed.wasm.js",
+        "size": 3432,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/dot_float.wasm.js",
+        "size": 3456,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/dot_int.wasm.js",
+        "size": 3444,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/exp-relaxed.wasm.js",
+        "size": 18848,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/exp.wasm.js",
+        "size": 19872,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/exp2-relaxed.wasm.js",
+        "size": 18348,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/exp2.wasm.js",
+        "size": 19252,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/expm1-relaxed.wasm.js",
+        "size": 17914,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/expm1.wasm.js",
+        "size": 19194,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/fft.wasm.js",
+        "size": 59912,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/frexp.wasm.js",
+        "size": 1350,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/gather.wasm.js",
+        "size": 8996,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/gcd.wasm.js",
+        "size": 6958,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/gradient.wasm.js",
+        "size": 5654,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/heaviside.wasm.js",
+        "size": 4246,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/hypot.wasm.js",
+        "size": 4718,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/indices.wasm.js",
+        "size": 2694,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/inner_float.wasm.js",
+        "size": 11652,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/inner_int.wasm.js",
+        "size": 11424,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/isfinite.wasm.js",
+        "size": 2138,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/isinf.wasm.js",
+        "size": 2388,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/isnan.wasm.js",
+        "size": 2472,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/kron.wasm.js",
+        "size": 9222,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/lcm.wasm.js",
+        "size": 6738,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/ldexp.wasm.js",
+        "size": 7114,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/left_shift.wasm.js",
+        "size": 4638,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/lexsort.wasm.js",
+        "size": 18138,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/log-relaxed.wasm.js",
+        "size": 78144,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/log.wasm.js",
+        "size": 81912,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/log1p-relaxed.wasm.js",
+        "size": 20978,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/log1p.wasm.js",
+        "size": 21938,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/logaddexp-relaxed.wasm.js",
+        "size": 90150,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/logaddexp.wasm.js",
+        "size": 96550,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/logaddexp2-relaxed.wasm.js",
+        "size": 14818,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/logaddexp2.wasm.js",
+        "size": 15798,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/logical_and.wasm.js",
+        "size": 10568,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/logical_not.wasm.js",
+        "size": 5082,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/logical_or.wasm.js",
+        "size": 10384,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/logical_xor.wasm.js",
+        "size": 9788,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/lu.wasm.js",
+        "size": 21448,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/matmul_float-relaxed.wasm.js",
+        "size": 14660,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/matmul_float.wasm.js",
+        "size": 14908,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/matmul_int.wasm.js",
+        "size": 11648,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/matvec_float.wasm.js",
+        "size": 3608,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/matvec_int.wasm.js",
+        "size": 5004,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/max.wasm.js",
+        "size": 14806,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/min.wasm.js",
+        "size": 14806,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/modf.wasm.js",
+        "size": 1826,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/modulo.wasm.js",
+        "size": 26548,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/mul.wasm.js",
+        "size": 10834,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/nanquantile.wasm.js",
+        "size": 8048,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/neg.wasm.js",
+        "size": 6920,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/outer.wasm.js",
+        "size": 7618,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/packbits.wasm.js",
+        "size": 1630,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/pad.wasm.js",
+        "size": 14992,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/partition.wasm.js",
+        "size": 18422,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/power.wasm.js",
+        "size": 17902,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/qr.wasm.js",
+        "size": 11380,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reciprocal.wasm.js",
+        "size": 4514,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_all.wasm.js",
+        "size": 2818,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_any.wasm.js",
+        "size": 2678,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_argmax.wasm.js",
+        "size": 20600,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_argmin.wasm.js",
+        "size": 20600,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_count_nz.wasm.js",
+        "size": 3998,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_max.wasm.js",
+        "size": 29736,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_mean.wasm.js",
+        "size": 29608,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_min.wasm.js",
+        "size": 29736,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_nanmax.wasm.js",
+        "size": 2152,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_nanmin.wasm.js",
+        "size": 2152,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_nansum.wasm.js",
+        "size": 1344,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_prod.wasm.js",
+        "size": 18217,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_std.wasm.js",
+        "size": 7988,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_sum.wasm.js",
+        "size": 27046,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/reduce_var.wasm.js",
+        "size": 7976,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/repeat.wasm.js",
+        "size": 4736,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/right_shift.wasm.js",
+        "size": 8866,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/rng.wasm.js",
+        "size": 104078,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/roll.wasm.js",
+        "size": 1556,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/rounding.wasm.js",
+        "size": 7618,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/searchsorted.wasm.js",
+        "size": 12678,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/sign.wasm.js",
+        "size": 8258,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/signbit.wasm.js",
+        "size": 4634,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/sin-relaxed.wasm.js",
+        "size": 39752,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/sin.wasm.js",
+        "size": 41780,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/sinc.wasm.js",
+        "size": 20458,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/sinh-relaxed.wasm.js",
+        "size": 24018,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/sinh.wasm.js",
+        "size": 26578,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/sort.wasm.js",
+        "size": 41916,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/sqrt.wasm.js",
+        "size": 4028,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/square.wasm.js",
+        "size": 5562,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/sub.wasm.js",
+        "size": 10450,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/svd.wasm.js",
+        "size": 40730,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/tan-relaxed.wasm.js",
+        "size": 19186,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/tan.wasm.js",
+        "size": 20494,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/tanh.wasm.js",
+        "size": 27474,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/tile.wasm.js",
+        "size": 15444,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/unravel_index.wasm.js",
+        "size": 1448,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/vdot.wasm.js",
+        "size": 1020,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/vecdot_float.wasm.js",
+        "size": 3388,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/vecdot_int.wasm.js",
+        "size": 4512,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/vecmat_float.wasm.js",
+        "size": 3280,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/vecmat_int.wasm.js",
+        "size": 4476,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bins/vector_norm.wasm.js",
+        "size": 2100,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bitwise_and.js",
+        "size": 1060,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bitwise_count.js",
+        "size": 1028,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bitwise_not.js",
+        "size": 916,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bitwise_or.js",
+        "size": 1054,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/bitwise_xor.js",
+        "size": 1060,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/cholesky.js",
+        "size": 2287,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/clip.js",
+        "size": 1303,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/compare.js",
+        "size": 2366,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/complex-io.js",
+        "size": 656,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/config.js",
+        "size": 228,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/conj.js",
+        "size": 699,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/convolve.js",
+        "size": 1214,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/copysign.js",
+        "size": 2893,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/correlate.js",
+        "size": 1467,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/cos.js",
+        "size": 2262,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/cosh.js",
+        "size": 2215,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/cross.js",
+        "size": 1477,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/cumulative.js",
+        "size": 1502,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/deg2rad.js",
+        "size": 818,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/detect.js",
+        "size": 402,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/diff.js",
+        "size": 1774,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/divide.js",
+        "size": 2644,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/divmod.js",
+        "size": 2824,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/dot.js",
+        "size": 1551,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/exp.js",
+        "size": 2262,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/exp2.js",
+        "size": 2277,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/expm1.js",
+        "size": 2229,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/fft.js",
+        "size": 5444,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/frexp.js",
+        "size": 1633,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/gather.js",
+        "size": 3644,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/gcd.js",
+        "size": 1620,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/gradient.js",
+        "size": 1843,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/heaviside.js",
+        "size": 1700,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/hypot.js",
+        "size": 3388,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/indices.js",
+        "size": 836,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/inner.js",
+        "size": 2129,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/isfinite.js",
+        "size": 716,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/isinf.js",
+        "size": 701,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/isnan.js",
+        "size": 701,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/kron.js",
+        "size": 1586,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/lcm.js",
+        "size": 1620,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/ldexp.js",
+        "size": 999,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/left_shift.js",
+        "size": 1636,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/lexsort.js",
+        "size": 1651,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/log.js",
+        "size": 2251,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/log1p.js",
+        "size": 2229,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/logaddexp.js",
+        "size": 4217,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/logaddexp2.js",
+        "size": 2003,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/logical_and.js",
+        "size": 2028,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/logical_not.js",
+        "size": 1197,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/logical_or.js",
+        "size": 2011,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/logical_xor.js",
+        "size": 2028,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/lu.js",
+        "size": 3567,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/matmul.js",
+        "size": 3991,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/matvec.js",
+        "size": 1709,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/max.js",
+        "size": 2261,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/min.js",
+        "size": 2261,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/modf.js",
+        "size": 1109,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/modulo.js",
+        "size": 3563,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/mul.js",
+        "size": 1941,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/nanquantile.js",
+        "size": 1155,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/neg.js",
+        "size": 1184,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/outer.js",
+        "size": 1510,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/packbits.js",
+        "size": 936,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/pad.js",
+        "size": 1298,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/partition.js",
+        "size": 3473,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/power.js",
+        "size": 2559,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/qr.js",
+        "size": 2437,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reciprocal.js",
+        "size": 1325,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_all.js",
+        "size": 996,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_any.js",
+        "size": 996,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_argmax.js",
+        "size": 2868,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_argmin.js",
+        "size": 2868,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_count_nz.js",
+        "size": 1043,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_max.js",
+        "size": 2392,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_mean.js",
+        "size": 2007,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_min.js",
+        "size": 2392,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_nanmax.js",
+        "size": 725,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_nanmin.js",
+        "size": 725,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_nansum.js",
+        "size": 591,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_prod.js",
+        "size": 3343,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_quantile.js",
+        "size": 3188,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_std.js",
+        "size": 955,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_sum.js",
+        "size": 3600,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/reduce_var.js",
+        "size": 955,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/repeat.js",
+        "size": 1232,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/right_shift.js",
+        "size": 1841,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/rng.js",
+        "size": 6139,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/roll.js",
+        "size": 1242,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/rounding.js",
+        "size": 1233,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/runtime.js",
+        "size": 3704,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/searchsorted.js",
+        "size": 1829,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/sign.js",
+        "size": 1102,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/signbit.js",
+        "size": 1019,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/sin.js",
+        "size": 2262,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/sinc.js",
+        "size": 1462,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/sinh.js",
+        "size": 2215,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/sort.js",
+        "size": 3029,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/sqrt.js",
+        "size": 1688,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/square.js",
+        "size": 1150,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/sub.js",
+        "size": 1941,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/svd.js",
+        "size": 3709,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/tan.js",
+        "size": 2201,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/tanh.js",
+        "size": 2030,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/tile.js",
+        "size": 1271,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/unravel_index.js",
+        "size": 1640,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/vdot.js",
+        "size": 912,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/vecdot.js",
+        "size": 1729,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/vecmat.js",
+        "size": 1709,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/common/wasm/vector_norm.js",
+        "size": 961,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core.js",
+        "size": 185,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/advanced.js",
+        "size": 5238,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/arithmetic.js",
+        "size": 3496,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/bitwise.js",
+        "size": 1205,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/complex.js",
+        "size": 495,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/creation.js",
+        "size": 13138,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/formatting.js",
+        "size": 773,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/gradient.js",
+        "size": 969,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/index.js",
+        "size": 16442,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/linalg.js",
+        "size": 3559,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/logic.js",
+        "size": 2501,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/polynomial.js",
+        "size": 11019,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/random-types.js",
+        "size": 0,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/reduction.js",
+        "size": 8886,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/rounding.js",
+        "size": 488,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/sets.js",
+        "size": 1324,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/shape-extra.js",
+        "size": 5385,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/shape.js",
+        "size": 2655,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/sorting.js",
+        "size": 1756,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/statistics.js",
+        "size": 1552,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/trig.js",
+        "size": 1273,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/typechecking.js",
+        "size": 3843,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/types.js",
+        "size": 1134,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/core/utility.js",
+        "size": 3393,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/full/index.js",
+        "size": 23697,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/full/ndarray.js",
+        "size": 12298,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/index.js",
+        "size": 17789,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/file-ops.js",
+        "size": 3284,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/filesystem.js",
+        "size": 824,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/index.js",
+        "size": 840,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/npy/format.js",
+        "size": 1809,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/npy/index.js",
+        "size": 532,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/npy/parser.js",
+        "size": 3344,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/npy/serializer.js",
+        "size": 1782,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/npz/index.js",
+        "size": 267,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/npz/parser.js",
+        "size": 774,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/npz/serializer.js",
+        "size": 645,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/txt/index.js",
+        "size": 189,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/txt/parser.js",
+        "size": 1489,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/txt/serializer.js",
+        "size": 1394,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/zip/index.js",
+        "size": 297,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/zip/reader.js",
+        "size": 2925,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/zip/types.js",
+        "size": 844,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/io/zip/writer.js",
+        "size": 3214,
+        "mode": 420
+      },
+      {
+        "path": "dist/esm/node.js",
+        "size": 25,
+        "mode": 420
+      },
+      {
+        "path": "dist/numpy-ts.browser.js",
+        "size": 2952619,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/broadcasting.d.ts",
+        "size": 3597,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/complex.d.ts",
+        "size": 2604,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/dtype-promotion.d.ts",
+        "size": 12801,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/dtype.d.ts",
+        "size": 10759,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/float16-conv.d.ts",
+        "size": 1096,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/internal/compute.d.ts",
+        "size": 3884,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/internal/dtype-loops.d.ts",
+        "size": 2592,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/internal/indexing.d.ts",
+        "size": 1798,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/internal/strided-copy.d.ts",
+        "size": 3504,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ndarray-core.d.ts",
+        "size": 5487,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/numeric-buffer.d.ts",
+        "size": 2258,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/advanced.d.ts",
+        "size": 8163,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/arithmetic.d.ts",
+        "size": 11280,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/bitwise.d.ts",
+        "size": 4802,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/comparison.d.ts",
+        "size": 2992,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/complex.d.ts",
+        "size": 3062,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/exponential.d.ts",
+        "size": 4284,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/fft.d.ts",
+        "size": 6769,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/formatting.d.ts",
+        "size": 10386,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/gradient.d.ts",
+        "size": 2817,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/hyperbolic.d.ts",
+        "size": 2384,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/linalg.d.ts",
+        "size": 19405,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/logic.d.ts",
+        "size": 8078,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/random.d.ts",
+        "size": 15837,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/reduction.d.ts",
+        "size": 7647,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/rounding.d.ts",
+        "size": 1204,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/sets.d.ts",
+        "size": 4128,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/shape.d.ts",
+        "size": 7099,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/sorting.d.ts",
+        "size": 4346,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/statistics.d.ts",
+        "size": 6542,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/ops/trig.d.ts",
+        "size": 4296,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/slicing.d.ts",
+        "size": 2863,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/storage.d.ts",
+        "size": 7722,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/abs.d.ts",
+        "size": 496,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/add.d.ts",
+        "size": 679,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/all_equal.d.ts",
+        "size": 886,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/all_finite.d.ts",
+        "size": 325,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/arccos.d.ts",
+        "size": 590,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/arccosh.d.ts",
+        "size": 633,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/arcsin.d.ts",
+        "size": 590,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/arcsinh.d.ts",
+        "size": 629,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/arctan.d.ts",
+        "size": 600,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/arctan2.d.ts",
+        "size": 618,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/arctanh.d.ts",
+        "size": 635,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/argpartition.d.ts",
+        "size": 1159,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/argsort.d.ts",
+        "size": 1097,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/argwhere.d.ts",
+        "size": 523,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/abs.wasm.d.ts",
+        "size": 555,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/add.wasm.d.ts",
+        "size": 1494,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/all_equal.wasm.d.ts",
+        "size": 1010,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/all_finite.wasm.d.ts",
+        "size": 255,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/alloc.wasm.d.ts",
+        "size": 354,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/arccos.wasm.d.ts",
+        "size": 841,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/arccosh-relaxed.wasm.d.ts",
+        "size": 860,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/arccosh.wasm.d.ts",
+        "size": 852,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/arcsin.wasm.d.ts",
+        "size": 841,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/arcsinh-relaxed.wasm.d.ts",
+        "size": 860,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/arcsinh.wasm.d.ts",
+        "size": 852,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/arctan-relaxed.wasm.d.ts",
+        "size": 849,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/arctan.wasm.d.ts",
+        "size": 841,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/arctan2-relaxed.wasm.d.ts",
+        "size": 970,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/arctan2.wasm.d.ts",
+        "size": 962,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/arctanh-relaxed.wasm.d.ts",
+        "size": 860,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/arctanh.wasm.d.ts",
+        "size": 852,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/argpartition.wasm.d.ts",
+        "size": 2303,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/argsort.wasm.d.ts",
+        "size": 2320,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/argwhere.wasm.d.ts",
+        "size": 558,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/bitwise_and.wasm.d.ts",
+        "size": 417,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/bitwise_count.wasm.d.ts",
+        "size": 718,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/bitwise_not.wasm.d.ts",
+        "size": 373,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/bitwise_or.wasm.d.ts",
+        "size": 412,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/bitwise_xor.wasm.d.ts",
+        "size": 417,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/cholesky.wasm.d.ts",
+        "size": 384,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/clip.wasm.d.ts",
+        "size": 1027,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/compare.wasm.d.ts",
+        "size": 5070,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/conj.wasm.d.ts",
+        "size": 190,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/convolve.wasm.d.ts",
+        "size": 993,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/copysign.wasm.d.ts",
+        "size": 2186,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/correlate-relaxed.wasm.d.ts",
+        "size": 1010,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/correlate.wasm.d.ts",
+        "size": 1002,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/cos-relaxed.wasm.d.ts",
+        "size": 965,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/cos.wasm.d.ts",
+        "size": 957,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/cosh-relaxed.wasm.d.ts",
+        "size": 827,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/cosh.wasm.d.ts",
+        "size": 819,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/cross.wasm.d.ts",
+        "size": 736,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/cumulative.wasm.d.ts",
+        "size": 1591,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/deg2rad.wasm.d.ts",
+        "size": 354,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/diff.wasm.d.ts",
+        "size": 1057,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/divide.wasm.d.ts",
+        "size": 2092,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/divmod.wasm.d.ts",
+        "size": 2257,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/dot_float-relaxed.wasm.d.ts",
+        "size": 393,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/dot_float.wasm.d.ts",
+        "size": 385,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/dot_int.wasm.d.ts",
+        "size": 381,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/exp-relaxed.wasm.d.ts",
+        "size": 965,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/exp.wasm.d.ts",
+        "size": 957,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/exp2-relaxed.wasm.d.ts",
+        "size": 978,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/exp2.wasm.d.ts",
+        "size": 970,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/expm1-relaxed.wasm.d.ts",
+        "size": 838,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/expm1.wasm.d.ts",
+        "size": 830,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/fft.wasm.d.ts",
+        "size": 3015,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/frexp.wasm.d.ts",
+        "size": 226,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/gather.wasm.d.ts",
+        "size": 3225,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/gcd.wasm.d.ts",
+        "size": 1490,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/gradient.wasm.d.ts",
+        "size": 941,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/heaviside.wasm.d.ts",
+        "size": 430,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/hypot.wasm.d.ts",
+        "size": 1154,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/indices.wasm.d.ts",
+        "size": 576,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/inner_float.wasm.d.ts",
+        "size": 509,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/inner_int.wasm.d.ts",
+        "size": 471,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/isfinite.wasm.d.ts",
+        "size": 280,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/isinf.wasm.d.ts",
+        "size": 268,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/isnan.wasm.d.ts",
+        "size": 268,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/kron.wasm.d.ts",
+        "size": 1023,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/lcm.wasm.d.ts",
+        "size": 1490,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/ldexp.wasm.d.ts",
+        "size": 234,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/left_shift.wasm.d.ts",
+        "size": 827,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/lexsort.wasm.d.ts",
+        "size": 1098,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/log-relaxed.wasm.d.ts",
+        "size": 2839,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/log.wasm.d.ts",
+        "size": 2831,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/log1p-relaxed.wasm.d.ts",
+        "size": 838,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/log1p.wasm.d.ts",
+        "size": 830,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/logaddexp-relaxed.wasm.d.ts",
+        "size": 1988,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/logaddexp.wasm.d.ts",
+        "size": 1980,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/logaddexp2-relaxed.wasm.d.ts",
+        "size": 445,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/logaddexp2.wasm.d.ts",
+        "size": 437,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/logical_and.wasm.d.ts",
+        "size": 1437,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/logical_not.wasm.d.ts",
+        "size": 619,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/logical_or.wasm.d.ts",
+        "size": 1422,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/logical_xor.wasm.d.ts",
+        "size": 1437,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/lu.wasm.d.ts",
+        "size": 1140,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/matmul_float-relaxed.wasm.d.ts",
+        "size": 522,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/matmul_float.wasm.d.ts",
+        "size": 514,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/matmul_int.wasm.d.ts",
+        "size": 476,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/matvec_float.wasm.d.ts",
+        "size": 436,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/matvec_int.wasm.d.ts",
+        "size": 432,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/max.wasm.d.ts",
+        "size": 1854,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/min.wasm.d.ts",
+        "size": 1854,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/modf.wasm.d.ts",
+        "size": 233,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/modulo.wasm.d.ts",
+        "size": 5459,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/mul.wasm.d.ts",
+        "size": 1494,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/nanquantile.wasm.d.ts",
+        "size": 544,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/neg.wasm.d.ts",
+        "size": 704,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/outer.wasm.d.ts",
+        "size": 808,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/packbits.wasm.d.ts",
+        "size": 219,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/pad.wasm.d.ts",
+        "size": 673,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/partition.wasm.d.ts",
+        "size": 1980,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/power.wasm.d.ts",
+        "size": 1154,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/qr.wasm.d.ts",
+        "size": 443,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reciprocal.wasm.d.ts",
+        "size": 853,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_all.wasm.d.ts",
+        "size": 464,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_any.wasm.d.ts",
+        "size": 464,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_argmax.wasm.d.ts",
+        "size": 2982,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_argmin.wasm.d.ts",
+        "size": 2982,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_count_nz.wasm.d.ts",
+        "size": 499,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_max.wasm.d.ts",
+        "size": 1961,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_mean.wasm.d.ts",
+        "size": 1982,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_min.wasm.d.ts",
+        "size": 1961,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_nanmax.wasm.d.ts",
+        "size": 194,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_nanmin.wasm.d.ts",
+        "size": 194,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_nansum.wasm.d.ts",
+        "size": 194,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_prod.wasm.d.ts",
+        "size": 2158,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_std.wasm.d.ts",
+        "size": 743,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_sum.wasm.d.ts",
+        "size": 2513,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/reduce_var.wasm.d.ts",
+        "size": 743,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/repeat.wasm.d.ts",
+        "size": 586,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/right_shift.wasm.d.ts",
+        "size": 1626,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/rng.wasm.d.ts",
+        "size": 4618,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/roll.wasm.d.ts",
+        "size": 578,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/rounding.wasm.d.ts",
+        "size": 823,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/searchsorted.wasm.d.ts",
+        "size": 2453,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/sign.wasm.d.ts",
+        "size": 862,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/signbit.wasm.d.ts",
+        "size": 587,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/sin-relaxed.wasm.d.ts",
+        "size": 965,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/sin.wasm.d.ts",
+        "size": 957,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/sinc.wasm.d.ts",
+        "size": 787,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/sinh-relaxed.wasm.d.ts",
+        "size": 827,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/sinh.wasm.d.ts",
+        "size": 819,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/sort.wasm.d.ts",
+        "size": 2159,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/sqrt.wasm.d.ts",
+        "size": 496,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/square.wasm.d.ts",
+        "size": 657,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/sub.wasm.d.ts",
+        "size": 1494,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/svd.wasm.d.ts",
+        "size": 688,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/tan-relaxed.wasm.d.ts",
+        "size": 816,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/tan.wasm.d.ts",
+        "size": 808,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/tanh.wasm.d.ts",
+        "size": 819,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/tile.wasm.d.ts",
+        "size": 824,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/unravel_index.wasm.d.ts",
+        "size": 464,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/vdot.wasm.d.ts",
+        "size": 212,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/vecdot_float.wasm.d.ts",
+        "size": 444,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/vecdot_int.wasm.d.ts",
+        "size": 440,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/vecmat_float.wasm.d.ts",
+        "size": 436,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/vecmat_int.wasm.d.ts",
+        "size": 432,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bins/vector_norm.wasm.d.ts",
+        "size": 190,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bitwise_and.d.ts",
+        "size": 348,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bitwise_count.d.ts",
+        "size": 403,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bitwise_not.d.ts",
+        "size": 292,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bitwise_or.d.ts",
+        "size": 345,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/bitwise_xor.d.ts",
+        "size": 348,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/cholesky.d.ts",
+        "size": 1325,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/clip.d.ts",
+        "size": 460,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/compare.d.ts",
+        "size": 681,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/complex-io.d.ts",
+        "size": 864,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/config.d.ts",
+        "size": 2502,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/conj.d.ts",
+        "size": 402,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/convolve.d.ts",
+        "size": 548,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/copysign.d.ts",
+        "size": 719,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/correlate.d.ts",
+        "size": 570,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/cos.d.ts",
+        "size": 583,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/cosh.d.ts",
+        "size": 608,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/cross.d.ts",
+        "size": 606,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/cumulative.d.ts",
+        "size": 609,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/deg2rad.d.ts",
+        "size": 761,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/detect.d.ts",
+        "size": 679,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/diff.d.ts",
+        "size": 528,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/divide.d.ts",
+        "size": 579,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/divmod.d.ts",
+        "size": 752,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/dot.d.ts",
+        "size": 496,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/exp.d.ts",
+        "size": 593,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/exp2.d.ts",
+        "size": 610,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/expm1.d.ts",
+        "size": 611,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/fft.d.ts",
+        "size": 3160,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/frexp.d.ts",
+        "size": 437,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/gather.d.ts",
+        "size": 1121,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/gcd.d.ts",
+        "size": 482,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/gradient.d.ts",
+        "size": 436,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/heaviside.d.ts",
+        "size": 553,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/hypot.d.ts",
+        "size": 874,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/indices.d.ts",
+        "size": 400,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/inner.d.ts",
+        "size": 801,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/isfinite.d.ts",
+        "size": 281,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/isinf.d.ts",
+        "size": 277,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/isnan.d.ts",
+        "size": 269,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/kron.d.ts",
+        "size": 440,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/lcm.d.ts",
+        "size": 480,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/ldexp.d.ts",
+        "size": 324,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/left_shift.d.ts",
+        "size": 452,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/lexsort.d.ts",
+        "size": 628,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/log.d.ts",
+        "size": 847,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/log1p.d.ts",
+        "size": 529,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/logaddexp.d.ts",
+        "size": 811,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/logaddexp2.d.ts",
+        "size": 663,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/logical_and.d.ts",
+        "size": 614,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/logical_not.d.ts",
+        "size": 377,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/logical_or.d.ts",
+        "size": 608,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/logical_xor.d.ts",
+        "size": 614,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/lu.d.ts",
+        "size": 2790,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/matmul.d.ts",
+        "size": 698,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/matvec.d.ts",
+        "size": 441,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/max.d.ts",
+        "size": 331,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/min.d.ts",
+        "size": 331,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/modf.d.ts",
+        "size": 412,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/modulo.d.ts",
+        "size": 1216,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/mul.d.ts",
+        "size": 684,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/nanquantile.d.ts",
+        "size": 924,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/neg.d.ts",
+        "size": 363,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/outer.d.ts",
+        "size": 439,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/packbits.d.ts",
+        "size": 730,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/pad.d.ts",
+        "size": 534,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/partition.d.ts",
+        "size": 945,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/power.d.ts",
+        "size": 689,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/qr.d.ts",
+        "size": 1024,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reciprocal.d.ts",
+        "size": 295,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_all.d.ts",
+        "size": 515,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_any.d.ts",
+        "size": 514,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_argmax.d.ts",
+        "size": 1034,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_argmin.d.ts",
+        "size": 1034,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_count_nz.d.ts",
+        "size": 537,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_max.d.ts",
+        "size": 770,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_mean.d.ts",
+        "size": 787,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_min.d.ts",
+        "size": 770,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_nanmax.d.ts",
+        "size": 479,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_nanmin.d.ts",
+        "size": 479,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_nansum.d.ts",
+        "size": 517,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_prod.d.ts",
+        "size": 1063,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_quantile.d.ts",
+        "size": 1026,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_std.d.ts",
+        "size": 475,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_sum.d.ts",
+        "size": 1658,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/reduce_var.d.ts",
+        "size": 475,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/repeat.d.ts",
+        "size": 511,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/right_shift.d.ts",
+        "size": 484,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/rng.d.ts",
+        "size": 7725,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/roll.d.ts",
+        "size": 405,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/rounding.d.ts",
+        "size": 1498,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/runtime.d.ts",
+        "size": 4778,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/searchsorted.d.ts",
+        "size": 605,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/sign.d.ts",
+        "size": 462,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/signbit.d.ts",
+        "size": 514,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/sin.d.ts",
+        "size": 579,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/sinc.d.ts",
+        "size": 431,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/sinh.d.ts",
+        "size": 604,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/sort.d.ts",
+        "size": 1036,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/sqrt.d.ts",
+        "size": 594,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/square.d.ts",
+        "size": 399,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/sub.d.ts",
+        "size": 681,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/svd.d.ts",
+        "size": 1399,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/tan.d.ts",
+        "size": 585,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/tanh.d.ts",
+        "size": 610,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/tile.d.ts",
+        "size": 466,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/unravel_index.d.ts",
+        "size": 606,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/vdot.d.ts",
+        "size": 637,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/vecdot.d.ts",
+        "size": 648,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/vecmat.d.ts",
+        "size": 441,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/common/wasm/vector_norm.d.ts",
+        "size": 718,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core.d.ts",
+        "size": 1004,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/advanced.d.ts",
+        "size": 4662,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/arithmetic.d.ts",
+        "size": 5865,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/bitwise.d.ts",
+        "size": 1753,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/complex.d.ts",
+        "size": 864,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/creation.d.ts",
+        "size": 5241,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/formatting.d.ts",
+        "size": 1420,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/gradient.d.ts",
+        "size": 1030,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/index.d.ts",
+        "size": 11034,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/linalg.d.ts",
+        "size": 8857,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/logic.d.ts",
+        "size": 5075,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/polynomial.d.ts",
+        "size": 1932,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/random-types.d.ts",
+        "size": 5816,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/reduction.d.ts",
+        "size": 6539,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/rounding.d.ts",
+        "size": 890,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/sets.d.ts",
+        "size": 5973,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/shape-extra.d.ts",
+        "size": 1211,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/shape.d.ts",
+        "size": 5702,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/sorting.d.ts",
+        "size": 2155,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/statistics.d.ts",
+        "size": 2343,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/trig.d.ts",
+        "size": 2457,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/typechecking.d.ts",
+        "size": 3155,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/types.d.ts",
+        "size": 3086,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/core/utility.d.ts",
+        "size": 1489,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/full/index.d.ts",
+        "size": 64199,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/full/ndarray.d.ts",
+        "size": 34760,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/index.d.ts",
+        "size": 17917,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/file-ops.d.ts",
+        "size": 8632,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/filesystem.d.ts",
+        "size": 775,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/index.d.ts",
+        "size": 1087,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/npy/format.d.ts",
+        "size": 2443,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/npy/index.d.ts",
+        "size": 415,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/npy/parser.d.ts",
+        "size": 1011,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/npy/serializer.d.ts",
+        "size": 547,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/npz/index.d.ts",
+        "size": 305,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/npz/parser.d.ts",
+        "size": 1903,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/npz/serializer.d.ts",
+        "size": 1692,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/txt/index.d.ts",
+        "size": 462,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/txt/parser.d.ts",
+        "size": 3335,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/txt/serializer.d.ts",
+        "size": 2123,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/zip/index.d.ts",
+        "size": 264,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/zip/reader.d.ts",
+        "size": 772,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/zip/types.d.ts",
+        "size": 1460,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/io/zip/writer.d.ts",
+        "size": 919,
+        "mode": 420
+      },
+      {
+        "path": "dist/types/node.d.ts",
+        "size": 277,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 7157,
+        "mode": 420
+      }
+    ],
+    "entryCount": 700,
+    "bundled": []
+  }
+]

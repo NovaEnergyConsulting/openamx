@@ -1,0 +1,18 @@
+﻿Command: bun run contract
+CWD: D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike
+Exit code: 1
+
+$ bun run ./scripts/contract.ts
+43 |   }
+44 |   return rows;
+45 | }
+46 | 
+47 | function ensure(condition: unknown, message: string): asserts condition {
+48 |   if (!condition) throw new Error(message);
+                                 ^
+error: Numerical contract is missing 'source-located AMX diagnostic'.
+      at ensure (D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike\scripts\contract.ts:48:29)
+      at D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike\scripts\contract.ts:93:3
+System.Management.Automation.RemoteException
+Bun v1.4.5 (Windows x64)
+error: script "contract" exited with code 1

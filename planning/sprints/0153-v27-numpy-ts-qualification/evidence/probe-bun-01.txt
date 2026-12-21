@@ -1,0 +1,42 @@
+﻿Command: bun run probe:bun
+CWD: D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike
+Exit code: 1
+
+$ bun run ./scripts/probe.ts bun
+37 | const matrix = numpy.array(sourceMatrix, 'float64');
+38 | const inverse = numpy.linalg.inv(matrix);
+39 | const inverseList = inverse.tolist();
+40 | assert.deepStrictEqual(matrix.shape, [2, 2]);
+41 | assert.deepStrictEqual(inverse.shape, [2, 2]);
+42 | assert.deepStrictEqual(inverseList, [[0.6, -0.7], [-0.2, 0.4]]);
+            ^
+AssertionError: Expected values to be strictly deep-equal:
++ actual - expected
+System.Management.Automation.RemoteException
+  [
+    [
++     0.6000000000000001,
++     -0.7000000000000001
+-     0.6,
+-     -0.7
+    ],
+    [
+      -0.2,
+      0.4
+    ]
+System.Management.Automation.RemoteException
+ generatedMessage: true,
+     actual: [
+  [Array ...], [Array ...]
+],
+   expected: [
+  [Array ...], [Array ...]
+],
+   operator: "deepStrictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+System.Management.Automation.RemoteException
+      at D:\Programming\openamx\planning\sprints\0153-v27-numpy-ts-qualification\spike\scripts\probe.ts:42:8
+System.Management.Automation.RemoteException
+Bun v1.4.5 (Windows x64)
+error: script "probe:bun" exited with code 1

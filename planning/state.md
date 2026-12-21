@@ -1,5 +1,27 @@
 # Planning State
 
+## V0.27 Sprint 153 Builder Closeout (2026-12-21)
+
+- Builder recommendation: GO for exact candidate `numpy-ts@1.8.0`, based on
+  registry/package provenance, a complete runtime-cross-checked callable
+  inventory, an explicit shape/dtype/Measurement/random/mutation contract,
+  and direct PASS results on all five required hosts. This is not Product
+  Owner approval to add a production dependency; that decision remains
+  separate.
+- S153 root `bun test` passed 845/0 (6,254 assertions) and root build passed.
+  Desktop typecheck, 9/0 package tests plus RPC contract, and `build:web`
+  passed. Preserve the desktop Windows `test:ui` startup failure and VS Code
+  31/1 EBUSY cleanup result. No repair or retry was made for either inherited
+  baseline failure.
+- Preserve S152's initial root 834/9 and later authorized 844/0 outcomes,
+  desktop initial AMX3002/UI startup failures and later test/RPC pass, VS Code
+  31/1 EBUSY, S151's separate 32/0, S152 Node 22.23.2 handshake PASS, and
+  Builder UI rows NOT RUN/BLOCKED separate from the Product Owner report.
+- Pre/post output/cache inventories are in S153 evidence; nothing was cleaned
+  or restored. OS temporary roots used by the VS Code test were not
+  pre-inventoried, so their full delta is unavailable; the exact EBUSY path
+  was observed empty after the run. No release or platform claim follows.
+
 ## V0.26 Sprint 152 Product Owner Closeout (2026-12-14)
 
 - The Product Owner stated: "This sprint is accepted and can now be closed."

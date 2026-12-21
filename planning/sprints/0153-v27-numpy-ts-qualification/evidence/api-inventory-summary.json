@@ -1,0 +1,18 @@
+{
+  "package": "numpy-ts",
+  "version": "1.8.0",
+  "entrypoints": [
+    ".",
+    "./node",
+    "./core"
+  ],
+  "callableRows": 2047,
+  "decisions": {
+    "PROPOSE": 1203,
+    "CONDITIONAL": 0,
+    "EXCLUDE": 844
+  },
+  "runtimeMissing": [],
+  "runtimeUndeclaredCount": 0,
+  "generated": "api-inventory.csv"
+}
