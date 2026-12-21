@@ -201,7 +201,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -267,7 +267,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -329,7 +329,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -365,7 +365,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -384,7 +384,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@75"
+                    "$ref": "#/rules@76"
                   },
                   "arguments": []
                 }
@@ -407,7 +407,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@77"
+                "$ref": "#/rules@78"
               },
               "arguments": []
             }
@@ -443,7 +443,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -462,7 +462,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@75"
+                    "$ref": "#/rules@76"
                   },
                   "arguments": []
                 }
@@ -511,7 +511,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -575,7 +575,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -597,7 +597,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@75"
+                        "$ref": "#/rules@76"
                       },
                       "arguments": []
                     }
@@ -654,7 +654,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -712,7 +712,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -731,7 +731,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@75"
+                    "$ref": "#/rules@76"
                   },
                   "arguments": []
                 }
@@ -750,7 +750,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@75"
+                        "$ref": "#/rules@76"
                       },
                       "arguments": []
                     }
@@ -815,7 +815,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -904,7 +904,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -957,7 +957,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -1026,7 +1026,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -1130,7 +1130,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -1331,7 +1331,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -1500,7 +1500,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -1570,7 +1570,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -1634,7 +1634,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -1658,7 +1658,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -1745,7 +1745,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@77"
+                "$ref": "#/rules@78"
               },
               "arguments": []
             }
@@ -1777,7 +1777,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -1793,7 +1793,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@77"
+                "$ref": "#/rules@78"
               },
               "arguments": []
             }
@@ -1835,7 +1835,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -1881,7 +1881,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -1989,7 +1989,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@77"
+                "$ref": "#/rules@78"
               },
               "arguments": []
             }
@@ -2025,7 +2025,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@77"
+                "$ref": "#/rules@78"
               },
               "arguments": []
             }
@@ -2119,7 +2119,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -2154,7 +2154,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@75"
+                    "$ref": "#/rules@76"
                   },
                   "arguments": []
                 }
@@ -2173,7 +2173,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@77"
+                "$ref": "#/rules@78"
               },
               "arguments": []
             }
@@ -2205,7 +2205,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -2287,7 +2287,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -2335,7 +2335,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -2444,7 +2444,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -2456,7 +2456,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -2509,7 +2509,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -2658,7 +2658,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -3092,7 +3092,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@75"
+                    "$ref": "#/rules@76"
                   },
                   "arguments": []
                 }
@@ -3417,7 +3417,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@75"
+                        "$ref": "#/rules@76"
                       },
                       "arguments": []
                     }
@@ -3477,7 +3477,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@75"
+                        "$ref": "#/rules@76"
                       },
                       "arguments": []
                     }
@@ -3503,13 +3503,6 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
       "definition": {
         "$type": "Alternatives",
         "elements": [
-          {
-            "$type": "RuleCall",
-            "rule": {
-              "$ref": "#/rules@59"
-            },
-            "arguments": []
-          },
           {
             "$type": "RuleCall",
             "rule": {
@@ -3555,6 +3548,13 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
           {
             "$type": "RuleCall",
             "rule": {
+              "$ref": "#/rules@59"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
               "$ref": "#/rules@66"
             },
             "arguments": []
@@ -3562,14 +3562,14 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@68"
+              "$ref": "#/rules@67"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@70"
+              "$ref": "#/rules@69"
             },
             "arguments": []
           },
@@ -3584,6 +3584,13 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "$type": "RuleCall",
             "rule": {
               "$ref": "#/rules@72"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@73"
             },
             "arguments": []
           },
@@ -3615,6 +3622,120 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
     },
     {
       "$type": "ParserRule",
+      "name": "QualifiedNativeCall",
+      "inferredType": {
+        "$type": "InferredType",
+        "name": "QualifiedNativeCall"
+      },
+      "definition": {
+        "$type": "Group",
+        "elements": [
+          {
+            "$type": "Assignment",
+            "feature": "namespace",
+            "operator": "=",
+            "terminal": {
+              "$type": "RuleCall",
+              "rule": {
+                "$ref": "#/rules@76"
+              },
+              "arguments": []
+            }
+          },
+          {
+            "$type": "Keyword",
+            "value": "."
+          },
+          {
+            "$type": "Assignment",
+            "feature": "path",
+            "operator": "+=",
+            "terminal": {
+              "$type": "RuleCall",
+              "rule": {
+                "$ref": "#/rules@76"
+              },
+              "arguments": []
+            }
+          },
+          {
+            "$type": "Group",
+            "elements": [
+              {
+                "$type": "Keyword",
+                "value": "."
+              },
+              {
+                "$type": "Assignment",
+                "feature": "path",
+                "operator": "+=",
+                "terminal": {
+                  "$type": "RuleCall",
+                  "rule": {
+                    "$ref": "#/rules@76"
+                  },
+                  "arguments": []
+                }
+              }
+            ],
+            "cardinality": "*"
+          },
+          {
+            "$type": "Keyword",
+            "value": "("
+          },
+          {
+            "$type": "Group",
+            "elements": [
+              {
+                "$type": "Assignment",
+                "feature": "arguments",
+                "operator": "+=",
+                "terminal": {
+                  "$type": "RuleCall",
+                  "rule": {
+                    "$ref": "#/rules@46"
+                  },
+                  "arguments": []
+                }
+              },
+              {
+                "$type": "Group",
+                "elements": [
+                  {
+                    "$type": "Keyword",
+                    "value": ","
+                  },
+                  {
+                    "$type": "Assignment",
+                    "feature": "arguments",
+                    "operator": "+=",
+                    "terminal": {
+                      "$type": "RuleCall",
+                      "rule": {
+                        "$ref": "#/rules@46"
+                      },
+                      "arguments": []
+                    }
+                  }
+                ],
+                "cardinality": "*"
+              }
+            ],
+            "cardinality": "?"
+          },
+          {
+            "$type": "Keyword",
+            "value": ")"
+          }
+        ]
+      },
+      "entry": false,
+      "fragment": false,
+      "parameters": []
+    },
+    {
+      "$type": "ParserRule",
       "name": "NumberLiteral",
       "inferredType": {
         "$type": "InferredType",
@@ -3627,7 +3748,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
         "terminal": {
           "$type": "RuleCall",
           "rule": {
-            "$ref": "#/rules@76"
+            "$ref": "#/rules@77"
           },
           "arguments": []
         }
@@ -3653,7 +3774,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@76"
+                "$ref": "#/rules@77"
               },
               "arguments": []
             }
@@ -3711,7 +3832,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
         "terminal": {
           "$type": "RuleCall",
           "rule": {
-            "$ref": "#/rules@77"
+            "$ref": "#/rules@78"
           },
           "arguments": []
         }
@@ -3766,7 +3887,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
           "terminal": {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@75"
+              "$ref": "#/rules@76"
             },
             "arguments": []
           },
@@ -3795,7 +3916,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -3871,7 +3992,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -3890,7 +4011,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@67"
+                    "$ref": "#/rules@68"
                   },
                   "arguments": []
                 }
@@ -3909,7 +4030,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@67"
+                        "$ref": "#/rules@68"
                       },
                       "arguments": []
                     }
@@ -3952,7 +4073,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -4003,7 +4124,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@69"
+                    "$ref": "#/rules@70"
                   },
                   "arguments": []
                 }
@@ -4203,7 +4324,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@75"
+                "$ref": "#/rules@76"
               },
               "arguments": []
             }
@@ -4288,7 +4409,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@73"
+                "$ref": "#/rules@74"
               },
               "arguments": []
             },
@@ -4301,7 +4422,7 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@74"
+                "$ref": "#/rules@75"
               },
               "arguments": []
             }
@@ -4340,14 +4461,14 @@ export const AMXGrammar = (): Grammar => loadedAMXGrammar ?? (loadedAMXGrammar =
                 {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@76"
+                    "$ref": "#/rules@77"
                   },
                   "arguments": []
                 },
                 {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@77"
+                    "$ref": "#/rules@78"
                   },
                   "arguments": []
                 },

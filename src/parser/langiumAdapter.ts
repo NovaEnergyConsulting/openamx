@@ -32,6 +32,7 @@ import type {
   FunctionDeclaration as LangiumFunctionDeclaration,
   FunctionExpressionBody as LangiumFunctionExpressionBody,
   FunctionCall,
+  QualifiedNativeCall,
   FunctionBodyStatement,
   ImportDeclaration as LangiumImportDeclaration,
   Identifier,
@@ -378,6 +379,17 @@ function adaptExpression(
         source: nodeSource
       };
     }
+    case 'QualifiedNativeCall': {
+      const call = expression as QualifiedNativeCall;
+      const path = [call.namespace, ...call.path];
+      return {
+        type: 'qualifiedNativeCall',
+        path,
+        pathSources: identifierPathLocations(call, path, blockStart, sourceText),
+        arguments: call.arguments.map(argument => adaptExpression(argument, blockStart, sourceLocation(argument, blockStart), sourceText)),
+        source: nodeSource
+      };
+    }
     case 'RecordConstructor': {
       const record = expression as RecordConstructor;
       return {
@@ -545,6 +557,23 @@ function offsetLocation(text: string, offset: number, blockStart: SourceLocation
     line: blockStart.line + before.length - 1,
     column: before.length === 1 ? blockStart.column + before[0].length : before.at(-1)!.length + 1
   };
+}
+
+function identifierPathLocations(
+  node: AstNode,
+  path: readonly string[],
+  blockStart: SourceLocation,
+  sourceText: string
+): SourceLocation[] {
+  const cst = node.$cstNode;
+  if (!cst) return path.map(() => sourceLocation(node, blockStart));
+  let cursor = cst.offset;
+  return path.map(segment => {
+    const offset = sourceText.indexOf(segment, cursor);
+    if (offset < cursor || offset >= cst.end) throw new UnsupportedLangiumNodeError(`Unable to locate namespace segment '${segment}'`);
+    cursor = offset + segment.length;
+    return offsetLocation(sourceText, offset, blockStart);
+  });
 }
 
 function adaptListExpression(

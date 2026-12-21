@@ -1,3 +1,96 @@
+# ARCHITECT BRIEFING — V0.27 Sprint 154 Builder Submission (2026-12-22)
+
+## Where things stand
+Sprint 154 added a safe way to write approved `an` calls and an approved call list used by the checker and editor. The root, desktop, and VS Code builds and test suites passed on this Windows machine. The Product Owner accepted and closed the sprint with recorded residuals; the Architect should carry those limitations into S155 planning.
+
+## Executive summary
+**Business outcome**: OpenAMX now has qualified `an` call syntax and one versioned static catalog derived from the accepted S153 inventory.
+
+**Current focus**: S154 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS; this closeout is not release or platform-certification approval.
+
+**What is proven**: `numpy-ts@1.8.0` is pinned at the repository root with the accepted integrity; all 406 proposed paths and 844 exclusions are catalogued; qualified calls receive source-located static checks; core completion/signature facts use the catalog; evaluation and transpilation reject native calls explicitly. Root tests/build, desktop validation, and the VS Code host suite passed.
+
+**What is not live**: Numerical evaluation, Measurement/array conversion, random execution, transpiler output, desktop/VS Code UI wiring, visual acceptance, publication, deployment, and platform certification.
+
+## Current status
+S154 is **ACCEPTED/CLOSED WITH RECORDED RESIDUALS** by the Product Owner. The accepted limitations are a conservative private `NativeResult<...>` for scalar/array alternatives and static Measurement checks limited to the documented subset; both are carried forward for S155. See [Builder evidence](./sprints/0154-v27-qualified-namespace-static-catalog/builder-evidence.md). `planning/STATUS.json` remains unchanged per the S154 packet.
+
+## Since last sprint
+S153 qualified `numpy-ts@1.8.0` and produced the 2,047-row inventory; the Product Owner accepted that exact candidate for S154 planning. Preserve S153's root 845/0, desktop 9/0 plus RPC, desktop Windows `test:ui` startup failure, and VS Code 31/1 EBUSY as historical results. S154's current root suite is 855/0, desktop tests are 9/0 plus RPC, and the VS Code host suite is 32/0; none implies visual UI acceptance.
+
+## Architecture / file map
+- [S154 requirements](./sprints/0154-v27-qualified-namespace-static-catalog/requirements.md), [blueprint](./sprints/0154-v27-qualified-namespace-static-catalog/blueprint.md), [acceptance](./sprints/0154-v27-qualified-namespace-static-catalog/acceptance.md), and [Builder evidence](./sprints/0154-v27-qualified-namespace-static-catalog/builder-evidence.md).
+- [Typed native API catalog](../src/numeric/nativeApi.ts) and [consistency checker](../scripts/check-native-api-catalog.ts); source inventory and package hashes remain in [S153](./sprints/0153-v27-numpy-ts-qualification/).
+- Qualified-call grammar/AST is in [amx.langium](../src/language/amx.langium), [AST types](../src/ast/types.ts), and [Langium adapter](../src/parser/langiumAdapter.ts); static checking is in [checkDocument.ts](../src/typechecker/checkDocument.ts).
+- Shared editor facts are in [completion.ts](../src/editor/completion.ts), [signatureHelp.ts](../src/editor/signatureHelp.ts), [highlighting.ts](../src/editor/highlighting.ts), and [symbols.ts](../src/editor/symbols.ts).
+- Only explicit not-yet-supported guards were added to [evaluateExpression.ts](../src/runtime/evaluateExpression.ts) and [emit.ts](../src/transpiler/emit.ts). No desktop or VS Code source/configuration files changed.
+
+## Decisions
+- Keep the root dependency at exact `numpy-ts@1.8.0` with S153's matching integrity; do not add child-package copies or float the version.
+- `an` is reserved; `np`, arbitrary member traversal, receiver-call syntax, and runtime invocation are not supported.
+- `NativeGenerator` and ambiguous `NativeResult<...>` categories are internal only and cannot be named in AMX annotations or exported.
+- No numerical execution, transpiler support, UI/RPC/LSP wiring, or release work was added. The generated diagram runtime was retained only after the user approved the build output.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Exact package pin and catalog provenance | passed | Version and integrity match S153; 406 paths, 1,203 proposed rows, 844 exclusions, and 700 package-file hashes verified. |
+| Qualified parsing, static resolution, and explicit deferral | passed | Focused parser/checker cases pass; unknown/excluded calls and pre-runtime evaluation/transpilation fail explicitly. |
+| Catalog-backed core editor facts | passed | Root/nested completion, incomplete prefixes, overload labels, active parameters, and legacy signature help pass focused tests. |
+| Static result/Measurement completeness | attention | Ambiguous scalar/array results use internal `NativeResult<...>`; only basic Measurement families are accepted. |
+| Root, desktop, and VS Code automated validation | passed | Root 855/0; desktop 9/0 plus RPC; VS Code host suite 32/0. No visual acceptance is inferred. |
+
+## Risks / watch-items
+- Sixty-five proposed paths contain multiple result categories. The current internal `NativeResult<...>` prevents invalid typed assignments, but does not model each scalar/array alternative as an AMX union.
+- Measurement static rules cover dimensionless calls, basic arithmetic, `sqrt`, and `sum`/`mean`/`min`/`max`; other S153-permitted Measurement families currently fail with `AMX3007`.
+- The initial metadata query preceded the first S154 cache inventory. After the user directed Bun-only commands, a fresh baseline was accepted; the npm cache later changed by one net file and 2,106,128 bytes despite no further npm commands. The change is unattributed and untouched.
+- `%TEMP%` and `%TMP%` resolved to the same `C:\Users\gamez\AppData\Local\Temp`; `D:\AppData\Local\Temp` was absent in pre/post snapshots. Those aliases are duplicated in per-root summary counts.
+- The root build regenerates tracked `src/renderer/diagramBrowserRuntime.ts`; the final retained hash and user approval are recorded in Builder evidence.
+- Desktop `test:ui` was not run; its inherited S153 Windows startup failure remains historical. No visual desktop/VS Code pass is claimed.
+
+## Open questions for the Architect
+- No S154 Product Owner closeout decisions remain open. S155 planning should decide whether to improve scalar/array result typing and how to implement the remaining accepted Measurement families.
+- Future candidate verification should use Bun-only metadata checks and a clearly isolated or re-baselined cache scope.
+
+## Validation / test status
+**Tests:** 896 passing, 0 failing.
+
+Arithmetic: root `bun test` 855/0 + desktop `bun run test` 9/0 + VS Code host suite 32/0. The desktop RPC contract is an additional PASS outside that test-count sum. Desktop `build:web` passed with a Vite chunk-size warning. No UI test or visual application observation is claimed.
+
+## Evidence
+
+| Exact command | CWD | Result |
+| --- | --- | --- |
+| `bun -e "const paths=['latest','1.8.0']; const results=await Promise.all(paths.map(async p=>{const response=await fetch('https://registry.npmjs.org/numpy-ts/'+p); if(!response.ok) throw new Error(p+' registry status '+response.status); const data=await response.json(); return {request:p,version:data.version,license:data.license,engines:data.engines,exports:p==='1.8.0'?data.exports:undefined,integrity:data.dist?.integrity};})); console.log(JSON.stringify(results,null,2));"` | Repository root | Exit 0; latest and pinned are `1.8.0`, MIT, Node `>=22`, S153 integrity. |
+| `bun add --exact numpy-ts@1.8.0` | Repository root | Exit 0; root dependency installed and lockfile saved. |
+| `bun run generate:language` | Repository root | Exit 0; generated Langium files successfully. |
+| `bun run scripts/check-native-api-catalog.ts --write-catalog` | Repository root | Exit 0; catalog generated from 2,047 inventory rows. |
+| `bun run check:native-api-catalog` | Repository root | Exit 0; 406 paths, 1,203 proposed rows, 844 exclusions, 700 package files verified. |
+| `bun run build` | Repository root | Final exit 0. Initial and later failed attempts and repairs are documented in Builder evidence. |
+| `bun test tests/nativeApi.test.ts tests/parser.test.ts tests/editor.test.ts` | Repository root | Final exit 0; 114/0 and 749 assertions. |
+| `bun test` | Repository root | Final exit 0; 855/0. |
+| `bun run typecheck`; `bun run test`; `bun run build:web` | `desktop-app/` | All exit 0; test 9/0 plus RPC PASS; web build completed with chunk-size warning. |
+| `bun run compile`; `bun run compile-tests`; `bun run bundle-tests`; `bun run test` | `vscode-extension/` | All exit 0; 32 host tests passed, 0 failed. Existing `vscode-oniguruma` externalization warning remained. |
+| `git diff --check` | Repository root | Exit 0; no whitespace errors. |
+
+Pre/post inventories and root deltas are in [S154 evidence](./sprints/0154-v27-qualified-namespace-static-catalog/evidence/). The baseline is post-metadata-query; no files or caches were manually cleaned or restored.
+
+## Plan corrections
+- The handoff's npm metadata commands conflict with the user's Bun-only command instruction. Future Builder packets should specify a Bun-native registry fetch; the two historical npm lookups are recorded only as a pre-correction event.
+- The blueprint did not resolve scalar-or-array result unions in the existing checker. The first union design broke unrelated consumers, so the Builder kept the existing `CheckedType` shape and used a private conservative `NativeResult<...>`; the Architect should settle this before S155.
+- The blueprint references Measurement rules but does not assign every path to a static rule. Only basic families were implemented; the Architect should decide whether to expand S154 or formally defer the remaining families.
+- The build's generated `src/renderer/diagramBrowserRuntime.ts` side effect should be named in future file/output inventories.
+
+## Recommended next Architect action
+**Do:** Plan S155 while carrying forward the accepted `NativeResult<...>` and Measurement-coverage residuals.
+**Owner:** Architect
+**Decision:** Select the runtime/type behavior and verification cases needed to close those residuals in the planned sequence.
+
+The Product Owner accepted S154 with recorded residuals. Keep numerical execution and transpiler implementation in their planned later sprints; do not infer release readiness from parser, static-analysis, build, or host-test results.
+
+---
+
 # ARCHITECT UPDATE — V0.27 Sprint 154 Planning (2026-12-22)
 
 ## Product Owner decision

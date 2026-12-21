@@ -254,6 +254,7 @@ class ModuleEmitter {
         }
         return { kind: 'named', name: 'Number' };
       }
+      case 'qualifiedNativeCall': return { kind: 'named', name: 'NativeUnsupportedCall' };
       case 'matchExpression': return this.expressionType(expression.defaultExpression);
       case 'forExpression': {
         const returned = expression.body.find(statement => statement.type === 'returnStatement');
@@ -468,6 +469,8 @@ class ModuleEmitter {
           ? `__amxCopyListArgument(${argument})`
           : argument).join(', ')})`;
       }
+      case 'qualifiedNativeCall':
+        throw new LoweringFailure('Qualified native calls are not supported by the current transpiler', expression.source?.line, expression.source?.column);
       case 'recordConstructor': return this.recordConstructor(expression, resultType);
       case 'matchExpression': return this.matchExpression(expression, resultType);
       case 'forExpression': return this.forExpression(expression, resultType);

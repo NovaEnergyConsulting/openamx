@@ -454,6 +454,14 @@ export function parseExpression(text: string, source?: SourceLocation): V02Expre
     pos++;
   }
 
+  function qualifiedCallPathEnd(): number | undefined {
+    if (current().type !== 'identifier') return undefined;
+    let cursor = pos + 1;
+    if (tokens[cursor]?.type !== 'dot') return undefined;
+    while (tokens[cursor]?.type === 'dot' && tokens[cursor + 1]?.type === 'identifier') cursor += 2;
+    return tokens[cursor]?.type === 'lparen' ? cursor : undefined;
+  }
+
   function consumeRParen() {
     const t = current();
     if (t.type !== 'rparen') {
@@ -555,6 +563,37 @@ export function parseExpression(text: string, source?: SourceLocation): V02Expre
     }
     if (t.type === 'identifier') {
       const name = t.name;
+      const pathEnd = qualifiedCallPathEnd();
+      if (pathEnd !== undefined) {
+        const path: string[] = [];
+        const pathSources: SourceLocation[] = [];
+        while (pos < pathEnd) {
+          const segment = current();
+          if (segment.type === 'identifier') {
+            path.push(segment.name);
+            pathSources.push(locationAt(text, segment.offset, source));
+          }
+          advance();
+        }
+        advance();
+        const args: V02ExpressionNode[] = [];
+        if (current().type !== 'rparen') {
+          while (true) {
+            args.push(parseExpr(0));
+            if (current().type !== 'comma') break;
+            advance();
+          }
+        }
+        if (current().type !== 'rparen') throw new Error("Expected ')' after qualified native call arguments");
+        advance();
+        return attach({
+          type: 'qualifiedNativeCall',
+          path,
+          pathSources,
+          arguments: args,
+          source: locationAt(text, t.offset, source)
+        });
+      }
       advance();
 
       if (current().type === 'lbrace') {

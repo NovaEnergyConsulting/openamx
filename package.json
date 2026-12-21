@@ -17,6 +17,7 @@
   "scripts": {
     "build": "bun run scripts/build-diagram-runtime.ts && tsc",
     "generate:language": "langium generate",
+    "check:native-api-catalog": "bun run scripts/check-native-api-catalog.ts",
     "test": "bun test",
     "release:prepare": "bun run scripts/release.ts prepare",
     "release:check": "bun run scripts/release.ts check",
@@ -42,12 +43,13 @@
     "echarts": "6.1.0",
     "langium": "4.4.2",
     "marked": "^14.1.4",
+    "numpy-ts": "1.8.0",
     "pdfmake": "0.3.11",
     "sanitize-html": "2.17.0",
     "sharp": "^0.35.5",
     "typescript": "^5.9.3",
-    "yaml": "^2.9.1",
-    "typir-langium": "0.3.4"
+    "typir-langium": "0.3.4",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",

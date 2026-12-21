@@ -137,7 +137,7 @@ export function isAssignmentStatement(item: unknown): item is AssignmentStatemen
 }
 
 export interface BinaryExpression extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'BinaryExpression';
     left: Expression;
     operator: '!=' | '%' | '*' | '+' | '-' | '/' | '<' | '<=' | '==' | '>' | '>=' | '^' | 'and' | 'or';
@@ -156,7 +156,7 @@ export function isBinaryExpression(item: unknown): item is BinaryExpression {
 }
 
 export interface BooleanLiteral extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'BooleanLiteral';
     value: 'false' | 'true';
 }
@@ -171,7 +171,7 @@ export function isBooleanLiteral(item: unknown): item is BooleanLiteral {
 }
 
 export interface BracedIfExpression extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'BracedIfExpression';
     alternate: Array<FunctionBodyStatement>;
     consequent: Array<FunctionBodyStatement>;
@@ -321,7 +321,7 @@ export function isChartTitle(item: unknown): item is ChartTitle {
 }
 
 export interface ConditionalExpression extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'ConditionalExpression';
     alternate: Expression;
     consequent: Expression;
@@ -541,7 +541,7 @@ export function isExportNamesDeclaration(item: unknown): item is ExportNamesDecl
     return reflection.isInstance(item, ExportNamesDeclaration.$type);
 }
 
-export type Expression = BinaryExpression | BooleanLiteral | BracedIfExpression | ConditionalExpression | FieldAccess | ForExpression | FunctionCall | Identifier | ImaginaryLiteral | ListAccess | ListLiteral | MatchExpression | MeasurementAttachment | MeasurementConversion | NullLiteral | NumberLiteral | RecordConstructor | StringLiteral | TypeTestExpression | UnaryExpression;
+export type Expression = BinaryExpression | BooleanLiteral | BracedIfExpression | ConditionalExpression | FieldAccess | ForExpression | FunctionCall | Identifier | ImaginaryLiteral | ListAccess | ListLiteral | MatchExpression | MeasurementAttachment | MeasurementConversion | NullLiteral | NumberLiteral | QualifiedNativeCall | RecordConstructor | StringLiteral | TypeTestExpression | UnaryExpression;
 
 export const Expression = {
     $type: 'Expression'
@@ -552,7 +552,7 @@ export function isExpression(item: unknown): item is Expression {
 }
 
 export interface FieldAccess extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'FieldAccess';
     field: string;
     receiver: Expression;
@@ -569,7 +569,7 @@ export function isFieldAccess(item: unknown): item is FieldAccess {
 }
 
 export interface ForExpression extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'ForExpression';
     body: Array<FunctionBodyStatement>;
     iterable: Expression;
@@ -642,7 +642,7 @@ export function isFunctionBodyStatement(item: unknown): item is FunctionBodyStat
 }
 
 export interface FunctionCall extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'FunctionCall';
     arguments: Array<Expression>;
     callee: string;
@@ -714,7 +714,7 @@ export function isFunctionParameter(item: unknown): item is FunctionParameter {
 }
 
 export interface Identifier extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'Identifier';
     target: langium.Reference<NamedDeclaration>;
 }
@@ -729,7 +729,7 @@ export function isIdentifier(item: unknown): item is Identifier {
 }
 
 export interface ImaginaryLiteral extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'ImaginaryLiteral';
     coefficient: number;
 }
@@ -778,7 +778,7 @@ export function isInputDeclaration(item: unknown): item is InputDeclaration {
 }
 
 export interface ListAccess extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'ListAccess';
     index: Expression;
     receiver: Expression;
@@ -795,7 +795,7 @@ export function isListAccess(item: unknown): item is ListAccess {
 }
 
 export interface ListLiteral extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'ListLiteral';
     elements: Array<Expression>;
     range?: RangeExpression;
@@ -844,7 +844,7 @@ export function isMatchDefault(item: unknown): item is MatchDefault {
 }
 
 export interface MatchExpression extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'MatchExpression';
     cases: Array<MatchCase>;
     default: MatchDefault;
@@ -863,7 +863,7 @@ export function isMatchExpression(item: unknown): item is MatchExpression {
 }
 
 export interface MeasurementAttachment extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'MeasurementAttachment';
     unit: string;
     value: Expression;
@@ -880,7 +880,7 @@ export function isMeasurementAttachment(item: unknown): item is MeasurementAttac
 }
 
 export interface MeasurementConversion extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'MeasurementConversion';
     unit: string;
     value: Expression;
@@ -921,7 +921,7 @@ export function isNamedDeclaration(item: unknown): item is NamedDeclaration {
 }
 
 export interface NullLiteral extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'NullLiteral';
 }
 
@@ -934,7 +934,7 @@ export function isNullLiteral(item: unknown): item is NullLiteral {
 }
 
 export interface NumberLiteral extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'NumberLiteral';
     value: number;
 }
@@ -946,6 +946,25 @@ export const NumberLiteral = {
 
 export function isNumberLiteral(item: unknown): item is NumberLiteral {
     return reflection.isInstance(item, NumberLiteral.$type);
+}
+
+export interface QualifiedNativeCall extends langium.AstNode {
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $type: 'QualifiedNativeCall';
+    arguments: Array<Expression>;
+    namespace: string;
+    path: Array<string>;
+}
+
+export const QualifiedNativeCall = {
+    $type: 'QualifiedNativeCall',
+    arguments: 'arguments',
+    namespace: 'namespace',
+    path: 'path'
+} as const;
+
+export function isQualifiedNativeCall(item: unknown): item is QualifiedNativeCall {
+    return reflection.isInstance(item, QualifiedNativeCall.$type);
 }
 
 export interface RangeExpression extends langium.AstNode {
@@ -966,7 +985,7 @@ export function isRangeExpression(item: unknown): item is RangeExpression {
 }
 
 export interface RecordConstructor extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'RecordConstructor';
     fields: Array<RecordField>;
     name: string;
@@ -1082,7 +1101,7 @@ export function isStatement(item: unknown): item is Statement {
 }
 
 export interface StringLiteral extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'StringLiteral';
     value: string;
 }
@@ -1204,7 +1223,7 @@ export function isTypeSuffix(item: unknown): item is TypeSuffix {
 }
 
 export interface TypeTestExpression extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'TypeTestExpression';
     target: TypeReference;
     value: Expression;
@@ -1221,7 +1240,7 @@ export function isTypeTestExpression(item: unknown): item is TypeTestExpression 
 }
 
 export interface UnaryExpression extends langium.AstNode {
-    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
+    readonly $container: AddStatement | AssignmentStatement | BinaryExpression | BracedIfExpression | BracedIfStatement | ChartShowTable | ConditionalExpression | DiagramForBlock | DiagramIfBlock | DiagramProperty | DiagramTime | DimensionDeclaration | EnumMember | FieldAccess | ForExpression | ForStatement | FunctionCall | FunctionExpressionBody | ListAccess | ListLiteral | MatchCase | MatchDefault | MatchExpression | MeasurementAttachment | MeasurementConversion | QualifiedNativeCall | RangeExpression | RecordField | RecordTypeField | RemoveStatement | ReturnStatement | TypeTestExpression | UnaryExpression | UnitDeclaration | VariableDeclaration;
     readonly $type: 'UnaryExpression';
     operand: Expression;
     operator: '+' | '-' | 'not';
@@ -1332,6 +1351,7 @@ export type openamxAstType = {
     NamedDeclaration: NamedDeclaration
     NullLiteral: NullLiteral
     NumberLiteral: NumberLiteral
+    QualifiedNativeCall: QualifiedNativeCall
     RangeExpression: RangeExpression
     RecordConstructor: RecordConstructor
     RecordField: RecordField
@@ -2011,6 +2031,24 @@ export class openamxAstReflection extends langium.AbstractAstReflection {
             properties: {
                 value: {
                     name: NumberLiteral.value
+                }
+            },
+            superTypes: [Expression.$type]
+        },
+        QualifiedNativeCall: {
+            name: QualifiedNativeCall.$type,
+            properties: {
+                arguments: {
+                    name: QualifiedNativeCall.arguments,
+                    defaultValue: [],
+                    optional: true
+                },
+                namespace: {
+                    name: QualifiedNativeCall.namespace
+                },
+                path: {
+                    name: QualifiedNativeCall.path,
+                    defaultValue: []
                 }
             },
             superTypes: [Expression.$type]

@@ -1,5 +1,18 @@
 # Planning Questions (Sprint 002)
 
+## V0.27 Sprint 154 Builder Follow-up (2026-12-22)
+
+- **Disposition:** resolved by the Product Owner on 2026-12-22. S154 is
+  ACCEPTED/CLOSED WITH RECORDED RESIDUALS.
+- Accept the private `NativeResult<...>` behavior for scalar/array result
+  alternatives; carry the limitation into S155 rather than adding an S154
+  union-type follow-up.
+- Defer Measurement static rules beyond dimensionless calls, basic arithmetic,
+  `sqrt`, and `sum`/`mean`/`min`/`max` to S155.
+- Accept the irrecoverable npm-cache baseline gap and later unattributed
+  delta. Use Bun-only metadata checks in future packets and do not clean or
+  restore the recorded caches.
+
 ## V0.27 Sprint 153 Product Owner Decision (2026-12-22)
 
 - **Disposition:** resolved. The Product Owner accepted the S153 GO

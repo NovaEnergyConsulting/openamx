@@ -436,6 +436,9 @@ export function evaluateExpression(
     case 'functionCall':
       return evalFunctionCall(node as FunctionCallNode, env, file);
 
+    case 'qualifiedNativeCall':
+      return staticError('AMX3004', `Qualified native call '${node.path.join('.')}' is not available in the current runtime`, node.source, file);
+
     case 'rangeExpression':
       return evalRange(node as RangeExpressionNode, env, file);
 

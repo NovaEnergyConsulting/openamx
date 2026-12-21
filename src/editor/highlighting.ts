@@ -70,6 +70,7 @@ export function editorHighlightFacts(text: string, document: OpenAmxDocument): E
 				add(node.unitSource, node.unit, "reference");
 				break;
 			case "functionCall": add(node.source, node.callee, "reference"); node.arguments.forEach(expression); break;
+			case "qualifiedNativeCall": node.arguments.forEach(expression); break;
 			case "recordConstructor": add(node.source, node.name, "reference"); node.fields.forEach(field => expression(field.expression)); break;
 			case "fieldAccess": {
 				expression(node.receiver);

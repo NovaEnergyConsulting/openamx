@@ -195,8 +195,11 @@ PrimaryExpression infers Expression:
 
 AtomExpression infers Expression:
     NumberLiteral | ImaginaryLiteral | BooleanLiteral | StringLiteral | NullLiteral | Identifier
-    | FunctionCall | RecordConstructor | ListLiteral | BracedIfExpression | ForExpression | MatchExpression
+    | QualifiedNativeCall | FunctionCall | RecordConstructor | ListLiteral | BracedIfExpression | ForExpression | MatchExpression
     | '(' Expression ')';
+
+QualifiedNativeCall infers QualifiedNativeCall:
+    namespace=ID '.' path+=ID ('.' path+=ID)* '(' (arguments+=Expression (',' arguments+=Expression)*)? ')';
 
 NumberLiteral infers NumberLiteral:
     value=NUMBER;

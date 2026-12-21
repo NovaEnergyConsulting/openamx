@@ -133,6 +133,7 @@ export function editorSymbolFacts(
 				case "stringInterpolation": node.parts.forEach(part => { if (typeof part !== "string") expression(part, scope); }); break;
 				case "identifier": add(node.source, node.name, scope.get(node.name)); break;
 				case "functionCall": add(node.source, node.callee, scope.get(node.callee)); node.arguments.forEach(argument => expression(argument, scope)); break;
+				case "qualifiedNativeCall": node.arguments.forEach(argument => expression(argument, scope)); break;
 				case "recordConstructor": add(node.source, node.name, scope.get(node.name)); node.fields.forEach(field => expression(field.expression, scope)); break;
 				case "binaryExpression": expression(node.left, scope); expression(node.right, scope); break;
 				case "typeTestExpression": expression(node.value, scope); typeReference(node.target, scope); break;

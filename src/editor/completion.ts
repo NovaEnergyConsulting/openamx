@@ -22,6 +22,7 @@ import type { EditorModuleAnalysis } from "./moduleAnalysis";
 import { isExecutableBlockOffset } from "./highlighting";
 import { sourceOffset } from "./sourceRanges";
 import { findStringLiteralEnd } from "../parser/stringScanner";
+import { NATIVE_API_BY_PATH, NATIVE_API_CATALOG } from "../numeric/nativeApi";
 
 export type EditorCompletionKind = "keyword" | "function" | "class" | "variable" | "reference" | "field";
 export interface EditorCompletionFact { label: string; kind: EditorCompletionKind; }
@@ -125,6 +126,28 @@ interface VisibleSymbols {
 
 function statementsOf(document: OpenAmxDocument): StatementNode[] {
 	return document.nodes.flatMap(node => node.type === "executableCodeBlock" ? node.statements : []);
+}
+
+function nativeCompletionFacts(prefix: string): EditorCompletionFact[] | undefined {
+	const match = prefix.match(/(?:^|[^A-Za-z0-9_.])(an(?:\.[A-Za-z0-9_]*)*)$/);
+	if (!match) return undefined;
+	const rawPath = match[1]!;
+	const segments = rawPath.split(".");
+	const trailingDot = rawPath.endsWith(".");
+	const childPrefix = trailingDot ? "" : segments.at(-1) ?? "";
+	const parent = trailingDot ? segments.slice(0, -1).join(".") : segments.slice(0, -1).join(".");
+	if (!parent) return undefined;
+	const parentPrefix = `${parent}.`;
+	const children = new Map<string, EditorCompletionKind>();
+	for (const operation of NATIVE_API_CATALOG) {
+		if (!operation.path.startsWith(parentPrefix)) continue;
+		const child = operation.path.slice(parentPrefix.length).split(".")[0]!;
+		if (!child.startsWith(childPrefix)) continue;
+		const childPath = `${parentPrefix}${child}`;
+		children.set(child, NATIVE_API_BY_PATH.has(childPath) ? "function" : "reference");
+	}
+	return [...children.entries()].sort(([left], [right]) => left.localeCompare(right))
+		.map(([label, kind]) => ({ label, kind }));
 }
 
 function statementEndOffset(text: string, statement: StatementNode): number {
@@ -404,6 +427,7 @@ function visibleSymbols(text: string, parsed: OpenAmxDocument, cursorOffset: num
 			case "matchExpression": collectMatch(expression); break;
 			case "rangeExpression": collectRange(expression); break;
 			case "functionCall": expression.arguments.forEach(collectExpression); break;
+			case "qualifiedNativeCall": expression.arguments.forEach(collectExpression); break;
 			case "listLiteral": expression.elements.forEach(collectExpression); break;
 			case "listAccess": collectExpression(expression.receiver); collectExpression(expression.index); break;
 			default: break;
@@ -522,6 +546,8 @@ export function editorCompletionFacts(
 	const contextCursor = Math.max(0, Math.min(cursorOffset, contextText.length));
 	const lineStart = contextText.lastIndexOf("\n", Math.max(0, contextCursor - 1)) + 1;
 	const prefix = contextText.slice(lineStart, contextCursor);
+	const nativeFacts = nativeCompletionFacts(prefix);
+	if (nativeFacts) return nativeFacts;
 	const fieldReceiver = prefix.match(/\b([A-Za-z][A-Za-z0-9_]*)\.\w*$/)?.[1];
 	const fields = fieldReceiver
 		? visible.enums.get(fieldReceiver)?.members.map(member => member.name)

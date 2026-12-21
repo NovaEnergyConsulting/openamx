@@ -1,5 +1,41 @@
 # Planning State
 
+## V0.27 Sprint 154 Product Owner Closeout (2026-12-22)
+
+- The Product Owner accepted and closed Sprint 154 with recorded residuals.
+  Keep the root `numpy-ts@1.8.0` pin and static `an` catalog as implemented;
+  no release, publication, deployment, or certification authority follows.
+- The Product Owner accepted the private `NativeResult<...>` treatment for
+  scalar/array result alternatives and deferred the remaining S153 Measurement
+  static rules to S155. Both remain visible in Builder evidence.
+- The initial npm-cache pre-query delta cannot be reconstructed. The Product
+  Owner accepted the post-query baseline and the later unattributed cache
+  delta as evidence residuals; nothing was cleaned or restored.
+- Final automated results: root 855/0, desktop 9/0 plus RPC contract, VS Code
+  32/0; root build, desktop typecheck/web build, VS Code compile stages, and
+  `git diff --check` passed. No visual UI or release claim is made.
+- `planning/STATUS.json` remains unchanged under the S154 requirement.
+  Details are in [S154 Builder evidence](./sprints/0154-v27-qualified-namespace-static-catalog/builder-evidence.md).
+
+## V0.27 Sprint 154 Builder Submission (2026-12-22)
+
+- Builder implemented the root-only `numpy-ts@1.8.0` pin, qualified `an`
+  grammar/AST, static catalog/checker, source-located errors, core editor
+  completion/signature facts, and explicit evaluator/transpiler rejection.
+  Numerical execution, runtime conversion, transpilation support, desktop/VS
+  Code surface wiring, and release work remain deferred.
+- Final evidence: root build passed; root suite 855/0; desktop typecheck,
+  9/0 tests plus RPC contract, and web build passed; VS Code compile stages
+  passed and its host suite reported 32/0. `git diff --check` passed.
+- At submission, Builder status was **SUBMITTED WITH ATTENTION**. The
+  subsequent Product Owner closeout above accepted these residuals and closed
+  the sprint; carry both into S155 planning.
+- The exact candidate's registry integrity matches S153. No numerical package
+  callable was invoked. `planning/STATUS.json` was left unchanged as required
+  by the S154 packet; no release or platform claim follows.
+- Full changed-file, validation-attempt, inventory, and residual records are
+  in [S154 Builder evidence](./sprints/0154-v27-qualified-namespace-static-catalog/builder-evidence.md).
+
 ## V0.27 Sprint 154 Architect Pack (2026-12-22)
 
 - The Product Owner accepted Sprint 153's GO recommendation for exact

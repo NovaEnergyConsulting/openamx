@@ -13,6 +13,12 @@ import { registerAmxRuntimeModels } from '../language/amx-runtime';
 import type { AmxVisibleSymbol } from '../language/amx-linking';
 import type { AmxInferenceContext } from '../language/amx-typir';
 import type { Expression as LangiumExpression } from '../language/generated/ast';
+import {
+  NATIVE_API_BY_PATH,
+  NATIVE_API_EXCLUSIONS_BY_PATH,
+  type NativeApiSignature,
+  type NativeApiValueCategory
+} from '../numeric/nativeApi';
 
 function visitLangiumNodes(node: AstNode, visit: (node: AstNode) => void): void {
   visit(node);
@@ -46,6 +52,7 @@ function langiumExpressionType(expression: V02ExpressionNode): string | undefine
     case 'measurementAttachment': return 'MeasurementAttachment';
     case 'measurementConversion': return 'MeasurementConversion';
     case 'functionCall': return 'FunctionCall';
+    case 'qualifiedNativeCall': return 'QualifiedNativeCall';
     case 'listLiteral': return 'ListLiteral';
     case 'fieldAccess': return 'FieldAccess';
     case 'listAccess': return 'ListAccess';
@@ -186,6 +193,130 @@ function isRealOrComplex(type: CheckedType): boolean {
   return type.kind === 'named' && (type.name === 'Number' || type.name === 'Complex');
 }
 
+function containsInternalNativeValue(type: CheckedType): boolean {
+  return type.kind === 'named' && (
+    type.name === 'NativeGenerator' || type.name.startsWith('NativeResult<')
+      || type.name === 'NativeUnknown' || type.name === 'NativeObject'
+  )
+    || (type.kind === 'list' || type.kind === 'nullable') && containsInternalNativeValue(type.element);
+}
+
+const dimensionlessMeasurementCalls = new Set([
+  'an.sin', 'an.cos', 'an.tan', 'an.asin', 'an.acos', 'an.atan', 'an.sinh', 'an.cosh', 'an.tanh',
+  'an.asinh', 'an.acosh', 'an.atanh', 'an.exp', 'an.exp2', 'an.expm1', 'an.log', 'an.log10',
+  'an.log1p', 'an.log2', 'an.radians', 'an.degrees'
+]);
+const measurementArithmeticCalls = new Set([
+  'an.add', 'an.subtract', 'an.multiply', 'an.divide', 'an.true_divide'
+]);
+const measurementNativeCalls = new Set([
+  ...dimensionlessMeasurementCalls, ...measurementArithmeticCalls, 'an.sqrt', 'an.sum', 'an.mean', 'an.min', 'an.max'
+]);
+
+function nativeArgumentMatches(
+  actual: CheckedType,
+  accepted: readonly NativeApiValueCategory[],
+  path: string
+): boolean {
+  if (actual.kind === 'nullable') return accepted.includes('null') && nativeArgumentMatches(actual.element, accepted, path);
+  if (actual.kind === 'null') return accepted.includes('null');
+  if (actual.kind === 'measurement') {
+    return measurementNativeCalls.has(path) && (accepted.includes('number') || accepted.includes('array') || accepted.includes('unknown'));
+  }
+  if (actual.kind === 'list') return accepted.includes('array') || accepted.includes('unknown');
+  if (actual.kind !== 'named') return false;
+  if (actual.name === 'NativeGenerator') return accepted.includes('generator');
+  const resultCategories = actual.name.match(/^NativeResult<(.+)>$/)?.[1]?.split('|') as NativeApiValueCategory[] | undefined;
+  if (resultCategories) return resultCategories.every(category => nativeCategoryMatches(category, accepted));
+  if (['NativeResult', 'NativeUnknown', 'NativeObject'].includes(actual.name)) return false;
+  if (actual.name === 'Number') return accepted.includes('number') || accepted.includes('array') || accepted.includes('unknown');
+  if (actual.name === 'Boolean') return accepted.includes('boolean') || accepted.includes('array') || accepted.includes('unknown');
+  if (actual.name === 'String') return accepted.includes('string') || accepted.includes('dtype') || accepted.includes('unknown');
+  if (actual.name === 'Complex') return accepted.includes('complex') || accepted.includes('array') || accepted.includes('unknown');
+  if (['DateTime', 'DateTimeUnit', 'NativeUnknown', 'NativeObject'].includes(actual.name)) return accepted.includes('unknown');
+  return accepted.includes('object') || accepted.includes('unknown');
+}
+
+function nativeCategoryMatches(category: NativeApiValueCategory, accepted: readonly NativeApiValueCategory[]): boolean {
+  if (category === 'number' || category === 'boolean' || category === 'complex') {
+    return accepted.includes(category) || accepted.includes('array') || accepted.includes('unknown');
+  }
+  if (category === 'string') return accepted.includes('string') || accepted.includes('dtype') || accepted.includes('unknown');
+  if (category === 'dtype') return accepted.includes('dtype') || accepted.includes('string') || accepted.includes('unknown');
+  if (category === 'array') return accepted.includes('array') || accepted.includes('unknown');
+  if (category === 'generator') return accepted.includes('generator');
+  if (category === 'object') return accepted.includes('object') || accepted.includes('unknown');
+  if (category === 'null') return accepted.includes('null');
+  return accepted.includes('unknown');
+}
+
+function nativeTypeForCategory(category: NativeApiValueCategory, arrayElement: CheckedType): CheckedType {
+  switch (category) {
+    case 'number': return named('Number');
+    case 'boolean': return named('Boolean');
+    case 'string':
+    case 'dtype': return named('String');
+    case 'complex': return named('Complex');
+    case 'array': return { kind: 'list', element: arrayElement };
+    case 'generator': return named('NativeGenerator');
+    case 'object': return named('NativeObject');
+    case 'null': return { kind: 'null' };
+    case 'unknown': return named('NativeUnknown');
+  }
+}
+
+function nativeResultUnion(categories: readonly NativeApiValueCategory[]): CheckedType {
+  const unique = [...new Set(categories)].sort();
+  return unique.length === 1
+    ? nativeTypeForCategory(unique[0]!, named('Number'))
+    : named(`NativeResult<${unique.join('|')}>`);
+}
+
+function nativeResultType(signature: NativeApiSignature, arguments_: readonly CheckedType[]): CheckedType {
+  if (signature.resultCategories.length !== 1) return nativeResultUnion(signature.resultCategories);
+  const input = arguments_[0];
+  const inferredArrayElement = input?.kind === 'list'
+    ? input.element
+    : input ?? named('Number');
+  const arrayElement = signature.resultElementCategories.length === 1
+    ? nativeTypeForCategory(signature.resultElementCategories[0]!, named('Number'))
+    : signature.resultElementCategories.length > 1 ? nativeResultUnion(signature.resultElementCategories) : inferredArrayElement;
+  return nativeTypeForCategory(signature.resultCategories[0]!, arrayElement);
+}
+
+function nativeResultsType(signatures: readonly NativeApiSignature[], arguments_: readonly CheckedType[]): CheckedType {
+  const results = signatures.map(signature => nativeResultType(signature, arguments_));
+  if (results.every(result => equal(result, results[0]!))) return results[0]!;
+  const categories: NativeApiValueCategory[] = [];
+  const allowedCategories: readonly NativeApiValueCategory[] = [
+    'number', 'boolean', 'string', 'complex', 'array', 'generator', 'object', 'null', 'dtype', 'unknown'
+  ];
+  const addCategory = (category: NativeApiValueCategory): void => { categories.push(category); };
+  for (const result of results) {
+    if (result.kind === 'list') { addCategory('array'); continue; }
+    if (result.kind === 'measurement') { addCategory('number'); continue; }
+    if (result.kind === 'null') { addCategory('null'); continue; }
+    if (result.kind !== 'named') { addCategory('unknown'); continue; }
+    if (result.name === 'NativeGenerator') { addCategory('generator'); continue; }
+    if (result.name.startsWith('NativeResult<')) {
+      const encoded = result.name.slice('NativeResult<'.length, -1).split('|');
+      for (const value of encoded) {
+        const category = allowedCategories.find(candidate => candidate === value);
+        if (category) addCategory(category);
+      }
+      continue;
+    }
+    if (result.name === 'NativeObject') { addCategory('object'); continue; }
+    if (result.name === 'NativeUnknown') { addCategory('unknown'); continue; }
+    if (result.name === 'Number') { addCategory('number'); continue; }
+    if (result.name === 'Boolean') { addCategory('boolean'); continue; }
+    if (result.name === 'String') { addCategory('string'); continue; }
+    if (result.name === 'Complex') { addCategory('complex'); continue; }
+    addCategory('unknown');
+  }
+  return nativeResultUnion(categories);
+}
+
 export function checkingActivated(_doc: OpenAmxDocument): boolean {
   return true;
 }
@@ -207,6 +338,7 @@ function bodyContainsForExpression(expression: V02ExpressionNode): boolean {
       || bodyContainsForStatements(expression.consequent) || bodyContainsForStatements(expression.alternate);
     case 'listLiteral': return expression.elements.some(bodyContainsForExpression);
     case 'functionCall': return expression.arguments.some(bodyContainsForExpression);
+    case 'qualifiedNativeCall': return expression.arguments.some(bodyContainsForExpression);
     case 'rangeExpression': return bodyContainsForExpression(expression.start) || bodyContainsForExpression(expression.end);
     case 'matchExpression': return bodyContainsForExpression(expression.expression) || expression.cases.some(arm => bodyContainsForExpression(arm.expression)) || bodyContainsForExpression(expression.defaultExpression);
     case 'recordConstructor': return expression.fields.some(field => bodyContainsForExpression(field.expression));
@@ -254,6 +386,7 @@ function expressionReferencesIdentifier(expression: V02ExpressionNode, name: str
       || expressionReferencesIdentifier(expression.defaultExpression, name);
     case 'rangeExpression': return expressionReferencesIdentifier(expression.start, name) || expressionReferencesIdentifier(expression.end, name);
     case 'functionCall': return expression.arguments.some(argument => expressionReferencesIdentifier(argument, name));
+    case 'qualifiedNativeCall': return expression.arguments.some(argument => expressionReferencesIdentifier(argument, name));
     case 'listLiteral': return expression.elements.some(element => expressionReferencesIdentifier(element, name));
     case 'forExpression': return expressionReferencesIdentifier(expression.iterable, name)
       || bodyReferencesIdentifier(expression.body, name);
@@ -285,6 +418,7 @@ function identifierSource(expression: V02ExpressionNode, name: string): SourceLo
       ?? identifierSource(expression.defaultExpression, name);
     case 'rangeExpression': return identifierSource(expression.start, name) ?? identifierSource(expression.end, name);
     case 'functionCall': return expression.arguments.reduce<SourceLocation | undefined>((source, argument) => source ?? identifierSource(argument, name), undefined);
+    case 'qualifiedNativeCall': return expression.arguments.reduce<SourceLocation | undefined>((source, argument) => source ?? identifierSource(argument, name), undefined);
     case 'listLiteral': return expression.elements.reduce<SourceLocation | undefined>((source, item) => source ?? identifierSource(item, name), undefined);
     case 'forExpression': return identifierSource(expression.iterable, name) ?? bodyIdentifierSource(expression.body, name);
     case 'recordConstructor': return expression.fields.reduce<SourceLocation | undefined>((source, field) => source ?? identifierSource(field.expression, name), undefined);
@@ -425,7 +559,7 @@ function checkDocumentInternal(
     'NumberLiteral', 'ImaginaryLiteral', 'BooleanLiteral', 'StringLiteral', 'NullLiteral',
     'Identifier', 'UnaryExpression', 'BinaryExpression', 'ConditionalExpression',
     'TypeTestExpression', 'RangeExpression', 'MeasurementConversion', 'MeasurementAttachment',
-    'FunctionCall', 'ListLiteral', 'FieldAccess', 'ListAccess', 'RecordConstructor',
+    'FunctionCall', 'QualifiedNativeCall', 'ListLiteral', 'FieldAccess', 'ListAccess', 'RecordConstructor',
     'BracedIfExpression', 'ForExpression', 'MatchExpression'
   ]);
   for (const node of doc.nodes) {
@@ -962,6 +1096,10 @@ function checkDocumentInternal(
 
   function resolve(ref: TypeReferenceNode, owner?: TypeDeclarationNode | FunctionDeclarationNode | RecordFieldNode): CheckedType {
     if (ref.type === 'namedType') {
+      if (['NativeGenerator', 'NativeUnknown', 'NativeObject'].includes(ref.name ?? '')
+        || ref.name?.startsWith('NativeResult')) {
+        fail('AMX3001', 'An internal native API type cannot be used in an AMX annotation', ref.source);
+      }
       const scope = owner ? fieldRegistry(owner) : undefined;
       const dimension = ref.name ? (scope?.dimensions ?? dimensions).get(ref.name) : undefined;
       if (dimension) return { kind: 'measurement', vector: dimension.vector };
@@ -1074,6 +1212,106 @@ function checkDocumentInternal(
           return field ? resolve(field.annotation, field) : undefined;
         }
     };
+  }
+
+  function checkNativeCall(expression: Extract<V02ExpressionNode, { type: 'qualifiedNativeCall' }>): CheckedType {
+    const path = expression.path.join('.');
+    const location = expression.pathSources.at(-1) ?? expression.source;
+    if (expression.path[0] !== 'an') {
+      return fail('AMX3004', `Unknown native namespace '${expression.path[0]}'; only 'an' is supported`, expression.pathSources[0] ?? expression.source);
+    }
+    const operation = NATIVE_API_BY_PATH.get(path);
+    if (!operation) {
+      const exclusions = NATIVE_API_EXCLUSIONS_BY_PATH.get(path);
+      if (exclusions?.length) {
+        return fail('AMX3004', `Native API '${path}' is excluded: ${exclusions[0]!.rationale}`, location);
+      }
+      return fail('AMX3004', `Unknown native API '${path}'`, location);
+    }
+
+    const actualTypes = expression.arguments.map(argument => infer(argument));
+    if (actualTypes.some(containsMeasurement) && !measurementNativeCalls.has(path)) {
+      fail('AMX3007', `No accepted Measurement rule is catalogued for '${path}'`, expression.arguments.find((_, index) => containsMeasurement(actualTypes[index]!))?.source ?? location);
+    }
+    const arityMatches = operation.signatures.filter(signature =>
+      expression.arguments.length >= signature.minimumArity
+      && (signature.maximumArity === null || expression.arguments.length <= signature.maximumArity));
+    if (!arityMatches.length) {
+      fail('AMX3004', `Invalid arity for '${path}'`, location);
+    }
+
+    const compatible = arityMatches.filter(signature => expression.arguments.every((_, index) => {
+      const parameter = signature.parameters[index] ?? signature.parameters.at(-1);
+      return !!parameter && (parameter.rest || index < signature.parameters.length)
+        && nativeArgumentMatches(actualTypes[index]!, parameter.categories, path);
+    }));
+    if (!compatible.length) {
+      const signature = arityMatches[0]!;
+      const mismatch = expression.arguments.findIndex((_, index) => {
+        const parameter = signature.parameters[index] ?? signature.parameters.at(-1);
+        return !parameter || !nativeArgumentMatches(actualTypes[index]!, parameter.categories, path);
+      });
+      const expected = signature.parameters[mismatch]?.categories.join(' or ') ?? 'a catalogued argument';
+      const actual = mismatch >= 0 ? format(actualTypes[mismatch]!) : 'unknown';
+      fail('AMX3002', `Argument ${mismatch + 1} for '${path}' must be ${expected}; got ${actual}`,
+        expression.arguments[mismatch]?.source ?? location);
+    }
+
+    if (actualTypes.some(containsMeasurement)) {
+      const firstVector = (type: CheckedType): ReadonlyMap<string, number> | undefined => {
+        if (type.kind === 'measurement') return type.vector;
+        if (type.kind === 'list' || type.kind === 'nullable') return firstVector(type.element);
+        return undefined;
+      };
+      const measurementType = (type: CheckedType, vector: ReadonlyMap<string, number>): CheckedType =>
+        type.kind === 'list' ? { kind: 'list', element: measurementType(type.element, vector) }
+          : { kind: 'measurement', vector };
+      const left = actualTypes[0]!;
+      const leftVector = firstVector(left);
+      if (!leftVector) return fail('AMX3007', `Measurement arguments for '${path}' must follow the catalogued operation rule`, expression.source);
+
+      if (dimensionlessMeasurementCalls.has(path)) {
+        for (const type of actualTypes) {
+          const vector = firstVector(type);
+          if (vector && vector.size) fail('AMX3007', `'${path}' requires a dimensionless Measurement`, expression.source);
+        }
+        const signature = compatible[0]!;
+        return signature.resultCategories.length === 1
+          ? nativeTypeForCategory(signature.resultCategories[0]!, named('Number'))
+          : nativeResultUnion(signature.resultCategories);
+      }
+      if (measurementArithmeticCalls.has(path)) {
+        const rightVector = firstVector(actualTypes[1] ?? { kind: 'null' });
+        if (path === 'an.add' || path === 'an.subtract') {
+          if (!rightVector) return fail('AMX3007', `'${path}' requires compatible Measurements`, expression.arguments[1]?.source ?? expression.source);
+          if (!sameVector(leftVector, rightVector)) return fail('AMX3007', `'${path}' requires compatible Measurements`, expression.arguments[1]?.source ?? expression.source);
+          return measurementType(left, leftVector);
+        }
+        const vector = new Map(leftVector);
+        if (rightVector) {
+          for (const [dimension, exponent] of rightVector) {
+            const next = (vector.get(dimension) ?? 0) + exponent * (path === 'an.multiply' ? 1 : -1);
+            if (next === 0) vector.delete(dimension);
+            else vector.set(dimension, next);
+          }
+        }
+        return vector.size ? measurementType(left, vector) : left.kind === 'list' ? { kind: 'list', element: named('Number') } : named('Number');
+      }
+      if (path === 'an.sqrt') {
+        const result = new Map<string, number>();
+        for (const [dimension, exponent] of leftVector) {
+          if (exponent % 2) fail('AMX3007', 'sqrt requires even Measurement dimension exponents', expression.source);
+          result.set(dimension, exponent / 2);
+        }
+        return result.size ? measurementType(left, result) : left.kind === 'list' ? { kind: 'list', element: named('Number') } : named('Number');
+      }
+      if (['an.sum', 'an.mean', 'an.min', 'an.max'].includes(path)) {
+        return expression.arguments.length > 1
+          ? { kind: 'list', element: { kind: 'measurement', vector: leftVector } }
+          : { kind: 'measurement', vector: leftVector };
+      }
+    }
+    return nativeResultsType(compatible, actualTypes);
   }
 
   function inferWithAmxRules(expression: V02ExpressionNode, expected?: CheckedType): CheckedType {
@@ -1507,6 +1745,8 @@ function checkDocumentInternal(
         }
         return first;
       }
+      case 'qualifiedNativeCall':
+        return checkNativeCall(expression);
       case 'matchExpression': {
         const scrutinee = infer(expression.expression);
         if (scrutinee.kind !== 'named' || !['Number', 'String', 'Boolean'].includes(scrutinee.name)) fail('AMX3003', 'Match needs a non-null scalar', expression.expression.source);
@@ -1528,6 +1768,7 @@ function checkDocumentInternal(
   }
 
   function checkLoop(variable: string, iterable: V02ExpressionNode, body: StatementNode[], source?: SourceLocation, expected?: CheckedType, statementForm = true): CheckedType {
+    if (variable === 'an') fail('AMX3005', "The 'an' namespace is reserved and cannot be used as a loop binding", source);
     const target = infer(iterable);
     if (target.kind !== 'list') fail(target.kind === 'measurement' ? 'AMX3007' : 'AMX3003',
       'For loop needs a list or range', iterable.source ?? source);
@@ -1995,6 +2236,14 @@ function checkDocumentInternal(
   }
 
   function checkStatement(statement: StatementNode): void {
+    if ('name' in statement && statement.name === 'an') {
+      const source = 'nameSource' in statement ? statement.nameSource : statement.source;
+      fail('AMX3005', "The 'an' namespace is reserved and cannot be declared", source);
+    }
+    if (statement.type === 'importDeclaration' || statement.type === 'exportNamesDeclaration') {
+      const reserved = statement.names.find(item => item.name === 'an');
+      if (reserved) fail('AMX3005', "The 'an' namespace is reserved and cannot be imported or re-exported", reserved.source ?? statement.source);
+    }
     switch (statement.type) {
       case 'importDeclaration':
         return;
@@ -2123,6 +2372,7 @@ function checkDocumentInternal(
         const paramNames = new Set<string>();
         const paramScope = new Map<string, CheckedType>();
         for (const parameter of statement.parameters) {
+          if (parameter.name === 'an') fail('AMX3005', "The 'an' namespace is reserved and cannot be used as a parameter", parameter.source);
           if (paramNames.has(parameter.name)) fail('AMX3005', `Duplicate parameter '${parameter.name}'`, parameter.source);
           paramNames.add(parameter.name);
           paramScope.set(parameter.name, resolve(parameter.annotation));
@@ -2167,6 +2417,12 @@ function checkDocumentInternal(
         if (!target && actual.kind === 'null') fail('AMX3002', 'Null needs a nullable type annotation', statement.expression.source);
         if (target) requireType(actual, target, statement.expression.source ?? statement.source);
         const finalType = target ?? actual;
+        if (containsInternalNativeValue(finalType) && finalType.kind !== 'named') {
+          fail('AMX3005', 'Internal native API values cannot be stored in a list or record', statement.expression.source);
+        }
+        if (statement.exported && containsInternalNativeValue(finalType)) {
+          fail('AMX3005', 'Internal native API values cannot be exported', statement.source);
+        }
         bindings.set(statement.name, finalType);
         if (statement.source) bindingSources.set(statement.name, statement.source);
         if (statement.exported) exportedBindings.set(statement.name, finalType);

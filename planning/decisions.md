@@ -1,5 +1,48 @@
 # Planning Decisions
 
+## V0.27 Sprint 154 Product Owner Closeout (2026-12-22)
+
+- **Disposition:** ACCEPTED/CLOSED WITH RECORDED RESIDUALS. The Product Owner
+  accepted the S154 implementation at the reported automated/evidence scope.
+  This is not release or platform certification authority.
+- Accept the private, non-exportable `NativeResult<...>` treatment for
+  scalar/array result alternatives in S154; carry the limitation into S155
+  planning rather than expanding the current checker in this closeout.
+- Defer the S153 Measurement families not statically covered by S154 to S155.
+  S154's current checked families remain dimensionless calls, basic
+  arithmetic, `sqrt`, and `sum`/`mean`/`min`/`max`.
+- Accept the npm-cache baseline gap as an irrecoverable, recorded evidence
+  residual. Metadata lookups preceded the fresh inventory; the user required
+  Bun-only commands thereafter. Do not clean or restore cache data.
+- Retain the build-generated `src/renderer/diagramBrowserRuntime.ts` output
+  after the Product Owner approved using the then-current file as the
+  baseline. Hash and validation details are in
+  [S154 Builder evidence](./sprints/0154-v27-qualified-namespace-static-catalog/builder-evidence.md).
+
+## V0.27 Sprint 154 Builder Findings (2026-12-22)
+
+- `numpy-ts@1.8.0` remains the exact root dependency selected for S154; the
+  Bun lock integrity and all 700 installed package files match the S153
+  accepted evidence. No child package copy was added.
+- Qualified native calls are represented by a dedicated AST node and resolved
+  only through the versioned catalog. The reserved namespace is `an`; there
+  is no `np` alias, arbitrary property lookup, numerical invocation, or
+  transpiler emission in this sprint.
+- At Builder submission, the existing `CheckedType` consumers could not
+  safely accept a new broad union kind without expanding the approved scope.
+  The Product Owner subsequently accepted the private `NativeResult<...>`
+  category for S154; it cannot be used in an AMX annotation or exported.
+- Static Measurement checks cover dimensionless calls, basic arithmetic,
+  `sqrt`, and `sum`/`mean`/`min`/`max`. The Product Owner accepted deferring
+  the other S153 Measurement families to S155.
+- The root build regenerated `src/renderer/diagramBrowserRuntime.ts`; the
+  Product Owner directed the Builder to retain the current generated output.
+  It was not manually edited. The user also directed Bun-only commands after
+  two initial metadata queries; the accepted fresh baseline and remaining
+  npm-cache delta are recorded in S154 evidence.
+- Validation results, output/cache inventories, and first failures/retries
+  are in [S154 Builder evidence](./sprints/0154-v27-qualified-namespace-static-catalog/builder-evidence.md).
+
 ## V0.27 Sprint 153 Product Owner Candidate Acceptance (2026-12-22)
 
 - The Product Owner accepted Sprint 153's GO recommendation for the exact

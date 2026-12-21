@@ -426,6 +426,14 @@ export interface FunctionCallNode {
   source?: SourceLocation;
 }
 
+export interface QualifiedNativeCallNode {
+  type: 'qualifiedNativeCall';
+  path: string[];
+  pathSources: SourceLocation[];
+  arguments: V02ExpressionNode[];
+  source?: SourceLocation;
+}
+
 export interface ListLiteralNode {
   type: 'listLiteral';
   elements: V02ExpressionNode[];
@@ -447,6 +455,7 @@ export type ExpressionNode =
   | ConditionalExpressionNode
   | BracedIfExpressionNode
   | FunctionCallNode
+  | QualifiedNativeCallNode
   | ListLiteralNode;
 
 export interface ForExpressionNode {

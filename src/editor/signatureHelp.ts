@@ -2,11 +2,16 @@ import type { FunctionDeclarationNode, OpenAmxDocument, StatementNode, TypeRefer
 import type { EditorModuleAnalysis } from "./moduleAnalysis";
 import { sourceOffset } from "./sourceRanges";
 import { findStringLiteralEnd } from "../parser/stringScanner";
+import { NATIVE_API_BY_PATH } from "../numeric/nativeApi";
 
-export interface EditorSignatureHelpFact {
+export interface EditorSignatureOverloadFact {
 	label: string;
 	parameters: string[];
+}
+
+export interface EditorSignatureHelpFact extends EditorSignatureOverloadFact {
 	activeParameter: number;
+	overloads?: EditorSignatureOverloadFact[];
 }
 
 interface BuiltinSignature {
@@ -113,7 +118,7 @@ function activeCall(text: string, document: OpenAmxDocument, cursor: number): { 
 		}
 		if (character === "(" || character === "[" || character === "{") {
 			const name = character === "("
-				? text.slice(block.start, offset).match(/([A-Za-z][A-Za-z0-9_]*)\s*$/)?.[1]
+				? text.slice(block.start, offset).match(/((?:[A-Za-z][A-Za-z0-9_]*\.)*[A-Za-z][A-Za-z0-9_]*)\s*$/)?.[1]
 				: undefined;
 			stack.push({ opener: character, name, parameter: 0 });
 		} else if (character === ")" || character === "]" || character === "}") {
@@ -141,6 +146,28 @@ export function editorSignatureHelpFacts(
 	if (!Number.isSafeInteger(cursor) || cursor < 0 || cursor > text.length) return undefined;
 	const call = activeCall(text, document, cursor);
 	if (!call) return undefined;
+	const native = NATIVE_API_BY_PATH.get(call.name);
+	if (native) {
+		const overloads = native.signatures.filter(candidate =>
+			call.parameter < candidate.parameters.length
+			|| candidate.parameters.at(-1)?.rest === true
+		).map(signature => {
+			const parameters = signature.parameters.map(parameter =>
+				`${parameter.rest ? "..." : ""}${parameter.name}${parameter.optional ? "?" : ""}: ${parameter.sourceType}`
+			);
+			return {
+				label: `${call.name}(${parameters.join(", ")})${signature.resultType ? `: ${signature.resultType}` : ""}`,
+				parameters
+			};
+		});
+		const signature = overloads[0];
+		if (!signature) return undefined;
+		return {
+			...signature,
+			activeParameter: signature.parameters.length === 0 ? 0 : Math.min(call.parameter, signature.parameters.length - 1),
+			overloads
+		};
+	}
 	const declared = functionFor(call.name, document, analysis);
 	const builtin = builtinSignatures[call.name];
 	const signature = declared ? functionSignature(declared) : builtin;
