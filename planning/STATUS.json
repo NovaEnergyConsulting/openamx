@@ -1,5 +1,5 @@
 {
-  "phase": "sprint-closed",
-  "sprint": "146",
-  "note": "Product Owner accepted and closed Sprint 146 on 2026-12-06 with recorded residuals at the amended file-only graph scope. No release or platform-certification claim follows."
+  "phase": "apply-pack",
+  "sprint": "153",
+  "note": "Sprint 153 Architect pack prepared for Builder handoff: V0.27 numpy-ts qualification and numerical contract. Planning only; no dependency adoption or implementation authorized."
 }
