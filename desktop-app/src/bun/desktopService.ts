@@ -2559,7 +2559,15 @@ export function createDesktopService(
 								completions = editorCompletionFacts(prepared.text, offset, prepared.document, completionAnalysis, document.text)
 									.map(item => item.label).slice(0, 200);
 							} catch { /* Withhold candidates when the reachable source graph is invalid or ambiguous. */ }
-							signatureHelp = editorSignatureHelpFacts(document.text, prepared.document, offset, completionAnalysis);
+							const signatureFact = editorSignatureHelpFacts(document.text, prepared.document, offset, completionAnalysis);
+							if (signatureFact) {
+								const signatures = signatureFact.overloads?.length ? signatureFact.overloads : [signatureFact];
+								signatureHelp = {
+									signatures: signatures.map(({ label, parameters }) => ({ label, parameters })),
+									activeSignature: 0,
+									activeParameter: signatureFact.activeParameter
+								};
+							}
 						}
 					}
 					if (analysisError instanceof AmxError && analysisError.file === document.path && analysisError.line && analysisError.column) {

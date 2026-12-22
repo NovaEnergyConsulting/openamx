@@ -427,9 +427,21 @@ onUnmounted(() => { editor?.destroy(); editor = undefined; });
 	<div v-if="actions?.length" class="editor-code-actions" role="group" aria-label="Code actions">
 		<button v-for="action in actions" :key="`${action.code}-${action.from}-${action.revision}`" type="button" @click="applyAction(action)">{{ action.title }}</button>
 	</div>
-	<div v-if="signatureHelp" class="editor-signature-help" role="status">
-		<strong>{{ signatureHelp.label }}</strong>
-		<span v-if="signatureHelp.parameters.length">{{ signatureHelp.parameters[signatureHelp.activeParameter] }}</span>
+	<div v-if="signatureHelp" class="editor-signature-help" role="status" aria-label="Signature help">
+		<ul class="editor-signature-list" aria-label="Available signatures">
+			<li
+				v-for="(signature, index) in signatureHelp.signatures"
+				:key="`${signature.label}-${index}`"
+				:aria-current="index === signatureHelp.activeSignature ? 'true' : undefined"
+			>
+				<strong>{{ signature.label }}</strong>
+				<span
+					v-if="index === signatureHelp.activeSignature && signature.parameters[signatureHelp.activeParameter]"
+					:aria-label="`Active parameter: ${signature.parameters[signatureHelp.activeParameter]}`"
+					aria-current="true"
+				>{{ signature.parameters[signatureHelp.activeParameter] }}</span>
+			</li>
+		</ul>
 	</div>
 	<form v-if="renameTarget" class="editor-rename" @submit.prevent="confirmRename" @keydown.esc.prevent="cancelRename">
 		<label>Rename {{ renameTarget.name }} <input ref="renameInput" v-model="renameValue" aria-label="New symbol name" pattern="[A-Za-z][A-Za-z0-9_]*" maxlength="128"></label>
@@ -456,7 +468,10 @@ onUnmounted(() => { editor?.destroy(); editor = undefined; });
 .workspace-symbol-search { display: flex; gap: 4px; }
 .workspace-symbol-search input { width: 100%; min-width: 0; border: 1px solid var(--shell-line); border-radius: 3px; padding: 4px; background: var(--shell-surface); color: var(--shell-ink); }
 .workspace-symbol-search button { border: 1px solid var(--shell-line); border-radius: 3px; padding: 3px 6px; background: var(--shell-surface); color: var(--shell-ink); }
-.editor-signature-help { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding: 5px 8px; border-top: 1px solid var(--shell-line); background: var(--shell-bg); color: var(--shell-ink); font: 11px "DM Mono", monospace; }
+.editor-signature-help { padding: 5px 8px; border-top: 1px solid var(--shell-line); background: var(--shell-bg); color: var(--shell-ink); font: 11px "DM Mono", monospace; }
+.editor-signature-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.editor-signature-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.editor-signature-list li[aria-current="true"] strong { color: var(--shell-accent); }
 .editor-signature-help span { color: var(--shell-accent); }
 @media (max-width: 760px) {
 	.editor-outline { min-width: 110px; padding: 5px; }

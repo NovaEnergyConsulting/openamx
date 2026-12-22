@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
+  "phase": "sprint-closed",
   "sprint": "156",
-  "note": "Sprint 156 Architect pack prepared for catalog-backed VS Code LSP and desktop CodeMirror integration. Preserve S155's VS Code EBUSY residual; Builder code gate and host authorization remain required."
+  "note": "Sprint 156 accepted and closed with recorded residuals: VS Code EBUSY cleanup failure and desktop Playwright webServer startup block. No runner repair or diagram output change was made."
 }

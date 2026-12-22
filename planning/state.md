@@ -1,5 +1,22 @@
 # Planning State
 
+## V0.27 Sprint 156 Builder Closeout (2026-12-22)
+
+- The approved VS Code LSP and desktop typed-RPC/CodeMirror implementation is
+  in place. Root catalog, focused/full tests, root build, desktop typecheck,
+  desktop RPC/service tests, and desktop web build passed.
+- The final VS Code Extension Development Host run reported 32 passing and
+  one inherited Windows EBUSY temp-directory cleanup failure. The desktop
+  Playwright runner failed before tests started because its configured
+  Windows webServer command could not launch. Neither runner was repaired.
+- On 2026-12-22, the Product Owner accepted Sprint 156 as **CLOSED WITH
+  RECORDED RESIDUALS**. This does not claim a clean VS Code suite, a desktop
+  UI pass, visual acceptance, or release readiness.
+- The protected diagram runtime remains 83,556 bytes at the accepted S155
+  hash and its build graph remains free of `numpy-ts`.
+- Full commands, retries, inventories, and file list are in
+  [S156 Builder evidence](./sprints/0156-v27-editor-desktop-vscode-integration/builder-evidence.md).
+
 ## V0.27 Sprint 156 Architect Pack (2026-12-22)
 
 - S155 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. The native runtime,

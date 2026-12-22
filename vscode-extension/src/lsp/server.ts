@@ -261,8 +261,10 @@ function signatureHelp(document: any, position: any): any {
 	catch { analysis = undefined; }
 	const fact = editorSignatureHelpFacts(text, prepared.document, cursor, analysis);
 	if (!fact) return null;
+	const signatures = (fact.overloads?.length ? fact.overloads : [fact])
+		.map(signature => ({ label: signature.label, parameters: signature.parameters.map(label => ({ label })) }));
 	return {
-		signatures: [{ label: fact.label, parameters: fact.parameters.map(label => ({ label })) }],
+		signatures,
 		activeSignature: 0,
 		activeParameter: fact.activeParameter
 	};

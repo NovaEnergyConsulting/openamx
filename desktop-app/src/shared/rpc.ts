@@ -146,7 +146,11 @@ export interface TextAnalysis {
 	completions: string[];
 	highlights?: Array<{ from: number; to: number; kind: "keyword" | "declaration" | "reference" | "field" | "type" | "literal" }>;
 	inlayHints?: Array<{ from: number; to: number; label: string }>;
-	signatureHelp?: { label: string; parameters: string[]; activeParameter: number };
+	signatureHelp?: {
+		signatures: Array<{ label: string; parameters: string[] }>;
+		activeSignature: number;
+		activeParameter: number;
+	};
 	folding?: Array<{ from: number; to: number }>;
 	symbols?: Array<{ from: number; to: number; file: string; name: string; kind: string; detail: string; declaration: boolean; target: { file: string; from: number; to: number }; parent?: { file: string; from: number; to: number }; origin?: string }>;
 	actions?: Array<{ from: number; to: number; expected: string; replacement: string; title: string; code: string; revision: number }>;

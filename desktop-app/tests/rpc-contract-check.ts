@@ -158,6 +158,118 @@ try {
 } finally {
 	rmSync(v012EditorRoot, { recursive: true, force: true });
 }
+const nativeEditorRoot = mkdtempSync(join(tmpdir(), "openamx-v27-native-editor-"));
+const nativeEditorPath = join(nativeEditorRoot, "report.amx");
+const nativeEditorText = [
+	"```amx",
+	"let matrix = [[1]]",
+	"let added = an.add([1], [2])",
+	"let inverse = an.linalg.inv(matrix)",
+	"let total = sum([1, 2])",
+	"```",
+	""
+].join("\n");
+writeFileSync(nativeEditorPath, nativeEditorText);
+try {
+	const nativeEditorService = createDesktopService();
+	assert.equal((await nativeEditorService.request.openProject({ path: nativeEditorRoot })).ok, true);
+	const nativeEditorDocument = await nativeEditorService.request.openDocument({ path: nativeEditorPath });
+	assert.equal(nativeEditorDocument.ok, true);
+	if (!nativeEditorDocument.ok) throw new Error(nativeEditorDocument.error.message);
+
+	const rootFacts = await nativeEditorService.request.analyzeBuffer({
+		path: nativeEditorPath,
+		revision: nativeEditorDocument.document.revision,
+		cursorOffset: nativeEditorText.indexOf("an.linalg.inv") + "an.".length
+	});
+	assert.equal(rootFacts.ok, true);
+	if (!rootFacts.ok) throw new Error(rootFacts.error.message);
+	assert.deepEqual(rootFacts.analysis.diagnostics, []);
+	assert.ok(rootFacts.analysis.completions.includes("add"));
+	assert.ok(rootFacts.analysis.completions.includes("linalg"));
+	assert.ok(!rootFacts.analysis.completions.includes("load"));
+
+	const nestedFacts = await nativeEditorService.request.analyzeBuffer({
+		path: nativeEditorPath,
+		revision: nativeEditorDocument.document.revision,
+		cursorOffset: nativeEditorText.indexOf("an.linalg.inv") + "an.linalg.".length
+	});
+	assert.equal(nestedFacts.ok, true);
+	if (!nestedFacts.ok) throw new Error(nestedFacts.error.message);
+	assert.ok(nestedFacts.analysis.completions.includes("inv"));
+
+	const nativeHelp = await nativeEditorService.request.analyzeBuffer({
+		path: nativeEditorPath,
+		revision: nativeEditorDocument.document.revision,
+		cursorOffset: nativeEditorText.indexOf("[2]") + 1
+	});
+	assert.equal(nativeHelp.ok, true);
+	if (!nativeHelp.ok) throw new Error(nativeHelp.error.message);
+	assert.ok(nativeHelp.analysis.signatureHelp);
+	assert.ok(nativeHelp.analysis.signatureHelp.signatures.length > 1);
+	assert.ok(nativeHelp.analysis.signatureHelp.signatures.every(signature => signature.label.includes("an.add(")));
+	assert.equal(nativeHelp.analysis.signatureHelp.activeSignature, 0);
+	assert.equal(nativeHelp.analysis.signatureHelp.activeParameter, 1);
+
+	const legacyHelp = await nativeEditorService.request.analyzeBuffer({
+		path: nativeEditorPath,
+		revision: nativeEditorDocument.document.revision,
+		cursorOffset: nativeEditorText.indexOf("[1, 2]") + 1
+	});
+	assert.equal(legacyHelp.ok, true);
+	if (!legacyHelp.ok) throw new Error(legacyHelp.error.message);
+	assert.deepEqual(legacyHelp.analysis.signatureHelp, {
+		signatures: [{ label: "sum(values)", parameters: ["values"] }],
+		activeSignature: 0,
+		activeParameter: 0
+	});
+
+	const ndarrayDraftText = nativeEditorText.replace(
+		"let total = sum([1, 2])",
+		"let total = sum([1, 2])\nlet wrapper = an.ndarray."
+	);
+	const ndarrayDraft = await nativeEditorService.request.updateBuffer({ text: ndarrayDraftText });
+	assert.equal(ndarrayDraft.ok, true);
+	if (!ndarrayDraft.ok) throw new Error(ndarrayDraft.error.message);
+	const ndarrayFacts = await nativeEditorService.request.analyzeBuffer({
+		path: nativeEditorPath,
+		revision: ndarrayDraft.document.revision,
+		cursorOffset: ndarrayDraftText.indexOf("an.ndarray.") + "an.ndarray.".length
+	});
+	assert.equal(ndarrayFacts.ok, true);
+	if (!ndarrayFacts.ok) throw new Error(ndarrayFacts.error.message);
+	assert.ok(ndarrayFacts.analysis.completions.includes("astype"));
+
+	const staleNativeHelp = await nativeEditorService.request.analyzeBuffer({
+		path: nativeEditorPath,
+		revision: nativeEditorDocument.document.revision - 1,
+		cursorOffset: 0
+	});
+	assert.equal(staleNativeHelp.ok, false);
+	const wrongPathNativeHelp = await nativeEditorService.request.analyzeBuffer({
+		path: join(nativeEditorRoot, "other.amx"),
+		revision: nativeEditorDocument.document.revision,
+		cursorOffset: 0
+	});
+	assert.equal(wrongPathNativeHelp.ok, false);
+
+	const invalidNativeText = '```amx\nlet invalid = an.load("input.npy")\n```\n';
+	const invalidNativeBuffer = await nativeEditorService.request.updateBuffer({ text: invalidNativeText });
+	assert.equal(invalidNativeBuffer.ok, true);
+	if (!invalidNativeBuffer.ok) throw new Error(invalidNativeBuffer.error.message);
+	const invalidNativeFacts = await nativeEditorService.request.analyzeBuffer({
+		path: nativeEditorPath,
+		revision: invalidNativeBuffer.document.revision
+	});
+	assert.equal(invalidNativeFacts.ok, true);
+	if (!invalidNativeFacts.ok) throw new Error(invalidNativeFacts.error.message);
+	const nativeDiagnostic = invalidNativeFacts.analysis.diagnostics.find(item => item.code === "AMX3004");
+	assert.ok(nativeDiagnostic);
+	assert.equal(nativeDiagnostic.line, 2);
+	assert.equal(nativeDiagnostic.column, invalidNativeText.indexOf("load") - invalidNativeText.indexOf("\n"));
+} finally {
+	rmSync(nativeEditorRoot, { recursive: true, force: true });
+}
 const webviewSource = readFileSync(join(import.meta.dir, "../src/mainview/App.vue"), "utf8");
 assert.equal(webviewSource.match(/sandbox="allow-scripts"/g)?.length, 1);
 assert.match(webviewSource, /sandbox="allow-scripts"/);

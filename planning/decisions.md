@@ -1,5 +1,26 @@
 # Planning Decisions
 
+## V0.27 Sprint 156 Product Owner Closeout (2026-12-22)
+
+- **Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.** The Product Owner
+  chose to close Sprint 156 while retaining both the final VS Code 32/1
+  EBUSY result and the desktop Playwright webServer startup block.
+- This closeout does not assert a clean host suite, desktop UI/visual pass,
+  release readiness, or platform certification. Neither runner was repaired.
+
+## V0.27 Sprint 156 Builder Findings (2026-12-22)
+
+- No product-semantic decision was made. The desktop editor payload now uses
+  a signature list with active signature/parameter indices; legacy
+  single-signature help is represented as a one-entry list.
+- The final VS Code host suite retains one Windows EBUSY temp-cleanup failure
+  (32 passing, 1 failing). The desktop Playwright webServer failed before
+  test startup with the inherited Windows command issue. Do not repair either
+  runner under S156.
+- Root, desktop RPC/service, typecheck, and web-build checks passed; the
+  generated diagram runtime hash is unchanged. Product Owner disposition of
+  the residuals is required before sprint closeout.
+
 ## V0.27 Sprint 156 Architect Decisions (2026-12-22)
 
 - Reuse S154/S155 shared catalog and editor facts as the only source of

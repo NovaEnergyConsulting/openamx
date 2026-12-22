@@ -1629,6 +1629,94 @@ suite('OpenAMX providers', () => {
     await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
     assert.equal((await waitForDiagnostics(document.uri, false)).length, 0);
   });
+
+  test('provides catalog-backed native completion, diagnostics, and overload-aware signature help', async () => {
+    const completionContent = [
+      '```amx',
+      'let matrix = [[1]]',
+      'let inverse = an.linalg.inv(matrix)',
+      'let converted = an.ndarray.astype(matrix, "float64")',
+      '```'
+    ].join('\n');
+    const completionDocument = await vscode.workspace.openTextDocument({ language: 'amx', content: completionContent });
+
+    const rootOffset = completionContent.indexOf('an.linalg.inv') + 'an.'.length;
+    const rootCompletion = await vscode.commands.executeCommand<vscode.CompletionList>(
+      'vscode.executeCompletionItemProvider', completionDocument.uri, completionDocument.positionAt(rootOffset)
+    );
+    const rootLabels = new Set(rootCompletion?.items.map(item => String(item.label)) ?? []);
+    assert.ok(rootLabels.has('add'));
+    assert.ok(rootLabels.has('linalg'));
+    assert.ok(!rootLabels.has('load'));
+
+    const nestedOffset = completionContent.indexOf('an.linalg.inv') + 'an.linalg.'.length;
+    const nestedCompletion = await vscode.commands.executeCommand<vscode.CompletionList>(
+      'vscode.executeCompletionItemProvider', completionDocument.uri, completionDocument.positionAt(nestedOffset)
+    );
+    assert.ok(nestedCompletion?.items.some(item => String(item.label) === 'inv'));
+
+    const ndarrayOffset = completionContent.indexOf('an.ndarray.astype') + 'an.ndarray.'.length;
+    const ndarrayCompletion = await vscode.commands.executeCommand<vscode.CompletionList>(
+      'vscode.executeCompletionItemProvider', completionDocument.uri, completionDocument.positionAt(ndarrayOffset)
+    );
+    assert.ok(ndarrayCompletion?.items.some(item => String(item.label) === 'astype'));
+
+    const invalidContent = '```amx\nlet invalid = an.load("input.npy")\n```\n';
+    const invalidDocument = await vscode.workspace.openTextDocument({ language: 'amx', content: invalidContent });
+    const nativeDiagnostic = (await waitForDiagnostics(invalidDocument.uri, true))
+      .find(item => item.code === 'AMX3004');
+    assert.ok(nativeDiagnostic);
+    const invalidPathOffset = invalidContent.indexOf('load');
+    assert.deepEqual(nativeDiagnostic.range.start, invalidDocument.positionAt(invalidPathOffset));
+    assert.ok(nativeDiagnostic.range.end.isAfter(nativeDiagnostic.range.start));
+    assert.match(nativeDiagnostic.message, /excluded/i);
+
+    const signatureContent = [
+      '```amx',
+      'fn scale(value: Number): Number = value',
+      'let added = an.add([1], [2])',
+      'let nested = an.add([1], an.array([2]))',
+      'let total = sum([1, 2])',
+      'let scaled = scale(2)',
+      '```'
+    ].join('\n');
+    const signatureDocument = await vscode.workspace.openTextDocument({ language: 'amx', content: signatureContent });
+
+    const nativeHelp = await vscode.commands.executeCommand<vscode.SignatureHelp>(
+      'vscode.executeSignatureHelpProvider',
+      signatureDocument.uri,
+      signatureDocument.positionAt(signatureContent.indexOf('[2]') + 1)
+    );
+    assert.ok(nativeHelp);
+    assert.ok(nativeHelp.signatures.length > 1);
+    assert.ok(nativeHelp.signatures.every(signature => signature.label.includes('an.add(')));
+    assert.equal(nativeHelp.activeSignature, 0);
+    assert.equal(nativeHelp.activeParameter, 1);
+
+    const nestedHelp = await vscode.commands.executeCommand<vscode.SignatureHelp>(
+      'vscode.executeSignatureHelpProvider',
+      signatureDocument.uri,
+      signatureDocument.positionAt(signatureContent.indexOf('an.array(') + 'an.array('.length)
+    );
+    assert.ok(nestedHelp);
+    assert.ok(nestedHelp.signatures[0]?.label.includes('an.array('));
+    assert.equal(nestedHelp.activeParameter, 0);
+
+    const builtinHelp = await vscode.commands.executeCommand<vscode.SignatureHelp>(
+      'vscode.executeSignatureHelpProvider',
+      signatureDocument.uri,
+      signatureDocument.positionAt(signatureContent.indexOf('[1, 2]') + 1)
+    );
+    assert.equal(builtinHelp?.signatures[0]?.label, 'sum(values)');
+    assert.equal(builtinHelp?.activeParameter, 0);
+
+    const localHelp = await vscode.commands.executeCommand<vscode.SignatureHelp>(
+      'vscode.executeSignatureHelpProvider',
+      signatureDocument.uri,
+      signatureDocument.positionAt(signatureContent.indexOf('scale(2)') + 'scale('.length)
+    );
+    assert.ok(localHelp?.signatures[0]?.label.includes('scale(value: Number): Number'));
+  });
 });
 
 async function waitForDiagnostics(uri: vscode.Uri, hasErrors: boolean): Promise<vscode.Diagnostic[]> {
