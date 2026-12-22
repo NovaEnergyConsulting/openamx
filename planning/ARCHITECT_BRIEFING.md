@@ -1,12 +1,12 @@
 # BUILDER HANDOFF — V0.27 Sprint 157 Closeout (2026-12-22)
 
 ## Where things stand
-The Sprint 157 implementation, documentation, and example are complete, and the full root suite passes. The VS Code host test reported two Windows cleanup failures, while the CLI output command safely refused to overwrite an existing file. The separate S155 `an.allclose` issue and S156 host/UI residuals remain; no release or visual acceptance is claimed.
+Sprint 157 implementation, documentation, and example work are complete with recorded residuals and no separate Product Owner acceptance. The Sprint 158 Architect pack is prepared; Builder verification has not started. The CLI target remains untouched, and the EBUSY result is preserved without further diagnosis.
 
 ## Executive summary
 **Business outcome**: Native API transpilation parity, V0.27 documentation, and the numerical-computing example are implemented and validated at the recorded scope.
 
-**Current focus**: Builder closeout is recorded with explicit validation residuals. Preserve the separate S155 runtime replan and the CLI AMX6001 residual; the Lead Developer has confirmed that no fresh CLI output artifact is needed.
+**Current focus**: Prepare the Builder for Sprint 158 integrated acceptance. Keep the S155 runtime replan separate, retain the CLI AMX6001 residual without a new artifact, and preserve the S157 EBUSY result without investigation, retry, or repair.
 
 **What is proven**: Catalog generation/check, root build, full root suite (875/0), focused transpiler suite (75/0), example and numbered-guide tests, strict generated compilation/execution, interpreter value/view parity, desktop typecheck/tests/web build, VS Code compile, and protected diagram isolation.
 
@@ -36,6 +36,8 @@ S156 remains accepted with residuals: its VS Code host run ended 32/1 at Windows
 
 ## Readiness signals
 
+These signals describe S157 closeout evidence; Sprint 158 has not run.
+
 | Signal | Status | Evidence |
 | --- | --- | --- |
 | Catalog/checker and generated parity | passed | Catalog check passed; focused transpiler tests 75/0; generated TypeScript strict-compiled and executed. |
@@ -55,7 +57,7 @@ S156 remains accepted with residuals: its VS Code host run ended 32/1 at Windows
 - The protected diagram runtime must remain at the accepted content hash.
 
 ## Open questions for the Architect
-Should the S157 EBUSY cleanup failures receive a separate test-runner lifecycle investigation? The CLI output disposition is resolved: retain the existing-target refusal as a residual, with no fresh destination. Keep the S155 `allclose` correction on its separate replan path.
+No open S158 scope decision remains. Per Lead Developer direction, the S157 EBUSY cleanup result remains a residual without investigation in S158. The CLI disposition is resolved with no fresh destination; the S155 `allclose` correction remains on its separate replan path.
 
 ## Validation / test status
 **Tests:** 875 passing, 0 failing.
@@ -131,12 +133,12 @@ Sprint 157 requirements/blueprint/acceptance/handoff files remain distinct;
 they are not represented as Builder-authored implementation changes.
 
 ## Plan corrections
-The core plan held. The numbered-guide test had to include the new standalone example reference, and the desktop offline guide required an explicitly approved resource-list/test update so the example ships in the starter bundle. The CLI output target was pre-existing; its AMX6001 refusal is retained as a residual, and the Lead Developer confirmed that no fresh artifact or destination is needed. Do not overwrite the existing file or claim CLI file emission was validated. The S155 `an.allclose` runtime defect remains outside S157; the S157 VS Code host run adds two EBUSY cleanup failures without changing the S156 historical result.
+The core S157 plan held. The numbered-guide test had to include the new standalone example reference, and the desktop offline guide required an explicitly approved resource-list/test update so the example ships in the starter bundle. The CLI output target was pre-existing; its AMX6001 refusal is retained as a residual, and the Lead Developer confirmed that no fresh artifact or destination is needed. Do not overwrite the existing file or claim CLI file emission was validated. The S155 `an.allclose` runtime defect remains outside S157; the S157 VS Code host run adds two EBUSY cleanup failures without changing the S156 historical result. For S158, the Lead Developer chose to preserve the EBUSY result without diagnosis, retry, or repair.
 
 ## Recommended next Architect action
-**Do:** Preserve this S157 closeout with its recorded residuals; keep the `an.allclose` correction on the separate S155 replan, then scope S158 integrated verification. No fresh CLI output destination is needed or authorized.
-**Owner:** Lead Developer / Architect.
-**Decision:** Whether to investigate the S157 EBUSY cleanup failures in a separate runner-lifecycle task. Do not overwrite the existing CLI target or retry the host suite solely to force green.
+**Do:** Hand the S158 integrated acceptance pack to the Builder for its separate command/host authorization and evidence pass. Preserve the S155 `an.allclose` replan and all S152-S157 residuals.
+**Owner:** Builder / Lead Developer.
+**Decision:** Do not diagnose, retry, or repair the S157 EBUSY result in S158; no fresh CLI output is needed. Builder closeout remains separate from Product Owner acceptance and grants no release authority.
 
 ---
 

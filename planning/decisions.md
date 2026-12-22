@@ -1,5 +1,20 @@
 # Planning Decisions
 
+## V0.27 Sprint 158 Architect Scope (2026-12-22)
+
+- Keep S158 within the V0.27 master plan's integrated evidence and closeout
+  scope. No production/source/test changes, release action, or platform
+  certification is authorized.
+- Per Lead Developer direction, preserve the S157 EBUSY result as a residual;
+  do not investigate, retry, or repair the runner in S158.
+- Preserve S157's CLI AMX6001 refusal and existing target. No new CLI output
+  path or artifact is required.
+- Verify the separately assigned S155 `an.allclose` correction only if
+  separately authorized and completed with evidence; otherwise retain the
+  issue as attention.
+- Submit the Builder's closeout recommendation for separate Product Owner
+  disposition.
+
 ## V0.27 Sprint 157 Builder Closeout (2026-12-22)
 
 - Record Sprint 157 Builder implementation as complete with validation

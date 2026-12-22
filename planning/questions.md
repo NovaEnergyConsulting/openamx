@@ -1,5 +1,14 @@
 # Planning Questions (Sprint 002)
 
+## V0.27 Sprint 158 Planning (2026-12-22)
+
+- **Resolved by Lead Developer:** Do not investigate, retry, or repair the
+  S157 VS Code EBUSY result in S158. Preserve it as an inherited residual.
+- No fresh CLI output artifact or alternate destination is needed.
+- The `an.allclose` correction remains conditional: inspect separate S155
+  authorization/completion evidence; if absent, keep the residual as
+  ATTENTION/NOT RUN. No new S158 product-semantic question is open.
+
 ## V0.27 Sprint 157 CLI Output Disposition (2026-12-22)
 
 - **Resolved by Lead Developer:** No fresh CLI output artifact is needed.

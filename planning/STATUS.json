@@ -1,5 +1,5 @@
 {
-  "phase": "sprint-closed",
-  "sprint": "157",
-  "note": "Sprint 157 Builder implementation and closeout are complete with residuals: CLI output was safely blocked by a pre-existing target; no fresh artifact or alternate destination is needed or authorized. The single VS Code host run ended 31/2 on EBUSY cleanup. Preserve the separate S155 an.allclose limitation and historical S156 host/UI residuals; no release or visual acceptance claim."
+  "phase": "apply-pack",
+  "sprint": "158",
+  "note": "Sprint 158 Architect pack is prepared for integrated V0.27 acceptance and closeout. Builder verification has not started. Preserve S152-S157 evidence and residuals; no source changes, EBUSY investigation, fresh CLI artifact, Product Owner acceptance, or release claim is authorized."
 }

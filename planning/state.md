@@ -1,5 +1,17 @@
 # Planning State
 
+## V0.27 Sprint 158 Architect Pack (2026-12-22)
+
+- The four-file S158 pack is prepared for integrated V0.27 acceptance and
+  closeout. Builder verification has not started; no Product Owner
+  disposition, release, or platform-readiness claim is made.
+- Sprint 158 will compare current evidence with S152 and S157 while retaining
+  their distinct test counts and residuals. The S155 `an.allclose` correction
+  remains conditional on separate completion evidence.
+- Per Lead Developer direction, S158 preserves the S157 VS Code EBUSY result
+  without diagnosis, retry, or repair. The existing CLI target remains
+  untouched; no fresh CLI output is required.
+
 ## V0.27 Sprint 157 Builder Closeout (2026-12-22)
 
 - Builder implementation, documentation, and example work is complete.
