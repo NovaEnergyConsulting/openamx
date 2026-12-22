@@ -15,6 +15,7 @@ import { parseDocument, parseDocumentText } from '../parser/parseDocument';
 import { checkDocumentWithRuntimePlan, CheckedType, ModuleCheckResult, TypeScriptBlockRuntimePlan } from '../typechecker/checkDocument';
 import { evaluateDocumentNodesWithRuntimeModels, prepareTypeScriptBlocks } from './typescriptBridge';
 import type { PreparedTypeScriptBlocks } from './typescriptBridge';
+import { evaluateNativeApiCall } from './nativeApiRuntime';
 import { Environment } from './environment';
 import { AmxError, moduleError, staticError, throwInputErrors, type AmxDiagnostic } from '../diagnostics/errors';
 import { describeInputSchema, loadInputValues, validateInputText, type InputSchema, type InputTextFormat, ValidationMode } from './inputData';
@@ -475,6 +476,7 @@ export async function loadEntryModule(entryPath: string, options: ModuleLoadOpti
       units: record.checkResult.units,
       baseUnits: record.checkResult.baseUnits
     });
+    env.setNativeCallExecutor(evaluateNativeApiCall);
     env.validationMode = options.validation ?? 'aggregate';
     for (const [name, typeDeclaration] of record.importedTypes) env.recordTypes.set(name, typeDeclaration);
     for (const [name, enumDeclaration] of record.importedEnums) {

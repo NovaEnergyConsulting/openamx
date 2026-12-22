@@ -674,9 +674,12 @@ describe("V0.27 numerical computing example", () => {
     const document = await parseDocument(examplePath);
     const interpreter = evaluateDocumentEnvironment(document, outputPath);
     const repeatInterpreter = evaluateDocumentEnvironment(document, outputPath);
+    const loaded = await loadEntryModule(examplePath);
 
     expect(interpreter.get("shiftedMatrix")).toEqual([[11, 22], [13, 24]]);
+    expect(loaded.env.get("shiftedMatrix")).toEqual([[11, 22], [13, 24]]);
     expect(interpreter.get("doubledFirstRowTotal")).toBe(66);
+    expect(loaded.env.get("doubledFirstRowTotal")).toBe(66);
     expect(interpreter.get("slicedValues")).toEqual([10, 20, 30, 40]);
     const meanDistance = interpreter.get("meanDistance");
     expect(isMeasurement(meanDistance)).toBe(true);
