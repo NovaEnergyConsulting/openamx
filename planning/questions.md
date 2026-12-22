@@ -1,5 +1,13 @@
 # Planning Questions (Sprint 002)
 
+## V0.27 Sprint 158 Builder Closeout (2026-12-22)
+
+- No new S158 product-semantic question was raised. The integrated matrix is
+  complete with the recorded desktop UI and VS Code host residuals.
+- Product Owner disposition of the Builder's closeout recommendation remains
+  separate. The S155 `an.allclose` correction remains on its separately
+  assigned path and was not verified in this sprint.
+
 ## V0.27 Sprint 158 Planning (2026-12-22)
 
 - **Resolved by Lead Developer:** Do not investigate, retry, or repair the

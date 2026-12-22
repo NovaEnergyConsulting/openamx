@@ -1,5 +1,19 @@
 # Planning Decisions
 
+## V0.27 Sprint 158 Builder Closeout (2026-12-22)
+
+- The Lead Developer authorized the exact S158 command matrix and listed
+  inventory roots. Execute those commands once; do not retry the S157 EBUSY
+  or the S158 UI startup failure, and do not clean or restore outputs.
+- Preserve S158's VS Code 32/1 EBUSY result and desktop `test:ui` pre-start
+  block as separate residuals. Do not merge them with S152, S156, or S157
+  history.
+- No separately authorized/completed S155 `an.allclose` correction evidence
+  was present; retain the known omitted-tolerance limitation as ATTENTION.
+- Keep S157's existing-target CLI AMX6001 refusal; no fresh output path or
+  artifact is required. Builder closeout remains subject to separate Product
+  Owner disposition; no release or platform claim follows.
+
 ## V0.27 Sprint 158 Architect Scope (2026-12-22)
 
 - Keep S158 within the V0.27 master plan's integrated evidence and closeout

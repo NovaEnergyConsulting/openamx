@@ -1,4 +1,99 @@
-# BUILDER HANDOFF — V0.27 Sprint 157 Closeout (2026-12-22)
+# BUILDER HANDOFF — V0.27 Sprint 158 Integrated Acceptance (2026-12-22)
+
+## Where things stand
+Sprint 158 completed the authorized cross-surface checks for V0.27. The root, desktop service/worker, and current Node 22 protocol checks passed; one desktop browser run could not start and the VS Code host run retained one Windows cleanup failure. The Builder recommends closeout with those residuals visible; Product Owner disposition is still separate.
+
+## Executive summary
+**Business outcome**: Current direct evidence is recorded for the V0.27 root, runtime, desktop, and VS Code surfaces without changing product code.
+
+**Current focus**: Obtain separate Product Owner disposition for the Builder's closeout recommendation; keep the S155 `an.allclose` correction on its separate path.
+
+**What is proven**: Catalog/build and root test results, Bun and Node 22.23.2 native smoke, S153 package and worker probes, desktop typecheck/tests/web build, VS Code compilation, and a current Node 22 LSP handshake.
+
+**What is not live**: No release, deployment, certification, platform-readiness, or visual UI acceptance is claimed. The desktop browser suite did not start, VS Code host cleanup has an EBUSY residual, and the omitted-tolerance `an.allclose` correction is not verified.
+
+## Current status
+The authorized integrated verification matrix is complete. The root suite passed 875/0 with 6,958 expectations; the separate VS Code host suite reported 32 passing and 1 failing on EBUSY. Desktop typecheck, service tests, worker tests, and web build passed; its single UI attempt was blocked before test startup. No source or generated-source changes were made.
+
+## Since last sprint
+S157 remains complete with its own residuals: 31/2 VS Code EBUSY, the CLI AMX6001 refusal because its target existed, and the separately assigned S155 `an.allclose` issue. S158's 32/1 VS Code run is a new distinct result. The S156 32/1 host and desktop Playwright pre-start failures remain historical and unchanged.
+
+## Architecture / file map
+- `planning/sprints/0158-v27-integrated-acceptance-closeout/builder-evidence.md`: full status matrix, exact commands, outcomes, inventories, and closeout recommendation.
+- `planning/sprints/0158-v27-integrated-acceptance-closeout/artifacts/`: command transcripts and pre/post CSV inventories.
+- `src/renderer/diagramBrowserRuntime.ts`: protected generated output; unchanged at 83,556 bytes and its accepted Git blob/SHA-256.
+- No product source, test, application, package, lockfile, or generated source file changed. Builder-owned tracked changes are confined to S158 planning/closeout records.
+
+## Decisions
+- The Lead Developer authorized the exact command matrix and inventory roots. Commands ran once; no dependencies were installed, no network/runtime download was used, and no outputs were cleaned or restored.
+- Preserve the desktop UI startup block, the S158 EBUSY failure, the S157 CLI disposition, and the separate S155 `an.allclose` limitation. Do not infer Product Owner acceptance or release authority.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Root catalog, build, tests, and Bun/Node runtime checks | passed | Catalog/build passed; root suite 875/0; direct Bun and Node 22.23.2 smokes passed. |
+| Desktop service, worker, and web build | passed | Typecheck passed; desktop tests 9/0; worker tests 14/0; web build passed. |
+| VS Code compilation and current Node 22 protocol | passed | Compile and bounded LSP initialize/shutdown/exit probe passed. |
+| Browser/host and separate runtime residuals | attention | Desktop UI failed before startup; VS Code host was 32/1 at EBUSY; `an.allclose` correction was not run. |
+
+## Risks / watch-items
+- VS Code host cleanup: one test failed with EBUSY removing its temporary workspace. Preserve the first result; no retry or runner investigation is authorized.
+- Desktop browser/UI: the configured `.` web-server command was not recognized on Windows, so no UI assertions ran. A successful web build is not browser acceptance.
+- The S155 omitted-tolerance `an.allclose` behavior remains unverified; no separate completion evidence was found.
+- S157 CLI file emission remains unverified because the approved target already existed; no new target is authorized.
+
+## Open questions for the Architect
+No new S158 product-scope question is open. Product Owner disposition of this closeout recommendation remains outstanding; the S155 correction remains separately assigned.
+
+## Validation / test status
+**Tests:** 907 passing, 1 failing.
+
+This arithmetic combines the full root suite (875/0) and the separate VS Code host suite (32/1). Desktop and worker test counts below are targeted/overlapping checks and are not added again. The browser suite was blocked before tests started.
+
+## Evidence
+
+All commands ran on Windows 11 build 26300 with Bun 1.4.5 unless noted. The PATH Node was v24.13.1; the existing portable Node was v22.23.2. Exact raw transcripts and inventory CSVs are under the S158 `artifacts/` folder.
+
+| Exact command | CWD | Result |
+| --- | --- | --- |
+| `bun run check:native-api-catalog` | Repository root | Exit 0; 406 paths, 1,203 proposed rows, 844 exclusions, 700 pinned package files. |
+| `bun run generate:language` | Repository root | Exit 0; Langium generated files; no tracked generated-source change. |
+| `bun run build` | Repository root | Exit 0; diagram runtime had 11 inputs and excluded `numpy-ts`. |
+| `bun test tests/nativeApi.test.ts tests/nativeApiRuntime.test.ts tests/transpiler.test.ts tests/examples.test.ts` | Repository root | Exit 0; 75/0, 1,197 expectations, 4 files. |
+| `bun test tests/parser.test.ts tests/listSemantics.test.ts tests/measurements.test.ts tests/v14MathLibrary.test.ts tests/transpiler.test.ts tests/examples.test.ts` | Repository root | Exit 0; 162/0, 1,351 expectations, 6 files. |
+| `bun test` | Repository root | Exit 0; 875/0, 6,958 expectations, 59 files. |
+| `bun run scripts/smoke-native-api-node.mjs` | Repository root | Exit 0 under Bun 1.4.5; numeric, Measurement, Complex FFT, and seeded Generator smoke passed. |
+| `& .\planning\sprints\0148-v26-langium-ast-complete-document-facade\spike\.runtime\node-v22.23.2-win-x64\node.exe --version` | Repository root | Exit 0; v22.23.2. |
+| `& .\planning\sprints\0148-v26-langium-ast-complete-document-facade\spike\.runtime\node-v22.23.2-win-x64\node.exe .\scripts\smoke-native-api-node.mjs` | Repository root | Exit 0; native smoke passed. |
+| `& .\planning\sprints\0148-v26-langium-ast-complete-document-facade\spike\.runtime\node-v22.23.2-win-x64\node.exe .\planning\sprints\0153-v27-numpy-ts-qualification\artifacts\vscode-node22\probe.cjs` | Repository root | Exit 0; direct `numpy-ts@1.8.0` package probe passed. |
+| `bun .\\planning\\sprints\\0153-v27-numpy-ts-qualification\\artifacts\\desktop-worker\\probe.js` | Repository root | Exit 0; existing desktop-worker package probe passed. |
+| `bun run typecheck` | `desktop-app/` | Exit 0. |
+| `bun run test` | `desktop-app/` | Exit 0; 9/0, 116 expectations across 2 files. |
+| `bun test src/bun/jobWorker.test.ts` | `desktop-app/` | Exit 0; 14/0, 86 expectations. |
+| `bun run build:web` | `desktop-app/` | Exit 0; Vite transformed 4,130 modules and the worker bundle completed. |
+| `bun run test:ui` | `desktop-app/` | Exit 1 before tests started; Windows did not recognize the configured `.` web-server command. BLOCKED, no retry. |
+| `bun run compile` | `vscode-extension/` | Exit 0. |
+| `& .\planning\sprints\0148-v26-langium-ast-complete-document-facade\spike\.runtime\node-v22.23.2-win-x64\node.exe .\planning\sprints\0152-v26-integrated-parity-closeout\artifacts\node22-lsp-probe.cjs vscode-extension/dist/server.js` | Repository root | Exit 0; current server completed initialize/shutdown/exit. |
+| `bun run test` | `vscode-extension/` | Exit 1; 32 passed, 1 failed with EBUSY removing one temp workspace. Run once; no repair. |
+| `git diff --check` | Repository root | Exit 0; no output after closeout records were written. |
+
+Pre/post inventory totals and the protected diagram hash are in
+`planning/sprints/0158-v27-integrated-acceptance-closeout/builder-evidence.md`.
+The S155 correction was checked for separate completion evidence; none was
+present, so its status is NOT RUN/ATTENTION.
+
+## Plan corrections
+None — the plan held. The first desktop UI and VS Code host outcomes matched the packet's defined failure classifications; no scope change or source repair was needed.
+
+## Recommended next Architect action
+**Do:** Submit the Builder's closeout recommendation and this evidence for separate Product Owner disposition; keep the S155 runtime correction distinct.
+**Owner:** Architect / Product Owner.
+**Decision:** Whether to accept and close S158 with the recorded host/UI and `an.allclose` residuals. No release or platform claim is implied.
+
+---
+
+# Previous Builder Handoff — V0.27 Sprint 157 Closeout (2026-12-22)
 
 ## Where things stand
 Sprint 157 implementation, documentation, and example work are complete with recorded residuals and no separate Product Owner acceptance. The Sprint 158 Architect pack is prepared; Builder verification has not started. The CLI target remains untouched, and the EBUSY result is preserved without further diagnosis.

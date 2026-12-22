@@ -1,5 +1,26 @@
 # Planning State
 
+## V0.27 Sprint 158 Builder Closeout (2026-12-22)
+
+- The approved integrated verification matrix completed on branch
+  `feat/create-v0.27` at starting commit
+  `c52716e034edcc367f1e1698cbe83f214f0ac490`. The initial worktree was clean;
+  no source, test, application, package, lockfile, or generated source changes
+  were made.
+- Root catalog, generation, build, focused tests, and full tests passed.
+  The full root suite was 875/0 with 6,958 expectations. Bun and existing
+  Node 22.23.2 native smokes, S153 package/worker probes, desktop checks,
+  VS Code compile, and the current Node 22 LSP handshake passed.
+- The one desktop UI run was blocked before tests started by the Windows
+  Playwright web-server command. The one VS Code host run was 32/1 with an
+  EBUSY temporary-directory cleanup failure. Neither was retried or repaired.
+- S155 `an.allclose` omitted-tolerance correction remains NOT RUN/ATTENTION:
+  no separate completed correction evidence was found. Preserve S152-S157
+  runs distinctly and retain S157's CLI AMX6001/no-new-artifact disposition.
+- Builder recommends closeout with recorded residuals for separate Product
+  Owner disposition. This is not Product Owner acceptance, release, or
+  platform-readiness certification.
+
 ## V0.27 Sprint 158 Architect Pack (2026-12-22)
 
 - The four-file S158 pack is prepared for integrated V0.27 acceptance and

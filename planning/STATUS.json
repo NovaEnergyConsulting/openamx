@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
+  "phase": "sprint-closed",
   "sprint": "158",
-  "note": "Sprint 158 Architect pack is prepared for integrated V0.27 acceptance and closeout. Builder verification has not started. Preserve S152-S157 evidence and residuals; no source changes, EBUSY investigation, fresh CLI artifact, Product Owner acceptance, or release claim is authorized."
+  "note": "Sprint 158 Builder verification is complete with recorded residuals. Root, runtime, desktop service/worker, build, VS Code compile, and Node 22 protocol checks passed; desktop UI was blocked before startup and VS Code host was 32/1 on EBUSY. Preserve S152-S157 evidence, the S155 allclose residual, and S157 CLI AMX6001 disposition. Product Owner disposition remains separate; no release or platform-readiness claim."
 }
