@@ -169,6 +169,13 @@ the accepted inventory and S155 Measurement/runtime boundaries.
   S157; use a verified alternative in parity/example scenarios and mark the
   defect as an implementation limitation without removing `allclose` from
   the catalog.
+- The authorized CLI example-transpile command returned AMX6001 because
+  `./dist/v27-numerical-computing` already existed (26,397 bytes, SHA-256
+  `03CAFE04E91119DAA33E746E3FBF4F8CE550B4C4F9E5F1E0FF11C1596454520F`).
+  No overwrite occurred. Per the Lead Developer's disposition, preserve this
+  as a residual; do not create or authorize another output path, rerun the
+  file-writing command, or claim CLI file emission was validated. The
+  strict-compiled generated-code tests remain separate evidence.
 - S155's diagram bundle must remain free of `numpy-ts`; native runtime calls
   are not enabled in dynamic diagram frame evaluation. Use precomputed AMX
   values where a diagram consumes a numerical result.
@@ -176,8 +183,12 @@ the accepted inventory and S155 Measurement/runtime boundaries.
 ## Constraints and Baselines
 
 - Obtain separate Builder code-gate approval for exact files and scope before
-  source/test changes. Obtain any additional authorization needed for the
-  CLI example-transpile output, builds, host tests, and inventories.
+  source/test changes. Obtain any additional authorization needed for builds,
+  host tests, and inventories. The authorized CLI output attempt found its
+  configured target already existed and returned AMX6001 without overwriting
+  it. The Lead Developer's disposition is to retain this as a residual; no
+  fresh CLI output artifact is required or authorized. Do not overwrite the
+  existing file or select another output path.
 - Record branch/commit, worktree state, runtime versions, and pre-run
   inventories for root `dist` and caches, relevant test artifacts, desktop
   build/Hutch/dist/test roots, VS Code `out`/`dist`/`.vscode-test`, resolved

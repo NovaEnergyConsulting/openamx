@@ -109,9 +109,13 @@ S156 scope; integrated V0.27 acceptance remains S158 scope.
 
 ## Validation and Residuals
 
-- Catalog check, focused tests, root build/full suite, CLI transpilation,
-  desktop typecheck/tests/web build, and the agreed VS Code checks are run
-  unchanged or classified BLOCKED/NOT RUN with exact reason and CWD.
+- Catalog check, focused tests, root build/full suite, desktop
+  typecheck/tests/web build, and the agreed VS Code checks are run unchanged
+  or classified BLOCKED/NOT RUN with exact reason and CWD. Record the CLI
+  transpile attempt's AMX6001 refusal because its target already existed as a
+  residual; it does not require a fresh output artifact or block closeout.
+  Do not overwrite the target, select another path, or claim successful CLI
+  file emission.
 - Preserve S156's final VS Code host 32/1 EBUSY and desktop `test:ui`
   startup block. Earlier S155 two 31/1 runs, S153 31/1, and S154's 32/0
   remain distinct historical outcomes. Do not repair unrelated runners or

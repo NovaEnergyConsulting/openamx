@@ -10,6 +10,8 @@
   transpilation command was safely blocked because its output target already
   existed, and the one VS Code host run ended 31/2 with Windows EBUSY cleanup
   errors. The target was not overwritten and the VS Code test was not retried.
+  The Lead Developer confirmed no fresh CLI output artifact is needed; no
+  alternate destination is authorized.
 - The S155 `an.allclose` omitted-tolerance runtime defect remains separately
   assigned and unmodified. Preserve S156's historical VS Code 32/1 EBUSY and
   desktop Playwright pre-start residuals; Sprint 157 did not run the desktop

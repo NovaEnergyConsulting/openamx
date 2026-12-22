@@ -1,5 +1,13 @@
 # Planning Questions (Sprint 002)
 
+## V0.27 Sprint 157 CLI Output Disposition (2026-12-22)
+
+- **Resolved by Lead Developer:** No fresh CLI output artifact is needed.
+  Preserve the recorded AMX6001 refusal as a residual because the configured
+  target already existed; it was not overwritten.
+- No alternate destination is authorized. Do not rerun the CLI file-writing
+  command or treat generated-code tests as proof of CLI file emission.
+
 ## V0.27 Sprint 157 allclose Runtime Replan (2026-12-22)
 
 - **Disposition:** The Lead Developer assigned the `an.allclose` omitted-

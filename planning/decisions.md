@@ -9,6 +9,9 @@
 - Do not overwrite the pre-existing CLI output target. The transpilation
   command safely returned AMX6001; the existing 26,397-byte file retained
   SHA-256 `03CAFE04E91119DAA33E746E3FBF4F8CE550B4C4F9E5F1E0FF11C1596454520F`.
+  The Lead Developer confirmed a fresh CLI artifact is not needed. Retain
+  this as a residual; do not select another destination or claim CLI file
+  emission was validated.
 - Record the S157 VS Code host run separately from S156: S157 was 31 passing,
   2 failing, both EBUSY temporary-directory cleanup errors. Do not retry only
   to force a green result. Preserve S156's 32/1 result and the desktop

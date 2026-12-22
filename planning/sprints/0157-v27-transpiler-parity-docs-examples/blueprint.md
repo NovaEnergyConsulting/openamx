@@ -8,8 +8,10 @@
   S155/S156 plan corrections. Treat the S155 adapter/catalog as the runtime
   authority and preserve S156's accepted runner residuals.
 - Obtain separate approval for the Builder file list, generated-code tests,
-  builds, CLI transpile output directory, desktop/Vs Code checks, caches/temp
-  roots, and retry policy.
+  builds, desktop/VS Code checks, caches/temp roots, and retry policy. No
+  fresh CLI output artifact is required or authorized. Preserve the recorded
+  AMX6001 refusal caused by the existing output target; do not overwrite it,
+  choose another path, or rerun the file-writing command.
 - Record branch/commit, worktree status, OS/Bun/Node/TypeScript versions,
   package versions, and pre-run inventories for root `dist` and caches,
   desktop outputs, VS Code outputs if used, and OS temp roots.
@@ -155,9 +157,13 @@
 - Regenerate/check catalog shape metadata, then run `bun run build` before
   focused generated-code tests. This ensures strict compilation reads the
   current `dist/transpilerRuntime.d.ts`, not stale declarations.
-- Run focused transpiler/native/example tests, root full tests, the CLI
-  transpile command, desktop typecheck/tests/web build, and authorized VS Code
-  compile/test commands from the handoff.
+- Run focused transpiler/native/example tests, root full tests, desktop
+  typecheck/tests/web build, and authorized VS Code compile/test commands
+  from the handoff.
+- Record the already-attempted CLI output command as blocked by the existing
+  target (AMX6001), not as successful file emission. This is a retained
+  residual, not a blocker to S157 closeout; no fresh artifact or destination
+  is needed or authorized.
 - Inventory relevant output/cache/temp roots before and after commands.
   Preserve S156 VS Code 32/1 EBUSY and desktop `test:ui` startup failure
   distinctly; do not repair unrelated runners or retry to force green.

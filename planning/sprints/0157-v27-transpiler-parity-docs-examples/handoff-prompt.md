@@ -53,9 +53,11 @@ and publish the V0.27 specification and numerical-computing example.
   generated TS compilation, interpreter parity for values/Measurements/
   randomness/errors/views/imported functions, per-run isolation, private
   types/handles contained, complete V0.27 spec/example/docs, and honest
-  preservation of S156 host/UI residuals.
+  preservation of S156 host/UI residuals. Keep the recorded CLI AMX6001
+  refusal as a residual; no fresh CLI output artifact is required or
+  authorized, and file emission must not be claimed as verified.
 - **verification**: After explicit code-gate and command authorization, run
-  the exact catalog, focused/full root, build, CLI transpile, desktop,
+  the exact catalog, focused/full root, build, desktop,
   and VS Code commands below. Record exact versions, CWDs, test-count
   arithmetic, generated output/cache/temp inventories, first failures/
   retries, strict compile and execution evidence, and interpreter parity.
@@ -65,9 +67,11 @@ and publish the V0.27 specification and numerical-computing example.
 Before any source, test, example, or documentation edit, post the staged
 file-by-file plan, scope guards, and acceptance criteria, then wait for
 explicit human approval. The Architect pack is not code-gate approval.
-Obtain separate authorization for the transpiler test harness, CLI
-transpilation output directory, root/desktop/VS Code commands, and
-pre/post-inventory roots.
+Obtain separate authorization for the transpiler test harness,
+root/desktop/VS Code commands, and pre/post-inventory roots. No fresh CLI
+output directory is required or authorized. Preserve the recorded AMX6001
+refusal because the target already existed; do not overwrite it, choose
+another path, or rerun the CLI file-writing command.
 
 The initial S157 code gate did not include `src/typechecker/checkDocument.ts`,
 `src/numeric/nativeApi.ts`, or `scripts/check-native-api-catalog.ts`. The
@@ -117,7 +121,6 @@ from the repository root unless a different CWD is stated.
   - `bun run build`
   - `bun test tests/transpiler.test.ts tests/nativeApiRuntime.test.ts tests/nativeApi.test.ts tests/examples.test.ts`
   - `bun test`
-  - `bun run src/cli.ts transpile examples/18_Numerical_Computing_with_Native_API.amx --out-dir ./dist/v27-numerical-computing`
   - `git diff --check`
 - `desktop-app/`:
   - `bun run typecheck`
@@ -136,6 +139,13 @@ evidence rather than attempting an unrelated runner repair. VS Code
 only to force a green result.
 Run the root build before focused strict transpiler tests so they resolve the
 current `dist/transpilerRuntime.d.ts` rather than stale generated declarations.
+
+The CLI command
+`bun run src/cli.ts transpile examples/18_Numerical_Computing_with_Native_API.amx --out-dir ./dist/v27-numerical-computing`
+was already attempted and returned AMX6001 because its target existed. Record
+that as a residual, not as successful CLI file emission. No fresh output
+artifact is needed or authorized; do not rerun the command or overwrite the
+existing target.
 
 ## Builder Work
 

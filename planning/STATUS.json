@@ -1,5 +1,5 @@
 {
   "phase": "sprint-closed",
   "sprint": "157",
-  "note": "Sprint 157 Builder implementation and closeout are complete with residuals: CLI output was safely blocked by a pre-existing target, and the single VS Code host run ended 31/2 on EBUSY cleanup. Preserve the separate S155 an.allclose limitation and historical S156 host/UI residuals; no release or visual acceptance claim."
+  "note": "Sprint 157 Builder implementation and closeout are complete with residuals: CLI output was safely blocked by a pre-existing target; no fresh artifact or alternate destination is needed or authorized. The single VS Code host run ended 31/2 on EBUSY cleanup. Preserve the separate S155 an.allclose limitation and historical S156 host/UI residuals; no release or visual acceptance claim."
 }
