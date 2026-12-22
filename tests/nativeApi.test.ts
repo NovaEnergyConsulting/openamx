@@ -19,6 +19,8 @@ import {
   NATIVE_API_EXCLUSIONS,
   NATIVE_API_INTEGRITY,
   NATIVE_API_VERSION,
+  NATIVE_MEASUREMENT_RULE_IDS,
+  nativeMeasurementRuleForPath,
   type NativeApiInventoryRow
 } from '../src/numeric/nativeApi';
 import { assertNativeApiCatalogConsistent, type NativeApiConsistencyInput } from '../scripts/check-native-api-catalog';
@@ -59,6 +61,28 @@ describe('V0.27 qualified native API catalog', () => {
     expect(NATIVE_API_EXCLUSIONS).toHaveLength(844);
     expect(new Set(NATIVE_API_CATALOG.map(call => call.path)).size).toBe(406);
     expect(() => assertNativeApiCatalogConsistent(catalogSnapshot())).not.toThrow();
+  });
+
+  it('assigns one valid Measurement rule to every path and fixes the FFT boundary', () => {
+    const validRules = new Set<string>(NATIVE_MEASUREMENT_RULE_IDS);
+    expect(NATIVE_API_CATALOG.every(operation => validRules.has(operation.measurementRule))).toBe(true);
+    for (const operation of NATIVE_API_CATALOG) {
+      expect(operation.measurementRule).toBe(nativeMeasurementRuleForPath(operation.path));
+    }
+    for (const operation of NATIVE_API_CATALOG.filter(item => item.path.startsWith('an.fft.'))) {
+      const expected = operation.path === 'an.fft.fftshift' || operation.path === 'an.fft.ifftshift'
+        ? 'fft-shift'
+        : 'fft-reject';
+      expect(operation.measurementRule).toBe(expected);
+    }
+
+    const staleRule = NATIVE_API_CATALOG.map((operation, index) => index === 0
+      ? { ...operation, measurementRule: 'reject' as const }
+      : operation);
+    expect(() => assertNativeApiCatalogConsistent({
+      ...catalogSnapshot(),
+      catalog: staleRule
+    })).toThrow(/Measurement rule/);
   });
 
   it('rejects package-version drift, missing or stale entries, duplicates, and undeclared calls', () => {
@@ -164,6 +188,42 @@ describe('V0.27 qualified native API catalog', () => {
       'unit meter: Length',
       'let trig = an.sin(1 meter)'
     ].join('\n'))), 'AMX3007');
+  });
+
+  it('uses shared Measurement rules for arithmetic, comparisons, reductions, and FFT shifts', () => {
+    const checked = checkDocument(document([
+      'dimension Length',
+      'dimension Time',
+      'unit meter: Length',
+      'unit second: Time',
+      'let product = an.multiply(2 meter, 3 second)',
+      'let comparison = an.less(1 meter, 2 meter)',
+      'let total = an.sum([1 meter, 2 meter])',
+      'let average = an.mean([1 meter, 2 meter])',
+      'let shifted = an.fft.fftshift([1 meter, 2 meter])',
+      'let unshifted = an.fft.ifftshift([1 meter, 2 meter])'
+    ].join('\n')));
+    expect(checked.bindingTypes.get('product')).toMatchObject({ kind: 'measurement' });
+    expect(checked.bindingTypes.get('comparison')).toEqual({ kind: 'named', name: 'Boolean' });
+    expect(checked.bindingTypes.get('total')).toMatchObject({ kind: 'measurement' });
+    expect(checked.bindingTypes.get('average')).toMatchObject({ kind: 'measurement' });
+    expect(checked.bindingTypes.get('shifted')).toMatchObject({ kind: 'list', element: { kind: 'measurement' } });
+    expect(checked.bindingTypes.get('unshifted')).toMatchObject({ kind: 'list', element: { kind: 'measurement' } });
+  });
+
+  it('rejects Measurement inputs for every FFT path except the two exact-preserving shifts', () => {
+    expectAmxError(() => checkDocument(document([
+      'dimension Length',
+      'unit meter: Length',
+      'let transformed = an.fft.fft([1 meter])'
+    ].join('\n'))), 'AMX3007');
+    expectAmxError(() => checkDocument(document([
+      'dimension Length',
+      'unit meter: Length',
+      'let frequency = an.fft.fftfreq(4, 1 meter)'
+    ].join('\n'))), 'AMX3007');
+
+    expect(() => checkDocument(document('let transformed = an.fft.fft([1, 0])'))).not.toThrow();
   });
 
   it('offers catalog-backed completions for root and nested namespace prefixes', () => {

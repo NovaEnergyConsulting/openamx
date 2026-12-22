@@ -17,9 +17,10 @@ granted.
 Implement the shared runtime adapter for the accepted `an` catalog:
 convert AMX scalar/list values to safe backend inputs and normalize actual
 runtime results back to AMX values, with source-located errors, the approved
-seeded Generator contract, and every Measurement rule defined by S153.
-Preserve S154's conservative private static result type and all existing AMX
-list, Measurement, evaluation, module, and serialization contracts.
+seeded Generator contract, and every Measurement rule defined by S153 as
+amended by the Lead Developer's FFT/Complex Measurement decision. Preserve
+S154's conservative private static result type and all existing AMX list,
+Measurement, evaluation, module, and serialization contracts.
 
 ## Authority and Inputs
 
@@ -66,10 +67,18 @@ list, Measurement, evaluation, module, and serialization contracts.
   operation matrix. This includes dimensional arithmetic and powers,
   dimensionless elementary functions, compatible comparisons, safe
   selection/shape operations, defined reductions/statistics, the specified
-  linear-algebra operations, FFT, and differences/gradient. Use existing
-  physical/display conversion, unit composition/power, affine-unit, and
-  canonical-unit helpers. Reject any Measurement operation without an
-  explicit S153 rule; never drop units to call the backend.
+  linear-algebra operations, the amended FFT-shift rule, and
+  differences/gradient. Use existing physical/display conversion, unit
+  composition/power, affine-unit, and canonical-unit helpers. Reject any
+  Measurement operation without an explicit S153 rule or S155 amendment;
+  never drop units to call the backend.
+- Apply the Lead Developer's S155 FFT/Complex Measurement decision: reject
+  Measurement inputs to every `an.fft.*` operation except
+  `an.fft.fftshift` and `an.fft.ifftshift`. These two value-preserving shifts
+  may reorder a homogeneous Measurement list but must preserve every
+  Measurement's numeric value and display unit exactly; handle them in the
+  AMX value domain without converting Measurement values into FFT backend
+  scalars. FFT outputs that may be Complex are never wrapped as Measurements.
 - Replace S154's partial, independent Measurement path sets with a
   machine-readable per-operation rule in the shared native catalog. Every
   proposed API path must declare a specific Measurement rule or an explicit
@@ -117,6 +126,8 @@ list, Measurement, evaluation, module, and serialization contracts.
 - Mutating API exposure, implicit random-state APIs, BigInt-backed dtypes,
   asynchronous/path-based I/O, unsupported values, lossy coercion, or any
   undefined Measurement-unit behavior.
+- FFT or other Complex results represented as Measurements, and Measurement
+  input to any FFT callable except value-preserving `fftshift`/`ifftshift`.
 - Reopening or reclassifying the accepted S152/S153/S154 test, cache, UI, or
   platform evidence. No release, publication, deployment, distribution, or
   certification work.
@@ -140,6 +151,11 @@ list, Measurement, evaluation, module, and serialization contracts.
   generic catalog references and small hard-coded allowlist did not cover all
   S153-approved Measurement families; S155 is responsible for completing
   their static and runtime classification.
+- The S153 FFT row's Measurement-unit preservation is superseded for S155 by
+  the Lead Developer decision: reject Measurement for all FFT callables
+  except `fftshift`/`ifftshift`, which preserve the original Measurement
+  values and units. Keep S153's original qualification artifact unchanged;
+  this explicit S155 exception is the implementation authority.
 
 ## Constraints and Baselines
 

@@ -3,10 +3,16 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse } from 'csv-parse/sync';
 import * as ts from 'typescript';
+import {
+  NATIVE_MEASUREMENT_RULE_BY_PATH,
+  NATIVE_MEASUREMENT_RULE_IDS,
+  nativeMeasurementRuleForPath
+} from '../src/numeric/nativeApi';
 import type {
   NativeApiExclusion,
   NativeApiInventoryRow,
   NativeApiOperation,
+  NativeApiOperationData,
   NativeApiParameter,
   NativeApiProvenance,
   NativeApiSignature,
@@ -103,6 +109,12 @@ export function assertNativeApiCatalogConsistent(input: NativeApiConsistencyInpu
     if (catalogPaths.has(operation.path)) fail(`duplicate canonical path '${operation.path}'`);
     catalogPaths.add(operation.path);
     if (!expectedPaths.has(operation.path)) fail(`undeclared catalog path '${operation.path}'`);
+    if (!NATIVE_MEASUREMENT_RULE_IDS.some(rule => rule === operation.measurementRule)) {
+      fail(`missing or invalid Measurement rule for '${operation.path}'`);
+    }
+    if (operation.measurementRule !== nativeMeasurementRuleForPath(operation.path)) {
+      fail(`Measurement rule for '${operation.path}' differs from the shared policy`);
+    }
     const expectedProvenance = proposedRows.filter(row => inventoryPathFor(row) === operation.path);
     compareRows(expectedProvenance, operation.provenance, `provenance for '${operation.path}'`);
     const expectedWrapper: NativeApiOperation['wrapper'] = operation.path.startsWith('an.ndarray.')
@@ -129,6 +141,12 @@ export function assertNativeApiCatalogConsistent(input: NativeApiConsistencyInpu
   if (catalogPaths.size !== expectedPaths.size
     || [...expectedPaths].some(path => !catalogPaths.has(path))) {
     fail(`catalog path coverage mismatch: expected ${expectedPaths.size}, got ${catalogPaths.size}`);
+  }
+  for (const [path, rule] of NATIVE_MEASUREMENT_RULE_BY_PATH) {
+    if (!expectedPaths.has(path)) fail(`Measurement rule references undeclared path '${path}'`);
+    if (!NATIVE_MEASUREMENT_RULE_IDS.some(candidate => candidate === rule)) {
+      fail(`invalid Measurement rule '${rule}' for '${path}'`);
+    }
   }
 
   const exclusionRows = input.exclusions.map(({ candidatePath: _candidatePath, ...row }) => row);
@@ -170,7 +188,7 @@ function categoryForType(type: ts.TypeNode, source: ts.SourceFile): NativeApiVal
     if (name === 'SizeArg') return ['number', 'array'];
     if (name === 'Scalar') return ['number', 'complex'];
     if (name === 'UniqueResult') return ['array'];
-    if (name && /^(NDArray|NDArrayCore|NDArrayClass|NDArrayCoreClass|ArrayLike|ReadonlyArray|RngArray)$/.test(name)) return ['array'];
+    if (name && /^(ArrayInput|NDArray|NDArrayCore|NDArrayClass|NDArrayCoreClass|ArrayLike|ReadonlyArray|RngArray)$/.test(name)) return ['array'];
     if (name === 'Array') return ['array'];
     return ['object'];
   }
@@ -193,7 +211,7 @@ function resultElementCategories(type: ts.TypeNode, source: ts.SourceFile): Nati
     }
     if (!ts.isTypeReferenceNode(candidate)) continue;
     const name = candidate.typeName.getText(source).split('.').at(-1);
-    if (!name || !/^(NDArray|NDArrayCore|NDArrayClass|NDArrayCoreClass|ArrayLike|ReadonlyArray|RngArray|Array)$/.test(name)) continue;
+    if (!name || !/^(ArrayInput|NDArray|NDArrayCore|NDArrayClass|NDArrayCoreClass|ArrayLike|ReadonlyArray|RngArray|Array)$/.test(name)) continue;
     const text = candidate.getText(source);
     if (/"bool"/.test(text)) categories.add('boolean');
     else if (/complex|Complex/.test(text)) categories.add('complex');
@@ -277,7 +295,7 @@ function generatedSource(inventory: readonly NativeApiInventoryRow[]): string {
     entries.push(row);
     groups.set(path, entries);
   }
-  const catalog: NativeApiOperation[] = [...groups.entries()]
+  const catalog: NativeApiOperationData[] = [...groups.entries()]
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([path, rows]) => {
       const wrapper: NativeApiOperation['wrapper'] = path.startsWith('an.ndarray.')
@@ -306,7 +324,7 @@ function generatedSource(inventory: readonly NativeApiInventoryRow[]): string {
   if (start < 0 || end < start) return fail('catalog data markers are missing');
   const generated = [
     catalogStart,
-    `export const NATIVE_API_CATALOG: readonly NativeApiOperation[] = ${JSON.stringify(catalog, null, 2)};`,
+    `const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = ${JSON.stringify(catalog, null, 2)};`,
     `export const NATIVE_API_EXCLUSIONS: readonly NativeApiExclusion[] = ${JSON.stringify(exclusions, null, 2)};`,
     catalogEnd
   ].join('\n');

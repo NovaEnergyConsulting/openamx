@@ -39,8 +39,9 @@
   discriminated rule model covering: reject; dimensionless-only; compatible
   comparison; elementwise unit algebra; unit-preserving unary operations;
   selection/reordering; each supported aggregate/statistic; defined
-  linear-algebra operations; FFT; differences/gradient; and explicit seeded
-  random operations.
+  linear-algebra operations; value-preserving FFT shifts; Measurement-
+  rejecting FFT operations; differences/gradient; and explicit seeded random
+  operations.
 - Assign each operation from the S153 `numerical-contract.md` to exactly one
   accepted rule or explicit Measurement rejection. Add consistency checks
   that fail if any proposed path has no rule or an invalid rule reference.
@@ -91,15 +92,28 @@
 - Implement S153 arithmetic/addition/subtraction, product/division and integer
   powers, unary-preserving operations, dimensionless elementary functions,
   comparisons, selection/reordering, reductions/statistics, approved
-  linear-algebra operations, FFT, and diff/gradient rules exactly as written.
+  linear-algebra operations, amended FFT rules, and diff/gradient rules.
+- For every `an.fft.*` catalog entry, assign a Measurement-reject rule except
+  `an.fft.fftshift` and `an.fft.ifftshift`. For those two operations, apply
+  only the data permutation to AMX list structure and preserve each
+  Measurement leaf's numeric value and unit unchanged; do not construct a
+  backend Complex Measurement or convert Measurement data through an FFT.
+  Continue to reject Measurement spacing/axis parameters to frequency
+  constructors, as required by S153.
 - Preserve aggregate display units: `sum`/`mean` use the first input display
   unit; `min`/`max` preserve the selected Measurement's unit; typed empty
   `sum` uses the visible canonical unit. Apply affine restrictions and
   derived-unit scale/vector rules exactly as specified.
+- Keep Complex values as Complex values. FFT and inverse/real/complex
+  transform results that may contain imaginary components remain ordinary
+  finite AMX Complex scalars/lists; never discard imaginary components or
+  attach a Measurement unit to a Complex result.
 - Extend static inference for these same rule identifiers. Check compatible
   dimensions and affine restrictions when statically knowable; retain
   runtime checks for values/axes/shapes that are only known during execution.
-  Measurement input to any path with `reject` rule fails with `AMX3007`.
+  Measurement input to any FFT path with `reject` rule fails with `AMX3007`;
+  `fftshift`/`ifftshift` infer a Measurement result with the original
+  dimension vector.
 - Never drop a unit, accept an undefined combination, or return a plain
   Number merely to satisfy a backend signature.
 
@@ -132,7 +146,7 @@
   tuple normalization, shape/broadcasting/dtypes, all accepted Measurement
   rule families, affine/incompatible-unit errors, seeded generator
   determinism/isolation, source locations, input immutability, generator
-  containment, and output serialization.
+  containment, output serialization, and the full FFT Measurement boundary.
 - Add a direct Node 22.23.2 smoke script under `scripts/` that imports the
   built root output and evaluates representative `an` numeric, Measurement,
   and seeded-random calls. This qualifies the OpenAMX adapter on the runtime;
@@ -175,6 +189,9 @@
   callable, or if package invocation requires arbitrary property access,
   data loss, global randomness, or changed AMX semantics. Record the precise
   blocker and request a scoped decision; do not silently omit a path.
+- Stop if any FFT implementation requires stripping a Measurement unit or
+  returning a Complex Measurement. The accepted exception is limited to
+  value-preserving `fftshift`/`ifftshift`.
 - Stop if an output/cache/temp root was not inventoried or if a build changes
   the protected diagram runtime. Do not delete, restore, or silently accept
   generated/cache output changes.

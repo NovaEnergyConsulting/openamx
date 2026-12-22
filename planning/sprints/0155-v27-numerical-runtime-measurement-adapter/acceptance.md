@@ -45,17 +45,41 @@ intact. Transpiler/UI integration and release remain out of scope.
   consistency checking fails on a missing, duplicate, or invalid rule.
 - Static checking and runtime adapter consume the same rule identifiers.
   They implement S153's accepted arithmetic/power, dimensionless,
-  comparison, selection/shape, aggregate/statistics, linear-algebra, FFT,
+  comparison, selection/shape, aggregate/statistics, linear-algebra,
   difference/gradient, copy, and random Measurement contracts; unsupported
-  cases fail with `AMX3007` and source context.
+  cases fail with `AMX3007` and source context. FFT Measurement behavior
+  follows the S155 decision below, not the superseded S153 FFT row.
 - Compatible units normalize through physical values and reconstruct in the
   S153-selected display unit. `sum`/`mean` use the first display unit;
   `min`/`max` preserve the selected input's unit; derived product/power/
   reciprocal units use existing helpers and the specified scales.
 - Affine restrictions, incompatible dimensions, unsupported dimensionless
-  functions, invalid matrix/FFT/difference dimensional cases, empty typed
+  functions, invalid matrix/difference dimensional cases, empty typed
   aggregates, and absent canonical units behave exactly as S153 specifies.
   No unit is silently discarded or guessed.
+
+## FFT and Complex Measurement Decision
+
+- For every `an.fft.*` callable other than `an.fft.fftshift` and
+  `an.fft.ifftshift`, Measurement arguments are rejected with a source-located
+  `AMX3007` before backend invocation. This includes Fourier transforms and
+  frequency constructors; their spacing parameters remain dimensionless
+  Numbers as specified by S153.
+- `fftshift` and `ifftshift` are the sole exception because they only
+  permute values. They may accept homogeneous Measurement arrays and must
+  preserve each leaf's value, unit scale, offset, vector, factors, and display
+  text exactly. They must not normalize Measurements through the FFT backend.
+- Measurement FFT outputs are never constructed. Complex FFT results remain
+  ordinary AMX Complex scalars/lists, with finite real and imaginary
+  components preserved; no imaginary component is dropped and no unit is
+  attached to a Complex result.
+- Static checking and runtime validation use the same explicit catalog rule.
+  Tests cover Measurement rejection for representative transform and
+  frequency functions, successful exact-unit-preserving shifts, non-
+  Measurement Complex FFT outputs, and source locations.
+- This is the Lead Developer's 2026-12-22 decision for S155. S153's
+  qualification contract remains historical and unchanged; this narrower
+  rule is the S155 implementation authority.
 
 ## Generator, Mutation, Errors, and Outputs
 

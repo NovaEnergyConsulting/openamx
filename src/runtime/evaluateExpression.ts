@@ -23,7 +23,7 @@ import {
   RemoveStatementNode
 } from '../ast/types';
 import { inputError, staticError, throwInputErrors, throwInvalidLoopIterable, throwInvalidRangeBounds, throwInvalidReturnContext, throwFunctionFallthrough, throwListOperationError, throwMeasurementDomainError } from '../diagnostics/errors';
-import { ChartViewEmission, Environment, ViewDataValue, ViewEmission } from './environment';
+import { ChartViewEmission, Environment, isNativeGeneratorHandle, ViewDataValue, ViewEmission } from './environment';
 import { evaluateStandardLibraryCall, isMathematicalFunction } from './standardLibrary';
 import { isValidDateTime } from './dateTime';
 import type { CheckedType } from '../typechecker/checkDocument';
@@ -32,6 +32,7 @@ import { fieldRegistry } from '../typechecker/declarationRegistry';
 import { canonicalUnit, composeUnits, isAffineUnit, isMeasurement, measurement, measurementDisplayValue, measurementPhysicalValue, powerUnit, sqrtMeasurement, unitFromMetadata, type MeasurementUnit, type MeasurementValue } from './measurement';
 import { complexBinary, complexUnary, createComplex, isComplex } from './complex';
 import { createDiagramModel } from './diagramModel';
+import { evaluateNativeApiCall } from './nativeApiRuntime';
 
 export function validateRuntimeValue(
   value: unknown,
@@ -57,6 +58,11 @@ export function validateRuntimeValue(
     if (env.validationMode === 'fail-fast') throwInputErrors([diagnostic]);
   };
   const visit = (actual: unknown, target: CheckedType, dataPath: string, fieldSource?: SourceLocation): void => {
+    if (isNativeGeneratorHandle(actual)) {
+      if (target.kind === 'named' && target.name === 'NativeGenerator' && env.ownsNativeGenerator(actual)) return;
+      report('Evaluation-scoped NativeGenerator cannot be exposed as an AMX value', target, actual, dataPath, fieldSource);
+      return;
+    }
     if (target.kind === 'null') {
       if (actual !== null) report('Expected null', target, actual, dataPath, fieldSource);
       return;
@@ -159,6 +165,10 @@ export function validateRuntimeValue(
     }
     if (target.name === 'Boolean') {
       if (typeof actual !== 'boolean') report('Expected a Boolean value', target, actual, dataPath, fieldSource);
+      return;
+    }
+    if (target.name === 'NativeGenerator') {
+      report('Expected an evaluation-owned NativeGenerator', target, actual, dataPath, fieldSource);
       return;
     }
     const enumeration = env.enumDeclarations.get(target.name);
@@ -436,8 +446,10 @@ export function evaluateExpression(
     case 'functionCall':
       return evalFunctionCall(node as FunctionCallNode, env, file);
 
-    case 'qualifiedNativeCall':
-      return staticError('AMX3004', `Qualified native call '${node.path.join('.')}' is not available in the current runtime`, node.source, file);
+    case 'qualifiedNativeCall': {
+      const args = node.arguments.map(argument => evaluateExpression(argument, env, file));
+      return evaluateNativeApiCall(node, args, env, file);
+    }
 
     case 'rangeExpression':
       return evalRange(node as RangeExpressionNode, env, file);

@@ -52,20 +52,130 @@ export interface NativeApiInventoryRow {
 
 export interface NativeApiProvenance extends NativeApiInventoryRow {}
 
+export const NATIVE_MEASUREMENT_RULE_IDS = [
+  'reject',
+  'dimensionless',
+  'comparison',
+  'add-subtract',
+  'multiply-divide',
+  'integer-power',
+  'sqrt',
+  'unit-preserving',
+  'selection',
+  'sum',
+  'cumulative-sum',
+  'mean',
+  'central-statistic',
+  'minmax',
+  'standard-deviation',
+  'variance',
+  'linear-product',
+  'linear-inverse',
+  'linear-determinant',
+  'linear-trace',
+  'difference',
+  'copy',
+  'seeded-random',
+  'fft-reject',
+  'fft-shift'
+] as const;
+
+export type NativeMeasurementRuleId = typeof NATIVE_MEASUREMENT_RULE_IDS[number];
+
 export interface NativeApiOperation {
   path: string;
   signatures: readonly NativeApiSignature[];
   provenance: readonly NativeApiProvenance[];
   measurementRules: readonly string[];
+  measurementRule: NativeMeasurementRuleId;
   wrapper?: 'ndarray' | 'generator';
 }
+
+export type NativeApiOperationData = Omit<NativeApiOperation, 'measurementRule'>;
 
 export interface NativeApiExclusion extends NativeApiInventoryRow {
   candidatePath: string;
 }
 
+const measurementRuleByPath = new Map<string, NativeMeasurementRuleId>();
+
+function assignMeasurementRule(rule: NativeMeasurementRuleId, paths: readonly string[]): void {
+  for (const path of paths) {
+    if (measurementRuleByPath.has(path)) throw new Error(`Duplicate Measurement rule assignment for '${path}'`);
+    measurementRuleByPath.set(path, rule);
+  }
+}
+
+assignMeasurementRule('dimensionless', [
+  'an.acos', 'an.acosh', 'an.asin', 'an.asinh', 'an.atan', 'an.atanh',
+  'an.arccos', 'an.arccosh', 'an.arcsin', 'an.arcsinh', 'an.arctan', 'an.arctanh',
+  'an.cos', 'an.cosh', 'an.deg2rad', 'an.degrees',
+  'an.exp', 'an.exp2', 'an.expm1',
+  'an.log', 'an.log10', 'an.log1p', 'an.log2',
+  'an.rad2deg', 'an.radians', 'an.sin', 'an.sinh', 'an.tan', 'an.tanh'
+]);
+assignMeasurementRule('comparison', [
+  'an.all', 'an.allclose', 'an.any', 'an.array_equal', 'an.array_equiv',
+  'an.equal', 'an.greater', 'an.greater_equal', 'an.in1d',
+  'an.isclose', 'an.iscomplex', 'an.iscomplexobj', 'an.isfinite', 'an.isinf',
+  'an.isin', 'an.isnan', 'an.isneginf', 'an.isposinf', 'an.isreal', 'an.isrealobj',
+  'an.less', 'an.less_equal', 'an.logical_and', 'an.logical_not',
+  'an.logical_or', 'an.logical_xor', 'an.not_equal', 'an.signbit'
+]);
+assignMeasurementRule('add-subtract', ['an.add', 'an.subtract']);
+assignMeasurementRule('multiply-divide', ['an.divide', 'an.multiply', 'an.true_divide']);
+assignMeasurementRule('integer-power', ['an.pow', 'an.power', 'an.reciprocal', 'an.square']);
+assignMeasurementRule('sqrt', ['an.sqrt']);
+assignMeasurementRule('unit-preserving', [
+  'an.abs', 'an.absolute', 'an.around', 'an.ceil', 'an.clip', 'an.fabs',
+  'an.fix', 'an.floor', 'an.negative', 'an.positive', 'an.rint', 'an.round', 'an.sign', 'an.trunc'
+]);
+assignMeasurementRule('selection', [
+  'an.ndarray.col', 'an.ndarray.cols', 'an.ndarray.get', 'an.ndarray.iget',
+  'an.ndarray.row', 'an.ndarray.rows', 'an.ndarray.slice',
+  'an.atleast_1d', 'an.atleast_2d', 'an.atleast_3d', 'an.array_split',
+  'an.broadcast_arrays', 'an.broadcast_to', 'an.choose', 'an.column_stack',
+  'an.compress', 'an.concat', 'an.concatenate', 'an.delete', 'an.diag',
+  'an.diagflat', 'an.diagonal', 'an.dsplit', 'an.dstack', 'an.expand_dims',
+  'an.extract', 'an.flatten', 'an.flip', 'an.fliplr', 'an.flipud', 'an.hsplit',
+  'an.hstack', 'an.intersect1d', 'an.matrix_transpose', 'an.moveaxis',
+  'an.permute_dims', 'an.partition', 'an.ravel', 'an.reshape', 'an.roll',
+  'an.rollaxis', 'an.rot90', 'an.row_stack', 'an.select', 'an.setdiff1d',
+  'an.setxor1d', 'an.sort', 'an.sort_complex', 'an.squeeze', 'an.stack',
+  'an.swapaxes', 'an.take', 'an.take_along_axis', 'an.tile', 'an.transpose',
+  'an.unique', 'an.unique_values', 'an.union1d', 'an.unstack', 'an.vsplit',
+  'an.vstack', 'an.where', 'an.linalg.diagonal', 'an.linalg.matrix_transpose',
+  'an.linalg.permute_dims', 'an.linalg.transpose'
+]);
+assignMeasurementRule('minmax', [
+  'an.amax', 'an.amin', 'an.fmax', 'an.fmin', 'an.max', 'an.maximum',
+  'an.min', 'an.minimum', 'an.nanmax', 'an.nanmin'
+]);
+assignMeasurementRule('sum', [
+  'an.nansum', 'an.sum'
+]);
+assignMeasurementRule('cumulative-sum', ['an.cumsum', 'an.cumulative_sum', 'an.nancumsum']);
+assignMeasurementRule('mean', ['an.mean', 'an.nanmean']);
+assignMeasurementRule('central-statistic', [
+  'an.average', 'an.median', 'an.nanmedian', 'an.nanpercentile',
+  'an.nanquantile', 'an.percentile', 'an.quantile'
+]);
+assignMeasurementRule('standard-deviation', ['an.nanstd', 'an.std']);
+assignMeasurementRule('variance', ['an.nanvar', 'an.var', 'an.var_', 'an.variance']);
+assignMeasurementRule('linear-product', [
+  'an.cross', 'an.dot', 'an.inner', 'an.matmul', 'an.matvec', 'an.outer',
+  'an.tensordot', 'an.vdot', 'an.vecdot', 'an.vecmat',
+  'an.linalg.cross', 'an.linalg.dot', 'an.linalg.inner', 'an.linalg.matmul',
+  'an.linalg.outer', 'an.linalg.tensordot', 'an.linalg.vecdot'
+]);
+assignMeasurementRule('linear-inverse', ['an.linalg.inv']);
+assignMeasurementRule('linear-determinant', ['an.linalg.det']);
+assignMeasurementRule('linear-trace', ['an.linalg.trace', 'an.trace']);
+assignMeasurementRule('difference', ['an.diff', 'an.ediff1d', 'an.gradient']);
+assignMeasurementRule('copy', ['an.copy']);
+
 // BEGIN GENERATED CATALOG DATA
-export const NATIVE_API_CATALOG: readonly NativeApiOperation[] = [
+const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
   {
     "path": "an.abs",
     "signatures": [
@@ -73912,6 +74022,35 @@ export const NATIVE_API_EXCLUSIONS: readonly NativeApiExclusion[] = [
   }
 ];
 // END GENERATED CATALOG DATA
+
+for (const operation of NATIVE_API_CATALOG_DATA) {
+  if (operation.path.startsWith('an.random.')) {
+    assignMeasurementRule('seeded-random', [operation.path]);
+  } else if (operation.path.startsWith('an.fft.')) {
+    assignMeasurementRule(
+      operation.path === 'an.fft.fftshift' || operation.path === 'an.fft.ifftshift' ? 'fft-shift' : 'fft-reject',
+      [operation.path]
+    );
+  }
+}
+
+export const NATIVE_MEASUREMENT_RULE_BY_PATH: ReadonlyMap<string, NativeMeasurementRuleId> =
+  measurementRuleByPath;
+
+export function nativeMeasurementRuleForPath(path: string): NativeMeasurementRuleId {
+  return measurementRuleByPath.get(path) ?? 'reject';
+}
+
+export const NATIVE_API_CATALOG: readonly NativeApiOperation[] = NATIVE_API_CATALOG_DATA.map(operation => ({
+  ...operation,
+  signatures: operation.signatures.map(signature => ({
+    ...signature,
+    parameters: signature.parameters.map(parameter => parameter.sourceType === 'ArrayInput'
+      ? { ...parameter, categories: ['array'] as const }
+      : parameter)
+  })),
+  measurementRule: nativeMeasurementRuleForPath(operation.path)
+}));
 
 export const NATIVE_API_BY_PATH: ReadonlyMap<string, NativeApiOperation> =
   new Map(NATIVE_API_CATALOG.map(operation => [operation.path, operation]));

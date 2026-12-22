@@ -1,5 +1,29 @@
 # Planning Questions (Sprint 002)
 
+## V0.27 Sprint 155 Stage 2 Protected Output Stop (2026-12-22)
+
+- The first Stage 2 root build changed the protected generated
+  `src/renderer/diagramBrowserRuntime.ts` from 80,283 bytes to 8,782,086 bytes
+  and failed type-checking with TS2322/TS2345 in the new runtime adapter.
+- Builder stopped without retry, editing, or restoring the generated file.
+- **Resolved by Lead Developer:** do not accept or restore the generated
+  output; replan Stage 2 to isolate the native adapter from the diagram bundle.
+  The changed file remains untouched pending an Architect plan and separate
+  generated-output disposition. Builder made no retry.
+
+## V0.27 Sprint 155 Builder Stage 1 Checkpoint (2026-12-22)
+
+- **Resolved by Lead Developer decision:** reject Measurement inputs for all
+  `an.fft.*` operations except value-preserving `an.fft.fftshift` and
+  `an.fft.ifftshift`; the shifts preserve each value and display unit, and
+  Complex FFT results remain Complex.
+- **Disposition:** Architect amended S155 requirements, blueprint,
+  acceptance, and handoff; the revised Stage 1 code gate and command scope
+  were approved. Stage 1 passed its catalog, focused Measurement/list tests,
+  root build, and whitespace check.
+- **Next action:** Wait for explicit operator review and Stage 2 code-gate
+  approval before implementing the native runtime adapter.
+
 ## V0.27 Sprint 155 Planning (2026-12-22)
 
 - No new Product Owner decision is required to plan S155: S154 explicitly

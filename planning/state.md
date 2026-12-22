@@ -1,5 +1,67 @@
 # Planning State
 
+## V0.27 Sprint 155 Stage 2 Build Stop (2026-12-22)
+
+- The Stage 2 code gate was approved and Builder changed
+  `src/runtime/environment.ts`, `src/runtime/evaluateExpression.ts`, and
+  added `src/runtime/nativeApiRuntime.ts`.
+- The first authorized `bun run build` exited 2 with TS2322 and TS2345 in the
+  new runtime adapter. Before `tsc` failed, the build changed the protected
+  generated diagram runtime from 80,283 bytes (blob
+  `7bf9b08ff6b24b2333985afbc7b44a2da86f9158`) to 8,782,086 bytes (blob
+  `1406b1f622133e1072c5457af9e31f09f4f9088b`). Builder made no retry and did
+  not edit, restore, or clean the generated file.
+- The Lead Developer chose **replan isolation**: do not accept or restore the
+  generated output. It remains changed and untouched. The Architect must
+  revise the runtime boundary to keep `numpy-ts` out of the protected diagram
+  bundle before Builder work resumes. Evidence:
+  [S155 Builder evidence](./sprints/0155-v27-numerical-runtime-measurement-adapter/builder-evidence.md).
+
+## V0.27 Sprint 155 Builder Stage 1 Checkpoint (2026-12-22)
+
+- Stage 1 added shared per-path Measurement rule metadata for all 406 proposed
+  catalog paths, catalog completeness validation, and rule-based static
+  Measurement checks. The amended FFT boundary is enforced: every
+  `an.fft.*` path rejects Measurement except `fftshift`/`ifftshift`, which
+  retain the input Measurement type.
+- Catalog validation passed; the focused native API, existing Measurement,
+  and list-semantics suites passed 45/0 (816 assertions); root build passed;
+  `git diff --check` passed. No runtime adapter changes have begun.
+- Builder is paused for the Stage 1 operator review. Stage 2 needs a separate
+  explicit code-gate approval. Detailed commands, initial build failure and
+  repair, and inventories are in
+  [S155 Builder evidence](./sprints/0155-v27-numerical-runtime-measurement-adapter/builder-evidence.md).
+
+## V0.27 Sprint 155 FFT Policy Amendment (2026-12-22)
+
+- The Lead Developer decided that Measurement inputs are rejected for every
+  FFT-namespace operation except `an.fft.fftshift` and
+  `an.fft.ifftshift`. Those two operations may only permute AMX list values
+  and must preserve each Measurement's numeric value and display unit exactly.
+  Complex FFT results remain Complex and cannot be represented as Measurements.
+- The S155 requirements, blueprint, acceptance, and handoff now record this
+  explicit exception. S153's original qualification contract and evidence are
+  retained unchanged; its FFT Measurement row is superseded only for S155
+  implementation. No source or test edits were made.
+- The Builder remains stopped pending a revised code gate. `STATUS.json` is
+  set to `apply-pack` for the Architect amendment; that is not code approval.
+
+## V0.27 Sprint 155 Builder Gate Blocker (Pre-Amendment Snapshot, 2026-12-22)
+
+- The Lead Developer directed that Measurement inputs be rejected for all FFT
+  transforms, retaining only value-preserving `an.fft.fftshift` and
+  `an.fft.ifftshift` handling. At the time of this Builder stop, the S155
+  acceptance packet still required unit-preserving Measurement FFT results,
+  which is not representable when a transform returns Complex.
+- Builder stopped before source/test edits. Bun registry verification passed
+  for the exact accepted `numpy-ts@1.8.0`; the catalog baseline passed
+  (406 paths, 1,203 proposed rows, 844 exclusions, 700 package files), and
+  `tests/nativeApi.test.ts` passed 10/0.
+- This blocker was resolved at the planning level by the Architect amendment
+  above. Builder implementation remains stopped until a revised code gate.
+  Current evidence is in
+  [S155 Builder gate evidence](./sprints/0155-v27-numerical-runtime-measurement-adapter/builder-evidence.md).
+
 ## V0.27 Sprint 155 Architect Pack (2026-12-22)
 
 - S154 was accepted and closed with residuals. The Product Owner accepted the

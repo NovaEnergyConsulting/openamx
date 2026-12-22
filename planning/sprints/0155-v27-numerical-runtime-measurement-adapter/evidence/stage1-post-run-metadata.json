@@ -1,0 +1,33 @@
+﻿{
+    "capturedAtUtc":  "2026-12-22T00:39:58.7145771Z",
+    "branch":  "feat/create-v0.27",
+    "commit":  "6f2c8bb708b092c6c251b154615fa2bdc9c4f038",
+    "gitStatus":  [
+                      "## feat/create-v0.27",
+                      " M planning/ARCHITECT_BRIEFING.md",
+                      " M planning/STATUS.json",
+                      " M planning/decisions.md",
+                      " M planning/plan-openamxV27MasterSprintPlan.md",
+                      " M planning/questions.md",
+                      " M planning/sprints/0155-v27-numerical-runtime-measurement-adapter/acceptance.md",
+                      " M planning/sprints/0155-v27-numerical-runtime-measurement-adapter/blueprint.md",
+                      " M planning/sprints/0155-v27-numerical-runtime-measurement-adapter/handoff-prompt.md",
+                      " M planning/sprints/0155-v27-numerical-runtime-measurement-adapter/requirements.md",
+                      " M planning/state.md",
+                      " M scripts/check-native-api-catalog.ts",
+                      " M src/numeric/nativeApi.ts",
+                      " M src/typechecker/checkDocument.ts",
+                      " M tests/nativeApi.test.ts",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/builder-evidence.md",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/"
+                  ],
+    "bun":  "1.4.5",
+    "pathNode":  "v24.13.1",
+    "portableNode22":  "v22.23.2",
+    "vscode":  "1.151.1; 5333c1dd678257d8b3d71cbd683e0923ad2d3d0d; x64",
+    "bunInstallCache":  "C:\\Users\\gamez\\.bun\\install\\cache",
+    "temp":  "C:\\Users\\gamez\\AppData\\Local\\Temp",
+    "tmp":  "C:\\Users\\gamez\\AppData\\Local\\Temp",
+    "diagramRuntimeGitBlob":  "7bf9b08ff6b24b2333985afbc7b44a2da86f9158",
+    "diagramRuntimeSha256":  "EFCA882D5477D7DDDC6BF8F6A0558F57412F90794A5B76BBAAF6FBC64AA3BECE"
+}

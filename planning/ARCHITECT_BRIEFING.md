@@ -1,4 +1,365 @@
-# ARCHITECT UPDATE — V0.27 Sprint 155 Planning (2026-12-22)
+# BUILDER HANDOFF — V0.27 Sprint 155 Stage 2 Halt (2026-12-22)
+
+## Where things stand
+Stage 1 passed its focused checks, and Stage 2 runtime work began. The first
+build changed a protected generated diagram file substantially and failed
+type-checking. You directed me not to accept or restore that file and to stop
+for an Architect replan that isolates the numerical adapter from the diagram
+bundle.
+
+## Executive summary
+**Business outcome**: The shared catalog and static Measurement rules are
+implemented; runtime integration is paused.
+
+**Current focus**: Architect replan of runtime isolation.
+
+**What is proven**: Stage 1 catalog check, 45/0 focused tests, root build, and
+`git diff --check` passed before Stage 2. The first Stage 2 build reproduced
+two TypeScript errors and changed the protected generated file.
+
+**What is not live**: Native runtime dispatch validation, runtime tests, Node
+smoke, full root suite, desktop/VS Code checks, or release readiness.
+
+## Current status
+**PAUSED FOR ARCHITECT REPLAN.** Stage 2 code was approved and three runtime
+files were changed. The root build changed the protected
+`diagramBrowserRuntime.ts` from 80,283 bytes to 8,782,086 bytes, then TypeScript
+reported TS2322 and TS2345. I did not retry, edit, or restore that generated
+file.
+
+## Since last sprint
+S154 remains accepted with its private `NativeResult<...>` static category.
+The Architect amended S155 to reject Measurement inputs for all FFT calls
+except value-preserving `fftshift`/`ifftshift`. Stage 1 also corrected
+`ArrayInput` catalog classification and scalar/list Boolean inference.
+
+## Architecture / file map
+- Stage 1 changed [nativeApi.ts](../src/numeric/nativeApi.ts),
+  [check-native-api-catalog.ts](../scripts/check-native-api-catalog.ts),
+  [checkDocument.ts](../src/typechecker/checkDocument.ts), and
+  [nativeApi.test.ts](../tests/nativeApi.test.ts).
+- Stage 2 changed [environment.ts](../src/runtime/environment.ts),
+  [evaluateExpression.ts](../src/runtime/evaluateExpression.ts), and added
+  [nativeApiRuntime.ts](../src/runtime/nativeApiRuntime.ts).
+- The first root build regenerated protected
+  [diagramBrowserRuntime.ts](../src/renderer/diagramBrowserRuntime.ts) at
+  8,782,086 bytes. Its original and current hashes are in S155 Builder
+  evidence.
+
+## Decisions
+- Keep exact `numpy-ts@1.8.0` and S154's private `NativeResult<...>` category.
+- Reject Measurement inputs for every `an.fft.*` operation except
+  `fftshift`/`ifftshift`; those preserve value and unit exactly in AMX list
+  space.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Catalog rule coverage | passed | All 406 proposed paths have a valid rule; catalog check confirms 1,203 proposed rows, 844 exclusions, and 700 package files. |
+| Static Measurement/FFT checks | passed | Focused native API tests include compatible arithmetic/comparison/reduction cases and FFT rejection/shift cases. |
+| Stage 1 build and regressions | passed | Root build passed; focused tests 45/0; `git diff --check` passed. |
+| Stage 2 build/protected output | attention | First build failed TS2322/TS2345 and changed the protected generated file; no retry or restore. |
+
+## Risks / watch-items
+- Do not accept or restore the generated diagram output without separate
+  approval. The change is large and appears coupled to the new runtime import
+  from the shared evaluator.
+- Stage 2 TypeScript errors remain. Runtime tests, Node smoke, full root suite,
+  desktop, and VS Code checks have not been run.
+- Root `dist` and `%TEMP%` grew during the build; no cleanup occurred.
+
+## Open questions for the Architect
+- Revise the runtime integration boundary so `numpy-ts` is isolated from the
+  protected diagram bundle. Do not authorize another build until the plan
+  prevents or explicitly scopes that generated output change.
+
+## Validation / test status
+**Tests:** 45 passing, 0 failing.
+
+Stage 1 only: `tests/nativeApi.test.ts` (13/0),
+`tests/measurements.test.ts` (20/0), and `tests/listSemantics.test.ts` (12/0)
+= 45/0 with 816 assertions. Stage 2 runtime tests were not run.
+
+## Evidence
+
+| Exact command | Result |
+| --- | --- |
+| `bun run check:native-api-catalog` | Exit 0; 406 paths, 1,203 proposed rows, 844 exclusions, 700 package files verified. |
+| `bun test tests/nativeApi.test.ts tests/measurements.test.ts tests/listSemantics.test.ts` | Exit 0; 45 passed, 0 failed, 816 expectations. |
+| `bun run build` | Stage 1: initial exit 2 with two TypeScript diagnostics; one focused repair, retry exit 0. Stage 2: first attempt exit 2 with TS2322/TS2345 and protected diagram-runtime change; stopped before retry. |
+| `git diff --check` | Exit 0; no whitespace errors (Git reported the LF-to-CRLF warning for `nativeApi.ts`). |
+| Stage 2 Bun metadata fetch | Exit 0; latest/pinned remain `1.8.0`, MIT, Node `>=22`, and matching S153 integrity. |
+| Stage 2 pre/post inventory | Diagram blob changed from `7bf9b08ff6b24b2333985afbc7b44a2da86f9158` to `1406b1f622133e1072c5457af9e31f09f4f9088b`; file grew to 8,782,086 bytes. Root `dist` +4 files / 17,497,424 bytes; temp +4 files / 126,061 bytes. |
+
+## Plan corrections
+S153's FFT/Complex Measurement conflict was resolved in the amended packet.
+Stage 1 corrected the `ArrayInput` catalog category and scalar comparison
+shape inference. Stage 2's shared evaluator import caused the protected
+diagram bundle to grow substantially; the Architect must amend runtime
+isolation before work resumes. The Lead Developer chose replan isolation and
+did not accept the generated output.
+
+## Recommended next Architect action
+**Do:** Replan Stage 2 so the numerical adapter does not change the protected
+diagram runtime; do not restore the current generated file without approval.
+**Owner:** Lead Developer / Architect.
+**Decision:** Keep the changed generated output untouched while the Architect
+amends the plan and obtains a separate disposition.
+
+---
+
+# Previous Builder Handoff — V0.27 Sprint 155 Stage 1 Review Checkpoint (2026-12-22)
+
+## Where things stand
+The shared catalog now assigns a Measurement rule to all 406 accepted native
+calls, and the static checker uses those rules. Stage 1 passed its focused
+tests and root build; runtime execution has not started, and Stage 2 awaits
+the operator's review and separate approval.
+
+## Executive summary
+**Business outcome**: S155's catalog and static Measurement boundary are
+implemented, including the amended FFT rule.
+
+**Current focus**: Operator review of Stage 1 before runtime implementation.
+
+**What is proven**: Catalog consistency, 45/0 focused native/Measurement/list
+tests, root build, and `git diff --check` passed.
+
+**What is not live**: Native runtime dispatch, conversions, seeded execution,
+Node smoke, desktop/VS Code checks, and release readiness.
+
+## Current status
+Stage 1 is **COMPLETE; AWAITING OPERATOR REVIEW**. No Stage 2 runtime files
+have been changed. The prior code gate approved only Stage 1; Stage 2 requires
+separate explicit approval.
+
+## Since last sprint
+S154 remains accepted with its private `NativeResult<...>` static category.
+The Architect amended S155 to reject Measurement inputs for all FFT calls
+except value-preserving `fftshift`/`ifftshift`.
+
+## Architecture / file map
+- Stage 1 changed [nativeApi.ts](../src/numeric/nativeApi.ts),
+  [check-native-api-catalog.ts](../scripts/check-native-api-catalog.ts),
+  [checkDocument.ts](../src/typechecker/checkDocument.ts), and
+  [nativeApi.test.ts](../tests/nativeApi.test.ts).
+- The shared catalog carries one valid Measurement rule per proposed path;
+  the checker rejects stale policy entries and validates rule references.
+- Runtime adapter, evaluator integration, environment-scoped generators,
+  runtime tests, and Node smoke remain Stage 2.
+
+## Decisions
+- Keep exact `numpy-ts@1.8.0` and S154's private `NativeResult<...>` category.
+- Reject Measurement inputs for every `an.fft.*` operation except
+  `fftshift`/`ifftshift`; those preserve value and unit exactly in AMX list
+  space.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Catalog rule coverage | passed | All 406 proposed paths have a valid rule; catalog check confirms 1,203 proposed rows, 844 exclusions, and 700 package files. |
+| Static Measurement/FFT checks | passed | Focused native API tests include compatible arithmetic/comparison/reduction cases and FFT rejection/shift cases. |
+| Stage 1 build and regressions | passed | Root build passed; focused tests 45/0; `git diff --check` passed. |
+| Stage 2 runtime readiness | attention | Awaiting operator review and separate Stage 2 code-gate approval. |
+
+## Risks / watch-items
+- The first root build failed on two TypeScript typing errors; one focused
+  repair resolved them and the authorized retry passed. The protected diagram
+  runtime hash stayed unchanged.
+- Build/test caches and root `dist` changed; no output or cache was cleaned or
+  restored. Deltas are recorded in S155 evidence.
+- Desktop, VS Code, direct Node smoke, and full root test suite have not been
+  run.
+
+## Open questions for the Architect
+- No unresolved FFT/Complex Measurement policy question remains.
+- Review Stage 1 output and approve or revise the Stage 2 file-by-file plan
+  before runtime changes begin.
+
+## Validation / test status
+**Tests:** 45 passing, 0 failing.
+
+Arithmetic: `tests/nativeApi.test.ts` (13/0), `tests/measurements.test.ts`
+(20/0), and `tests/listSemantics.test.ts` (12/0) = 45/0 with 816 assertions.
+Root build and whitespace check passed. This is not full-sprint verification.
+
+## Evidence
+
+| Exact command | Result |
+| --- | --- |
+| `bun run check:native-api-catalog` | Exit 0; 406 paths, 1,203 proposed rows, 844 exclusions, 700 pinned package files verified. |
+| `bun test tests/nativeApi.test.ts tests/measurements.test.ts tests/listSemantics.test.ts` | Exit 0; 45 passed, 0 failed, 816 expectations. |
+| `bun run build` | Initial exit 2 with two TypeScript diagnostics; after one focused repair, retry exit 0. |
+| `git diff --check` | Exit 0; no whitespace errors (Git reported the existing LF-to-CRLF warning for `nativeApi.ts`). |
+| Stage 1 pre/post inventory | Root `dist` grew by 35,311 bytes across the failed/successful builds; Bun cache grew by 9 files / 12,585,816 bytes; the test run added 3 temp files / 26,884 bytes. Diagram blob/hash unchanged. |
+
+## Plan corrections
+S154's signature parser treated package alias `ArrayInput` as an object
+instead of an array. Stage 1 normalizes that type alias in the shared catalog
+and checker so valid FFT list calls type-check. Scalar comparisons also needed
+shape-aware Boolean result inference; both issues are covered by the new
+focused tests.
+
+## Recommended next Architect action
+**Do:** Review Stage 1 results and approve or revise the Stage 2 implementation
+plan before runtime work.
+**Owner:** Lead Developer / Builder.
+**Decision:** Do not begin Stage 2 without explicit approval.
+
+---
+
+# ARCHITECT AMENDMENT — V0.27 Sprint 155 FFT/Complex Measurement (2026-12-22)
+
+## Where things stand
+The S155 packet now rejects Measurements for all FFT-namespace operations
+except `fftshift` and `ifftshift`, which preserve each Measurement value and
+unit exactly. The Builder has not changed source or tests and remains paused
+until a revised code gate.
+
+## Executive summary
+**Business outcome**: S155 has a representable FFT/Measurement boundary;
+Complex FFT results stay Complex, and no unit or imaginary component is
+silently discarded.
+
+**Current focus**: Return the amended packet for a new Builder code gate.
+
+**What is proven**: The authorized package metadata, catalog check, and
+existing focused native API tests passed before the Builder stopped.
+
+**What is not live**: No S155 runtime implementation, full-suite/build result,
+direct Node smoke, desktop/VS Code validation, or release readiness is
+claimed.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| FFT/Complex product boundary | passed | Lead Developer decision is explicit: only value-preserving FFT shifts accept Measurements. |
+| S155 packet alignment | passed | All four sprint documents amended; S153 evidence remains historical. |
+| Builder implementation gate | attention | Builder must receive a revised code gate before source changes. |
+
+## Plan corrections
+S153's FFT matrix allows Complex results while assigning Measurement-unit
+preservation to FFT operations, but the runtime Measurement representation
+stores only numeric values. The S155 amendment explicitly rejects Measurement
+for every FFT-namespace call except `fftshift`/`ifftshift`; these operate as
+AMX value permutations and preserve exact Measurement leaves. S153 artifacts
+are not rewritten.
+
+## Recommended next Architect action
+**Do:** Return the amended S155 packet for a revised Builder code gate.
+**Owner:** Builder / Product Owner.
+**Decision:** Do not permit FFT Measurement coercion or Complex Measurement values; implementation remains separately gated.
+
+---
+
+# BUILDER HANDOFF — V0.27 Sprint 155 Paused Before Code (Pre-Amendment Snapshot, 2026-12-22)
+
+## Where things stand
+The S155 Builder stopped before source changes because the plan asked FFT
+results to keep Measurement units even when those results can be Complex.
+The Lead Developer chose to reject Measurement inputs to all FFT transforms,
+keeping only value-preserving `fftshift` and `ifftshift`; the Architect must
+update the sprint packet before implementation continues.
+
+## Executive summary
+**Business outcome**: S154 remains accepted; S155 runtime work has not begun.
+
+**Current focus**: Architect amendment and a revised Builder code gate.
+
+**What is proven**: The authorized package metadata check, native catalog
+check, and existing focused native API tests passed.
+
+**What is not live**: Numerical evaluation, Measurement arrays, random
+execution, transpiler support, editor-surface wiring, or release readiness.
+
+## Current status
+**BLOCKED BEFORE SOURCE CHANGES.** The initial Stage 1 code gate and command
+scope were approved, but the S153 FFT Measurement contract conflicts with
+OpenAMX's Number-only `MeasurementValue`. The Product Owner's narrowed FFT
+rule is recorded in [planning decisions](./decisions.md); implementation
+requires an Architect-amended packet and a new code gate.
+
+## Since last sprint
+S154 was accepted and closed with its private `NativeResult<...>` static
+category. No S155 source or test file has changed.
+
+## Architecture / file map
+- S155 requirements, blueprint, acceptance, and handoff need the FFT
+  Measurement rule amendment before Builder implementation.
+- `MeasurementValue.value` is a number in [measurement.ts](../src/runtime/measurement.ts);
+  the S155 baseline native catalog and checker are in
+  [nativeApi.ts](../src/numeric/nativeApi.ts) and
+  [checkDocument.ts](../src/typechecker/checkDocument.ts).
+- Preflight inventory snapshots and detailed command evidence are in
+  [S155 Builder evidence](./sprints/0155-v27-numerical-runtime-measurement-adapter/builder-evidence.md)
+  and its `evidence/` directory.
+
+## Decisions
+- Keep the exact root `numpy-ts@1.8.0` pin and S154's private
+  `NativeResult<...>` category.
+- Reject Measurement inputs to all FFT transforms; allow only value-preserving
+  `an.fft.fftshift` and `an.fft.ifftshift` handling.
+- This decision changes the S155 acceptance boundary; the Architect must amend
+  the packet. It does not grant code-gate approval.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Accepted package pin | passed | Bun metadata reports latest and pinned `1.8.0` with the S153 integrity. |
+| Existing catalog baseline | passed | 406 paths, 1,203 proposed rows, 844 exclusions, and 700 pinned package files verified. |
+| S155 implementation readiness | attention | FFT Measurement rule needs to be reflected in the sprint artifacts and a revised code gate. |
+
+## Risks / watch-items
+- Do not silently drop units or imaginary components from FFT results.
+- No build, full root suite, direct Node smoke, desktop check, or VS Code test
+  was run. The protected diagram runtime was not changed.
+- Pre/post inventory found two new temp files (72,741 bytes); no cleanup or
+  restoration was performed.
+
+## Open questions for the Architect
+- Amend S155 requirements, blueprint, acceptance, and handoff to reject
+  Measurement inputs for all FFT transforms while retaining only
+  `fftshift`/`ifftshift` as value-preserving transforms.
+- Reissue the Builder code gate after the packet amendment.
+
+## Validation / test status
+**Tests:** 10 passing, 0 failing.
+
+This is the existing focused `tests/nativeApi.test.ts` baseline only. It is
+not S155 implementation validation; no post-change or full-suite result is
+claimed.
+
+## Evidence
+
+| Exact command | Result |
+| --- | --- |
+| `bun -e "for (const request of ['latest','1.8.0']) { const response=await fetch('https://registry.npmjs.org/numpy-ts/'+request); if(!response.ok) throw new Error(request+' registry status '+response.status); const data=await response.json(); console.log(JSON.stringify({request,version:data.version,license:data.license,engines:data.engines,exports:request==='1.8.0'?data.exports:undefined,integrity:data.dist?.integrity})); }"` | Exit 0; latest and pinned are `1.8.0`, MIT, Node `>=22`, and matching S153 integrity. |
+| `bun run check:native-api-catalog` | Exit 0; 406 paths, 1,203 proposed rows, 844 exclusions, 700 package files verified. |
+| `bun test tests/nativeApi.test.ts` | Exit 0; 10 passed, 0 failed, 68 expectations. |
+| Pre-run inventory capture | Saved CSV/root manifest and metadata under `planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/`. |
+| Post-baseline inventory capture | Two added temp files / 72,741 bytes; all other inventoried roots unchanged. Diagram blob `7bf9b08ff6b24b2333985afbc7b44a2da86f9158`, SHA-256 `EFCA882D5477D7DDDC6BF8F6A0558F57412F90794A5B76BBAAF6FBC64AA3BECE`, unchanged. |
+
+## Plan corrections
+The S153 matrix requested unit-preserving Measurement outputs for FFT
+operations but also allows Complex results, while OpenAMX has no Complex
+Measurement value. The Lead Developer selected explicit rejection for
+all Measurement FFT transforms, retaining only `fftshift`/`ifftshift`; the
+Architect must amend the S155 packet before work resumes.
+
+## Recommended next Architect action
+**Do:** Amend all four S155 sprint documents with the FFT Measurement
+rejection rule and return the packet for a new Builder code gate.
+**Owner:** Architect / Product Owner.
+**Decision:** Preserve Measurement units and Complex values without coercion;
+do not implement against the superseded acceptance text.
+
+---
+
+# Previous Architect Update — V0.27 Sprint 155 Planning (2026-12-22)
 
 ## Where things stand
 Sprint 154 is accepted and closed with a private `NativeResult<...>` static

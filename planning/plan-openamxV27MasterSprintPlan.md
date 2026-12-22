@@ -65,6 +65,10 @@ Code bundles before committing to production integration.
   operations where the result has defined dimensional semantics using existing
   AMX rules. Do not silently strip units; reject incompatible, dimensionless-
   only, or undefined unit combinations with source-located AMX diagnostics.
+- **S155 FFT/Complex Measurement decision:** Reject Measurement inputs to all
+  `an.fft.*` operations except value-preserving `an.fft.fftshift` and
+  `an.fft.ifftshift`. These shifts preserve each Measurement's value and unit;
+  Complex FFT results remain Complex and are never wrapped as Measurements.
 - **Randomness:** Require an explicit seeded generator created with
   `an.random.default_rng(seed)`, passed to random operations through the
   `an.random` namespace. Do not use implicit process-global state or
@@ -268,6 +272,10 @@ Depends on S154's qualified-call AST and static API catalog.
 - Assign every proposed catalog path a machine-readable Measurement rule
   consumed by both static checking and runtime validation. Complete all
   S153-approved Measurement families and explicitly reject unspecified ones.
+- Apply the Lead Developer's S155 FFT/Complex Measurement decision:
+  `fftshift`/`ifftshift` are the only FFT-namespace operations accepting
+  Measurements, and they preserve units as pure value permutations. Reject
+  Measurement for all other FFT transforms and frequency constructors.
 - Treat `NativeGenerator` as an evaluation-scoped, non-serializable handle;
   it must not escape through environment results, exports, CLI values, or
   output serialization.

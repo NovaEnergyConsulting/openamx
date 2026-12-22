@@ -1,5 +1,22 @@
 # Planning Decisions
 
+## V0.27 Sprint 155 Product-Owner Decision (2026-12-22)
+
+- Reject Measurement inputs to all `an.fft.*` operations except value-
+  preserving `an.fft.fftshift` and `an.fft.ifftshift`. This includes Fourier
+  transforms and frequency constructors. The two shifts may reorder
+  Measurements but preserve each value and display unit exactly. Do not
+  discard an imaginary component or unit; Complex results remain Complex.
+- The S155 packet must be amended to reflect this narrower rule before
+  implementation. The Architect amended all four S155 sprint documents on
+  2026-12-22. This decision does not approve code changes; obtain a revised
+  Builder code gate before implementation resumes.
+- The Lead Developer chose **replan isolation** after the first Stage 2 build
+  changed the protected diagram runtime. Do not accept or restore that
+  generated output. The Architect must revise the runtime integration so
+  `numpy-ts` is isolated from the protected diagram bundle; the changed output
+  remains untouched pending a separate disposition.
+
 ## V0.27 Sprint 155 Architect Decisions (2026-12-22)
 
 - Keep S154's private `NativeResult<...>` static category and avoid broadening

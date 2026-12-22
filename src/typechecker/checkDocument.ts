@@ -16,6 +16,7 @@ import type { Expression as LangiumExpression } from '../language/generated/ast'
 import {
   NATIVE_API_BY_PATH,
   NATIVE_API_EXCLUSIONS_BY_PATH,
+  type NativeMeasurementRuleId,
   type NativeApiSignature,
   type NativeApiValueCategory
 } from '../numeric/nativeApi';
@@ -201,27 +202,20 @@ function containsInternalNativeValue(type: CheckedType): boolean {
     || (type.kind === 'list' || type.kind === 'nullable') && containsInternalNativeValue(type.element);
 }
 
-const dimensionlessMeasurementCalls = new Set([
-  'an.sin', 'an.cos', 'an.tan', 'an.asin', 'an.acos', 'an.atan', 'an.sinh', 'an.cosh', 'an.tanh',
-  'an.asinh', 'an.acosh', 'an.atanh', 'an.exp', 'an.exp2', 'an.expm1', 'an.log', 'an.log10',
-  'an.log1p', 'an.log2', 'an.radians', 'an.degrees'
-]);
-const measurementArithmeticCalls = new Set([
-  'an.add', 'an.subtract', 'an.multiply', 'an.divide', 'an.true_divide'
-]);
-const measurementNativeCalls = new Set([
-  ...dimensionlessMeasurementCalls, ...measurementArithmeticCalls, 'an.sqrt', 'an.sum', 'an.mean', 'an.min', 'an.max'
-]);
+function measurementRuleAcceptsValues(rule: NativeMeasurementRuleId): boolean {
+  return rule !== 'reject' && rule !== 'seeded-random' && rule !== 'fft-reject';
+}
 
 function nativeArgumentMatches(
   actual: CheckedType,
   accepted: readonly NativeApiValueCategory[],
-  path: string
+  measurementRule: NativeMeasurementRuleId
 ): boolean {
-  if (actual.kind === 'nullable') return accepted.includes('null') && nativeArgumentMatches(actual.element, accepted, path);
+  if (actual.kind === 'nullable') return accepted.includes('null') && nativeArgumentMatches(actual.element, accepted, measurementRule);
   if (actual.kind === 'null') return accepted.includes('null');
   if (actual.kind === 'measurement') {
-    return measurementNativeCalls.has(path) && (accepted.includes('number') || accepted.includes('array') || accepted.includes('unknown'));
+    return measurementRuleAcceptsValues(measurementRule)
+      && (accepted.includes('number') || accepted.includes('array') || accepted.includes('unknown'));
   }
   if (actual.kind === 'list') return accepted.includes('array') || accepted.includes('unknown');
   if (actual.kind !== 'named') return false;
@@ -1230,8 +1224,14 @@ function checkDocumentInternal(
     }
 
     const actualTypes = expression.arguments.map(argument => infer(argument));
-    if (actualTypes.some(containsMeasurement) && !measurementNativeCalls.has(path)) {
-      fail('AMX3007', `No accepted Measurement rule is catalogued for '${path}'`, expression.arguments.find((_, index) => containsMeasurement(actualTypes[index]!))?.source ?? location);
+    const hasMeasurement = actualTypes.some(containsMeasurement);
+    const rule = operation.measurementRule;
+    const firstMeasurementArgument = actualTypes.findIndex(containsMeasurement);
+    if (hasMeasurement && !measurementRuleAcceptsValues(rule)) {
+      const message = rule === 'fft-reject'
+        ? `FFT operation '${path}' does not accept Measurement values`
+        : `No accepted Measurement rule is catalogued for '${path}'`;
+      fail('AMX3007', message, expression.arguments[firstMeasurementArgument]?.source ?? location);
     }
     const arityMatches = operation.signatures.filter(signature =>
       expression.arguments.length >= signature.minimumArity
@@ -1243,13 +1243,13 @@ function checkDocumentInternal(
     const compatible = arityMatches.filter(signature => expression.arguments.every((_, index) => {
       const parameter = signature.parameters[index] ?? signature.parameters.at(-1);
       return !!parameter && (parameter.rest || index < signature.parameters.length)
-        && nativeArgumentMatches(actualTypes[index]!, parameter.categories, path);
+        && nativeArgumentMatches(actualTypes[index]!, parameter.categories, rule);
     }));
     if (!compatible.length) {
       const signature = arityMatches[0]!;
       const mismatch = expression.arguments.findIndex((_, index) => {
         const parameter = signature.parameters[index] ?? signature.parameters.at(-1);
-        return !parameter || !nativeArgumentMatches(actualTypes[index]!, parameter.categories, path);
+        return !parameter || !nativeArgumentMatches(actualTypes[index]!, parameter.categories, rule);
       });
       const expected = signature.parameters[mismatch]?.categories.join(' or ') ?? 'a catalogued argument';
       const actual = mismatch >= 0 ? format(actualTypes[mismatch]!) : 'unknown';
@@ -1257,61 +1257,292 @@ function checkDocumentInternal(
         expression.arguments[mismatch]?.source ?? location);
     }
 
-    if (actualTypes.some(containsMeasurement)) {
-      const firstVector = (type: CheckedType): ReadonlyMap<string, number> | undefined => {
-        if (type.kind === 'measurement') return type.vector;
-        if (type.kind === 'list' || type.kind === 'nullable') return firstVector(type.element);
-        return undefined;
-      };
-      const measurementType = (type: CheckedType, vector: ReadonlyMap<string, number>): CheckedType =>
-        type.kind === 'list' ? { kind: 'list', element: measurementType(type.element, vector) }
-          : { kind: 'measurement', vector };
-      const left = actualTypes[0]!;
-      const leftVector = firstVector(left);
-      if (!leftVector) return fail('AMX3007', `Measurement arguments for '${path}' must follow the catalogued operation rule`, expression.source);
+    if (!hasMeasurement) return nativeResultsType(compatible, actualTypes);
 
-      if (dimensionlessMeasurementCalls.has(path)) {
-        for (const type of actualTypes) {
-          const vector = firstVector(type);
-          if (vector && vector.size) fail('AMX3007', `'${path}' requires a dimensionless Measurement`, expression.source);
-        }
-        const signature = compatible[0]!;
-        return signature.resultCategories.length === 1
-          ? nativeTypeForCategory(signature.resultCategories[0]!, named('Number'))
-          : nativeResultUnion(signature.resultCategories);
+    const firstVector = (type: CheckedType): ReadonlyMap<string, number> | undefined => {
+      if (type.kind === 'measurement') return type.vector;
+      if (type.kind === 'list' || type.kind === 'nullable') return firstVector(type.element);
+      return undefined;
+    };
+    const measurementIndices = actualTypes.flatMap((type, index) => containsMeasurement(type) ? [index] : []);
+    const firstMeasurementType = actualTypes[firstMeasurementArgument]!;
+    const firstVectorValue = firstVector(firstMeasurementType)!;
+    const emptyVector = new Map<string, number>();
+    const vectorAt = (index: number): ReadonlyMap<string, number> => firstVector(actualTypes[index]!) ?? emptyVector;
+    const argumentHasAffineUnit = (node: V02ExpressionNode): boolean => {
+      switch (node.type) {
+        case 'measurementAttachment': return units.get(node.unit)?.offset !== 0;
+        case 'measurementConversion': return argumentHasAffineUnit(node.value);
+        case 'listLiteral': return node.elements.some(argumentHasAffineUnit);
+        case 'unaryExpression': return argumentHasAffineUnit(node.argument);
+        default: return false;
       }
-      if (measurementArithmeticCalls.has(path)) {
-        const rightVector = firstVector(actualTypes[1] ?? { kind: 'null' });
-        if (path === 'an.add' || path === 'an.subtract') {
-          if (!rightVector) return fail('AMX3007', `'${path}' requires compatible Measurements`, expression.arguments[1]?.source ?? expression.source);
-          if (!sameVector(leftVector, rightVector)) return fail('AMX3007', `'${path}' requires compatible Measurements`, expression.arguments[1]?.source ?? expression.source);
-          return measurementType(left, leftVector);
-        }
-        const vector = new Map(leftVector);
-        if (rightVector) {
-          for (const [dimension, exponent] of rightVector) {
-            const next = (vector.get(dimension) ?? 0) + exponent * (path === 'an.multiply' ? 1 : -1);
-            if (next === 0) vector.delete(dimension);
-            else vector.set(dimension, next);
+    };
+    const measurementError = (message: string, index = firstMeasurementArgument): never =>
+      fail('AMX3007', message, expression.arguments[index]?.source ?? expression.source ?? location);
+    const resultWithLeaf = (type: CheckedType, leaf: CheckedType): CheckedType => {
+      if (type.kind === 'list') return { kind: 'list', element: resultWithLeaf(type.element, leaf) };
+      if (type.kind === 'nullable') return { kind: 'nullable', element: resultWithLeaf(type.element, leaf) };
+      return leaf;
+    };
+    const asMeasurement = (type: CheckedType, vector: ReadonlyMap<string, number>): CheckedType =>
+      resultWithLeaf(type, { kind: 'measurement', vector });
+    const asNumber = (type: CheckedType): CheckedType => resultWithLeaf(type, named('Number'));
+    const measurementVectorsMatch = (): boolean => measurementIndices.every(index =>
+      sameVector(vectorAt(firstMeasurementArgument), vectorAt(index)));
+    const resultByCategories = (type: CheckedType, vector: ReadonlyMap<string, number>): CheckedType => {
+      const categories = [...new Set(compatible.flatMap(signature => signature.resultCategories))];
+      if (categories.length !== 1) return nativeResultUnion(categories);
+      if (categories[0] === 'number') return { kind: 'measurement', vector };
+      if (categories[0] === 'array') return asMeasurement(type, vector);
+      return nativeResultsType(compatible, actualTypes);
+    };
+    const hasAxisArgument = operation.signatures.some(signature => {
+      const axisIndex = signature.parameters.findIndex(parameter => parameter.name === 'axis');
+      return axisIndex >= 0 && axisIndex < expression.arguments.length;
+    });
+    const reducedResult = (vector: ReadonlyMap<string, number>): CheckedType => {
+      const quantileList = ['an.quantile', 'an.nanquantile', 'an.percentile', 'an.nanpercentile'].includes(path)
+        && actualTypes[1]?.kind === 'list';
+      const leaf: CheckedType = { kind: 'measurement', vector };
+      return hasAxisArgument || quantileList ? { kind: 'list', element: leaf } : leaf;
+    };
+
+    switch (rule) {
+      case 'dimensionless':
+        for (const index of measurementIndices) {
+          if (vectorAt(index).size || argumentHasAffineUnit(expression.arguments[index]!)) {
+            measurementError(`'${path}' requires a dimensionless, non-affine Measurement`, index);
           }
         }
-        return vector.size ? measurementType(left, vector) : left.kind === 'list' ? { kind: 'list', element: named('Number') } : named('Number');
-      }
-      if (path === 'an.sqrt') {
-        const result = new Map<string, number>();
-        for (const [dimension, exponent] of leftVector) {
-          if (exponent % 2) fail('AMX3007', 'sqrt requires even Measurement dimension exponents', expression.source);
-          result.set(dimension, exponent / 2);
+        return nativeResultsType(compatible, actualTypes);
+
+      case 'comparison': {
+        if (!measurementVectorsMatch()) measurementError(`'${path}' requires compatible Measurements`);
+        const binaryComparison = compatible.some(signature => {
+          const second = signature.parameters[1];
+          return !!second && second.name !== 'axis' && !second.optional;
+        });
+        if (binaryComparison) {
+          const leftVector = vectorAt(0);
+          const rightVector = vectorAt(1);
+          if (!sameVector(leftVector, rightVector)) {
+            measurementError(`'${path}' requires compatible Measurements`, containsMeasurement(actualTypes[0]!) ? 0 : 1);
+          }
         }
-        return result.size ? measurementType(left, result) : left.kind === 'list' ? { kind: 'list', element: named('Number') } : named('Number');
+        if (measurementIndices.some(index => index > 1 && vectorAt(index).size)) {
+          measurementError(`Comparison tolerances for '${path}' must be dimensionless`, measurementIndices.find(index => index > 1)!);
+        }
+        const resultCategories = new Set(compatible.flatMap(signature => signature.resultCategories));
+        if (resultCategories.size === 1 && resultCategories.has('boolean')
+          || (path === 'an.all' || path === 'an.any') && !hasAxisArgument) {
+          return named('Boolean');
+        }
+        if (hasAxisArgument) return { kind: 'list', element: named('Boolean') };
+        const arrayInput = actualTypes.find(type => type.kind === 'list');
+        return arrayInput ? resultWithLeaf(arrayInput, named('Boolean')) : named('Boolean');
       }
-      if (['an.sum', 'an.mean', 'an.min', 'an.max'].includes(path)) {
-        return expression.arguments.length > 1
-          ? { kind: 'list', element: { kind: 'measurement', vector: leftVector } }
-          : { kind: 'measurement', vector: leftVector };
+
+      case 'add-subtract': {
+        if (!containsMeasurement(actualTypes[0]!)) {
+          measurementError(`'${path}' requires the left operand to be a Measurement`, 1);
+        }
+        if (measurementIndices.some(index => index > 1)) {
+          measurementError(`'${path}' accepts Measurements only as its two value operands`, measurementIndices.find(index => index > 1)!);
+        }
+        const leftVector = vectorAt(0);
+        const rightVector = vectorAt(1);
+        if (!sameVector(leftVector, rightVector)) {
+          measurementError(`'${path}' requires compatible Measurements`, 1);
+        }
+        if (path === 'an.add' && expression.arguments.some(argumentHasAffineUnit)) {
+          measurementError('Direct addition of affine Measurements is not supported');
+        }
+        return asMeasurement(actualTypes[0]!, leftVector);
       }
+
+      case 'multiply-divide': {
+        if (measurementIndices.some(index => index > 1)) {
+          measurementError(`'${path}' accepts Measurements only as its two value operands`, measurementIndices.find(index => index > 1)!);
+        }
+        if (measurementIndices.some(index => argumentHasAffineUnit(expression.arguments[index]!))) {
+          measurementError(`Affine Measurements cannot be used with '${path}'`);
+        }
+        const vector = combineMeasurementVectors(
+          vectorAt(0),
+          vectorAt(1),
+          path === 'an.divide' || path === 'an.true_divide' ? -1 : 1,
+          expression.source
+        );
+        return vector.size ? asMeasurement(firstMeasurementType, vector) : asNumber(firstMeasurementType);
+      }
+
+      case 'integer-power': {
+        if (firstMeasurementArgument !== 0) {
+          measurementError(`'${path}' requires its Measurement as the base`);
+        }
+        if (measurementIndices.some(index => index > 0)) {
+          measurementError(`The exponent for '${path}' must be a Number`, measurementIndices.find(index => index > 0)!);
+        }
+        if (argumentHasAffineUnit(expression.arguments[0]!)) {
+          measurementError(`Affine Measurements cannot be powered by '${path}'`);
+        }
+        const exponentValue = path === 'an.square' ? 2
+          : path === 'an.reciprocal' ? -1
+            : constantValue(expression.arguments[1]!);
+        if (typeof exponentValue !== 'number') {
+          return measurementError(`A dimensioned '${path}' exponent must be a known safe integer`, 1);
+        }
+        if (!Number.isSafeInteger(exponentValue)) {
+          return measurementError(`A dimensioned '${path}' exponent must be a known safe integer`, 1);
+        }
+        const exponent = exponentValue;
+        const vector = new Map<string, number>();
+        for (const [dimension, power] of firstVectorValue) {
+          const scaled = power * exponent;
+          if (!Number.isSafeInteger(scaled)) measurementError(`'${path}' exceeds the supported dimension exponent range`);
+          if (scaled) vector.set(dimension, scaled);
+        }
+        return vector.size ? asMeasurement(firstMeasurementType, vector) : asNumber(firstMeasurementType);
+      }
+
+      case 'sqrt': {
+        if (firstMeasurementArgument !== 0 || measurementIndices.some(index => index > 0)) {
+          measurementError(`'${path}' accepts a Measurement only as its value argument`);
+        }
+        if (argumentHasAffineUnit(expression.arguments[0]!)) {
+          measurementError('Affine Measurement sqrt is not supported');
+        }
+        const vector = new Map<string, number>();
+        for (const [dimension, exponent] of firstVectorValue) {
+          if (exponent % 2) measurementError('sqrt requires even Measurement dimension exponents');
+          vector.set(dimension, exponent / 2);
+        }
+        return vector.size ? asMeasurement(firstMeasurementType, vector) : asNumber(firstMeasurementType);
+      }
+
+      case 'unit-preserving': {
+        if (!measurementVectorsMatch()) measurementError(`'${path}' requires compatible Measurement units`);
+        if (path === 'an.clip' && firstVectorValue.size
+          && [1, 2].some(index => actualTypes[index] && !containsMeasurement(actualTypes[index]!))) {
+          measurementError('Measurement clip bounds must use compatible Measurements');
+        }
+        return asMeasurement(firstMeasurementType, firstVectorValue);
+      }
+
+      case 'selection': {
+        if (!measurementVectorsMatch()) measurementError(`'${path}' requires compatible Measurement dimensions`);
+        if (path === 'an.where' && measurementIndices.includes(0)) {
+          measurementError('where condition must not be a Measurement', 0);
+        }
+        return resultByCategories(firstMeasurementType, firstVectorValue);
+      }
+
+      case 'sum':
+      case 'mean':
+      case 'central-statistic':
+      case 'minmax':
+      case 'standard-deviation':
+      case 'variance': {
+        if (!measurementVectorsMatch()) measurementError(`'${path}' requires compatible Measurements`);
+        if (rule !== 'sum' && rule !== 'mean' && measurementIndices.some(index => argumentHasAffineUnit(expression.arguments[index]!))) {
+          measurementError(`Affine Measurements are not supported by '${path}'`);
+        }
+        if (rule === 'mean' && path !== 'an.mean' && path !== 'an.nanmean'
+          && measurementIndices.some(index => argumentHasAffineUnit(expression.arguments[index]!))) {
+          measurementError(`Affine Measurements are not supported by '${path}'`);
+        }
+        if (rule === 'central-statistic' && measurementIndices.some(index => index > 0)) {
+          measurementError(`Measurement weights or quantiles for '${path}' are not supported`, measurementIndices.find(index => index > 0)!);
+        }
+        const outputVector = rule === 'variance'
+          ? combineMeasurementVectors(firstVectorValue, firstVectorValue, 1, expression.source)
+          : firstVectorValue;
+        const isReduction = operation.signatures.some(signature =>
+          signature.parameters.some(parameter => parameter.name === 'axis'));
+        if (rule === 'minmax' && !isReduction) {
+          return resultByCategories(firstMeasurementType, outputVector);
+        }
+        return reducedResult(outputVector);
+      }
+
+      case 'cumulative-sum':
+        if (measurementIndices.some(index => index > 0)) {
+          measurementError(`'${path}' accepts a Measurement only as its values argument`, measurementIndices.find(index => index > 0)!);
+        }
+        if (measurementIndices.some(index => argumentHasAffineUnit(expression.arguments[index]!))) {
+          measurementError(`Affine Measurements are not supported by '${path}'`);
+        }
+        return asMeasurement(firstMeasurementType, firstVectorValue);
+
+      case 'linear-product': {
+        if (measurementIndices.some(index => argumentHasAffineUnit(expression.arguments[index]!))) {
+          measurementError(`Affine Measurements are not supported by '${path}'`);
+        }
+        let vector: ReadonlyMap<string, number> = emptyVector;
+        for (const index of measurementIndices) {
+          vector = combineMeasurementVectors(vector, vectorAt(index), 1, expression.arguments[index]?.source);
+        }
+        return resultByCategories(firstMeasurementType, vector);
+      }
+
+      case 'linear-inverse': {
+        if (argumentHasAffineUnit(expression.arguments[firstMeasurementArgument]!)) {
+          measurementError('Affine Measurement matrices cannot be inverted');
+        }
+        const inverse = new Map([...firstVectorValue].map(([dimension, exponent]) => [dimension, -exponent]));
+        return asMeasurement(firstMeasurementType, inverse);
+      }
+
+      case 'linear-determinant': {
+        if (argumentHasAffineUnit(expression.arguments[firstMeasurementArgument]!)) {
+          measurementError('Affine Measurement matrices cannot be used for determinants');
+        }
+        const matrix = expression.arguments[firstMeasurementArgument]!;
+        const order = matrix.type === 'listLiteral' && matrix.elements.length > 0
+          && matrix.elements.every(row => row.type === 'listLiteral' && row.elements.length === matrix.elements.length)
+          ? matrix.elements.length
+          : undefined;
+        if (!order && firstVectorValue.size) return named('NativeUnknown');
+        const determinant = new Map<string, number>();
+        for (const [dimension, exponent] of firstVectorValue) {
+          const scaled = exponent * (order ?? 1);
+          if (!Number.isSafeInteger(scaled)) measurementError('Determinant dimension exponent is outside the supported range');
+          if (scaled) determinant.set(dimension, scaled);
+        }
+        return { kind: 'measurement', vector: determinant };
+      }
+
+      case 'linear-trace':
+        return { kind: 'measurement', vector: firstVectorValue };
+
+      case 'difference':
+        if (measurementIndices.some(index => index > 0)) {
+          measurementError(`'${path}' spacing and optional parameters must be Numbers`, measurementIndices.find(index => index > 0)!);
+        }
+        if (argumentHasAffineUnit(expression.arguments[firstMeasurementArgument]!)) {
+          measurementError(`Affine Measurements are not supported by '${path}'`);
+        }
+        return asMeasurement(firstMeasurementType, firstVectorValue);
+
+      case 'copy':
+        if (measurementIndices.some(index => index > 0)) {
+          measurementError(`'${path}' accepts a Measurement only as its value argument`, measurementIndices.find(index => index > 0)!);
+        }
+        return asMeasurement(firstMeasurementType, firstVectorValue);
+
+      case 'fft-shift':
+        if (measurementIndices.some(index => index > 0)) {
+          measurementError(`'${path}' accepts a Measurement only as its values argument`, measurementIndices.find(index => index > 0)!);
+        }
+        if (!measurementVectorsMatch()) measurementError(`'${path}' requires homogeneous Measurement dimensions`);
+        return asMeasurement(firstMeasurementType, firstVectorValue);
+
+      case 'reject':
+      case 'seeded-random':
+      case 'fft-reject':
+        return measurementError(`No accepted Measurement rule is catalogued for '${path}'`);
     }
-    return nativeResultsType(compatible, actualTypes);
   }
 
   function inferWithAmxRules(expression: V02ExpressionNode, expected?: CheckedType): CheckedType {

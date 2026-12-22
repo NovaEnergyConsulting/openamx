@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
+  "phase": "awaiting-approval",
   "sprint": "155",
-  "note": "Sprint 155 Architect pack prepared for the numpy-ts numerical runtime and Measurement adapter. Preserve S154's private NativeResult boundary and complete S153-defined Measurement rules; Builder code gate required."
+  "note": "Sprint 155 Stage 2 paused by Lead Developer direction: do not accept or restore the generated diagram runtime change; Architect must replan runtime isolation before Builder work resumes."
 }

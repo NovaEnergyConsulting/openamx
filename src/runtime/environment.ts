@@ -4,6 +4,27 @@ import type { CheckedType } from '../typechecker/checkDocument';
 import type { DimensionUnitRegistry } from '../typechecker/dimensionTypes';
 import type { DiagramSceneModel } from './diagramModel';
 import type { ComplexValue } from './complex';
+import { AmxError } from '../diagnostics/errors';
+
+const nativeGeneratorOwners = new WeakMap<object, object>();
+
+export function createNativeGeneratorHandle(evaluationIdentity: object): object {
+  const handle = Object.freeze(Object.create(null)) as object;
+  nativeGeneratorOwners.set(handle, evaluationIdentity);
+  return handle;
+}
+
+export function isNativeGeneratorHandle(value: unknown): value is object {
+  return typeof value === 'object' && value !== null && nativeGeneratorOwners.has(value);
+}
+
+function containsNativeGenerator(value: unknown, visited = new WeakSet<object>()): boolean {
+  if (isNativeGeneratorHandle(value)) return true;
+  if (!value || typeof value !== 'object' || visited.has(value)) return false;
+  visited.add(value);
+  const children = Array.isArray(value) ? value : Object.values(value);
+  return children.some(child => containsNativeGenerator(child, visited));
+}
 
 export type ViewDataValue = string | number | boolean | null | readonly ViewDataValue[]
   | ComplexValue | { readonly [field: string]: ViewDataValue };
@@ -65,6 +86,7 @@ export interface DiagramEmission {
  */
 export class Environment {
   private store: Map<string, unknown> = new Map();
+  private nativeEvaluationIdentity: object;
   readonly recordTypes: Map<string, TypeDeclarationNode>;
   readonly enumDeclarations = new Map<string, EnumDeclarationNode>();
   readonly enumValues = new Map<string, Record<string, string | number>>();
@@ -79,10 +101,16 @@ export class Environment {
   currentStatementIndex = -1;
   validationMode: 'aggregate' | 'fail-fast' = 'aggregate';
 
-  constructor(recordTypes: Map<string, TypeDeclarationNode> = new Map(), functions: Map<string, FunctionDeclarationNode> = new Map(), dimensionRegistry?: DimensionUnitRegistry) {
+  constructor(
+    recordTypes: Map<string, TypeDeclarationNode> = new Map(),
+    functions: Map<string, FunctionDeclarationNode> = new Map(),
+    dimensionRegistry?: DimensionUnitRegistry,
+    nativeEvaluationIdentity: object = {}
+  ) {
     this.recordTypes = recordTypes;
     this.functions = functions;
     this.dimensionRegistry = dimensionRegistry;
+    this.nativeEvaluationIdentity = nativeEvaluationIdentity;
     this.enumDeclarations.set('DateTimeUnit', dateTimeUnitDeclaration);
     this.enumValues.set('DateTimeUnit', Object.fromEntries(dateTimeUnitValues.map(name => [name, name])));
   }
@@ -93,7 +121,7 @@ export class Environment {
    * function bodies without exposing document/module state.
    */
   createCallFrame(parameters: Record<string, unknown>): Environment {
-    const frame = new Environment(this.recordTypes, this.functions, this.dimensionRegistry);
+    const frame = new Environment(this.recordTypes, this.functions, this.dimensionRegistry, this.nativeEvaluationIdentity);
     frame.validationMode = this.validationMode;
     for (const [name, type] of this.bindingTypes) frame.bindingTypes.set(name, type);
     for (const [name, declaration] of this.enumDeclarations) frame.enumDeclarations.set(name, declaration);
@@ -154,12 +182,25 @@ export class Environment {
     return this.store.has(name);
   }
 
+  getNativeEvaluationIdentity(): object {
+    return this.nativeEvaluationIdentity;
+  }
+
+  ownsNativeGenerator(value: unknown): boolean {
+    return isNativeGeneratorHandle(value)
+      && nativeGeneratorOwners.get(value) === this.nativeEvaluationIdentity;
+  }
+
   /**
    * Return a plain object snapshot of current bindings (for evaluateDocument result).
    */
   toObject(): Record<string, unknown> {
     const obj: Record<string, unknown> = {};
     for (const [k, v] of this.store.entries()) {
+      if (isNativeGeneratorHandle(v)) continue;
+      if (containsNativeGenerator(v)) {
+        throw new AmxError({ code: 'AMX3007', message: `NativeGenerator cannot be exposed in result '${k}'` });
+      }
       obj[k] = v;
     }
     return obj;
@@ -170,6 +211,7 @@ export class Environment {
    */
   clear(): void {
     this.store.clear();
+    this.nativeEvaluationIdentity = {};
     this.immutableValues = new WeakSet<object>();
     this.viewDefinitions.clear();
     this.viewEmissions.length = 0;

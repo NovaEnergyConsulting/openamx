@@ -3,8 +3,9 @@
 You are the Builder for OpenAMX Sprint 155. Implement the runtime adapter for
 the S154 `an` catalog, with safe AMX/backend conversion, source-located
 failures, the explicit seeded Generator contract, and every Measurement
-behavior accepted in S153. Preserve S154's private `NativeResult<...>`
-static treatment. Do not implement transpiler or editor-surface integration.
+behavior accepted in S153 subject to the explicit S155 FFT/Complex
+Measurement decision. Preserve S154's private `NativeResult<...>` static
+treatment. Do not implement transpiler or editor-surface integration.
 
 ## Read First
 
@@ -44,9 +45,11 @@ static treatment. Do not implement transpiler or editor-surface integration.
 - **acceptance**: Meet every criterion in `acceptance.md`: deterministic
   runtime coverage for all 406 PROPOSE paths, robust scalar/list/tuple
   normalization, complete shared Measurement rules, evaluation-owned seeded
-  generators that never escape, explicit diagnostics, no input mutation,
-  unchanged serialization/list/module semantics, successful root/Node
-  verification, and honest preservation of prior baselines.
+  generators that never escape, rejection of Measurements by every FFT
+  operation except value-preserving `fftshift`/`ifftshift`, explicit
+  diagnostics, no input mutation, unchanged serialization/list/module
+  semantics, successful root/Node verification, and honest preservation of
+  prior baselines.
 - **verification**: After explicit Builder code-gate and command/network
   authorization, run the Bun metadata fetch, catalog check, focused/full root
   tests/build, exact Node 22.23.2 smoke, authorized desktop and VS Code
@@ -67,6 +70,12 @@ static treatment. Do not implement transpiler or editor-surface integration.
   Represent Measurement behavior per catalog operation, and use the same
   machine-readable rule in static checking and runtime validation. Any
   proposed path without an explicit S153 rule must reject Measurement input.
+- Apply the Lead Developer's S155 exception: reject Measurement input for all
+  `an.fft.*` paths except `fftshift` and `ifftshift`. These shifts must
+  preserve each Measurement value and unit exactly in AMX list space. Never
+  turn Complex FFT results into Measurements, drop imaginary components, or
+  silently discard units. Keep S153's numerical contract unchanged as
+  historical evidence.
 - `NativeGenerator` is evaluation-scoped and internal. It can be held in an
   environment for later calls, but must not be exported, returned by
   `Environment.toObject()`, exposed through CLI/diagram values, or serialized.
@@ -135,7 +144,9 @@ the change.
 6. Expand static Measurement checking to the same catalog rule set. Retain
    private `NativeResult<...>` and existing public checker types.
 7. Add focused runtime, Measurement, random, error, list-immutability, and
-   serialization tests plus the direct Node 22.23.2 smoke harness.
+   serialization tests plus the direct Node 22.23.2 smoke harness. Include
+   FFT tests for static/runtime Measurement rejection, exact-unit-preserving
+   shifts, and Complex result preservation.
 8. Run authorized commands. Capture first failures/retries, post-run
    inventories, `diagramBrowserRuntime.ts` hash, test arithmetic, and exact
    runtime results. Stop on unexpected generated output changes; never clean
