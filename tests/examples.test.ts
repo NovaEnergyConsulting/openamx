@@ -7,6 +7,8 @@ import JSZip from "jszip";
 import sharp from "sharp";
 import { parseDocument, parseDocumentText } from "../src/parser/parseDocument";
 import { evaluateDocument, evaluateDocumentEnvironment } from "../src/runtime/evaluateDocument";
+import { isComplex } from "../src/runtime/complex";
+import { isMeasurement } from "../src/runtime/measurement";
 import { evaluateDiagramFrame } from "../src/runtime/diagramModel";
 import { loadEntryModule } from "../src/runtime/moduleLoader";
 import { analyzeEditorModules } from "../src/editor/moduleAnalysis";
@@ -16,6 +18,8 @@ import { prepareDocxReport, serializeDocxReport } from "../src/renderer/reportDo
 import { prepareReport } from "../src/renderer/reportPreparation";
 import { formatAmxDocument } from "../src/formatter/formatAmx";
 import { checkDocument } from "../src/typechecker/checkDocument";
+import { transpileDocument } from "../src/transpiler";
+import * as ts from "typescript";
 
 async function runCli(...arguments_: string[]) {
   const command = Bun.spawnSync([process.execPath, "run", "src/cli.ts", ...arguments_]);
@@ -635,6 +639,146 @@ describe("V0.20 TypeScript transpilation example", () => {
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
+  });
+});
+
+describe("V0.27 numerical computing example", () => {
+  it("evaluates and strict-compiles the same native API example", async () => {
+    const examplePath = "examples/18_Numerical_Computing_with_Native_API.amx";
+    const sourceText = await Bun.file(examplePath).text();
+    const readme = await Bun.file("README.md").text();
+    const desktopReadme = await Bun.file("desktop-app/README.md").text();
+    const extensionReadme = await Bun.file("vscode-extension/README.md").text();
+    const specification = await Bun.file("docs/language-spec-v0.27.md").text();
+    const tableOfContents = await Bun.file("examples/00_Table_of_Contents.amx").text();
+    const help = JSON.parse(await Bun.file("desktop-app/src/mainview/components/help-content.json").text()) as {
+      topics: Array<{ id: string; terms: string; steps: string[] }>;
+    };
+    const helpTopic = help.topics.find(topic => topic.id === "language-v0.27");
+
+    expectMarkdownLinkTarget(readme, "examples/18_Numerical_Computing_with_Native_API.amx");
+    expectMarkdownLinkTarget(readme, "docs/language-spec-v0.27.md");
+    expect(desktopReadme).toContain("../examples/18_Numerical_Computing_with_Native_API.amx");
+    expect(desktopReadme).toContain("../docs/language-spec-v0.27.md");
+    expect(extensionReadme).toContain("../examples/18_Numerical_Computing_with_Native_API.amx");
+    expect(extensionReadme).toContain("../docs/language-spec-v0.27.md");
+    expectMarkdownLinkTarget(tableOfContents, "./18_Numerical_Computing_with_Native_API.amx");
+    expect(specification).toContain("an.allclose");
+    expect(specification).toContain("current runtime fails");
+    expect(specification).toContain("an.fft.fftshift");
+    expect(specification).not.toMatch(/\b(?:NativeResult|NativeGenerator|NativeUnknown|NativeObject)\b/);
+    expect(helpTopic?.terms).toContain("seeded");
+    expect(helpTopic?.steps.join(" ")).toContain("separate runtime correction");
+
+    const outputPath = "generated/18_Numerical_Computing_with_Native_API.ts";
+    const document = await parseDocument(examplePath);
+    const interpreter = evaluateDocumentEnvironment(document, outputPath);
+    const repeatInterpreter = evaluateDocumentEnvironment(document, outputPath);
+
+    expect(interpreter.get("shiftedMatrix")).toEqual([[11, 22], [13, 24]]);
+    expect(interpreter.get("doubledFirstRowTotal")).toBe(66);
+    expect(interpreter.get("slicedValues")).toEqual([10, 20, 30, 40]);
+    const meanDistance = interpreter.get("meanDistance");
+    expect(isMeasurement(meanDistance)).toBe(true);
+    if (!isMeasurement(meanDistance)) throw new Error("Expected the example aggregate to remain a Measurement");
+    expect(meanDistance.value).toBe(1000);
+    expect(meanDistance.unit.text).toBe("meter");
+    expect(interpreter.get("seededSamples")).toEqual(repeatInterpreter.get("seededSamples"));
+    const spectrum = interpreter.get("spectrum");
+    expect(Array.isArray(spectrum)).toBe(true);
+    if (!Array.isArray(spectrum)) throw new Error("Expected the FFT result to be a list");
+    expect(spectrum.every(isComplex)).toBe(true);
+    expect(interpreter.viewEmissions.map(view => view.kind)).toEqual(["table", "chart"]);
+
+    const result = transpileDocument({
+      entryModuleId: "numerical",
+      modules: [{
+        moduleId: "numerical",
+        sourcePath: examplePath,
+        outputPath,
+        sourceText,
+        resolvedImports: []
+      }]
+    });
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+    const generatedModule = result.modules[0]!;
+    expect(generatedModule.code).not.toContain("numpy-ts");
+    expect(generatedModule.code).not.toMatch(/\b(?:NativeResult|NativeGenerator|NativeUnknown|NativeObject)\b/);
+
+    const artifactRoot = path.join(process.cwd(), "node_modules", ".cache", "openamx-v27-example-tests");
+    await mkdir(artifactRoot, { recursive: true });
+    const fixtureDirectory = await mkdtemp(path.join(artifactRoot, "numerical-parity-"));
+    const generatedPath = path.join(fixtureDirectory, outputPath);
+    await mkdir(path.dirname(generatedPath), { recursive: true });
+    const runtimeSpecifier = path.relative(
+      path.dirname(generatedPath),
+      path.join(process.cwd(), "src", "transpilerRuntime.ts")
+    ).split(path.sep).join("/");
+    await Bun.write(generatedPath, generatedModule.code.replace(
+      "'openamx/transpiler-runtime'",
+      `'${runtimeSpecifier}'`
+    ));
+
+    const compilerDiagnostics = ts.getPreEmitDiagnostics(ts.createProgram([generatedPath], {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      strict: true,
+      skipLibCheck: true,
+      noEmit: true,
+      allowImportingTsExtensions: true,
+      types: []
+    }));
+    await Bun.write(path.join(fixtureDirectory, "strict-compile.log"), compilerDiagnostics.length
+      ? ts.formatDiagnosticsWithColorAndContext(compilerDiagnostics, {
+        getCanonicalFileName: file => file,
+        getCurrentDirectory: () => process.cwd(),
+        getNewLine: () => "\n"
+      })
+      : "PASS\n");
+    expect(compilerDiagnostics.map(diagnostic => diagnostic.code)).toEqual([]);
+
+    const projectSpecifier = path.relative(fixtureDirectory, process.cwd()).split(path.sep).join("/");
+    const runner = path.join(fixtureDirectory, "example-parity.ts");
+    await Bun.write(runner, [
+      "import { deepStrictEqual } from 'node:assert/strict';",
+      `import { evaluateDocumentEnvironment } from '${projectSpecifier}/src/runtime/evaluateDocument.ts';`,
+      `import { parseDocumentText } from '${projectSpecifier}/src/parser/parseDocument.ts';`,
+      `import { amxNativeCall } from '${projectSpecifier}/src/transpilerRuntime.ts';`,
+      `import { isComplex } from '${projectSpecifier}/src/runtime/complex.ts';`,
+      `import { run } from './${outputPath}';`,
+      `const sourceText = ${JSON.stringify(sourceText)};`,
+      `const interpreter = evaluateDocumentEnvironment(parseDocumentText(sourceText), ${JSON.stringify(outputPath)});`,
+      "const firstRun = run({});",
+      "const secondRun = run({});",
+      'const names = ["shiftedMatrix", "doubledFirstRowTotal", "meanDistance", "seededSamples"];',
+      "deepStrictEqual(firstRun.exports, Object.fromEntries(names.map(name => [name, interpreter.get(name)])));",
+      "deepStrictEqual(secondRun.exports, firstRun.exports);",
+      "const table = firstRun.views.find(view => view.kind === 'table') as { readonly rows: readonly (readonly unknown[])[] } | undefined;",
+      "const chart = firstRun.views.find(view => view.kind === 'chart') as { readonly data: readonly unknown[]; readonly showTable: boolean } | undefined;",
+      'if (!table || !chart || !chart.showTable) throw new Error("Expected the generated table and chart views");',
+      'deepStrictEqual(table.rows, [["First row", 33], ["Second row", 37]]);',
+      "deepStrictEqual(chart.data, interpreter.viewEmissions[1]?.data);",
+      'const sliced = amxNativeCall("an.ndarray.slice", [[10, 20, 30, 40]], { file: "example.amx", line: 1, column: 1, argumentContexts: [{ file: "example.amx", line: 1, column: 1 }], argumentShapes: [undefined], pathContext: { file: "example.amx", line: 1, column: 1 }, unitDescriptors: [] }, {});',
+      'deepStrictEqual(sliced, interpreter.get("slicedValues"));',
+      'const directSpectrum = amxNativeCall("an.fft.fft", [[1, 0, 0, 0]], { file: "example.amx", line: 1, column: 1, argumentContexts: [{ file: "example.amx", line: 1, column: 1 }], argumentShapes: [undefined], pathContext: { file: "example.amx", line: 1, column: 1 }, unitDescriptors: [] }, {});',
+      'deepStrictEqual(directSpectrum, interpreter.get("spectrum"));',
+      'if (!Array.isArray(directSpectrum) || !directSpectrum.every(isComplex)) throw new Error("Complex FFT result lost its runtime type");',
+      'console.log(JSON.stringify({ exports: firstRun.exports, views: firstRun.views }));',
+      ""
+    ].join("\n"));
+    const execution = Bun.spawnSync([process.execPath, runner], {
+      cwd: fixtureDirectory,
+      stdout: "pipe",
+      stderr: "pipe"
+    });
+    const stdout = Buffer.from(execution.stdout).toString("utf8");
+    await Bun.write(path.join(fixtureDirectory, "parity.stdout.log"), stdout);
+    await Bun.write(path.join(fixtureDirectory, "parity.stderr.log"), Buffer.from(execution.stderr).toString("utf8"));
+    await Bun.write(path.join(fixtureDirectory, "parity.exit-code.txt"), `${execution.exitCode}\n`);
+    expect(execution.exitCode).toBe(0);
+    expect(stdout).toContain('"doubledFirstRowTotal":66');
   });
 });
 

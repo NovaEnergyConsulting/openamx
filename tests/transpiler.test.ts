@@ -5,6 +5,8 @@ import { safeNarrativeComments } from '../src/transpiler/source';
 import { transpileDocument } from '../src/transpiler';
 import { prepareGraph } from '../src/transpiler/graph';
 import { loadEntryModule } from '../src/runtime/moduleLoader';
+import { evaluateDocumentEnvironment } from '../src/runtime/evaluateDocument';
+import { parseDocumentText } from '../src/parser/parseDocument';
 import * as ts from 'typescript';
 
 function transpilerTestArtifactRoot(): string {
@@ -180,6 +182,255 @@ describe('transpiler source comments', () => {
     await Bun.write(join(fixtureDirectory, 'parity.exit-code.txt'), `${execution.exitCode}\n`);
     expect(execution.exitCode).toBe(0);
     expect(stdout).toContain('2-3im');
+  });
+
+  it('strict-compiles native calls and preserves per-run parity across imported functions', async () => {
+    const modelSource = [
+      '```amx',
+      'export fn scale(value: Number): Number = an.abs(value)',
+      '```'
+    ].join('\n');
+    const entrySource = [
+      '```amx',
+      'import { scale } from "./model.amx"',
+      'dimension Length',
+      'unit meter: Length',
+      'unit kilometer = 1000 * meter',
+      'let distances: Length[] = [500 meter, 1 kilometer]',
+      'let generator = an.random.default_rng(23)',
+      'fn localRoot(value: Number): Number = an.sqrt(value)',
+      'export let meanDistance: Length = an.mean(distances)',
+      'export let broadcasted: Number[][] = an.add([[1, 2], [3, 4]], [10, 20])',
+      'let predicates = an.less([1, 3], [2, 2])',
+      'export let comparison: Boolean = an.array_equal([1, 3], [2, 2])',
+      'let spectrum = an.fft.fft([1, 0])',
+      'export let root: Number = localRoot(81)',
+      'export let scaled: Number = scale(7)',
+      'export let firstRandom: Number[] = an.random.random(generator, 3)',
+      'export let secondRandom: Number[] = an.random.random(generator, 3)',
+      'export let directSeeded: Number[] = an.random.random(an.random.default_rng(901), 2)',
+      '```'
+    ].join('\n');
+    const result = transpileDocument({
+      entryModuleId: 'entry',
+      modules: [
+        {
+          moduleId: 'entry', sourcePath: 'source/main.amx', outputPath: 'generated/main.ts',
+          sourceText: entrySource, resolvedImports: [{ importPath: './model.amx', moduleId: 'model' }]
+        },
+        {
+          moduleId: 'model', sourcePath: 'source/model.amx', outputPath: 'generated/model.ts',
+          sourceText: modelSource, resolvedImports: []
+        }
+      ]
+    });
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+
+    for (const module of result.modules) {
+      expect(module.code).toContain('openamx/transpiler-runtime');
+      expect(module.code).toContain('__amxNativeCall(');
+      expect(module.code).not.toContain('numpy-ts');
+      expect(module.code).not.toMatch(/\b(?:NativeResult|NativeGenerator|NativeUnknown|NativeObject)\b/);
+    }
+
+    const artifactRoot = transpilerTestArtifactRoot();
+    await mkdir(artifactRoot, { recursive: true });
+    const fixtureDirectory = await mkdtemp(join(artifactRoot, 'native-parity-'));
+    const sourceDirectory = join(fixtureDirectory, 'source');
+    await mkdir(sourceDirectory, { recursive: true });
+    await Bun.write(join(sourceDirectory, 'main.amx'), entrySource);
+    await Bun.write(join(sourceDirectory, 'model.amx'), modelSource);
+    const generatedPaths: string[] = [];
+    for (const module of result.modules) {
+      const target = join(fixtureDirectory, module.outputPath);
+      await mkdir(dirname(target), { recursive: true });
+      const runtimeSpecifier = relative(dirname(target), join(process.cwd(), 'src', 'transpilerRuntime.ts')).split(sep).join('/');
+      await Bun.write(target, module.code.replace(
+        "'openamx/transpiler-runtime'",
+        `'${runtimeSpecifier}'`
+      ));
+      generatedPaths.push(target);
+    }
+
+    const compilerOptions: ts.CompilerOptions = {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      strict: true,
+      skipLibCheck: true,
+      noEmit: true,
+      allowImportingTsExtensions: true,
+      types: []
+    };
+    const compilerDiagnostics = ts.getPreEmitDiagnostics(ts.createProgram(generatedPaths, compilerOptions));
+    await Bun.write(join(fixtureDirectory, 'strict-compile.log'), compilerDiagnostics.length
+      ? ts.formatDiagnosticsWithColorAndContext(compilerDiagnostics, {
+        getCanonicalFileName: path => path,
+        getCurrentDirectory: () => process.cwd(),
+        getNewLine: () => '\n'
+      })
+      : 'PASS\n');
+    expect(compilerDiagnostics.map(diagnostic => diagnostic.code)).toEqual([]);
+
+    const projectSpecifier = relative(fixtureDirectory, process.cwd()).split(sep).join('/');
+    const interpreterEntrySource = entrySource
+      .replace('import { scale } from "./model.amx"\n', '')
+      .replace('export let scaled: Number = scale(7)\n', '');
+    const runner = join(fixtureDirectory, 'parity.ts');
+    await Bun.write(runner, [
+      "import { deepStrictEqual } from 'node:assert/strict';",
+      `import { parseDocumentText } from '${projectSpecifier}/src/parser/parseDocument.ts';`,
+      `import { parseExpression } from '${projectSpecifier}/src/parser/parseExpression.ts';`,
+      `import { evaluateDocumentEnvironment } from '${projectSpecifier}/src/runtime/evaluateDocument.ts';`,
+      `import { evaluateExpression } from '${projectSpecifier}/src/runtime/evaluateExpression.ts';`,
+      "import { run } from './generated/main.ts';",
+      `const core = evaluateDocumentEnvironment(parseDocumentText(${JSON.stringify(interpreterEntrySource)}), "generated/main.ts");`,
+      `const model = evaluateDocumentEnvironment(parseDocumentText(${JSON.stringify(modelSource)}), "generated/model.ts");`,
+      'const importedScale = evaluateExpression(parseExpression("scale(7)"), model, "generated/model.ts");',
+      'const firstRun = run({});',
+      'const secondRun = run({});',
+      'const names = ["meanDistance", "broadcasted", "comparison", "root", "scaled", "firstRandom", "secondRandom", "directSeeded"];',
+      'deepStrictEqual(firstRun.exports, Object.fromEntries(names.map(name => [name, name === "scaled" ? importedScale : core.get(name)])));',
+      'deepStrictEqual(secondRun.exports, firstRun.exports);',
+      'deepStrictEqual(firstRun.exports.comparison, false);',
+      'if (firstRun.exports.firstRandom[0] === firstRun.exports.secondRandom[0]) throw new Error("The imported Generator did not advance within one run");',
+      `const { amxNativeCall } = await import('${projectSpecifier}/src/transpilerRuntime.ts');`,
+      `const { isComplex } = await import('${projectSpecifier}/src/runtime/complex.ts');`,
+      'const directSpectrum = amxNativeCall("an.fft.fft", [[1, 0]], { file: "source/main.amx", line: 1, column: 1, argumentContexts: [{ file: "source/main.amx", line: 1, column: 1 }], argumentShapes: [undefined], pathContext: { file: "source/main.amx", line: 1, column: 1 }, unitDescriptors: [] }, {});',
+      'deepStrictEqual(directSpectrum, core.get("spectrum"));',
+      'if (!Array.isArray(directSpectrum) || !directSpectrum.every(isComplex)) throw new Error("Complex FFT result lost its runtime type");',
+      'console.log(JSON.stringify({ exports: firstRun.exports, repeatedRun: secondRun.exports }));',
+      ''
+    ].join('\n'));
+    const execution = Bun.spawnSync([process.execPath, runner], {
+      cwd: fixtureDirectory,
+      stdout: 'pipe',
+      stderr: 'pipe'
+    });
+    const stdout = Buffer.from(execution.stdout).toString('utf8');
+    await Bun.write(join(fixtureDirectory, 'parity.stdout.log'), stdout);
+    await Bun.write(join(fixtureDirectory, 'parity.stderr.log'), Buffer.from(execution.stderr).toString('utf8'));
+    await Bun.write(join(fixtureDirectory, 'parity.exit-code.txt'), `${execution.exitCode}\n`);
+    expect(execution.exitCode).toBe(0);
+    expect(stdout).toContain('"meanDistance"');
+  });
+
+  it('matches transpiler and interpreter diagnostics for rejected native calls', () => {
+    const cases = [
+      { body: 'let rejected = an.load("input.npy")', code: 'AMX3004' },
+      {
+        body: [
+          'dimension Length',
+          'unit meter: Length',
+          'let rejected = an.fft.fft([1 meter])'
+        ].join('\n'),
+        code: 'AMX3007'
+      },
+      { body: 'let rejected = an.linalg.inv("not a matrix")', code: 'AMX3002' }
+    ];
+    const diagnosticOf = (error: unknown) => {
+      const item = error as { code?: unknown; file?: unknown; line?: unknown; column?: unknown };
+      return { code: item.code, file: item.file, line: item.line, column: item.column };
+    };
+
+    for (const testCase of cases) {
+      const sourceText = `\`\`\`amx\n${testCase.body}\n\`\`\`\n`;
+      let interpreterDiagnostic: ReturnType<typeof diagnosticOf> | null = null;
+      try {
+        evaluateDocumentEnvironment(parseDocumentText(sourceText), 'diagnostics.amx');
+      } catch (error) {
+        interpreterDiagnostic = diagnosticOf(error);
+      }
+      expect(interpreterDiagnostic?.code).toBe(testCase.code);
+
+      const result = transpileDocument({
+        entryModuleId: 'entry',
+        modules: [{
+          moduleId: 'entry', sourcePath: 'diagnostics.amx', outputPath: 'generated/diagnostics.ts',
+          sourceText, resolvedImports: []
+        }]
+      });
+      expect(result.ok).toBe(false);
+      if (result.ok) continue;
+      expect(diagnosticOf(result.diagnostics[0])).toEqual(interpreterDiagnostic);
+    }
+  });
+
+  it('strict-compiles native domain failures and preserves interpreter diagnostic identity', async () => {
+    const sourceText = [
+      '```amx',
+      'let singularInverse = an.linalg.inv([[1, 2], [2, 4]])',
+      '```'
+    ].join('\n');
+    const result = transpileDocument({
+      entryModuleId: 'entry',
+      modules: [{
+        moduleId: 'entry', sourcePath: 'singular.amx', outputPath: 'generated/singular.ts',
+        sourceText, resolvedImports: []
+      }]
+    });
+    expect(result).toMatchObject({ ok: true });
+    if (!result.ok) return;
+
+    const artifactRoot = transpilerTestArtifactRoot();
+    await mkdir(artifactRoot, { recursive: true });
+    const fixtureDirectory = await mkdtemp(join(artifactRoot, 'native-error-parity-'));
+    const generatedPath = join(fixtureDirectory, result.modules[0]!.outputPath);
+    await mkdir(dirname(generatedPath), { recursive: true });
+    const runtimeSpecifier = relative(dirname(generatedPath), join(process.cwd(), 'src', 'transpilerRuntime.ts')).split(sep).join('/');
+    await Bun.write(generatedPath, result.modules[0]!.code.replace(
+      "'openamx/transpiler-runtime'",
+      `'${runtimeSpecifier}'`
+    ));
+
+    const compilerOptions: ts.CompilerOptions = {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      strict: true,
+      skipLibCheck: true,
+      noEmit: true,
+      allowImportingTsExtensions: true,
+      types: []
+    };
+    const compilerDiagnostics = ts.getPreEmitDiagnostics(ts.createProgram([generatedPath], compilerOptions));
+    await Bun.write(join(fixtureDirectory, 'strict-compile.log'), compilerDiagnostics.length
+      ? ts.formatDiagnosticsWithColorAndContext(compilerDiagnostics, {
+        getCanonicalFileName: path => path,
+        getCurrentDirectory: () => process.cwd(),
+        getNewLine: () => '\n'
+      })
+      : 'PASS\n');
+    expect(compilerDiagnostics.map(diagnostic => diagnostic.code)).toEqual([]);
+
+    const projectSpecifier = relative(fixtureDirectory, process.cwd()).split(sep).join('/');
+    const runner = join(fixtureDirectory, 'runtime-error.ts');
+    await Bun.write(runner, [
+      "import { deepStrictEqual } from 'node:assert/strict';",
+      `import { evaluateDocumentEnvironment } from '${projectSpecifier}/src/runtime/evaluateDocument.ts';`,
+      `import { parseDocumentText } from '${projectSpecifier}/src/parser/parseDocument.ts';`,
+      "import { run } from './generated/singular.ts';",
+      `const sourceText = ${JSON.stringify(sourceText)};`,
+      'const capture = (action: () => unknown) => { try { action(); return null; } catch (error) { const item = error as { code?: string; file?: string; line?: number; column?: number }; return { code: item.code, file: item.file, line: item.line, column: item.column }; } };',
+      'const coreFailure = capture(() => evaluateDocumentEnvironment(parseDocumentText(sourceText), "singular.amx"));',
+      'const generatedFailure = capture(() => run({}));',
+      'deepStrictEqual(generatedFailure, coreFailure);',
+      'if (!generatedFailure || generatedFailure.code !== "AMX1009") throw new Error("Expected matching singular-matrix domain errors");',
+      'console.log(JSON.stringify(generatedFailure));',
+      ''
+    ].join('\n'));
+    const execution = Bun.spawnSync([process.execPath, runner], {
+      cwd: fixtureDirectory,
+      stdout: 'pipe',
+      stderr: 'pipe'
+    });
+    const stdout = Buffer.from(execution.stdout).toString('utf8');
+    await Bun.write(join(fixtureDirectory, 'runtime-error.stdout.log'), stdout);
+    await Bun.write(join(fixtureDirectory, 'runtime-error.stderr.log'), Buffer.from(execution.stderr).toString('utf8'));
+    await Bun.write(join(fixtureDirectory, 'runtime-error.exit-code.txt'), `${execution.exitCode}\n`);
+    expect(execution.exitCode).toBe(0);
+    expect(stdout).toContain('"code":"AMX1009"');
   });
 
   it('carries checked TypeScript block plans through graph preparation', () => {
@@ -1132,8 +1383,10 @@ describe('transpiler source comments', () => {
     expect(libraryCode).toContain(`arg_0_distance: __AMXMeasurement<${lengthBrand}>`);
     expect(libraryCode).toContain(`arg_1_duration: __AMXMeasurement<${timeBrand}>`);
     expect(libraryCode).toContain(`): __AMXMeasurement<${speedBrand}> {`);
-    expect(entryCode).toContain(`as unknown as __AMXMeasurement<${lengthBrand}>`);
-    expect(entryCode).toContain(`as unknown as __AMXMeasurement<${timeBrand}>`);
+    const entryType = (name: string) => `__amx_${Array.from('16_TypeScript_Transpilation.ts', character => character.codePointAt(0)!.toString(16)).join('_')}_${name}`;
+    expect(entryCode).toContain(`as (arg0: ${entryType('Length')}, arg1: ${entryType('Time')}) => __AMXMeasurement<${speedBrand}>;`);
+    expect(entryCode).toContain(`as unknown as ${entryType('Length')}`);
+    expect(entryCode).toContain(`as unknown as ${entryType('Time')}`);
     expect(entryCode).toContain(`averageSpeedResult: __AMXMeasurement<${speedBrand}>`);
     expect(entryCode).toContain(`averageSpeedAliasResult: __AMXMeasurement<${speedBrand}>`);
     for (const module of result.modules) {

@@ -36,6 +36,7 @@ prerequisite sequence.
 | [13 - Route Measurement Report](./13_Route_Measurement_Report.amx) | Mapped route data, Measurement units, a table, chart, and named output. | Uses `data/measurement-trips.json` and `libraries/travel-measurements.amx`. |
 | [14 - Battery-Resistor Circuit](./14_Battery_Resistor_Circuit.amx) | A time-dependent circuit schematic with a constant-current interpretation. | No imports or input files. |
 | [15 - Function Bodies](./15_Function_Bodies.amx) | Expression and statement bodies, returns, local scope, and list argument values. | No imports or input files. |
+| [18 - Numerical Computing with the Native API](./18_Numerical_Computing_with_Native_API.amx) | Catalogued array calculations, Measurements, seeded random values, and a Complex transform. | No imports or input files; `an.allclose` optional tolerances remain a known runtime limitation. |
 
 ## Desktop workflow
 

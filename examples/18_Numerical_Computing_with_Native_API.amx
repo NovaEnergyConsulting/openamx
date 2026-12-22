@@ -1,0 +1,104 @@
+---
+title: Numerical Computing with the Native API
+---
+
+# Numerical Computing with the Native API
+
+This input-free example demonstrates catalogued numerical calls in an AMX
+document. The values are illustrative and are not engineering recommendations.
+
+## Objective
+
+Calculate a broadcast matrix, summarize Measurements, use an explicitly
+seeded Generator and a method-only ndarray wrapper, and evaluate a Complex
+FFT transform.
+
+## Prerequisites
+
+This standalone reference has no imports or external input files.
+
+## Desktop workflow
+
+Open the example in OpenAMX Desktop. Select **Run** to inspect its bindings
+and **Preview** to inspect the table and chart.
+
+## Inputs and support files
+
+None. Matrices, Measurements, and random values are defined in this document.
+
+## Arrays, measurements, and seeded values
+
+```amx
+dimension Length
+unit meter: Length
+unit kilometer = 1000 * meter
+
+let matrix: Number[][] = [[1, 2], [3, 4]]
+export let shiftedMatrix: Number[][] = an.add(matrix, [10, 20])
+
+fn double(value: Number): Number = an.multiply(value, 2)
+
+let firstRowTotal: Number = an.add(shiftedMatrix[1][1], shiftedMatrix[1][2])
+export let doubledFirstRowTotal: Number = double(firstRowTotal)
+let slicedValues = an.ndarray.slice([10, 20, 30, 40])
+
+let distances: Length[] = [500 meter, 1 kilometer, 1.5 kilometer]
+export let meanDistance: Length = an.mean(distances)
+
+let generator = an.random.default_rng(2027)
+export let seededSamples: Number[] = an.random.random(generator, 3)
+
+let spectrum = an.fft.fft([1, 0, 0, 0])
+
+type RowSummary {
+  label: String
+  total: Number
+}
+
+let summaries: RowSummary[] = [
+  RowSummary { label = "First row", total = an.add(shiftedMatrix[1][1], shiftedMatrix[1][2]) },
+  RowSummary { label = "Second row", total = an.add(shiftedMatrix[2][1], shiftedMatrix[2][2]) }
+]
+
+table rowTotals = table(summaries) {
+  title: "Matrix row totals"
+  column label as "Row"
+  column total as "Total"
+}
+
+chart rowTotalsChart = bar(summaries) {
+  title: "Matrix row totals"
+  description: "Totals calculated from the broadcast matrix"
+  showTable true
+  category: label
+  series total as "Total"
+}
+
+show rowTotals
+show rowTotalsChart
+```
+
+`shiftedMatrix` is `[[11, 22], [13, 24]]`; the doubled first-row total is
+`66`, and the method-only slice wrapper returns `[10, 20, 30, 40]`.
+`meanDistance` is
+`1000 meter`. The random values are repeatable because the Generator has an
+explicit seed. `spectrum` is a Complex FFT result kept as a local value; it is
+not exported as an internal native result type.
+
+## Expected outcome
+
+The row totals are `33` and `37`; the method-only wrapper returns
+`[10, 20, 30, 40]`; and the Measurement aggregate remains displayed in meters.
+Repeated runs reproduce the same seeded sample list. The FFT value contains
+Complex results.
+
+## Runtime limitation
+
+`an.allclose` is part of the accepted catalog, but its current interpreter
+runtime fails when optional tolerance arguments are omitted. That call form is
+not demonstrated here; its separate S155 runtime replan remains outstanding.
+
+## Navigation
+
+[Index](./00_Table_of_Contents.amx) |
+[V0.27 language specification](../docs/language-spec-v0.27.md)

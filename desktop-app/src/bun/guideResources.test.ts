@@ -45,6 +45,7 @@ describe("desktop guide resources", () => {
 				"13_Route_Measurement_Report.amx",
 				"14_Battery_Resistor_Circuit.amx",
 				"15_Function_Bodies.amx",
+				"18_Numerical_Computing_with_Native_API.amx",
 				"data",
 				"fixtures",
 				"libraries",
@@ -151,6 +152,7 @@ describe("desktop guide resources", () => {
 			expect(indexHtml).toContain("01 - First Computable Document");
 			expect(indexHtml).toContain("14 - Battery-Resistor Circuit");
 			expect(indexHtml).toContain("15 - Function Bodies");
+			expect(indexHtml).toContain("18 - Numerical Computing with the Native API");
 
 			const inputs = [
 				"--input", "asset=data/asset.json",
@@ -181,10 +183,13 @@ describe("desktop guide resources", () => {
 				repeatedInput: [3],
 				repeatedResult: [3]
 			});
+			const numerical = runGuideCli(project, "18_Numerical_Computing_with_Native_API.amx");
+			if (numerical.exitCode !== 0) throw new Error(`18_Numerical_Computing_with_Native_API.amx: ${new TextDecoder().decode(numerical.stderr)}`);
+			expect(numerical.exitCode).toBe(0);
 		} finally {
 			rmSync(temporaryRoot, { recursive: true, force: true });
 		}
-	});
+	}, 20_000);
 
 	it("keeps ordinary project creation on the standard report path", async () => {
 		const temporaryRoot = mkdtempSync(join(tmpdir(), "openamx-standard-project-"));

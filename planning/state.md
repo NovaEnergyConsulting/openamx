@@ -1,5 +1,114 @@
 # Planning State
 
+## V0.27 Sprint 157 Builder Closeout (2026-12-22)
+
+- Builder implementation, documentation, and example work is complete.
+  Root tests passed 875/0; focused transpiler tests passed 75/0; desktop
+  typecheck, desktop tests (9/0), desktop web build, and VS Code compilation
+  passed.
+- Closeout retains explicit validation residuals: the authorized CLI
+  transpilation command was safely blocked because its output target already
+  existed, and the one VS Code host run ended 31/2 with Windows EBUSY cleanup
+  errors. The target was not overwritten and the VS Code test was not retried.
+- The S155 `an.allclose` omitted-tolerance runtime defect remains separately
+  assigned and unmodified. Preserve S156's historical VS Code 32/1 EBUSY and
+  desktop Playwright pre-start residuals; Sprint 157 did not run the desktop
+  UI suite or claim visual acceptance.
+- The protected diagram runtime remains 83,556 bytes, blob
+  `09126f86625592e71b025e88ad542e78195677cb`, SHA-256
+  `2FBD331995C107E99A7CA688B4075E4D870D37D7282A26232C775B8212E8A89D`.
+- Builder closeout is recorded with residuals. This is not a release,
+  deployment, or separate Product Owner acceptance claim.
+
+## V0.27 Sprint 157 Stage 3A Builder Checkpoint (2026-12-22)
+
+- Added the numerical-computing example and TOC reference. The interpreter
+  and strict-compiled generated example test passed 25/0 (389 expectations),
+  including exports, views, deterministic seeded output, the method wrapper,
+  and Complex FFT helper parity.
+- Stage 3B specification and README/help edits are paused for the operator
+  checkpoint. The separate S155 `an.allclose` runtime defect remains
+  unmodified and disclosed.
+- Sprint 157 remains open; final root/CLI/desktop/VS Code validation and
+  closeout have not run.
+
+## V0.27 Sprint 157 allclose Runtime Residual (2026-12-22)
+
+- Stage 2 transpiler parity passed 74/0 but exposed a separate S155 runtime
+  defect: `an.allclose` with omitted optional tolerance arguments throws
+  `TypeError` while processing absent argument metadata.
+- The Lead Developer assigned that defect to a separate S155 runtime replan.
+  S157 must not modify `nativeApiRuntime.ts` or claim the defect is fixed.
+  Use `an.array_equal` or another verified predicate in examples/parity tests;
+  disclose the limitation if `allclose` is documented.
+- S157 remains open. Stage 3 docs/example work must preserve this boundary;
+  S158 must verify the separate correction or retain an attention residual.
+
+## V0.27 Sprint 157 Stage 2 Builder Halt (2026-12-22)
+
+- Transpiler/runtime parity work is implemented through the focused Stage 2
+  suite: 74 passing, 0 failing, 1,168 expectations. Generated modules
+  strict-compiled and executed; run-scoped state, imported/local calls,
+  values, and diagnostics were checked.
+- During interpreter parity setup, `an.allclose` with omitted optional
+  tolerances exposed an S155 `nativeApiRuntime.ts` failure while looking up
+  source metadata for absent arguments. The Builder did not change the
+  out-of-scope runtime adapter and paused before documentation/example work.
+- The protected diagram runtime remains at the accepted hash. Sprint 157 is
+  open and unaccepted; Architect direction is required before Stage 3.
+- The Lead Developer selected a separately scoped S155 runtime replan for
+  the `an.allclose` defect. Stage 3 remains paused until that separate work
+  and any resulting S157 acceptance changes are planned and gated.
+
+## V0.27 Sprint 157 Stage 1 Builder Checkpoint (2026-12-22)
+
+- The revised catalog/result-shape scope is implemented in the shared
+  catalog-generation and checker path. Scalar-preserving Number calls and
+  seeded random calls with omitted versus numeric `size` now infer the
+  specified types without changing public `CheckedType`.
+- Catalog generation/check, root build, protected diagram hash, and
+  `tests/nativeApi.test.ts` passed: 16 tests, 0 failures, 522 expectations.
+- Builder is paused at the approved operator checkpoint before continuing
+  into transpiler parity. Sprint 157 remains open; documentation/example and
+  closeout work are not complete.
+
+## V0.27 Sprint 157 Architect Replan (2026-12-22)
+
+- The Lead Developer directed a narrowly scoped checker/result-typing replan
+  after transpilation was blocked before code emission: scalar
+  `an.abs(value)`/`an.multiply(value, 3)` were inferred as Number[], and a
+  seeded random call with explicit `size` remained
+  `NativeResult<array|number>`.
+- The amended packet assigns result-shape metadata to the shared native
+  catalog and corresponding inference to `checkDocument.ts`: scalar-
+  preserving elementwise operations and explicit random `size` overloads
+  become concrete where proven; unresolved cases remain private
+  `NativeResult`. Public `CheckedType` and S155 runtime semantics stay
+  unchanged.
+- Existing Builder work in `emit.ts`, `transpilerRuntime.ts`, and focused
+  tests is partial and unaccepted; preserve it. The initial code gate did not
+  cover checker/catalog changes, so a fresh file-by-file code gate is required.
+- Build must precede strict transpiler tests so generated declarations in
+  `dist` are current. S156 host/UI residuals remain unchanged.
+
+## V0.27 Sprint 157 Builder Halt (2026-12-22)
+
+- Builder stopped during the transpiler/runtime stage before the V0.27
+  specification, numerical example, and documentation updates. The root build
+  passed and the protected diagram runtime retained its accepted hash.
+- Focused tests remain blocked at 69 passing / 1 failing. In a function
+  annotated to return `Number`, the checker reports scalar native calls such
+  as `an.abs(value)` as `Number[]`; a seeded random wrapper also produced a
+  private `NativeResult<array|number>` incompatibility with `Number[]`.
+- The Builder recorded the initial failure, two focused repair attempts, and
+  the repeated scalar result mismatch in the current Architect briefing.
+  No further implementation or validation was attempted after the halt.
+- The Lead Developer selected an Architect replan that includes narrowly
+  scoped checker/result typing. The revised packet below records that scope;
+  it is not Builder code-gate approval.
+- No Sprint 157 closeout, release, or acceptance claim is made. Architect
+  replan and a fresh code gate are required before resuming.
+
 ## V0.27 Sprint 157 Architect Pack (2026-12-22)
 
 - S156 was accepted and closed with recorded residuals: final VS Code host

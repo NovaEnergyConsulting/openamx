@@ -88,10 +88,12 @@ export interface NativeApiOperation {
   provenance: readonly NativeApiProvenance[];
   measurementRules: readonly string[];
   measurementRule: NativeMeasurementRuleId;
+  resultShapeRule?: NativeApiResultShapeRule;
   wrapper?: 'ndarray' | 'generator';
 }
 
 export type NativeApiOperationData = Omit<NativeApiOperation, 'measurementRule'>;
+export type NativeApiResultShapeRule = 'scalar-preserving' | 'optional-size';
 
 export interface NativeApiExclusion extends NativeApiInventoryRow {
   candidatePath: string;
@@ -173,6 +175,47 @@ assignMeasurementRule('linear-determinant', ['an.linalg.det']);
 assignMeasurementRule('linear-trace', ['an.linalg.trace', 'an.trace']);
 assignMeasurementRule('difference', ['an.diff', 'an.ediff1d', 'an.gradient']);
 assignMeasurementRule('copy', ['an.copy']);
+
+const scalarPreservingMeasurementRules = new Set<NativeMeasurementRuleId>([
+  'dimensionless',
+  'add-subtract',
+  'multiply-divide',
+  'integer-power',
+  'sqrt',
+  'unit-preserving'
+]);
+
+export function nativeApiResultShapeRuleFor(
+  path: string,
+  wrapper: NativeApiOperation['wrapper'],
+  signatures: readonly NativeApiSignature[]
+): NativeApiResultShapeRule | undefined {
+  const measurementRule = measurementRuleByPath.get(path);
+  if (measurementRule && scalarPreservingMeasurementRules.has(measurementRule)) return 'scalar-preserving';
+  if (measurementRule === 'comparison'
+    && signatures.length > 0
+    && signatures.every(signature => signature.parameters.every(parameter =>
+      parameter.name !== 'axis' && parameter.name !== 'keepdims'
+    ) && signature.resultCategories.length > 0
+      && signature.resultCategories.every(category => category === 'array' || category === 'boolean'))
+    && signatures.some(signature => signature.resultCategories.includes('array'))
+    && signatures.filter(signature => signature.resultCategories.includes('array')).every(signature =>
+      signature.resultElementCategories.length > 0
+      && signature.resultElementCategories.every(category =>
+        category === 'number' || category === 'boolean' || category === 'complex'
+      )
+    )) return 'scalar-preserving';
+  if (wrapper !== 'generator') return undefined;
+
+  const hasOptionalSize = signatures.some(signature => signature.parameters.some(parameter =>
+    parameter.name === 'size' && parameter.optional
+  ));
+  const hasArrayResult = signatures.some(signature => signature.resultCategories.includes('array'));
+  const hasScalarResult = signatures.some(signature => signature.resultCategories.some(category =>
+    category !== 'array' && category !== 'unknown' && category !== 'object' && category !== 'generator'
+  ));
+  return hasOptionalSize && hasArrayResult && hasScalarResult ? 'optional-size' : undefined;
+}
 
 // BEGIN GENERATED CATALOG DATA
 const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
@@ -282,7 +325,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.absolute",
@@ -390,7 +434,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.acos",
@@ -498,7 +543,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.acosh",
@@ -606,7 +652,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.add",
@@ -765,7 +812,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.all",
@@ -2369,7 +2417,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.arccosh",
@@ -2477,7 +2526,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.arcsin",
@@ -2585,7 +2635,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.arcsinh",
@@ -2693,7 +2744,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.arctan",
@@ -2801,7 +2853,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.arctan2",
@@ -3068,7 +3121,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.argmax",
@@ -3958,7 +4012,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.array",
@@ -5680,7 +5735,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.asinh",
@@ -5788,7 +5844,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.atan",
@@ -5896,7 +5953,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.atan2",
@@ -6163,7 +6221,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.atleast_1d",
@@ -9478,7 +9537,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.choose",
@@ -9760,7 +9820,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.column_stack",
@@ -11407,7 +11468,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.cosh",
@@ -11515,7 +11577,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.count_nonzero",
@@ -12642,7 +12705,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.degrees",
@@ -12750,7 +12814,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.delete",
@@ -14185,7 +14250,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.dot",
@@ -15251,7 +15317,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.exp",
@@ -15359,7 +15426,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.exp2",
@@ -15467,7 +15535,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.expand_dims",
@@ -15701,7 +15770,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.extract",
@@ -16099,7 +16169,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.fft.fft",
@@ -19091,7 +19162,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.flatnonzero",
@@ -19922,7 +19994,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.floor_divide",
@@ -21951,7 +22024,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.greater_equal",
@@ -22112,7 +22186,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.heaviside",
@@ -23492,7 +23567,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.indices",
@@ -24840,7 +24916,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.iscomplex",
@@ -24950,7 +25027,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.isComplexDType",
@@ -25328,7 +25406,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.isFloatDType",
@@ -25665,7 +25744,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.isinf",
@@ -25775,7 +25855,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.isIntegerDType",
@@ -25952,7 +26033,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.isnat",
@@ -26172,7 +26254,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.isposinf",
@@ -26282,7 +26365,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.isreal",
@@ -26392,7 +26476,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.isrealobj",
@@ -27769,7 +27854,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.less_equal",
@@ -27930,7 +28016,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.lexsort",
@@ -32197,7 +32284,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.log10",
@@ -32305,7 +32393,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.log1p",
@@ -32413,7 +32502,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.log2",
@@ -32521,7 +32611,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.logaddexp",
@@ -33000,7 +33091,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.logical_not",
@@ -33110,7 +33202,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.logical_or",
@@ -33271,7 +33364,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.logical_xor",
@@ -33432,7 +33526,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.logspace",
@@ -36005,7 +36100,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.nan_to_num",
@@ -39656,7 +39752,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.nextafter",
@@ -40086,7 +40183,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.ones",
@@ -42459,7 +42557,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.pow",
@@ -42620,7 +42719,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.power",
@@ -42781,7 +42881,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.prod",
@@ -43657,7 +43758,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.radians",
@@ -43765,7 +43867,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.random.binomial",
@@ -44086,6 +44189,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
     ],
+    "resultShapeRule": "optional-size",
     "wrapper": "generator"
   },
   {
@@ -44463,6 +44567,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
     ],
+    "resultShapeRule": "optional-size",
     "wrapper": "generator"
   },
   {
@@ -44793,6 +44898,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
     ],
+    "resultShapeRule": "optional-size",
     "wrapper": "generator"
   },
   {
@@ -45119,6 +45225,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
     ],
+    "resultShapeRule": "optional-size",
     "wrapper": "generator"
   },
   {
@@ -45450,6 +45557,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
     ],
+    "resultShapeRule": "optional-size",
     "wrapper": "generator"
   },
   {
@@ -45864,6 +45972,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
     ],
+    "resultShapeRule": "optional-size",
     "wrapper": "generator"
   },
   {
@@ -46095,6 +46204,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
     ],
+    "resultShapeRule": "optional-size",
     "wrapper": "generator"
   },
   {
@@ -46326,6 +46436,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
     ],
+    "resultShapeRule": "optional-size",
     "wrapper": "generator"
   },
   {
@@ -46657,6 +46768,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
     ],
+    "resultShapeRule": "optional-size",
     "wrapper": "generator"
   },
   {
@@ -47257,7 +47369,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.remainder",
@@ -48337,7 +48450,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.roll",
@@ -49009,7 +49123,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.row_stack",
@@ -50047,7 +50162,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.signbit",
@@ -50157,7 +50273,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.sin",
@@ -50265,7 +50382,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.sinc",
@@ -50481,7 +50599,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.size",
@@ -51195,7 +51314,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.square",
@@ -51303,7 +51423,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.squeeze",
@@ -51934,7 +52055,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.sum",
@@ -52693,7 +52815,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.tanh",
@@ -52801,7 +52924,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.tensordot",
@@ -54794,7 +54918,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.trunc",
@@ -54902,7 +55027,8 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
     ],
     "measurementRules": [
       "Package is unit-agnostic; see per-operation Measurement rule in numerical-contract.md."
-    ]
+    ],
+    "resultShapeRule": "scalar-preserving"
   },
   {
     "path": "an.typename",

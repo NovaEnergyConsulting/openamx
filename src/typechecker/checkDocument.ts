@@ -18,7 +18,8 @@ import {
   NATIVE_API_EXCLUSIONS_BY_PATH,
   type NativeMeasurementRuleId,
   type NativeApiSignature,
-  type NativeApiValueCategory
+  type NativeApiValueCategory,
+  type NativeApiResultShapeRule
 } from '../numeric/nativeApi';
 
 function visitLangiumNodes(node: AstNode, visit: (node: AstNode) => void): void {
@@ -337,6 +338,86 @@ function nativeDtypeResultType(
       : /^(?:float|u?int)\d+$/.test(dtype) ? 'number' : undefined;
   if (!resultCategory) return undefined;
   return named(`NativeResult<${['array', resultCategory].sort().join('|')}>`);
+}
+
+function listDepth(type: CheckedType): number {
+  if (type.kind === 'list') return 1 + listDepth(type.element);
+  if (type.kind === 'nullable') return listDepth(type.element);
+  return 0;
+}
+
+function replaceListShape(type: CheckedType, element: CheckedType): CheckedType {
+  if (type.kind === 'list') return { kind: 'list', element: replaceListShape(type.element, element) };
+  if (type.kind === 'nullable') return { kind: 'nullable', element: replaceListShape(type.element, element) };
+  return element;
+}
+
+function isNumberShape(type: CheckedType): boolean {
+  if (type.kind === 'named') return type.name === 'Number';
+  return type.kind === 'list' && isNumberShape(type.element);
+}
+
+function nativeResultShapeType(
+  rule: NativeApiResultShapeRule | undefined,
+  expression: Extract<V02ExpressionNode, { type: 'qualifiedNativeCall' }>,
+  signatures: readonly NativeApiSignature[],
+  arguments_: readonly CheckedType[]
+): CheckedType | undefined {
+  if (!rule) return undefined;
+
+  if (rule === 'scalar-preserving') {
+    const inferred = nativeResultsType(signatures, arguments_);
+    const listInput = arguments_.filter(type => listDepth(type) > 0)
+      .sort((left, right) => listDepth(right) - listDepth(left))[0];
+    const elementCategories = [...new Set(signatures.flatMap(signature => signature.resultElementCategories))];
+    const scalarCategories = [...new Set(signatures.flatMap(signature =>
+      signature.resultCategories.filter(category => category !== 'array')
+    ))];
+    if (listInput) {
+      if (inferred.kind === 'list') return inferred;
+      const supportedElementCategories = elementCategories.length > 0
+        && elementCategories.every(category => category === 'number' || category === 'boolean' || category === 'complex');
+      if (arguments_.length && arguments_.every(isNumberShape) && supportedElementCategories) {
+        return replaceListShape(listInput, nativeResultUnion(elementCategories));
+      }
+      return inferred;
+    }
+    if (inferred.kind === 'list') return inferred.element;
+    if (scalarCategories.length && scalarCategories.every(category =>
+      category !== 'unknown' && category !== 'object' && category !== 'generator' && category !== 'null'
+    )) return nativeResultUnion(scalarCategories);
+    const supportedElementCategories = elementCategories.length > 0
+      && elementCategories.every(category => category === 'number' || category === 'boolean' || category === 'complex');
+    if (arguments_.length && arguments_.every(isNumberShape) && supportedElementCategories) {
+      return nativeResultUnion(elementCategories);
+    }
+    return inferred;
+  }
+
+  const sizeIndices = [...new Set(signatures.flatMap(signature => {
+    const index = signature.parameters.findIndex(parameter => parameter.name === 'size');
+    return index < 0 ? [] : [index];
+  }))];
+  if (sizeIndices.length !== 1) return undefined;
+  const sizeIndex = sizeIndices[0]!;
+  const sizeArgument = expression.arguments[sizeIndex];
+
+  if (!sizeArgument) {
+    const scalarCategories = [...new Set(signatures.flatMap(signature =>
+      signature.resultCategories.filter(category => category !== 'array')
+    ))];
+    if (!scalarCategories.length || scalarCategories.some(category =>
+      category === 'unknown' || category === 'object' || category === 'generator' || category === 'null'
+    )) return undefined;
+    return nativeResultUnion(scalarCategories);
+  }
+
+  if (arguments_[sizeIndex]?.kind !== 'named' || arguments_[sizeIndex]?.name !== 'Number') return undefined;
+  const elementCategories = [...new Set(signatures.flatMap(signature => signature.resultElementCategories))];
+  if (!elementCategories.length || elementCategories.some(category =>
+    category === 'unknown' || category === 'object' || category === 'generator' || category === 'null'
+  )) return undefined;
+  return { kind: 'list', element: nativeResultUnion(elementCategories) };
 }
 
 export function checkingActivated(_doc: OpenAmxDocument): boolean {
@@ -1287,6 +1368,7 @@ function checkDocumentInternal(
 
     if (!hasMeasurement) {
       return nativeDtypeResultType(expression, compatible)
+        ?? nativeResultShapeType(operation.resultShapeRule, expression, compatible, actualTypes)
         ?? nativeResultsType(compatible, actualTypes);
     }
 

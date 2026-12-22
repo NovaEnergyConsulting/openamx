@@ -32,6 +32,27 @@ S156 scope; integrated V0.27 acceptance remains S158 scope.
   non-serializable. They cannot escape through exports, user-visible return
   values, tables/charts/diagrams, or JSON/CSV output.
 
+## Static Result-Shape Inference
+
+- The shared catalog carries deterministic result-shape metadata for the
+  narrowly approved scalar-preserving and optional-`size` rules; catalog
+  generation/checking fails on missing or invalid rule metadata.
+- Scalar inputs to catalogued elementwise calls infer scalar results; list
+  inputs infer list results with catalogued element categories. At minimum,
+  `an.abs(value)` and `an.multiply(value, 3)` are accepted as `Number` in a
+  Number-returning function, and corresponding list calls infer Number[].
+- For seeded random calls, omitting `size` infers the scalar element type;
+  supplying a numeric `size` infers a one-dimensional list. In particular,
+  `an.random.random(generator)` is Number and
+  `an.random.random(generator, count)` is Number[].
+- Result shapes/categories not proved by these rules remain represented by
+  private `NativeResult<...>` and cannot satisfy a concrete AMX annotation
+  without proof. Public `CheckedType`, author-visible type syntax, and runtime
+  semantics remain unchanged.
+- Focused checker/transpiler tests cover those cases inside local and
+  imported function return annotations, and verify unresolved results remain
+  conservative rather than being cast into a concrete type.
+
 ## Interpreter/Transpiler Parity
 
 - The example and focused tests compare interpreter and generated TypeScript
@@ -49,6 +70,9 @@ S156 scope; integrated V0.27 acceptance remains S158 scope.
   shapes/types, excluded operations, rejected Measurement inputs, and
   representative package domain errors. Error contexts are not silently
   replaced by generic success/fallback values.
+- Use a verified predicate such as `an.array_equal` for S157 Boolean-array
+  parity tests. Do not invoke `an.allclose` with omitted optional tolerance
+  arguments or claim that call form works.
 - Table/chart/output values derived from native results preserve the existing
   AMX serialization and view contract. Diagram properties consume
   precomputed results only; no native call is introduced into dynamic
@@ -78,6 +102,10 @@ S156 scope; integrated V0.27 acceptance remains S158 scope.
 - Focused example tests evaluate the example and verify documented results;
   transpiler tests strict-compile and run generated code for the same
   numerical scenario.
+- If `an.allclose` is described in the V0.27 spec, clearly disclose the
+  known S155 runtime failure for omitted optional tolerances as a current
+  implementation limitation. Keep it in the accepted catalog; its runtime
+  fix/reclassification belongs to the separate S155 replan.
 
 ## Validation and Residuals
 
@@ -99,3 +127,5 @@ S156 scope; integrated V0.27 acceptance remains S158 scope.
   owners. `git diff --check` passes.
 - No release, publication, deployment, distribution, certification,
   platform claim, or visual UI acceptance is inferred.
+- The `an.allclose` optional-argument defect remains separately tracked and
+  is not hidden by avoiding that call form in S157 examples/tests.

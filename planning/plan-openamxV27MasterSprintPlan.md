@@ -302,6 +302,12 @@ reported 31/1 at Windows EBUSY during temporary-directory cleanup; preserve
 S153's matching 31/1 and S154's distinct 32/0. No release or visual
 acceptance is implied.
 
+Post-closeout runtime issue: S157 parity setup exposed a TypeError in
+`an.allclose` when optional tolerance arguments are omitted. The Lead
+Developer assigned this to a separately authorized S155 runtime replan.
+S157 does not modify or reclassify the operation; its examples/parity tests
+use verified alternatives and document the implementation limitation.
+
 ### Sprint 156: Editor, Desktop, and VS Code Integration
 
 Depends on S154's API catalog; can proceed in parallel with S155 once the
@@ -337,6 +343,11 @@ reclassify them.
 - Lower `an` calls through the shared transpiler runtime and verify strict
   TypeScript compilation, interpreter/transpiler parity, Measurement values,
   mutation, seeded randomness, and diagnostic identity.
+- Add narrowly scoped catalog-driven result-shape inference for
+  scalar-preserving elementwise calls and seeded-random optional-`size`
+  results, so provable scalar results do not become `Number[]` and explicit
+  random sizes do not remain `NativeResult<array|number>`. Keep ambiguous
+  results private and do not broaden public `CheckedType`.
 - Create a fresh private native execution context per generated top-level
   run, shared by that run's imported modules and functions. Preserve S154/
   S155 private `NativeResult`/`NativeGenerator` boundaries and all catalog
@@ -350,6 +361,11 @@ reclassify them.
 - Verify documented snippets against the approved callable inventory and
   explicit exclusions, and execute the example through both interpreter and
   strict-compiled transpiled output.
+- Do not modify or work around the S155 `an.allclose` optional-tolerance
+  runtime defect in S157. Use `an.array_equal` or another verified predicate
+  in examples/parity tests; disclose the known limitation if `allclose` is
+  documented. Its fix belongs to a separately authorized S155 runtime
+  follow-up.
 
 ### Sprint 158: Integrated Acceptance and V0.27 Closeout
 
@@ -361,6 +377,9 @@ Depends on S155-S157.
 - Verify API inventory coverage, interpreter/transpiler parity, units,
   dtypes, list mutation/copy behavior, deterministic random calls, serialization,
   diagnostics/source locations, and editor help across both editor surfaces.
+- Verify the separately tracked `an.allclose` optional-argument correction if
+  it has been authorized and completed; otherwise retain it as an explicit
+  attention residual and do not claim that call form passed.
 - Exercise the supported Node/Bun/desktop-worker/VS Code bundle/browser build
   rows directly and record runtime versions and exact evidence.
 - Record PASS/FAIL/BLOCKED/NOT RUN for every row, inherited/new failures,

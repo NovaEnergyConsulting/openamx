@@ -93,6 +93,31 @@ describe('V0.27 qualified native API catalog', () => {
     }
   });
 
+  it('records and validates only catalog-driven native result-shape rules', () => {
+    expect(NATIVE_API_CATALOG.find(operation => operation.path === 'an.abs')?.resultShapeRule)
+      .toBe('scalar-preserving');
+    expect(NATIVE_API_CATALOG.find(operation => operation.path === 'an.multiply')?.resultShapeRule)
+      .toBe('scalar-preserving');
+    expect(NATIVE_API_CATALOG.find(operation => operation.path === 'an.sqrt')?.resultShapeRule)
+      .toBe('scalar-preserving');
+    expect(NATIVE_API_CATALOG.find(operation => operation.path === 'an.add')?.resultShapeRule)
+      .toBe('scalar-preserving');
+    expect(NATIVE_API_CATALOG.find(operation => operation.path === 'an.less')?.resultShapeRule)
+      .toBe('scalar-preserving');
+    expect(NATIVE_API_CATALOG.find(operation => operation.path === 'an.all')?.resultShapeRule).toBeUndefined();
+    expect(NATIVE_API_CATALOG.find(operation => operation.path === 'an.sum')?.resultShapeRule).toBeUndefined();
+    expect(NATIVE_API_CATALOG.find(operation => operation.path === 'an.random.random')?.resultShapeRule)
+      .toBe('optional-size');
+
+    const stale = NATIVE_API_CATALOG.map(operation => operation.path === 'an.abs'
+      ? { ...operation, resultShapeRule: undefined }
+      : operation);
+    expect(() => assertNativeApiCatalogConsistent({
+      ...catalogSnapshot(),
+      catalog: stale
+    })).toThrow(/result-shape rule/);
+  });
+
   it('rejects package-version drift, missing or stale entries, duplicates, and undeclared calls', () => {
     const snapshot = catalogSnapshot();
     expect(() => assertNativeApiCatalogConsistent({ ...snapshot, packageVersion: '1.8.1' })).toThrow(/version/);
@@ -154,6 +179,52 @@ describe('V0.27 qualified native API catalog', () => {
     expectAmxError(() => checkDocument(document('let value = an.load("input.npy")')), 'AMX3004');
     expectAmxError(() => checkDocument(document('let value = an.linalg.inv()')), 'AMX3004');
     expectAmxError(() => checkDocument(document('let value = an.linalg.inv("not an array")')), 'AMX3002');
+  });
+
+  it('infers scalar-preserving and optional-size result shapes without widening CheckedType', () => {
+    const checked = checkDocument(document([
+      'fn absolute(value: Number): Number = an.abs(value)',
+      'fn absoluteValues(values: Number[]): Number[] = an.abs(values)',
+      'fn scale(value: Number): Number = an.multiply(value, 3)',
+      'fn scaleValues(values: Number[]): Number[] = an.multiply(values, 3)',
+      'fn root(value: Number): Number = an.sqrt(value)',
+      'fn add(left: Number, right: Number): Number = an.add(left, right)',
+      'fn compare(value: Number): Boolean = an.array_equal([value], [1])',
+      'fn sample(seed: Number): Number = an.random.random(an.random.default_rng(seed))',
+      'fn samples(seed: Number, count: Number): Number[] = an.random.random(an.random.default_rng(seed), count)',
+      'let scalarAbs = an.abs(2)',
+      'let listAbs = an.abs([2, 3])',
+      'let scalarProduct = an.multiply(2, 3)',
+      'let listProduct = an.multiply([2, 3], 3)',
+      'let scalarRoot = an.sqrt(9)',
+      'let scalarSum = an.add(2, 3)',
+      'let scalarLess = an.less(1, 2)',
+      'let listLess = an.less([1, 2], 2)',
+      'let generator = an.random.default_rng(17)',
+      'let scalarSample = an.random.random(generator)',
+      'let listSample = an.random.random(generator, 3)'
+    ].join('\n')));
+
+    expect(checked.bindingTypes.get('scalarAbs')).toEqual({ kind: 'named', name: 'Number' });
+    expect(checked.bindingTypes.get('listAbs')).toEqual({ kind: 'list', element: { kind: 'named', name: 'Number' } });
+    expect(checked.bindingTypes.get('scalarProduct')).toEqual({ kind: 'named', name: 'Number' });
+    expect(checked.bindingTypes.get('listProduct')).toEqual({ kind: 'list', element: { kind: 'named', name: 'Number' } });
+    expect(checked.bindingTypes.get('scalarRoot')).toEqual({ kind: 'named', name: 'Number' });
+    expect(checked.bindingTypes.get('scalarSum')).toEqual({ kind: 'named', name: 'Number' });
+    expect(checked.bindingTypes.get('scalarLess')).toEqual({ kind: 'named', name: 'NativeResult<boolean|number>' });
+    expect(checked.bindingTypes.get('listLess')).toEqual({
+      kind: 'list',
+      element: { kind: 'named', name: 'NativeResult<boolean|number>' }
+    });
+    expect(checked.bindingTypes.get('scalarSample')).toEqual({ kind: 'named', name: 'Number' });
+    expect(checked.bindingTypes.get('listSample')).toEqual({ kind: 'list', element: { kind: 'named', name: 'Number' } });
+
+    expectAmxError(() => checkDocument(document(
+      'fn predicate(value: Number): Boolean = an.less(value, 1)'
+    )), 'AMX3002');
+    expectAmxError(() => checkDocument(document(
+      'fn unresolved(seed: Number, shape: Number[]): Number[] = an.random.random(an.random.default_rng(seed), shape)'
+    )), 'AMX3002');
   });
 
   it('reserves the namespace without treating a record property named an as the root', () => {
@@ -294,7 +365,7 @@ describe('V0.27 qualified native API catalog', () => {
     expect(symbols.some(fact => fact.name === 'matrix' && !fact.declaration)).toBe(true);
   });
 
-  it('fails evaluation and transpilation explicitly at the qualified call site', () => {
+  it('fails evaluation without a native executor and lowers catalog calls through the transpiler runtime', () => {
     const expression = parseExpression('an.linalg.inv([[1]])', { line: 3, column: 5 });
     const runtimeFailure = expectAmxError(() => evaluateExpression(expression, new Environment(), 'native.amx'), 'AMX3004');
     expect(runtimeFailure).toMatchObject({ line: 3, column: 5, file: 'native.amx' });
@@ -309,7 +380,11 @@ describe('V0.27 qualified native API catalog', () => {
         resolvedImports: []
       }]
     });
-    expect(result).toMatchObject({ ok: false, diagnostics: [{ file: 'native.amx', line: 2 }] });
-    if (!result.ok) expect(result.diagnostics[0]?.message).toMatch(/not supported by the current transpiler/);
+    expect(result).toMatchObject({ ok: true });
+    if (result.ok) {
+      expect(result.modules[0]?.code).toContain('amxNativeCall as __amxNativeCall');
+      expect(result.modules[0]?.code).toContain('__amxNativeCall("an.linalg.inv"');
+      expect(result.modules[0]?.code).not.toContain('numpy-ts');
+    }
   });
 });

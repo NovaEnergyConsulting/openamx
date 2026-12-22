@@ -92,6 +92,20 @@
       ]
     },
     {
+      "id": "language-v0.27",
+      "title": "V0.27 numerical API",
+      "summary": "Use catalogued an calls and understand their runtime and transpiler boundaries.",
+      "terms": "language v0.27 numerical API native an array matrix broadcasting dtype Measurement Complex FFT random Generator seeded transpiler TypeScript allclose",
+      "steps": [
+        "Use qualified catalog paths such as an.add(values, 2). AMX lists remain the public array representation; np aliases, arbitrary package properties, and excluded operations are not supported.",
+        "Catalog metadata determines scalar versus list results only where input shape and overloads prove the result. Unresolved categories stay private and cannot be exported as concrete AMX types.",
+        "Create random generators with an.random.default_rng and an explicit safe-integer seed. Generator state is private to one evaluation or generated run.",
+        "Only an.fft.fftshift and an.fft.ifftshift accept Measurements in the FFT namespace; they preserve Measurement leaves. Other FFT calls reject Measurements, and Complex results are not Measurements.",
+        "Known limitation: an.allclose with omitted optional tolerance arguments currently fails in the interpreter runtime. Keep it in the catalog, but do not rely on that call form pending its separate runtime correction.",
+        "See docs/language-spec-v0.27.md and examples/18_Numerical_Computing_with_Native_API.amx for the complete contract and runnable example."
+      ]
+    },
+    {
       "id": "language-v0.9",
       "title": "V0.9 language features",
       "summary": "Review V0.9 syntax and its compatibility changes.",

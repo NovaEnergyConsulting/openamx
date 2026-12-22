@@ -11,7 +11,7 @@ import {
   AmxError,
   staticError
 } from './diagnostics/errors';
-import type { SourceLocation } from './ast/types';
+import type { QualifiedNativeCallNode, SourceLocation, V02ExpressionNode } from './ast/types';
 import {
   evaluateBinaryValues,
   evaluateBuiltinValues,
@@ -23,6 +23,9 @@ import {
   evaluateUnaryValue
 } from './runtime/evaluateExpression';
 import type { DimensionUnitRegistry, DimensionMetadata, UnitMetadata } from './typechecker/dimensionTypes';
+import type { CheckedType } from './typechecker/checkDocument';
+import { evaluateNativeApiCall } from './runtime/nativeApiRuntime';
+import { Environment } from './runtime/environment';
 import { isValidDateTime } from './runtime/dateTime';
 import { createComplex, isComplex, type ComplexValue } from './runtime/complex';
 
@@ -176,6 +179,16 @@ export interface AMXListMutationContext extends AMXSourceContext {
 export type AMXBinaryOperator = '+' | '-' | '*' | '/' | '%' | '^'
   | '==' | '!=' | '>' | '>=' | '<' | '<=' | 'and' | 'or';
 export type AMXUnaryOperator = '+' | '-' | 'not';
+type AMXNativeArgumentShape =
+  | Readonly<{ kind: 'measurement'; vector: Readonly<Record<string, number>> }>
+  | Readonly<{ kind: 'list'; element: AMXNativeArgumentShape }>;
+
+interface AMXNativeCallContext extends AMXRuntimeContext {
+  readonly argumentContexts: readonly AMXSourceContext[];
+  readonly argumentShapes: readonly (AMXNativeArgumentShape | undefined)[];
+  readonly pathContext: AMXSourceContext;
+}
+
 export type AMXBuiltinName = 'sum' | 'min' | 'max' | 'mean' | 'round' | 'abs'
   | 'now' | 'createDateTime' | 'dateDiff' | 'addToDateTime' | 'subtractFromDateTime'
   | 'sqrt' | 'pow' | 'len' | 'trim' | 'left' | 'right' | 'format' | 'conjugate' | 'arg'
@@ -249,6 +262,51 @@ export function amxBuiltin(
     ) as AMXValue,
     context
   );
+}
+
+export function amxNativeCall(
+  path: string,
+  args: readonly unknown[],
+  context: AMXNativeCallContext,
+  nativeExecutionIdentity: object
+): unknown {
+  return withRuntimeErrorContext(() => {
+    const pathParts = path.split('.');
+    const pathSource = sourceLocation(context.pathContext) ?? { line: 1, column: 1 };
+    const arguments_: V02ExpressionNode[] = args.map((_, index) => ({
+      type: 'identifier',
+      name: `__amx_native_argument_${index}`,
+      ...(sourceLocation(context.argumentContexts[index]) ? { source: sourceLocation(context.argumentContexts[index]) } : {})
+    }));
+    const node: QualifiedNativeCallNode = {
+      type: 'qualifiedNativeCall',
+      path: pathParts,
+      pathSources: pathParts.map(() => pathSource),
+      arguments: arguments_,
+      ...(sourceLocation(context) ? { source: sourceLocation(context) } : {})
+    };
+    const environment = new Environment(
+      new Map(),
+      new Map(),
+      createDimensionRegistry(context.unitDescriptors),
+      nativeExecutionIdentity
+    );
+    for (let index = 0; index < arguments_.length; index++) {
+      const argument = arguments_[index]!;
+      const shape = context.argumentShapes[index];
+      if (argument.type === 'identifier' && shape) {
+        environment.bindingTypes.set(argument.name, checkedNativeArgumentType(shape));
+      }
+    }
+    return evaluateNativeApiCall(node, args, environment, context.file);
+  }, { ...context, ...context.pathContext, file: context.file });
+}
+
+function checkedNativeArgumentType(shape: AMXNativeArgumentShape): CheckedType {
+  if (shape.kind === 'measurement') {
+    return { kind: 'measurement', vector: new Map(Object.entries(shape.vector)) };
+  }
+  return { kind: 'list', element: checkedNativeArgumentType(shape.element) };
 }
 
 export function amxIsType(value: AMXValue, descriptor: AMXInputDescriptor): boolean {

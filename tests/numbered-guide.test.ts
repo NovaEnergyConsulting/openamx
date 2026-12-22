@@ -21,7 +21,8 @@ const guidedPaths = [
 const referencePaths = [
   "examples/13_Route_Measurement_Report.amx",
   "examples/14_Battery_Resistor_Circuit.amx",
-  "examples/15_Function_Bodies.amx"
+  "examples/15_Function_Bodies.amx",
+  "examples/18_Numerical_Computing_with_Native_API.amx"
 ];
 const lessonPaths = [...guidedPaths, ...referencePaths];
 const validInputs = [
@@ -123,7 +124,8 @@ describe("V0.16 numbered guide", () => {
         "./07_Tables_Charts_and_Named_Outputs.amx"
       ],
       ["./00_Table_of_Contents.amx", "./08_Formula_Driven_Diagrams.amx"],
-      ["./00_Table_of_Contents.amx", "./03_Collections_and_Functions.amx"]
+      ["./00_Table_of_Contents.amx", "./03_Collections_and_Functions.amx"],
+      ["./00_Table_of_Contents.amx"]
     ];
 
     for (let index = 0; index < lessonPaths.length; index += 1) {

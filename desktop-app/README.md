@@ -72,13 +72,20 @@ Open an existing folder with **Open project**. Recent projects preserve only val
 - Charts are interactive in the live preview and HTML reports, with the runtime bundled for offline use. PDF charts are static; full chart data remains in the report tables. DOCX chart behavior is unchanged.
 - File writes, settings updates, autosave, recovery, trash, conflicts, output preparation, and atomic commits are owned by Bun. Cancellation or staleness before atomic replacement preserves the previous file; a rename already in progress is not interruptible.
 
+The repository's [V0.27 numerical computing example](../examples/18_Numerical_Computing_with_Native_API.amx)
+and [language specification](../docs/language-spec-v0.27.md) describe the
+catalogued `an` API and its transpiler boundary. The specification also
+records that `an.allclose` currently fails when optional tolerance arguments
+are omitted; that runtime correction is tracked separately. These language
+artifacts do not establish visual or native-host acceptance.
+
 ## Help and Preferences
 
 Help is bundled and searchable offline. It includes first-project guidance,
 the numbered guide and compact starters, AMX essentials, imports/data,
-preview/export, recovery, diagnostic privacy, current command shortcuts, and
-V0.6 release notes. The command palette and header also open Help and
-Preferences.
+preview/export, recovery, diagnostic privacy, current command shortcuts,
+V0.6 release notes, and the V0.27 numerical API topic. The command palette
+and header also open Help and Preferences.
 
 Preferences store theme, drawer placement, and autosave settings locally on this device. Diagnostic export downloads a capped JSON summary containing coarse tab counts, timestamps, and validated diagnostic codes only. It excludes paths, messages, source text, input values, recovery content, and credentials; it is not a raw process log.
 

@@ -43,7 +43,27 @@
   transpiled module graph. Preserve the author-visible function signature and
   imported module/output shape.
 
-### 3. Preserve static result categories without leaking internal types
+### 3. Reconcile static result shape without leaking internal types
+
+- Extend `NativeApiOperation` with closed, catalog-generated result-shape
+  metadata. Use only the narrowly approved rules: `scalar-preserving` for
+  elementwise operations whose AMX result follows input/broadcast shape, and
+  `optional-size` for seeded random operations whose result is scalar when
+  `size` is omitted and an array when a numeric `size` is supplied. Other
+  results retain the existing conservative catalog-overload behavior.
+- In `checkDocument.ts`, resolve those rules after argument/overload
+  validation. Scalar `an.abs(value)`/`an.multiply(value, 3)` infer scalar
+  categories; list inputs infer list results and element categories from the
+  catalog. `an.random.random(generator)` infers Number, while
+  `an.random.random(generator, count)` infers Number[].
+- For shapes/categories not proved by these rules, retain private
+  `NativeResult<...>` and existing errors for incompatible concrete
+  annotations. Do not widen or expose `CheckedType`, add permissive casts, or
+  weaken annotation checking.
+- Extend `scripts/check-native-api-catalog.ts` to generate/validate the
+  shape-rule metadata deterministically. Do not add an independent
+  checker-only list of native function names or modify the S153 callable
+  inventory.
 
 - Teach emitter type selection to translate private S155 categories
   (`NativeResult<...>`, `NativeGenerator`, `NativeUnknown`, `NativeObject`)
@@ -68,6 +88,10 @@
   document, strict-compile the generated TypeScript, execute it with the
   existing test harness, and compare its exports/views with
   `evaluateDocument`/interpreter results.
+- Extend `tests/nativeApi.test.ts` and the checker coverage to verify
+  scalar/list inference for `an.abs` and `an.multiply`, plus omitted versus
+  supplied `size` for `an.random.random`. Verify other result shapes remain
+  conservative where the catalog cannot prove a concrete type.
 - Cover Number arrays and broadcasting, Boolean results, Complex scalar and
   FFT values, multi-result/list outputs, Measurements and derived/display
   units, explicit per-call dtypes, and seeded random calls.
@@ -75,6 +99,10 @@
   independently invoked generated runs. Verify same seed gives the expected
   repeatable sequence within equivalent interpreter/generated executions;
   separate run contexts do not share generator/module state.
+- Use `an.array_equal` or another verified predicate for Boolean array
+  comparisons. Do not call `an.allclose` with omitted optional tolerances in
+  S157 tests or the example; leave that S155 runtime defect to its separate
+  replan.
 - Compare diagnostic code, file, line, and column for invalid shape/type,
   rejected Measurement, excluded native path, and a package domain error.
   Messages may contain implementation-specific details only where the
@@ -100,6 +128,10 @@
   `fftshift`/`ifftshift` can reorder Measurement lists within the FFT
   namespace, while other FFT operations reject Measurements and Complex
   results remain Complex.
+- If the spec names `an.allclose`, preserve its catalog status but disclose
+  that omitted optional tolerance arguments currently trigger a runtime
+  failure pending the separately authorized S155 replan. Do not claim the
+  affected call form is verified or provide it as a working snippet.
 - Add `examples/18_Numerical_Computing_with_Native_API.amx` as a focused,
   deterministic, input-free example. Use a typed array/matrix operation, a
   Measurement aggregate, an explicit seeded Generator, a method-only
@@ -120,9 +152,12 @@
 
 ### 6. Verify, classify, and hand off to integrated acceptance
 
-- Run catalog consistency, focused transpiler/native/example tests, root
-  build/full tests, the CLI transpile command, desktop typecheck/tests/web
-  build, and authorized VS Code compile/test commands from the handoff.
+- Regenerate/check catalog shape metadata, then run `bun run build` before
+  focused generated-code tests. This ensures strict compilation reads the
+  current `dist/transpilerRuntime.d.ts`, not stale declarations.
+- Run focused transpiler/native/example tests, root full tests, the CLI
+  transpile command, desktop typecheck/tests/web build, and authorized VS Code
+  compile/test commands from the handoff.
 - Inventory relevant output/cache/temp roots before and after commands.
   Preserve S156 VS Code 32/1 EBUSY and desktop `test:ui` startup failure
   distinctly; do not repair unrelated runners or retry to force green.
@@ -135,8 +170,11 @@
 
 ## Ownership and Boundaries
 
-- Owned after Builder code-gate approval: `src/transpiler/emit.ts`,
-  `src/transpilerRuntime.ts`, `tests/transpiler.test.ts`,
+- Owned after the revised Builder code-gate approval: `src/transpiler/emit.ts`,
+  `src/transpilerRuntime.ts`, narrowly scoped
+  `src/typechecker/checkDocument.ts`, `src/numeric/nativeApi.ts`, and
+  `scripts/check-native-api-catalog.ts` result-shape metadata/checking;
+  `tests/transpiler.test.ts`, `tests/nativeApi.test.ts`,
   `tests/examples.test.ts`, `docs/language-spec-v0.27.md` (new),
   `examples/18_Numerical_Computing_with_Native_API.amx` (new),
   `examples/00_Table_of_Contents.amx`, root `README.md`,
@@ -154,6 +192,9 @@
 
 - Stop before edits until the Builder posts a file-by-file code-gate plan and
   receives explicit human approval.
+- The initial S157 code gate did not include `checkDocument.ts` or catalog
+  result-shape metadata. Do not modify those files until the revised file list
+  receives explicit approval.
 - Stop if parity requires changing S155 semantics, exposing private runtime
   types, direct package imports in generated output, process-global random
   state, diagram execution of native calls, or changes to package manifests.

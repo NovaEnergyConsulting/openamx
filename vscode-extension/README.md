@@ -29,6 +29,13 @@ and standalone [function-body reference](../examples/15_Function_Bodies.amx)
 describe statement-bodied functions, return paths, lexical scope, and list
 argument isolation while preserving expression-bodied functions.
 
+The [V0.27 language specification](../docs/language-spec-v0.27.md) and
+[numerical-computing example](../examples/18_Numerical_Computing_with_Native_API.amx)
+document catalogued `an` calls and generated-TypeScript behavior. The
+extension provides authoring analysis; it does not execute documents. The
+specification records the current `an.allclose` optional-tolerance runtime
+limitation, which is assigned to a separate runtime replan.
+
 The root package is the release version authority; the current extension
 package version is `0.25.0` and its publisher is `EngineersTools`. The quick fix rechecks document version,
 token and live diagnostic when the action is resolved, but VS Code 1.85

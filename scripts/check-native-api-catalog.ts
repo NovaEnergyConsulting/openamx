@@ -6,6 +6,7 @@ import * as ts from 'typescript';
 import {
   NATIVE_MEASUREMENT_RULE_BY_PATH,
   NATIVE_MEASUREMENT_RULE_IDS,
+  nativeApiResultShapeRuleFor,
   nativeMeasurementRuleForPath
 } from '../src/numeric/nativeApi';
 import type {
@@ -131,6 +132,21 @@ export function assertNativeApiCatalogConsistent(input: NativeApiConsistencyInpu
     const actualMetadata = [...operation.signatures].sort((left, right) => left.declaration.localeCompare(right.declaration));
     if (JSON.stringify(expectedMetadata) !== JSON.stringify(actualMetadata)) {
       fail(`signature metadata for '${operation.path}' differs from the accepted package declarations`);
+    }
+    const expectedResultShapeRule = nativeApiResultShapeRuleFor(operation.path, expectedWrapper, expectedMetadata);
+    if (operation.resultShapeRule !== expectedResultShapeRule) {
+      fail(`result-shape rule for '${operation.path}' differs from the shared catalog policy`);
+    }
+    if (expectedResultShapeRule === 'scalar-preserving'
+      && !expectedMetadata.some(signature => signature.resultCategories.includes('array'))) {
+      fail(`scalar-preserving result-shape rule for '${operation.path}' requires an array result signature`);
+    }
+    if (expectedResultShapeRule === 'optional-size'
+      && (expectedWrapper !== 'generator'
+        || !expectedMetadata.some(signature => signature.parameters.some(parameter =>
+          parameter.name === 'size' && parameter.optional
+        )))) {
+      fail(`optional-size result-shape rule for '${operation.path}' requires a seeded Generator size parameter`);
     }
     const expectedRules = [...new Set(expectedProvenance.map(row => row.measurementApplicability))].sort();
     if (JSON.stringify(expectedRules) !== JSON.stringify(operation.measurementRules)) {
@@ -318,11 +334,14 @@ function generatedSource(inventory: readonly NativeApiInventoryRow[]): string {
           signatures.set(signature.declaration, signature);
         }
       }
+      const operationSignatures = [...signatures.values()];
+      const resultShapeRule = nativeApiResultShapeRuleFor(path, wrapper, operationSignatures);
       return {
         path,
-        signatures: [...signatures.values()],
+        signatures: operationSignatures,
         provenance: rows.map(sourceRecord),
         measurementRules: [...new Set(rows.map(row => row.measurementApplicability))].sort(),
+        ...(resultShapeRule ? { resultShapeRule } : {}),
         wrapper
       };
     });

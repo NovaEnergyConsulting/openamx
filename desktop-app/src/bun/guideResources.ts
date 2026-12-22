@@ -25,6 +25,7 @@ export const DESKTOP_GUIDE_FILES = [
 	"13_Route_Measurement_Report.amx",
 	"14_Battery_Resistor_Circuit.amx",
 	"15_Function_Bodies.amx",
+	"18_Numerical_Computing_with_Native_API.amx",
 	"data/asset.json",
 	"data/screenings.csv",
 	"data/reviewed-at.json",

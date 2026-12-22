@@ -1,16 +1,34 @@
 # Planning Questions (Sprint 002)
 
+## V0.27 Sprint 157 allclose Runtime Replan (2026-12-22)
+
+- **Disposition:** The Lead Developer assigned the `an.allclose` omitted-
+  optional-tolerance TypeError to a separate S155 runtime replan. S157 must
+  not modify `nativeApiRuntime.ts` or catalog classification.
+- S157 may proceed with verified parity predicates such as `an.array_equal`.
+  If `allclose` is documented, mark the affected call form as a known
+  implementation limitation. S158 must verify the separate correction or
+  retain an attention residual.
+- No new S157 product-semantic question is open. A revised S157 code gate is
+  required before the remaining docs/example stage.
+
 ## V0.27 Sprint 157 Planning (2026-12-22)
 
-- No new product-semantic decision is open for the S157 master-plan scope.
-  Use S153's accepted inventory and S155 runtime semantics for interpreter/
+- **Resolved by Lead Developer replan:** add narrow checker/result-shape
+  typing for scalar-preserving calls and seeded random overloads with an
+  optional `size`. Keep unresolved alternatives as private
+  `NativeResult<...>` and preserve public `CheckedType` and S155 runtime
+  semantics.
+- Use S153's accepted inventory and S155 runtime semantics for interpreter/
   transpiler parity, specification, and numerical example.
 - Preserve S156's final VS Code 32/1 EBUSY and desktop Playwright startup
   block as accepted residuals. No runner repair, clean-host claim, or visual
   acceptance is authorized by S157.
-- The Builder needs a separate file-by-file code gate. In particular, keep
-  Generator/session state per generated `run()` and shared only across that
-  run's imported modules/functions.
+- The Builder needs a fresh file-by-file code gate covering
+  `checkDocument.ts`, catalog shape metadata/generation, and focused tests in
+  addition to the existing partial transpiler work. Keep Generator/session
+  state per generated `run()` and shared only across that run's imported
+  modules/functions.
 
 ## V0.27 Sprint 156 Planning (2026-12-22)
 

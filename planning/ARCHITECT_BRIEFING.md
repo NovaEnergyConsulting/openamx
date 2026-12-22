@@ -1,53 +1,372 @@
-# ARCHITECT UPDATE — V0.27 Sprint 157 Planning (2026-12-22)
+# BUILDER HANDOFF — V0.27 Sprint 157 Closeout (2026-12-22)
 
 ## Where things stand
-Sprint 156 connected native API help to VS Code and desktop's existing editor
-path. It closed with a VS Code cleanup failure and a desktop UI runner that
-could not start. Sprint 157 now focuses on generated-TypeScript parity and
-the public V0.27 documentation/example.
+The Sprint 157 implementation, documentation, and example are complete, and the full root suite passes. The VS Code host test reported two Windows cleanup failures, while the CLI output command safely refused to overwrite an existing file. The separate S155 `an.allclose` issue and S156 host/UI residuals remain; no release or visual acceptance is claimed.
 
 ## Executive summary
-**Business outcome**: Authors will be able to transpile approved `an` calls
-and get behavior matching the interpreter, with a documented, testable V0.27
-contract.
+**Business outcome**: Native API transpilation parity, V0.27 documentation, and the numerical-computing example are implemented and validated at the recorded scope.
 
-**Current focus**: Builder handoff for shared-runtime lowering, per-run
-native state, parity tests, and docs/examples.
+**Current focus**: Builder closeout is recorded with explicit validation residuals. The next Architect pass should preserve the separate S155 runtime replan and decide whether the CLI output needs a newly authorized destination.
 
-**What is proven**: S155 runtime and diagram isolation passed; S156 native
-completion/signature wiring passed its root, desktop service, and focused
-feature checks.
+**What is proven**: Catalog generation/check, root build, full root suite (875/0), focused transpiler suite (75/0), example and numbered-guide tests, strict generated compilation/execution, interpreter value/view parity, desktop typecheck/tests/web build, VS Code compile, and protected diagram isolation.
 
-**What is not live**: Transpiled `an` execution, the V0.27 spec/example,
-visual desktop/VS Code acceptance, clean S156 host/UI runs, or release
-readiness.
+**What remains unresolved**: CLI file emission was blocked by an existing output target; the single S157 VS Code host run ended 31/2 on EBUSY cleanup; `an.allclose` with omitted tolerances remains assigned to S155. S156's desktop Playwright startup residual is unchanged, and no desktop UI test or visual acceptance was claimed.
+
+## Current status
+Sprint 157 Builder implementation and closeout are complete with residuals. The full root suite passed 875 tests; desktop typecheck, 9 desktop tests, and web build passed; VS Code compilation passed. The CLI transpilation command returned AMX6001 because its authorized target already existed, and the single VS Code host test run had two EBUSY cleanup failures. This closeout is not release, deployment, visual acceptance, or a separate Product Owner acceptance.
+
+## Since last sprint
+S156 remains accepted with residuals: its VS Code host run ended 32/1 at Windows EBUSY cleanup, and desktop Playwright failed before startup. S157's separate VS Code host run ended 31/2 with EBUSY cleanup; it was not retried. The S157 desktop UI suite was not run.
+
+## Architecture / file map
+- `src/numeric/nativeApi.ts`, `scripts/check-native-api-catalog.ts`, and `src/typechecker/checkDocument.ts`: catalog-driven native result-shape inference.
+- `src/transpiler/emit.ts` and `src/transpilerRuntime.ts`: helper-call lowering, run-scoped context, result representation, and function/import behavior.
+- `tests/nativeApi.test.ts`, `tests/transpiler.test.ts`, `tests/examples.test.ts`, and `tests/numbered-guide.test.ts`: inference, strict generated-code parity, example execution, and numbered-guide indexing.
+- `docs/language-spec-v0.27.md`, `README.md`, `desktop-app/README.md`, `desktop-app/src/mainview/components/help-content.json`, and `vscode-extension/README.md`: V0.27 feature documentation and the disclosed `allclose` limitation.
+- `examples/18_Numerical_Computing_with_Native_API.amx` and `examples/00_Table_of_Contents.amx`: executable example and standalone guide index.
+- `desktop-app/src/bun/guideResources.ts` and its test: include and verify the new example in the offline desktop starter bundle.
+- `planning/sprints/0157-v27-transpiler-parity-docs-examples/builder-evidence.md`: exact closeout commands, outcomes, file ownership, and inventory.
+- Not changed: package manifests/lockfiles, `src/runtime/nativeApiRuntime.ts`, `moduleLoader.ts`, the protected diagram runtime, VS Code implementation, renderers, and report formats.
+
+## Decisions
+- No AMX product-semantic decision or S155 runtime change was made.
+- The approved catalog/checker replan keeps public `CheckedType` and S155 runtime semantics unchanged.
+- The desktop offline guide resource list was amended with separate approval so the numbered example ships in the starter bundle.
+- The CLI output target was not overwritten. The S157 VS Code host failure is reported as observed, not retried or claimed green.
 
 ## Readiness signals
 
 | Signal | Status | Evidence |
 | --- | --- | --- |
-| S155 runtime/catalog | passed | Root 869/0, diagram 28/0, Node 22.23.2 smoke, and desktop checks passed. |
-| S156 editor integration | passed | Root/desktop checks and new VS Code feature test passed; overloads reach LSP/RPC. |
-| S156 host/UI runners | attention | VS Code final 32/1 EBUSY; desktop Playwright failed before startup. |
-| S157 parity gate | attention | Transpiler lowering, strict compile, generated-runtime state, and public docs/example remain to be implemented and verified. |
+| Catalog/checker and generated parity | passed | Catalog check passed; focused transpiler tests 75/0; generated TypeScript strict-compiled and executed. |
+| V0.27 spec and example | passed | Example and numbered-guide tests passed; full root suite passed 875/0. |
+| Desktop typecheck/tests/web build | passed | Typecheck and web build exited 0; desktop test suite passed 9/0; 28 guide resources staged. |
+| VS Code compile | passed | `bun run compile` exited 0. |
+| VS Code host test | attention | One run: 31 passed, 2 failed with EBUSY cleanup; no retry. |
+| CLI transpile output | attention | Safe AMX6001 refusal because the output target existed; existing file unchanged. |
+| S155 allclose / S156 host/UI residuals | attention | Separate runtime defect and historical host/UI failures remain; no S157 runtime or UI repair. |
+| Protected diagram output | passed | 83,556 bytes; accepted Git blob and SHA-256 unchanged. |
+
+## Risks / watch-items
+- The `an.allclose` failure is in S155 runtime argument-source handling for omitted optional tolerance parameters. Do not modify it under this sprint.
+- CLI output remains unverified as a fresh filesystem artifact because the authorized destination already existed. Its 26,397-byte file was not changed.
+- S157's VS Code host test has two EBUSY cleanup failures; S156's 32/1 and desktop Playwright pre-start failures remain separate historical results.
+- The desktop UI test was not run. Do not claim clean host/UI behavior or visual acceptance.
+- The protected diagram runtime must remain at the accepted content hash.
+
+## Open questions for the Architect
+Should the CLI transpile check be repeated only after authorizing a distinct output directory, and should the S157 EBUSY cleanup failures receive a separate test-runner lifecycle investigation? Keep the S155 `allclose` correction on its separate replan path.
+
+## Validation / test status
+**Tests:** 875 passing, 0 failing.
+
+This is the full root suite only. The focused transpiler suite passed 75/0;
+desktop tests passed 9/0. The VS Code host suite is a separate residual:
+31 passing and 2 failing with EBUSY cleanup. No desktop UI suite was run.
+
+## Evidence
+
+| Exact command | CWD | Result |
+| --- | --- | --- |
+| `bun run scripts/check-native-api-catalog.ts --write-catalog` | Repository root | Exit 0; generated metadata from 2,047 accepted inventory rows. |
+| `bun run check:native-api-catalog` | Repository root | Exit 0; 406 paths, 1,203 proposed rows, 844 exclusions, and 700 pinned package files verified. |
+| `bun run build` | Repository root | Exit 0; diagram builder reported 11 inputs and excluded `numpy-ts`. |
+| `bun test tests/transpiler.test.ts tests/nativeApiRuntime.test.ts tests/nativeApi.test.ts tests/examples.test.ts` | Repository root | Exit 0; 75 passing, 0 failing, 1,197 expectations across 4 files. Generated TypeScript strict-compiled and executed. |
+| `bun test tests/examples.test.ts` | Repository root | Exit 0; 25 passing, 0 failing, 402 expectations. Example interpreter/transpiler exports and views, deterministic output, method wrapper, and Complex helper were checked. |
+| `bun test tests/numbered-guide.test.ts tests/examples.test.ts` | Repository root | Exit 0; 27 passing, 0 failing, 860 expectations. |
+| `bun test` | Repository root | Exit 0; 875 passing, 0 failing, 6,954 expectations across 59 files. |
+| `bun run src/cli.ts transpile examples/18_Numerical_Computing_with_Native_API.amx --out-dir ./dist/v27-numerical-computing` | Repository root | Exit 1, safely blocked with AMX6001 because the output target already existed. No `--overwrite` was used. Existing file remained 26,397 bytes, SHA-256 `03CAFE04E91119DAA33E746E3FBF4F8CE550B4C4F9E5F1E0FF11C1596454520F`. |
+| `bun run typecheck` | `desktop-app/` | Exit 0. |
+| `bun run test` | `desktop-app/` | Exit 0; 9 passing, 0 failing; desktop starter resource and RPC contract checks passed. |
+| `bun run build:web` | `desktop-app/` | Exit 0; Vite built 4,130 modules and staged 28 guide resources, including the new example. Vite emitted the existing large-chunk advisory. |
+| `bun run compile` | `vscode-extension/` | Exit 0. |
+| `bun run test` | `vscode-extension/` | Exit 1; 31 passing, 2 failing. Both failed during EBUSY cleanup of temporary workspaces (`openamx-workspace-import-3vjocN` and `openamx-mixed-diagnostics-Fh24BB`). Run once; no retry. |
+| `git diff --check` | Repository root | Exit 0; Git warned that LF in `src/numeric/nativeApi.ts` will be converted to CRLF on a later Git write. |
+
+**Runtime versions:** Windows `10.0.26300.0`; Bun `1.4.5`; Node `v24.13.1`;
+TypeScript `5.9.3`; pinned `numpy-ts` `1.8.0`. The working directory was
+`D:\Programming\openamx`.
+
+**Protected diagram:** `src/renderer/diagramBrowserRuntime.ts` remained
+83,556 bytes, Git blob `09126f86625592e71b025e88ad542e78195677cb`, SHA-256
+`2FBD331995C107E99A7CA688B4075E4D870D37D7282A26232C775B8212E8A89D`.
+
+**Pre/post inventories (files / bytes):**
+
+| Root | Before final validation | After final validation |
+| --- | ---: | ---: |
+| Root `dist` | 300 / 8,352,897 | 301 / 8,379,294 |
+| Root `node_modules/.cache` | 4,471 / 9,818,292 | 4,885 / 10,851,944 |
+| Desktop `build` | 99 / 304,951,431 | 99 / 304,951,431 |
+| Desktop `.hutch` | 267 / 2,967,194 | 267 / 2,967,194 |
+| Desktop `dist` | 76 / 47,461,490 | 77 / 47,477,448 |
+| Desktop `artifacts` | 4 / 120,153,605 | 4 / 120,153,605 |
+| Desktop `test-results` | 1 / 45 | 1 / 45 |
+| Desktop `node_modules/.vite` | 76 / 57,387,266 | 76 / 57,387,266 |
+| VS Code `out` | 48 / 20,362,021 | 48 / 20,379,160 |
+| VS Code `dist` | 2 / 16,498,014 | 2 / 16,505,346 |
+| VS Code `.vscode-test` | 4,748 / 1,479,112,267 | 4,749 / 1,479,151,705 |
+| Resolved OS temp | 1,933 / 707,822,279 | 2,204 / 708,732,224 |
+
+No cleanup or restoration occurred. The CLI target hash/size above matched
+after the blocked command. `planning/ROADMAP.md` is absent.
+
+**Builder-owned implementation/documentation files:** `README.md`,
+`desktop-app/README.md`, `desktop-app/src/bun/guideResources.test.ts`,
+`desktop-app/src/bun/guideResources.ts`,
+`desktop-app/src/mainview/components/help-content.json`,
+`docs/language-spec-v0.27.md`, `examples/00_Table_of_Contents.amx`,
+`examples/18_Numerical_Computing_with_Native_API.amx`,
+`scripts/check-native-api-catalog.ts`, `src/numeric/nativeApi.ts`,
+`src/transpiler/emit.ts`, `src/transpilerRuntime.ts`,
+`src/typechecker/checkDocument.ts`, `tests/examples.test.ts`,
+`tests/nativeApi.test.ts`, `tests/numbered-guide.test.ts`,
+`tests/transpiler.test.ts`, and `vscode-extension/README.md`.
+
+**Builder-owned closeout records:** `planning/STATUS.json`,
+`planning/ARCHITECT_BRIEFING.md`, `planning/state.md`,
+`planning/decisions.md`, and this evidence file. The Architect-authored
+`planning/plan-openamxV27MasterSprintPlan.md`, `planning/questions.md`, and
+Sprint 157 requirements/blueprint/acceptance/handoff files remain distinct;
+they are not represented as Builder-authored implementation changes.
 
 ## Plan corrections
-S155 showed that private `NativeResult` alternatives and complete
-Boolean/Complex/Number result-element categories must survive generated-code
-typing without becoming public types. S155's Node smoke needed a narrow
-extensionless ESM resolver. S156's final VS Code host run remained 32/1 EBUSY
-and desktop Playwright did not start. S157 carries these forward: test
-generated code independently from interpreter-only checks, use one run-scoped
-native context shared across imports/functions, and retain runner residuals
-without unrelated repairs.
+The core plan held. The numbered-guide test had to include the new standalone example reference, and the desktop offline guide required an explicitly approved resource-list/test update so the example ships in the starter bundle. The CLI output target was pre-existing and must not be overwritten without authorization. The S155 `an.allclose` runtime defect remains outside S157; the S157 VS Code host run adds two EBUSY cleanup failures without changing the S156 historical result.
 
 ## Recommended next Architect action
-**Do:** Hand off S157 for a Builder code gate covering transpiler lowering,
-parity tests, spec/example, and docs.
-**Owner:** Builder / Product Owner.
-**Decision:** Preserve per-run native state, private catalog result types,
-the shared runtime boundary, and S156 runner residuals; no release authority
-follows.
+**Do:** Preserve this S157 closeout with its recorded residuals; keep the `an.allclose` correction on the separate S155 replan, then scope S158 integrated verification. Authorize a distinct CLI output directory only if a fresh filesystem artifact is still required.
+**Owner:** Lead Developer / Architect.
+**Decision:** Whether to investigate the S157 EBUSY cleanup failures in a separate runner-lifecycle task and whether to authorize a new CLI output destination. Do not overwrite the existing target or retry the host suite solely to force green.
+
+---
+
+# ARCHITECT AMENDMENT — V0.27 Sprint 157 Native Result Typing (2026-12-22)
+
+## Where things stand
+The generated-call path is partially implemented, but type checking blocks
+before emission: scalar native calls are being treated as arrays, and an
+explicit random `size` remains a scalar/array private union. The Lead
+Developer directed a narrow checker/result-shape replan; existing Builder
+changes remain unaccepted and untouched.
+
+## Executive summary
+**Business outcome**: S157's static result model will describe scalar versus
+list results when the catalog and arguments prove the shape, allowing
+generated TypeScript parity without a public type-system expansion.
+
+**Current focus**: Amend the Builder packet to include narrow catalog
+result-shape metadata, checker inference, and focused regression tests.
+
+**What is proven**: The root build passes and the protected diagram bundle
+remains unchanged; focused tests reproduced the checker mismatch.
+
+**What is not live**: Native transpiler parity, full focused/root suite,
+example/spec/docs, CLI output verification, or S157 closeout.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Runtime and transpiler helper | passed | Root build passes; partial generated-call path uses `openamx/transpiler-runtime`. |
+| Static native result typing | attention | `an.abs`/`an.multiply` scalar calls infer Number[]; size-dependent random calls retain `NativeResult<array|number>`. |
+| Scope and approval | attention | Checker/catalog changes are now planned but require a fresh file-by-file code gate. |
+| S156 residuals | attention | VS Code 32/1 EBUSY and desktop Playwright pre-start failure remain accepted. |
+
+## Plan corrections
+The initial S157 packet excluded `checkDocument.ts`, so the transpiler fixture
+failed before code emission. The replan adds catalog-driven shape rules only
+for scalar-preserving elementwise calls and seeded-random optional `size`
+results. Truly ambiguous cases remain private `NativeResult<...>`; public
+`CheckedType` and S155 runtime semantics stay unchanged. Build must run before
+strict transpiler tests so they use current `dist` declarations.
+
+## Recommended next Architect action
+**Do:** Return the amended S157 packet for a fresh Builder code gate covering
+the checker/catalog result-shape scope.
+**Owner:** Builder / Lead Developer.
+**Decision:** Preserve partial work and the private type boundary; do not
+claim parity or reset the previous failed validation history.
+
+---
+
+# ARCHITECT AMENDMENT — V0.27 Sprint 157 allclose Runtime Residual (2026-12-22)
+
+## Where things stand
+S157's Stage 2 transpiler parity passed 74/0, then exposed a separate S155
+runtime defect: `an.allclose` throws when optional tolerance arguments are
+omitted. The Lead Developer assigned that fix to a separate S155 runtime
+replan; S157 must not change the adapter.
+
+## Executive summary
+**Business outcome**: S157 retains the transpiler/docs/example scope while
+keeping the newly found runtime defect visible and separately owned.
+
+**Current focus**: Amend S157 to use verified parity calls, document the
+known allclose limitation, and continue Stage 3 after its code gate.
+
+**What is proven**: Stage 1 result-shape typing passed; Stage 2 generated
+code strict-compiled and passed 74 focused tests. The protected diagram
+bundle stayed unchanged.
+
+**What is not live**: The separate allclose runtime correction, S157
+specification/example/docs, full root suite, CLI output, desktop/VS Code
+revalidation, and S157 closeout.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| S157 checker/result-shape | passed | Stage 1 catalog/checker tests passed; scalar and seeded-size result shapes are covered. |
+| S157 transpiler parity | passed | Stage 2 focused transpiler/native/example suite passed 74/0. |
+| S155 allclose optional arguments | attention | Omitted tolerance arguments throw in `nativeApiRuntime`; separate runtime replan required. |
+| S157 docs/example | attention | Not started; requires the amended packet and code gate. |
+
+## Plan corrections
+The Stage 2 parity fixture's `an.allclose` call exposed a pre-existing
+S155 runtime error when optional tolerance arguments were omitted. The
+Builder replaced that fixture with `an.array_equal`; the Lead Developer
+assigned the defect to a separate S155 runtime replan. S157 must not patch
+or reclassify it, and any documentation mention must state the limitation.
+
+## Recommended next Architect action
+**Do:** Return the amended S157 packet for a fresh code gate covering the
+remaining docs/example work, with allclose tracked separately.
+**Owner:** Builder / Architect.
+**Decision:** Preserve the accepted S155 runtime contract and S156 residuals;
+no S157 allclose fix, clean host/UI claim, or release authority follows.
+
+---
+
+# ARCHITECT AMENDMENT — V0.27 Sprint 157 allclose Residual (2026-12-22)
+
+## Where things stand
+S157 Stage 2 transpiler parity passed 74/0, then exposed a separate S155
+runtime defect: `an.allclose` throws when optional tolerance arguments are
+omitted. The Lead Developer assigned that fix to a separate S155 runtime
+replan; S157 must not change the adapter.
+
+## Executive summary
+**Business outcome**: S157 retains the transpiler/docs/example scope while
+keeping the newly found runtime defect visible and separately owned.
+
+**Current focus**: Amend S157 to use verified parity calls, document the
+known limitation, and continue Stage 3 after its code gate.
+
+**What is proven**: Stage 1 result-shape typing passed; Stage 2 generated
+code strict-compiled and passed 74 focused tests. The protected diagram
+bundle stayed unchanged.
+
+**What is not live**: The separate allclose runtime correction, S157
+specification/example/docs, full root suite, CLI output, desktop/VS Code
+revalidation, or S157 closeout.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| S157 checker/result-shape | passed | Stage 1 catalog/checker tests passed; scalar and seeded-size result shapes are covered. |
+| S157 transpiler parity | passed | Stage 2 focused transpiler/native/example suite passed 74/0. |
+| S155 allclose optional arguments | attention | Omitted tolerance arguments throw in `nativeApiRuntime`; separate runtime replan required. |
+| Stage 3 docs/example | attention | Not started; requires the amended packet and code gate. |
+
+## Plan corrections
+The Stage 2 parity fixture's `an.allclose` call exposed a pre-existing
+S155 runtime error when optional tolerance arguments were omitted. The
+Builder replaced that fixture with `an.array_equal`; the Lead Developer
+assigned the defect to a separate S155 runtime replan. S157 must not patch
+or reclassify it, and any documentation mention must state the limitation.
+
+## Recommended next Architect action
+**Do:** Return the amended S157 packet for a fresh code gate covering the
+remaining docs/example work, with allclose tracked separately.
+**Owner:** Builder / Architect.
+**Decision:** No S157 runtime fix; preserve the S156 residuals and make no
+clean host/UI or release claim.
+
+---
+
+# BUILDER HANDOFF — V0.27 Sprint 157 Validation Halt (2026-12-22)
+
+## Where things stand
+The transpiler and shared runtime now contain a path for generated `an` calls, and the root build passed without changing the protected diagram output. Focused tests still find a type-checking mismatch for native calls inside functions, so generated-code parity is not proven. The specification, example, and documentation updates have not started; Sprint 157 is paused for an Architect replan.
+
+## Executive summary
+**Business outcome**: No new author-facing numerical feature is accepted yet. The generated-call path is partially implemented but remains unverified.
+
+**Current focus**: Replan the native result typing issue before more implementation or validation.
+
+**What is proven**: Root build passed; the protected diagram runtime retained the accepted 83,556-byte file, Git blob, and SHA-256. Most focused tests passed.
+
+**What is not live**: End-to-end generated native execution/parity, per-run Generator proof, V0.27 specification, numerical example, documentation/help updates, full root validation, desktop/VS Code validation, or sprint closeout.
+
+## Current status
+Sprint 157 remains open and blocked during its transpiler/runtime stage. Focused validation ended at 69 passing and 1 failing. The remaining failure occurs during document checking, before code emission: scalar `an.abs(value)` in a function declared to return `Number` is reported as `Number[]`. A prior random-call wrapper also returned a private `NativeResult<array|number>` where `Number[]` was required. No changes were made to the checker, catalog, or S155 runtime semantics.
+
+## Since last sprint
+S156 remains accepted with residuals: VS Code host tests ended 32/1 at Windows EBUSY cleanup, and desktop Playwright failed before startup. Sprint 157 did not run or repair either host/UI runner.
+
+## Architecture / file map
+- `src/transpiler/emit.ts`: partial qualified-native lowering, private generated safe result types, per-run native context, and generated function closures within module initialization.
+- `src/transpilerRuntime.ts`: partial helper delegating to S155's native adapter.
+- `tests/transpiler.test.ts`: strict-compile/parity fixture and updated imported-measurement expectation; the new fixture is blocked at type checking.
+- `tests/nativeApi.test.ts`: the approved focused change now expects catalog calls to lower through the runtime helper.
+- `planning/STATUS.json`, `planning/state.md`, `planning/decisions.md`, this briefing, and S157 Builder evidence record the halt.
+- Not changed: package manifests/lockfiles, native catalog/checker/runtime adapter, diagrams, desktop/VS Code implementation, docs, examples, and release metadata.
+
+## Decisions
+- No AMX product-semantic decision was made.
+- The Lead Developer approved the narrow `tests/nativeApi.test.ts` update because its former assertion required transpilation to reject the feature Sprint 157 implements.
+- The Builder did not expand scope into `src/typechecker/checkDocument.ts` or catalog semantics. Any such change requires Architect replan and a fresh code gate.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Root package build | passed | `bun run build` exited 0; diagram bundler reported 11 inputs and excluded `numpy-ts`. |
+| Native transpiler parity | attention | Focused suite ended 69/1; scalar native function return typing remains blocked. |
+| Protected diagram output | passed | 83,556 bytes; accepted Git blob and SHA-256 unchanged after build and tests. |
+| S156 host/UI residuals | attention | VS Code 32/1 EBUSY and desktop Playwright pre-start failure remain unchanged. |
+
+## Risks / watch-items
+- The type checker currently infers scalar native results as `Number[]` in the tested function-return context; the accepted random overload also retains an array/scalar private union. This may require a type-checking/catalog plan correction outside the current approved file list.
+- The first focused run preceded a root build, so existing generated-code tests saw stale `dist/transpilerRuntime.d.ts` without `amxNativeCall`. Running the authorized build first resolved those TS2305 errors.
+- No generated native module has yet passed the new strict-compile-and-execute parity fixture.
+
+## Open questions for the Architect
+- The Lead Developer selected a Sprint 157 replan that includes narrowly
+  scoped checker/result typing. Define the exact owned files and acceptance
+  cases in the amended packet; the direction itself is not code-gate approval.
+- Which scalar and random overload result categories should be asserted for
+  function return annotations without broadening author-visible types?
+
+## Validation / test status
+**Tests:** 69 passing, 1 failing.
+
+The focused command was run from the repository root. The initial run reported 64 passing / 6 failing (1,064 expectations). After the root build and focused changes, the suite reported 69 passing / 1 failing (1,121 expectations). The remaining failure is `strict-compiles native calls and preserves per-run parity across imported functions`, where checking the fixture reports `AMX3002: Expected Number, got Number[]` for scalar `an.abs(value)`.
+
+## Evidence
+
+| Exact command | CWD | Result |
+| --- | --- | --- |
+| `bun run build` | Repository root | Exit 0. `Offline diagram runtime PASS: 11 inputs; numpy-ts excluded.` |
+| `bun test tests/transpiler.test.ts tests/nativeApiRuntime.test.ts tests/nativeApi.test.ts tests/examples.test.ts` | Repository root | Initial run: 64 passed / 6 failed, 1,064 expectations. Later runs: 69 passed / 1 failed, 1,121 expectations. The final failing diagnostic is recorded above. |
+| `$ErrorActionPreference = 'Stop'; $file = 'src\renderer\diagramBrowserRuntime.ts'; Write-Output ('Bytes: ' + (Get-Item $file).Length); Write-Output ('SHA256: ' + (Get-FileHash $file -Algorithm SHA256).Hash); Write-Output ('Git blob: ' + (& git hash-object $file))` | Repository root | Before and after build: 83,556 bytes, SHA-256 `2FBD331995C107E99A7CA688B4075E4D870D37D7282A26232C775B8212E8A89D`, Git blob `09126f86625592e71b025e88ad542e78195677cb`. |
+
+Pre-run → post-run file counts / bytes: root `dist` 300 / 8,322,493 → 300 / 8,334,629; root `node_modules/.cache` 3,235 / 6,913,525 → 3,506 / 7,551,686; desktop build, Hutch, dist, artifacts, test-results, and Vite cache unchanged; VS Code out, dist, and `.vscode-test` unchanged; resolved OS temp 1,922 / 707,517,873 → 1,924 / 707,664,876. No cleanup or restoration was performed.
+
+Runtime baseline: Windows `10.0.26300.0`, Bun `1.4.5`, Node `v24.13.1`; `%TEMP%` and `%TMP%` both resolved to `C:\Users\gamez\AppData\Local\Temp`. Starting branch `feat/create-v0.27`, HEAD `c07dc81491a4fa9a033d71b45e1225a6e0ef4254`, worktree clean.
+
+Not run after the halt: `bun run check:native-api-catalog`, full `bun test`, CLI transpilation, desktop typecheck/tests/web build, VS Code compile/test, and `git diff --check`. They are not reported as passes. Historical S156 host/UI residuals remain as recorded.
+
+## Plan corrections
+- The plan did not include a path to resolve checker result typing for scalar catalog calls inside function return annotations. The checker blocked the fixture before generated code could be compiled or executed; the Builder stopped rather than changing the out-of-scope checker/catalog.
+- The verification order should run `bun run build` before strict-compiling generated code that resolves `openamx/transpiler-runtime` through `dist` declarations.
+- The first two focused repair attempts did not resolve the issue: the seeded random wrapper remained `NativeResult<array|number>` versus `Number[]`, then `an.multiply(value, 3)` was reported as `Number[]` versus `Number`. An additional probe replacing that operation with `an.abs(value)` reproduced the scalar mismatch. No more repair attempts were made.
+
+## Recommended next Architect action
+**Do:** Amend Sprint 157 to define the checker/result-typing scope and acceptance cases, then present a fresh file-by-file Builder gate.
+**Owner:** Architect / Lead Developer.
+**Decision:** Include narrowly scoped checker/result typing in the replan; keep the current partial implementation unaccepted and preserve the test/build evidence and S156 residuals.
 
 ---
 

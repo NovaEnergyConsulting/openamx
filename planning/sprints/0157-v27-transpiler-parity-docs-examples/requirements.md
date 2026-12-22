@@ -59,6 +59,14 @@ the accepted inventory and S155 Measurement/runtime boundaries.
   TypeScript may use internal safe unions/casts, but must not publish
   `NativeResult`, `NativeGenerator`, `NativeUnknown`, `NativeObject`, or
   package-internal types in exported AMX declarations or results.
+- Add narrowly scoped native result-shape inference to the shared catalog and
+  checker for scalar-preserving operations and seeded random operations with
+  optional `size`. Scalar inputs to calls such as `an.abs(value)` and
+  `an.multiply(value, 3)` infer scalar AMX results; list inputs infer
+  corresponding list results. For random calls, omitted `size` infers the
+  scalar element type, while a statically present numeric `size` infers a
+  one-dimensional list. Keep private `NativeResult<...>` for genuinely
+  ambiguous result shapes/categories; do not broaden public `CheckedType`.
 - Give each top-level generated `run()` invocation a fresh native execution
   context. The same context is shared across generated imported modules and
   user-defined functions within that run; separate `run()` invocations have
@@ -80,6 +88,12 @@ the accepted inventory and S155 Measurement/runtime boundaries.
 - Preserve AMX list parameter deep-copy semantics, list alias/mutation
   behavior, imported immutability, and output serialization. Do not expose
   mutating `numpy-ts` functions excluded by the S153 inventory.
+- Do not modify the S155 runtime adapter to address the newly reported
+  `an.allclose` optional-argument failure. The separate S155 runtime replan
+  owns that defect. Use a different verified predicate such as
+  `an.array_equal` in S157 parity examples/tests; if the V0.27 specification
+  mentions `an.allclose`, state that omitted optional tolerance arguments
+  remain a known implementation limitation pending that separate fix.
 - Add `docs/language-spec-v0.27.md` as an additive specification. Document
   qualified `an` syntax, catalog/versioning and exclusions, values/shapes/
   broadcasting, dtype, Measurement behavior including the FFT exception,
@@ -101,10 +115,14 @@ the accepted inventory and S155 Measurement/runtime boundaries.
 
 ## Out of Scope
 
-- Changes to the `numpy-ts` version, package manifests/lockfiles, S154 grammar
-  or catalog surface, S155 runtime algorithms, Measurement policy, or public
-  type system. If implementation reveals a runtime defect, stop and request a
-  separately scoped change rather than silently altering S155 semantics.
+- Changes to the `numpy-ts` version, package manifests/lockfiles, S154
+  grammar, S155 runtime algorithms, Measurement policy, or public
+  `CheckedType` surface. S157 owns only the narrow catalog/result-shape
+  metadata and checker inference specified above. If implementation reveals
+  a runtime defect, stop and request a separately scoped change rather than
+  silently altering S155 semantics.
+- Fixing or reclassifying the S155 `an.allclose` optional-argument runtime
+  defect. The Lead Developer assigned it to a separate S155 runtime replan.
 - VS Code/desktop editor feature implementation, new LSP/RPC messages,
   desktop LSP transport, visual redesign, or another editor UI feature.
 - Arbitrary package imports in raw TypeScript fences, Markdown interpolation
@@ -115,11 +133,23 @@ the accepted inventory and S155 Measurement/runtime boundaries.
   BigInt, path-based I/O, async package calls, or undocumented unit behavior.
 - Repair of the accepted VS Code EBUSY or desktop Playwright startup
   residuals. Do not reopen/reclassify S152-S156 evidence.
+- Repair or reclassification of the S155 `an.allclose` runtime defect. S157
+  may use `an.array_equal` for a distinct verified parity case, but must not
+  present it as a substitute test proving `allclose` works. Preserve the
+  known limitation for the separately authorized S155 runtime replan.
 - Publication, release, version bumping, deployment, distribution,
   certification, or claims beyond the tested surfaces.
 
 ## Plan Corrections Carried Forward
 
+- The initial S157 scope excluded the checker, but transpilation is blocked
+  before emission when scalar native calls are inferred as lists and
+  explicit random `size` results remain `NativeResult<array|number>`. The
+  Lead Developer authorized a narrow checker/result-shape replan: infer
+  scalar/list shape only for catalogued scalar-preserving operations and
+  explicit random `size` overloads, retaining conservative private results
+  elsewhere. The initial code gate did not approve these checker/catalog
+  changes; obtain a fresh gate.
 - S155 had to add validation for private `NativeResult<...>` alternatives in
   inferred/nested result positions without making them public, and preserve
   all Boolean/Complex/Number result categories through the catalog. S157 must
@@ -133,6 +163,12 @@ the accepted inventory and S155 Measurement/runtime boundaries.
   Code host suite remained 32/1 EBUSY. Preserve both residuals. Do not spend
   S157 attempts on unrelated runner fixes, and do not claim visual acceptance
   from RPC, builds, or Extension Host tests.
+- S157 Stage 2 exposed `TypeError: undefined is not an object` in S155's
+  `an.allclose` path when optional tolerances are omitted. The Lead Developer
+  directed a separate S155 runtime replan. Do not change that runtime in
+  S157; use a verified alternative in parity/example scenarios and mark the
+  defect as an implementation limitation without removing `allclose` from
+  the catalog.
 - S155's diagram bundle must remain free of `numpy-ts`; native runtime calls
   are not enabled in dynamic diagram frame evaluation. Use precomputed AMX
   values where a diagram consumes a numerical result.
@@ -171,3 +207,6 @@ the accepted inventory and S155 Measurement/runtime boundaries.
 - Builder evidence with exact changed files, commands/CWDs, test arithmetic,
   generated TS and parity outcomes, host residuals, inventories, first
   failures/retries, and no release claim.
+- Catalogued result-shape rules and focused checker tests for scalar
+  elementwise calls and seeded-random `size` overloads, without changing
+  public AMX type semantics.

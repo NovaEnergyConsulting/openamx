@@ -167,7 +167,12 @@ the guided tour.
   [battery-resistor circuit](examples/14_Battery_Resistor_Circuit.amx),
   [function bodies](examples/15_Function_Bodies.amx),
   [TypeScript graph transpilation](examples/16_TypeScript_Transpilation.amx),
-  and [TypeScript blocks](examples/17_TypeScript_Blocks.amx).
+  [TypeScript blocks](examples/17_TypeScript_Blocks.amx), and
+  [numerical computing with the native API](examples/18_Numerical_Computing_with_Native_API.amx).
+- The additive [V0.27 language specification](docs/language-spec-v0.27.md)
+  documents the catalogued `an` namespace, result shapes, seeded randomness,
+  Measurement boundaries, and the current `an.allclose` optional-tolerance
+  limitation.
 - Focused lessons cover [expressions and decisions](examples/02_Expressions_and_Decisions.amx),
   [collections and functions](examples/03_Collections_and_Functions.amx),
   [records, enums, and modules](examples/04_Typed_Records_Enums_and_Modules.amx),

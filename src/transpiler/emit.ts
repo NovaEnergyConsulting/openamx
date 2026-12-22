@@ -78,6 +78,7 @@ class ModuleEmitter {
   private readonly functions = new Map<string, FunctionDeclarationNode>();
   private readonly viewDefinitions = new Map<string, TableDeclarationNode | ChartDeclarationNode>();
   private readonly importedBindings = new Set<string>();
+  private readonly functionReturnTypes: CheckedType[] = [];
   private readonly inputs: Extract<StatementNode, { type: 'inputDeclaration' }>[];
   private readonly sourceFile: string;
   private readonly expressionLoopReturns: string[] = [];
@@ -157,9 +158,47 @@ class ModuleEmitter {
         if (type.name === 'String' || type.name === 'DateTime') return 'string';
         if (type.name === 'Boolean') return 'boolean';
         if (type.name === 'Complex') return 'Readonly<{ real: number; imaginary: number }>';
+        if (type.name === 'NativeGenerator') return '__AMXNativeGenerator';
+        if (type.name === 'NativeUnknown') return 'unknown';
+        if (type.name === 'NativeObject') return 'Readonly<Record<string, unknown>>';
+        if (type.name.startsWith('NativeResult<')) return this.nativeResultType(type.name);
         if (external && this.recordTypes.has(type.name)) return `__AMXExternal_${this.name(type.name)}`;
         return this.name(type.name);
     }
+  }
+
+  private nativeResultType(name: string): string {
+    const categories = name.match(/^NativeResult<(.+)>$/)?.[1].split('|') ?? [];
+    const mapped = categories.map(category => {
+      switch (category) {
+        case 'number': return 'number';
+        case 'boolean': return 'boolean';
+        case 'string':
+        case 'dtype': return 'string';
+        case 'complex': return 'Readonly<{ real: number; imaginary: number }>';
+        case 'array': return '__AMXNativeArrayValue[]';
+        case 'generator': return '__AMXNativeGenerator';
+        case 'object': return 'Readonly<Record<string, unknown>>';
+        case 'null': return 'null';
+        default: return 'unknown';
+      }
+    });
+    return [...new Set(mapped)].join(' | ') || 'unknown';
+  }
+
+  private nativeArgumentShape(type: CheckedType): string {
+    if (type.kind === 'measurement') {
+      return `{ kind: 'measurement', vector: ${JSON.stringify(Object.fromEntries(type.vector))} }`;
+    }
+    if (type.kind === 'list') {
+      const elementShape = this.nativeArgumentShape(type.element);
+      return elementShape === 'undefined' ? 'undefined' : `{ kind: 'list', element: ${elementShape} }`;
+    }
+    return 'undefined';
+  }
+
+  private functionType(statement: FunctionDeclarationNode): string {
+    return `(${statement.parameters.map((parameter, index) => `arg${index}: ${this.typeScriptReference(parameter.annotation)}`).join(', ')}) => ${this.typeScriptReference(statement.returnType)}`;
   }
 
   private measurementDimensionId(vector: ReadonlyMap<string, number>): string {
@@ -254,7 +293,7 @@ class ModuleEmitter {
         }
         return { kind: 'named', name: 'Number' };
       }
-      case 'qualifiedNativeCall': return { kind: 'named', name: 'NativeUnsupportedCall' };
+      case 'qualifiedNativeCall': return { kind: 'named', name: 'NativeUnknown' };
       case 'matchExpression': return this.expressionType(expression.defaultExpression);
       case 'forExpression': {
         const returned = expression.body.find(statement => statement.type === 'returnStatement');
@@ -457,20 +496,28 @@ class ModuleEmitter {
           && (dateTimeUnitValues as readonly string[]).includes(expression.field)) return quote(expression.field);
         return `${this.expression(expression.receiver)}[${quote(expression.field)}]`;
       case 'functionCall': {
-        const args = expression.arguments.map(argument => this.expression(argument));
+        const fn = this.functions.get(expression.callee);
+        const args = expression.arguments.map((argument, index) => this.expression(
+          argument,
+          fn?.parameters[index] ? this.checkedTypeForReference(fn.parameters[index].annotation) : undefined
+        ));
         if (builtinNames.has(expression.callee)) {
           const argumentContexts = expression.arguments.map(argument => this.sourceContext(argument.source)).join(', ');
           const runtimeContext = `Object.assign({ ...__amxRuntime, ...${this.sourceContext(expression.source)} }, { argumentContexts: [${argumentContexts}] })`;
           return this.castExpression(`__amxBuiltin(${quote(expression.callee)} as __AMXBuiltinName, [${args.map(argument => `${argument} as unknown as __AMXValue`).join(', ')}], ${runtimeContext})`, resultType);
         }
-        const fn = this.functions.get(expression.callee);
         if (!fn) throw new LoweringFailure(`Missing checked function '${expression.callee}'`, expression.source?.line, expression.source?.column);
         return `${this.name(expression.callee)}(${args.map((argument, index) => fn.parameters[index]?.annotation.type === 'listType'
           ? `__amxCopyListArgument(${argument})`
           : argument).join(', ')})`;
       }
-      case 'qualifiedNativeCall':
-        throw new LoweringFailure('Qualified native calls are not supported by the current transpiler', expression.source?.line, expression.source?.column);
+      case 'qualifiedNativeCall': {
+        const args = expression.arguments.map(argument => this.expression(argument));
+        const argumentContexts = expression.arguments.map(argument => this.sourceContext(argument.source)).join(', ');
+        const argumentShapes = expression.arguments.map(argument => this.nativeArgumentShape(this.expressionType(argument))).join(', ');
+        const runtimeContext = `Object.assign({ ...__amxRuntime, ...${this.sourceContext(expression.source)} }, { argumentContexts: [${argumentContexts}], argumentShapes: [${argumentShapes}] as const, pathContext: ${this.sourceContext(expression.pathSources.at(-1) ?? expression.source)} })`;
+        return this.castExpression(`__amxNativeCall(${quote(expression.path.join('.'))}, [${args.join(', ')}], ${runtimeContext}, __context.native)`, resultType);
+      }
       case 'recordConstructor': return this.recordConstructor(expression, resultType);
       case 'matchExpression': return this.matchExpression(expression, resultType);
       case 'forExpression': return this.forExpression(expression, resultType);
@@ -544,9 +591,11 @@ class ModuleEmitter {
       return `${parameterName}: ${this.typeScriptReference(parameter.annotation)}`;
     });
     this.declaredScopes.push(parameterNames);
+    this.functionReturnTypes.push(this.checkedTypeForReference(statement.returnType));
     const body = statement.body.kind === 'expression'
       ? [`  return ${this.expression(statement.body.expression, this.checkedTypeForReference(statement.returnType))};`]
       : statement.body.statements.flatMap(child => this.emitStatement(child, 1));
+    this.functionReturnTypes.pop();
     this.declaredScopes.pop();
     this.localTypes.clear();
     for (const [name, type] of previousTypes) this.localTypes.set(name, type);
@@ -558,7 +607,7 @@ class ModuleEmitter {
       const keyword = this.mutationTargets.has(parameter.name) ? 'let' : 'const';
       return `  ${keyword} ${this.name(parameter.name)} = ${value};`;
     });
-    return `${statement.exported ? 'export ' : ''}function ${this.name(statement.name)}(${argumentsList.join(', ')}): ${this.typeScriptReference(statement.returnType)} {\n${initialBindings.join('\n')}${initialBindings.length ? '\n' : ''}${body.join('\n')}\n}`;
+    return `function ${this.name(statement.name)}(${argumentsList.join(', ')}): ${this.typeScriptReference(statement.returnType)} {\n${initialBindings.join('\n')}${initialBindings.length ? '\n' : ''}${body.join('\n')}\n}`;
   }
 
   private emitShow(name: string, source?: SourceLocation): string {
@@ -846,9 +895,10 @@ class ModuleEmitter {
       }
       case 'returnStatement': {
         const target = this.expressionLoopReturns[this.expressionLoopReturns.length - 1];
+        const expected = target ? undefined : this.functionReturnTypes.at(-1);
         return target
           ? [`${indent}${target}.push(${this.expression(statement.expression)});`]
-          : [`${indent}return ${this.expression(statement.expression)};`];
+          : [`${indent}return ${this.expression(statement.expression, expected)};`];
       }
       case 'tableDeclaration': case 'chartDeclaration':
         return [];
@@ -905,7 +955,7 @@ class ModuleEmitter {
       const entry = dependencyImports.get(key) ?? { dependency, specifier, symbols: new Map<string, 'type' | 'value'>() };
       for (const imported of statement.names) {
         if (dependency.check.exportedTypes.has(imported.name)) entry.symbols.set(imported.name, 'type');
-        else if (dependency.check.exportedEnums.has(imported.name) || dependency.check.exportedFunctions.has(imported.name)) {
+        else if (dependency.check.exportedEnums.has(imported.name)) {
           entry.symbols.set(imported.name, 'value');
         }
       }
@@ -931,10 +981,15 @@ class ModuleEmitter {
       for (const statement of statements) {
         if (statement.type !== 'importDeclaration' || this.module.imports.get(statement.path)?.input.outputPath !== outputPath) continue;
         for (const imported of statement.names) {
-          if (!dependency.check.exportedBindings.has(imported.name)) continue;
-          const type = this.localTypes.get(imported.name);
-          if (!type) throw new LoweringFailure(`Missing checked imported binding '${imported.name}'`, imported.source?.line, imported.source?.column);
-          dependencyInitialization.push(`  const ${this.name(imported.name)} = ${result}[${quote(imported.name)}] as ${this.typeScriptType(type)};`);
+          if (dependency.check.exportedBindings.has(imported.name)) {
+            const type = this.localTypes.get(imported.name);
+            if (!type) throw new LoweringFailure(`Missing checked imported binding '${imported.name}'`, imported.source?.line, imported.source?.column);
+            dependencyInitialization.push(`  const ${this.name(imported.name)} = ${result}[${quote(imported.name)}] as ${this.typeScriptType(type)};`);
+          } else if (dependency.check.exportedFunctions.has(imported.name)) {
+            const fn = this.functions.get(imported.name);
+            if (!fn) throw new LoweringFailure(`Missing checked imported function '${imported.name}'`, imported.source?.line, imported.source?.column);
+            dependencyInitialization.push(`  const ${this.name(imported.name)} = ${result}[${quote(imported.name)}] as ${this.functionType(fn)};`);
+          }
         }
       }
     }
@@ -942,7 +997,8 @@ class ModuleEmitter {
     const inputTypeFields = this.inputs.map(input => `  ${quoteIdentifier(input.name)}: ${this.typeScriptReference(input.annotation, true)};`).join('\n');
     const validatedInputFields = this.inputs.map(input => `  ${quoteIdentifier(input.name)}: ${this.typeScriptReference(input.annotation, false)};`).join('\n');
     const exportFields = [...this.module.check.exportedBindings].map(([name, type]) => `  ${quoteIdentifier(name)}: ${this.typeScriptType(type)};`).join('\n');
-    const exportValues = [...this.module.check.exportedBindings.keys()].map(name => `${quote(name)}: ${this.name(name)}`).join(', ');
+    const exportValues = [...this.module.check.exportedBindings.keys(), ...this.module.check.exportedFunctions.keys()]
+      .map(name => `${quote(name)}: ${this.name(name)}`).join(', ');
     const inputDescriptor = `{ kind: 'record', recordName: 'AMXRunInputs', fields: [${this.inputs.map(input => `{ name: ${quote(input.name)}, descriptor: ${this.inputDescriptor(input.annotation)} }`).join(', ')}] }`;
     const unitDescriptors = [...this.module.check.units.keys()].map(name => this.unitDescriptor(name));
     const containsComplex = (type: CheckedType): boolean => type.kind === 'named'
@@ -961,19 +1017,22 @@ class ModuleEmitter {
     const generated: string[] = [
       ...code,
       ...staticImports,
-      `import { amxAdd1Based as __amxAdd1Based, amxAttach as __amxAttach, amxBinary as __amxBinary, amxBuiltin as __amxBuiltin, amxChartView as __amxChartView, ${complexHelperImport}amxConvert as __amxConvert, amxCopyListArgument as __amxCopyListArgument, amxDiagramView as __amxDiagramView, amxFormatValue as __amxFormatValue, amxGet1Based as __amxGet1Based, amxIsType as __amxIsType, amxIterate as __amxIterate, amxPhysicalValue as __amxPhysicalValue, amxRange as __amxRange, amxRemove1Based as __amxRemove1Based, amxTableView as __amxTableView, amxUnary as __amxUnary, validateAMXValue as __amxValidateValue, AMXInputError as __AMXInputError, AMXRuntimeError as __AMXRuntimeError, type AMXBuiltinName as __AMXBuiltinName, type AMXDiagramPrimitiveElement as __AMXDiagramPrimitiveElement, type AMXInputDescriptor as __AMXInputDescriptor, type AMXMeasurement as __AMXMeasurement, type AMXMeasurementInput as __AMXMeasurementInput, type AMXRunResult as __AMXRunResult, type AMXRuntimeContext as __AMXRuntimeContext, type AMXShownView as __AMXShownView, type AMXUnitDescriptor as __AMXUnitDescriptor, type AMXValue as __AMXValue, type AMXViewData as __AMXViewData } from 'openamx/transpiler-runtime';`,
+      `import { amxAdd1Based as __amxAdd1Based, amxAttach as __amxAttach, amxBinary as __amxBinary, amxBuiltin as __amxBuiltin, amxChartView as __amxChartView, ${complexHelperImport}amxConvert as __amxConvert, amxCopyListArgument as __amxCopyListArgument, amxDiagramView as __amxDiagramView, amxFormatValue as __amxFormatValue, amxGet1Based as __amxGet1Based, amxIsType as __amxIsType, amxIterate as __amxIterate, amxNativeCall as __amxNativeCall, amxPhysicalValue as __amxPhysicalValue, amxRange as __amxRange, amxRemove1Based as __amxRemove1Based, amxTableView as __amxTableView, amxUnary as __amxUnary, validateAMXValue as __amxValidateValue, AMXInputError as __AMXInputError, AMXRuntimeError as __AMXRuntimeError, type AMXBuiltinName as __AMXBuiltinName, type AMXDiagramPrimitiveElement as __AMXDiagramPrimitiveElement, type AMXInputDescriptor as __AMXInputDescriptor, type AMXMeasurement as __AMXMeasurement, type AMXMeasurementInput as __AMXMeasurementInput, type AMXRunResult as __AMXRunResult, type AMXRuntimeContext as __AMXRuntimeContext, type AMXShownView as __AMXShownView, type AMXUnitDescriptor as __AMXUnitDescriptor, type AMXValue as __AMXValue, type AMXViewData as __AMXViewData } from 'openamx/transpiler-runtime';`,
+      `type __AMXNativeGenerator = object & { readonly __amxNativeGenerator: true };`,
+      `type __AMXNativeLeaf = string | number | boolean | null | Readonly<{ real: number; imaginary: number }> | __AMXMeasurement | __AMXNativeGenerator | Readonly<Record<string, unknown>>;`,
+      `type __AMXNativeArrayValue = __AMXNativeLeaf | __AMXNativeArrayValue[];`,
       ...declarationCode,
       ...(this.module.typescriptBlocks.size ? [
         `type ${this.readonlyTypeName}<T> = T extends readonly (infer U)[] ? ReadonlyArray<${this.readonlyTypeName}<U>> : T extends object ? { readonly [K in keyof T]: ${this.readonlyTypeName}<T[K]> } : T;`
       ] : []),
-      ...functionCode,
       `const __amxUnits: readonly __AMXUnitDescriptor[] = [${unitDescriptors.join(', ')}];`,
       `const __amxRuntime: __AMXRuntimeContext = { file: ${quote(this.sourceFile)}, unitDescriptors: __amxUnits };`,
       ...viewHelperSource(needsComplexSupport),
-      `interface __AMXRunContext { readonly modules: Map<string, unknown>; readonly views: __AMXShownView[] }`,
+      `interface __AMXRunContext { readonly modules: Map<string, unknown>; readonly views: __AMXShownView[]; readonly native: object }`,
       `export function __amxInitialize(__context: __AMXRunContext, __inputs: __AMXValidatedInputs = {} as __AMXValidatedInputs): Readonly<Record<string, unknown>> {`,
       `  if (__context.modules.has(${quote(this.module.input.outputPath)})) return __context.modules.get(${quote(this.module.input.outputPath)}) as Readonly<Record<string, unknown>>;`,
       ...dependencyInitialization,
+      ...functionCode.flatMap(line => line.split('\n').map(part => `  ${part}`)),
       ...this.inputs.map(input => `  const ${this.name(input.name)} = __inputs[${quote(input.name)}];`),
       ...runtimeStatements,
       `  const __result: Readonly<Record<string, unknown>> = Object.freeze({ ${exportValues} });`,
@@ -986,7 +1045,7 @@ class ModuleEmitter {
         `export type AMXRunExports = ${this.module.check.exportedBindings.size ? `Readonly<{\n${exportFields}\n}>` : 'Readonly<Record<string, never>>'};`,
         `export function run(inputs: AMXRunInputs): __AMXRunResult<AMXRunExports> {`,
         `  const __validated = __amxValidateValue<__AMXValidatedInputs>(inputs, ${inputDescriptor}, { file: ${quote(this.sourceFile)} });`,
-        `  const __context: __AMXRunContext = { modules: new Map(), views: [] };`,
+        `  const __context: __AMXRunContext = { modules: new Map(), views: [], native: Object.freeze({}) };`,
         `  const __exports = __amxInitialize(__context, __validated) as AMXRunExports;`,
         `  return { exports: __exports, views: Object.freeze(__context.views) };`,
         `}`
