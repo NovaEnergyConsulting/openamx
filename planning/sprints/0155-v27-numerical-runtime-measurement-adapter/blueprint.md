@@ -15,9 +15,11 @@
   Bun/Node/VS Code versions, and pre-run output/cache/temp inventories. Resolve
   `%TEMP%` and `%TMP%`; account for every actual test-runner root.
 - Inventory the current tracked Git blob/hash of
-  `src/renderer/diagramBrowserRuntime.ts` before `bun run build`. If a build
-  changes this protected generated output, stop for separate approval; do
-  not revert or silently accept it.
+  `src/renderer/diagramBrowserRuntime.ts` before `bun run build`. The current
+  8,782,086-byte output is unaccepted and must not be manually restored. A
+  successful, authorized build after the dependency split is expected to
+  regenerate this file; accept only the generated output whose module graph
+  excludes `numpy-ts`.
 - Preserve the S154 root 855/0, desktop 9/0 plus RPC, and VS Code 32/0
   results, and all older S153/S152 results as separate historical evidence.
 
@@ -58,9 +60,15 @@
   and a fixed callable mapping; do not index arbitrary package objects with
   user-provided path segments.
 - In `evaluateExpression.ts`, evaluate arguments in existing left-to-right
-  order and route `qualifiedNativeCall` into the adapter with expression,
-  argument, and file source locations. Keep existing `FunctionCall` flow
-  unchanged.
+  order and route `qualifiedNativeCall` through an executor supplied by the
+  current `Environment`, with expression, argument, and file source
+  locations. Do not statically import `nativeApiRuntime` from
+  `evaluateExpression.ts`; keep existing `FunctionCall` flow unchanged.
+- Install the native executor only when creating the normal document
+  evaluation environment. Ordinary function call frames inherit that
+  executor, so user functions containing `an` calls run in the current
+  document runtime. The diagram environment and serialized frame context
+  must not carry the executor.
 - Convert nested AMX values recursively. Require rectangular shape,
   homogeneous supported leaves, valid dimensions/axes/index values, and
   explicit dtype validation where inference is ambiguous. Copy AMX inputs
@@ -82,7 +90,29 @@
   result order. Array results must be fresh nested lists; backend objects
   never escape.
 
-### 5. Implement Measurement and static-check rules
+### 5. Isolate and preserve diagram frame evaluation
+
+- Keep `evaluateExpression.ts` and `diagramModel.ts` browser-safe: they use the
+  shared AMX evaluator and `Environment.functions`, but do not import the
+  package adapter, catalog dispatch implementation, or `numpy-ts`.
+- Preserve dynamic diagram playback. At each requested time,
+  `evaluateDiagramFrame` must resolve and execute ordinary `fn` calls through
+  the existing AMX evaluator before `diagramBrowserEntry` draws that frame.
+  Do not replace this with a partial evaluator or change the diagram payload/
+  frame protocol.
+- Precompute numerical native values in normal document evaluation and pass
+  those results as AMX scalar/list bindings into diagrams. If a diagram
+  property/control expression, or a user function transitively invoked by
+  one, contains a qualified native call that would run in the browser frame
+  evaluator, fail with a source-located diagnostic before serializing or
+  rendering the diagram.
+- Keep `scripts/build-diagram-runtime.ts` as the generated bundle boundary.
+  Extend its build metadata/check so the build fails if any
+  `node_modules/numpy-ts` module enters the diagram bundle. Regenerate
+  `src/renderer/diagramBrowserRuntime.ts` from the isolated graph; do not
+  manually edit or restore it.
+
+### 6. Implement Measurement and static-check rules
 
 - Normalize compatible Measurement inputs to physical values for backend
   calculation. Reconstruct results with explicit dimensions and display
@@ -117,7 +147,7 @@
 - Never drop a unit, accept an undefined combination, or return a plain
   Number merely to satisfy a backend signature.
 
-### 6. Implement seeded randomness and handle containment
+### 7. Implement seeded randomness and handle containment
 
 - Wrap `an.random.default_rng(seed)` and generator-taking operations. Require
   a finite safe-integer seed; reject calls omitting an explicit, valid,
@@ -129,7 +159,7 @@
   result maps, output serialization, diagrams, or user-visible AMX values.
   Preserve `moduleLoader.ts` and imported-value immutability unchanged.
 
-### 7. Map errors and preserve AMX semantics
+### 8. Map errors and preserve AMX semantics
 
 - Validate operation arguments before package invocation. Map shape, dtype,
   unsupported operation, unit, package, and non-finite failures to the
@@ -140,13 +170,14 @@
   identity/alias rules, deep-copied user-function list parameters, imported
   immutability, and existing JSON/CSV/report output formats.
 
-### 8. Verify runtime behavior and record the result
+### 9. Verify runtime behavior and record the result
 
 - Add `tests/nativeApiRuntime.test.ts` for vector/matrix, scalar/list and
   tuple normalization, shape/broadcasting/dtypes, all accepted Measurement
   rule families, affine/incompatible-unit errors, seeded generator
   determinism/isolation, source locations, input immutability, generator
-  containment, output serialization, and the full FFT Measurement boundary.
+  containment, output serialization, the full FFT Measurement boundary,
+  diagram bundle package exclusion, and ordinary `fn` frame execution.
 - Add a direct Node 22.23.2 smoke script under `scripts/` that imports the
   built root output and evaluates representative `an` numeric, Measurement,
   and seeded-random calls. This qualifies the OpenAMX adapter on the runtime;
@@ -154,7 +185,9 @@
 - Run catalog check, focused and full root tests/build, direct Node 22 smoke,
   desktop typecheck/test/web build, and VS Code compile/host test commands
   only after authorization. Inventory the diagram-runtime output, caches,
-  and OS temp roots both before and after host tests.
+  and OS temp roots both before and after host tests. Verify build metadata
+  shows no `numpy-ts` input in the diagram bundle and the regenerated output
+  matches that dependency graph.
 - Preserve first failures and approved retries. Compare against S154
   855/0 root, desktop 9/0 plus RPC, and VS Code 32/0; keep S153's distinct
   31/1 EBUSY and desktop UI startup failure historical. No UI pass or
@@ -165,15 +198,21 @@
 - Owned after Builder code-gate approval: `src/runtime/nativeApiRuntime.ts`
   (new); `src/runtime/evaluateExpression.ts`; `src/runtime/environment.ts`
   only for evaluation-scoped generator ownership/result containment;
+  `src/runtime/evaluateDocument.ts` for normal-runtime executor installation;
+  `src/runtime/diagramModel.ts` for a diagram-safe environment and source-
+  located rejection of native frame expressions;
   `src/runtime/measurement.ts` only for directly required shared unit
   helpers; `src/typechecker/checkDocument.ts`; `src/numeric/nativeApi.ts`;
-  `scripts/check-native-api-catalog.ts`; `tests/nativeApiRuntime.test.ts`
-  and narrowly related runtime/Measurement tests; `scripts/smoke-native-api-node.mjs`
-  (new); S155 `builder-evidence.md`; and S155-specific state/decision/
-  question entries.
+  `scripts/check-native-api-catalog.ts`; `scripts/build-diagram-runtime.ts`
+  for the bundle exclusion assertion; generated
+  `src/renderer/diagramBrowserRuntime.ts`; `tests/nativeApiRuntime.test.ts`
+  and narrowly related runtime/Measurement/diagram tests;
+  `scripts/smoke-native-api-node.mjs` (new); S155 `builder-evidence.md`; and
+  S155-specific state/decision/question entries.
 - Root/child manifests and lockfiles are not owned. The S154 root pin is
-  fixed. `src/renderer/diagramBrowserRuntime.ts` is a protected generated
-  output: inventory it, but stop for approval if a build changes it.
+  fixed. The currently observed oversized diagram bundle is not approved as
+  final; the generated file may change only through the approved isolated
+  build and only if its module graph excludes `numpy-ts`.
 - Not owned: `moduleLoader.ts`, transpiler/emitter/runtime, desktop/VS Code
   app/source/transport files, language grammar/AST, docs/examples, prior
   sprint evidence, cache/temp cleanup, release files, or certification.
@@ -192,6 +231,7 @@
 - Stop if any FFT implementation requires stripping a Measurement unit or
   returning a Complex Measurement. The accepted exception is limited to
   value-preserving `fftshift`/`ifftshift`.
-- Stop if an output/cache/temp root was not inventoried or if a build changes
-  the protected diagram runtime. Do not delete, restore, or silently accept
-  generated/cache output changes.
+- Stop if an output/cache/temp root was not inventoried, the diagram bundle
+  still includes `numpy-ts`, ordinary diagram `fn` behavior regresses, or
+  generated output changes outside the approved bundle build. Do not
+  manually edit, restore, or silently accept generated/cache output changes.

@@ -11,11 +11,26 @@
   implementation. The Architect amended all four S155 sprint documents on
   2026-12-22. This decision does not approve code changes; obtain a revised
   Builder code gate before implementation resumes.
-- The Lead Developer chose **replan isolation** after the first Stage 2 build
-  changed the protected diagram runtime. Do not accept or restore that
-  generated output. The Architect must revise the runtime integration so
-  `numpy-ts` is isolated from the protected diagram bundle; the changed output
-  remains untouched pending a separate disposition.
+
+## V0.27 Sprint 155 Diagram Runtime Boundary (2026-12-22)
+
+- Keep the generated `diagramBrowserRuntime` free of `numpy-ts`. The Stage 2
+  build exposed a static dependency from the shared expression evaluator to
+  the numerical adapter. Inject the native executor only into the normal
+  document-evaluation environment.
+- Preserve dynamic diagram frames and ordinary user-defined `fn` calls:
+  the existing shared AMX evaluator resolves and runs those functions before
+  each frame is drawn. Numerical values needed in a diagram are computed
+  during normal document evaluation and passed as AMX bindings. Direct or
+  transitive native calls in frame-evaluated diagram expressions fail with a
+  source-located diagnostic before browser rendering.
+- The Lead Developer selected this boundary after reviewing the Builder's
+  Stage 2 finding: diagrams do not bundle or invoke `numpy-ts` directly, while
+  ordinary `fn` expressions remain executable through the current evaluator.
+- The existing 8,782,086-byte generated output remains untouched and
+  unaccepted. The isolated build may generate a replacement; it must use the
+  build script and prove the `numpy-ts` module is absent. No manual restore or
+  code-gate approval is implied.
 
 ## V0.27 Sprint 155 Architect Decisions (2026-12-22)
 

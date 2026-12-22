@@ -101,6 +101,23 @@ Measurement, evaluation, module, and serialization contracts.
   diagnostics. Preserve the original package cause/message when reporting a
   failure; do not broadly catch errors, silently default, or return
   success-shaped values.
+- Isolate numerical dispatch from the browser diagram runtime. The shared
+  expression evaluator must not statically import `nativeApiRuntime`;
+  inject the native-call executor only into normal document evaluation.
+  `diagramBrowserRuntime` must continue to resolve and execute ordinary
+  user-defined `fn` calls with the existing AMX evaluator before drawing each
+  requested frame, but must not include `numpy-ts` or the native catalog
+  implementation.
+- Native API calculations used as diagram data must execute in normal
+  document evaluation before the diagram model is serialized; diagrams may
+  consume the resulting AMX bindings. Direct or transitive `an` calls in
+  expressions that the diagram frame evaluator would execute are rejected
+  with a source-located diagnostic before browser rendering.
+- Regenerate `src/renderer/diagramBrowserRuntime.ts` only through
+  `scripts/build-diagram-runtime.ts` after the dependency split. The new
+  generated output is in S155 scope and must be verified not to embed a
+  `numpy-ts` package module. Do not manually edit or restore the currently
+  observed oversized generated output.
 - Extend the shared static Measurement checker to cover every S153-approved
   Measurement family and reject all unspecified cases, using the same
   catalog rules as the runtime adapter.
@@ -123,6 +140,10 @@ Measurement, evaluation, module, and serialization contracts.
 - Changes to `moduleLoader.ts` security/containment, input/output paths,
   existing measurement semantics, renderer/report formats, or package
   placement/version.
+- Redesigning diagram syntax, animation behavior, frame transport, SVG output,
+  or the diagram payload format. Preserve existing dynamic frame evaluation
+  and ordinary user-defined `fn` behavior; only isolate the numerical adapter
+  and prohibit native calls in diagram frame expressions.
 - Mutating API exposure, implicit random-state APIs, BigInt-backed dtypes,
   asynchronous/path-based I/O, unsupported values, lossy coercion, or any
   undefined Measurement-unit behavior.
@@ -143,10 +164,13 @@ Measurement, evaluation, module, and serialization contracts.
   `C:\Users\gamez\AppData\Local\Temp`; `D:\AppData\Local\Temp` was absent
   then. Recheck rather than assume those paths are unchanged.
 - Inventory the tracked build-generated
-  `src/renderer/diagramBrowserRuntime.ts` before builds. S154 retained its
-  generated blob after explicit Product Owner approval; it is not an S155
-  implementation target. If a build changes it, stop and seek separate
-  approval; do not edit, restore, or silently accept it.
+  `src/renderer/diagramBrowserRuntime.ts` before builds. The first S155 Stage 2
+  build expanded it from 80,283 bytes to 8,782,086 bytes by pulling in the
+  new numerical adapter; that output is unaccepted and must not be restored
+  manually. After isolating the adapter, a successful build is expected to
+  regenerate this file. Accept that generated change only when the build
+  dependency graph proves `numpy-ts` is absent and ordinary diagram `fn`
+  execution remains covered.
 - Encode per-operation Measurement rules in the shared catalog. S154's
   generic catalog references and small hard-coded allowlist did not cover all
   S153-approved Measurement families; S155 is responsible for completing
@@ -177,9 +201,11 @@ Measurement, evaluation, module, and serialization contracts.
   failure, VS Code 31/1 EBUSY, and the accepted S152/S151 historical
   outcomes separately. Do not imply S155 resolves old UI or test-runner
   residuals.
-- No changes to package manifests/lockfiles, generated diagram runtime,
-  prior sprint evidence, or status records except the standard S155
-  `apply-pack` marker after this Architect pack is prepared.
+- No package manifest/lockfile changes, manual edits to generated diagram
+  output, prior sprint evidence changes, or cache/temp cleanup. The diagram
+  runtime may change only as the output of the approved build after the
+  adapter is isolated. Update status only to the standard S155
+  `apply-pack` marker after this Architect amendment.
 
 ## Deliverables
 
@@ -189,6 +215,9 @@ Measurement, evaluation, module, and serialization contracts.
 - Complete per-path Measurement rule metadata consumed by static checking
   and runtime validation, covering the accepted S153 contract and explicit
   rejection for every unsupported case.
+- Runtime dependency injection that keeps `numpy-ts` out of the generated
+  diagram bundle while preserving ordinary `fn`-driven frame evaluation, and
+  a regenerated diagram runtime with verifiable package exclusion.
 - Runtime tests and an executable direct Node 22.23.2 smoke harness.
 - S155 Builder evidence with exact file list, package metadata, all command
   results/test arithmetic, direct host result, inventories, failures/retries,

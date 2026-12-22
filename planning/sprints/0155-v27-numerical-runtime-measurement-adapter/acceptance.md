@@ -101,12 +101,43 @@ intact. Transpiler/UI integration and release remain out of scope.
   record contract. Unsupported internal handles cannot be serialized or
   leak into outputs.
 
+## Diagram Runtime Isolation and Function Behavior
+
+- `evaluateExpression.ts` has no static dependency on
+  `nativeApiRuntime.ts` or `numpy-ts`. The normal document evaluation
+  environment receives the native executor through explicit dependency
+  injection; its user-function call frames can invoke accepted `an` calls.
+- `diagramModel.ts` and the generated `diagramBrowserRuntime.ts` receive no
+  native executor. The generated bundle's dependency graph contains no
+  `node_modules/numpy-ts` input or package implementation.
+- Existing dynamic diagram frames remain supported. For ordinary AMX
+  expressions, `evaluateDiagramFrame` resolves called user-defined `fn`
+  declarations from the environment and executes them through the shared
+  evaluator before frame geometry is passed to the SVG renderer.
+- Numerical results needed by a diagram are computed in the normal document
+  runtime and supplied as AMX bindings. A direct or transitive native call
+  from an expression that the browser frame evaluator would execute fails
+  with a source-located diagnostic before scene serialization/rendering; it
+  must not fail later as an opaque browser runtime error.
+- Tests show: (1) top-level native evaluation and ordinary `fn` use in a
+  diagram work; (2) dynamic time-dependent `fn` calls still produce the
+  expected frames; (3) direct and transitive native frame calls fail clearly;
+  and (4) the generated diagram bundle remains free of `numpy-ts`.
+- The Stage 2 pre-amendment 8,782,086-byte diagram output remains unaccepted
+  and untouched until the approved isolated build generates its replacement.
+  Do not restore the old 80,283-byte blob manually; record old/new hashes,
+  sizes, and build-graph proof.
+
 ## Verification, Corrections, and Scope
 
 - `bun run check:native-api-catalog`, focused runtime/Measurement tests,
   `bun run build`, full root `bun test`, and the direct Node 22.23.2
   OpenAMX runtime smoke pass. Desktop and VS Code checks are run after
   authorization or explicitly classified BLOCKED/NOT RUN.
+- `bun run build` regenerates `diagramBrowserRuntime.ts` from the isolated
+  dependency graph, and the build's bundle check passes with zero
+  `numpy-ts` modules. The resulting source and its build metadata are
+  inventoried; no manual restore is used.
 - S154 baselines are preserved distinctly: root 855/0; desktop 9/0 plus RPC;
   VS Code 32/0. S153 VS Code 31/1 EBUSY and desktop `test:ui` startup failure
   remain historical; no visual UI pass or inherited-failure fix is implied.

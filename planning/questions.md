@@ -7,9 +7,13 @@
   and failed type-checking with TS2322/TS2345 in the new runtime adapter.
 - Builder stopped without retry, editing, or restoring the generated file.
 - **Resolved by Lead Developer:** do not accept or restore the generated
-  output; replan Stage 2 to isolate the native adapter from the diagram bundle.
-  The changed file remains untouched pending an Architect plan and separate
-  generated-output disposition. Builder made no retry.
+  output; the Architect has amended Stage 2 to isolate the native adapter
+  from the diagram bundle. Preserve dynamic frame evaluation and ordinary
+  `fn` calls; precompute numerical values in the main runtime and pass them
+  into diagrams, rejecting native calls in frame-evaluated expressions.
+  Builder must obtain a revised code gate. The changed file remains untouched
+  until an approved build regenerates it without `numpy-ts`. Builder made no
+  retry.
 
 ## V0.27 Sprint 155 Builder Stage 1 Checkpoint (2026-12-22)
 

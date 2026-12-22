@@ -1,5 +1,5 @@
 {
-  "phase": "awaiting-approval",
+  "phase": "apply-pack",
   "sprint": "155",
-  "note": "Sprint 155 Stage 2 paused by Lead Developer direction: do not accept or restore the generated diagram runtime change; Architect must replan runtime isolation before Builder work resumes."
+  "note": "Sprint 155 Architect packet amended to inject the native adapter only in normal document evaluation and exclude numpy-ts from the generated diagram runtime. Builder remains paused pending a revised code gate."
 }

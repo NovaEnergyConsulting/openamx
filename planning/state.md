@@ -1,5 +1,22 @@
 # Planning State
 
+## V0.27 Sprint 155 Diagram Bundle Isolation Amendment (2026-12-22)
+
+- The Stage 2 build revealed that importing `nativeApiRuntime` from the shared
+  evaluator pulled `numpy-ts` into `diagramBrowserRuntime`, growing the
+  generated file from 80,283 bytes to 8,782,086 bytes. The output remains
+  untouched and unaccepted; do not restore it manually.
+- The Lead Developer chose isolation: install the native executor only in
+  normal document evaluation, remove the static adapter dependency from the
+  shared evaluator, and keep the generated diagram bundle free of
+  `numpy-ts`. The Product Owner chose to preserve animated frames and ordinary
+  user-defined `fn` execution; native results must be precomputed by the main
+  runtime and passed to diagrams as AMX values. Direct/transitive native
+  calls in frame-evaluated diagram expressions are rejected before rendering.
+- S155 packet now owns regenerating `diagramBrowserRuntime.ts` through the
+  build script, with bundle-graph proof that `numpy-ts` is absent. This is not
+  approval to resume code: Builder needs a revised code gate.
+
 ## V0.27 Sprint 155 Stage 2 Build Stop (2026-12-22)
 
 - The Stage 2 code gate was approved and Builder changed
@@ -12,9 +29,10 @@
   `1406b1f622133e1072c5457af9e31f09f4f9088b`). Builder made no retry and did
   not edit, restore, or clean the generated file.
 - The Lead Developer chose **replan isolation**: do not accept or restore the
-  generated output. It remains changed and untouched. The Architect must
-  revise the runtime boundary to keep `numpy-ts` out of the protected diagram
-  bundle before Builder work resumes. Evidence:
+  generated output. It remains changed and untouched. The Architect
+  subsequently revised the runtime boundary to keep `numpy-ts` out of the
+  regenerated diagram bundle. Builder work still requires a revised code
+  gate. Evidence:
   [S155 Builder evidence](./sprints/0155-v27-numerical-runtime-measurement-adapter/builder-evidence.md).
 
 ## V0.27 Sprint 155 Builder Stage 1 Checkpoint (2026-12-22)

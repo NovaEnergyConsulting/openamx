@@ -29,9 +29,12 @@ treatment. Do not implement transpiler or editor-surface integration.
 - **owns**: After the separate Builder code gate: `src/runtime/nativeApiRuntime.ts`
   (new), `src/runtime/evaluateExpression.ts`, narrowly scoped
   `src/runtime/environment.ts` and `src/runtime/measurement.ts`,
+  `src/runtime/evaluateDocument.ts`, `src/runtime/diagramModel.ts`,
   `src/typechecker/checkDocument.ts`, `src/numeric/nativeApi.ts`,
-  `scripts/check-native-api-catalog.ts`, `tests/nativeApiRuntime.test.ts`
-  (new) and directly related runtime/Measurement tests,
+  `scripts/check-native-api-catalog.ts`,
+  `scripts/build-diagram-runtime.ts`, generated
+  `src/renderer/diagramBrowserRuntime.ts`, `tests/nativeApiRuntime.test.ts`
+  (new) and directly related runtime/Measurement/diagram tests,
   `scripts/smoke-native-api-node.mjs` (new), this sprint's
   `builder-evidence.md`, and S155-specific planning-ledger additions.
 - **must_not**: Do not alter the exact `numpy-ts@1.8.0` pin, any manifest or
@@ -41,15 +44,17 @@ treatment. Do not implement transpiler or editor-surface integration.
   excluded APIs, arbitrary package properties, BigInt, mutators, global/
   unseeded randomness, async/path I/O, or undefined Measurement behavior.
   Do not run npm metadata/install commands, clean/restore caches/temp data,
-  or edit/restore the generated diagram runtime without separate approval.
+  manually edit or restore the generated diagram runtime, or allow its
+  generated dependency graph to include `numpy-ts`.
 - **acceptance**: Meet every criterion in `acceptance.md`: deterministic
   runtime coverage for all 406 PROPOSE paths, robust scalar/list/tuple
   normalization, complete shared Measurement rules, evaluation-owned seeded
   generators that never escape, rejection of Measurements by every FFT
   operation except value-preserving `fftshift`/`ifftshift`, explicit
   diagnostics, no input mutation, unchanged serialization/list/module
-  semantics, successful root/Node verification, and honest preservation of
-  prior baselines.
+  semantics, a `numpy-ts`-free diagram bundle with ordinary dynamic `fn`
+  behavior preserved, successful root/Node verification, and honest
+  preservation of prior baselines.
 - **verification**: After explicit Builder code-gate and command/network
   authorization, run the Bun metadata fetch, catalog check, focused/full root
   tests/build, exact Node 22.23.2 smoke, authorized desktop and VS Code
@@ -66,6 +71,20 @@ treatment. Do not implement transpiler or editor-surface integration.
   Runtime scalar/list/multi-result normalization is determined by actual
   returned values and catalog metadata. Do not widen the public checker
   union to address this residual.
+- Keep the diagram browser runtime on the shared browser-safe AMX evaluator,
+  with no static import of the native adapter. Ordinary `fn` calls in
+  dynamic diagram expressions remain resolved and executed before each frame
+  is drawn. Compute `an` results in the normal document runtime and pass them
+  as AMX values; reject direct or transitive native calls in expressions
+  evaluated by the diagram frame runtime before browser rendering.
+- Inject the native-call executor only into normal document evaluation and
+  its user-function frames. The diagram environment must not receive or
+  serialize that executor. Extend the diagram bundle build check to fail if
+  its module graph includes `numpy-ts`.
+- The current 8,782,086-byte generated diagram runtime is an unaccepted
+  pre-amendment output and must remain untouched until an approved build
+  regenerates it from the isolated dependency graph. Do not manually restore
+  the old 80,283-byte version.
 - Complete the S153-defined Measurement families that S154 deferred.
   Represent Measurement behavior per catalog operation, and use the same
   machine-readable rule in static checking and runtime validation. Any
@@ -103,6 +122,7 @@ the existing S148 portable runtime; do not download or substitute Node.
   - `bun -e "for (const request of ['latest','1.8.0']) { const response=await fetch('https://registry.npmjs.org/numpy-ts/'+request); if(!response.ok) throw new Error(request+' registry status '+response.status); const data=await response.json(); console.log(JSON.stringify({request,version:data.version,license:data.license,engines:data.engines,exports:request==='1.8.0'?data.exports:undefined,integrity:data.dist?.integrity})); }"`
   - `bun run check:native-api-catalog`
   - `bun test tests/nativeApiRuntime.test.ts tests/nativeApi.test.ts tests/measurements.test.ts tests/listSemantics.test.ts`
+  - `bun test tests/diagram.test.ts`
   - `bun run build`
   - `bun test`
   - `& .\planning\sprints\0148-v26-langium-ast-complete-document-facade\spike\.runtime\node-v22.23.2-win-x64\node.exe --version`
@@ -117,12 +137,14 @@ the existing S148 portable runtime; do not download or substitute Node.
 
 `tests/nativeApiRuntime.test.ts`, `scripts/smoke-native-api-node.mjs`, and
 the catalog's machine-readable Measurement rules/checks are S155
-deliverables. Run the Node smoke after the root build. The desktop UI runner
-failure from S153 is not authorization to repair its runner; do not infer
-visual acceptance. Inventory VS Code host temporary roots before its test.
-The generated diagram runtime is protected: if the build changes its
-pre-inventoried hash, stop for approval rather than reverting or accepting
-the change.
+deliverables. Run the Node smoke after the root build. The root build is now
+expected to regenerate `src/renderer/diagramBrowserRuntime.ts`; accept only
+the generator-produced file whose build graph contains no `numpy-ts`, while
+preserving ordinary `fn`-driven frames. Do not manually restore the old
+artifact or accept an output that still includes the package. The desktop UI
+runner failure from S153 is not authorization to repair its runner; do not
+infer visual acceptance. Inventory VS Code host temporary roots before its
+test.
 
 ## Builder Work
 
@@ -148,9 +170,11 @@ the change.
    FFT tests for static/runtime Measurement rejection, exact-unit-preserving
    shifts, and Complex result preservation.
 8. Run authorized commands. Capture first failures/retries, post-run
-   inventories, `diagramBrowserRuntime.ts` hash, test arithmetic, and exact
-   runtime results. Stop on unexpected generated output changes; never clean
-   or restore caches/temp roots.
+   inventories, `diagramBrowserRuntime.ts` hash and size, bundle module-graph
+   proof, test arithmetic, and exact runtime results. Stop if `numpy-ts`
+   remains in the diagram bundle or if ordinary dynamic `fn` frame behavior
+   regresses; never manually edit/restore generated output or clean caches/
+   temp roots.
 9. Update S155 evidence and ledgers only. Preserve all S154/S153/S152
    results, and report exact changed files, deviations, and unresolved
    blockers for separate Product Owner disposition.

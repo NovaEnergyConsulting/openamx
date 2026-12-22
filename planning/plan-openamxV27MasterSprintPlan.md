@@ -282,6 +282,15 @@ Depends on S154's qualified-call AST and static API catalog.
 - Use Bun-native registry metadata only. Inventory resolved OS temporary
   roots and the tracked generated diagram runtime before tests/builds; stop
   rather than silently accept a generated-output change.
+- Inject the native executor only into normal document evaluation; the shared
+  expression evaluator and generated `diagramBrowserRuntime` must not import
+  `numpy-ts`. Preserve dynamic diagram frames and ordinary user-defined `fn`
+  calls before each frame is drawn. Compute numerical results in the normal
+  document runtime and pass them as AMX bindings; direct or transitive native
+  calls in diagram-frame expressions are rejected before browser rendering.
+- Regenerate the diagram runtime only through its build script and verify the
+  build graph excludes `numpy-ts`. The oversized pre-amendment generated
+  output is not accepted or manually restored.
 
 ### Sprint 156: Editor, Desktop, and VS Code Integration
 

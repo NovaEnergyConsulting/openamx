@@ -1,3 +1,52 @@
+# ARCHITECT AMENDMENT — V0.27 Sprint 155 Diagram Runtime Isolation (2026-12-22)
+
+## Where things stand
+The Stage 2 build pulled `numpy-ts` into the generated browser diagram runtime
+through a static evaluator import. The generated output grew to 8.78 MB and
+remains untouched and unaccepted. The S155 packet now isolates native
+execution from the diagram frame evaluator.
+
+## Executive summary
+**Business outcome**: S155 can proceed with runtime integration while
+preserving the existing diagram animation and ordinary `fn` behavior without
+shipping `numpy-ts` in the diagram bundle.
+
+**Current focus**: Builder must submit a revised code-gate plan covering the
+evaluator boundary, diagram runtime dependency check, and regenerated output.
+
+**What is proven**: Stage 1 catalog/Measurement tests and build passed; the
+Stage 2 failure and generated-output delta are recorded in Builder evidence.
+
+**What is not live**: Stage 2 runtime integration, isolated diagram bundle,
+runtime tests, Node smoke, full suite, and desktop/VS Code validation.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Native adapter separation | passed | Packet installs the adapter only in normal document evaluation and rejects native calls in frame-evaluated diagram expressions. |
+| Diagram behavior boundary | passed | Preserve dynamic frames and ordinary `fn` calls; native results are precomputed and passed as AMX values. |
+| Generated output validation | attention | Current 8.78 MB output remains unaccepted; a revised code gate and regenerated bundle-graph proof are required. |
+
+## Plan corrections
+The Stage 2 static import from `evaluateExpression.ts` pulled `numpy-ts` into
+`diagramBrowserRuntime`. The revised packet injects native execution only into
+normal document evaluation, keeps the shared AMX frame evaluator browser-safe,
+and requires a build-graph assertion excluding the package. User-defined
+`fn` calls without native calls remain dynamically resolved/executed before
+each diagram frame is drawn. Native calculations must be materialized in the
+main runtime and passed to diagrams; direct/transitive native calls in
+frame-evaluated expressions are rejected.
+
+## Recommended next Architect action
+**Do:** Return the amended S155 packet for a revised Builder code gate.
+**Owner:** Builder / Product Owner.
+**Decision:** Preserve dynamic diagrams and ordinary `fn` calls without
+embedding `numpy-ts`; do not accept or manually restore the existing generated
+output.
+
+---
+
 # BUILDER HANDOFF — V0.27 Sprint 155 Stage 2 Halt (2026-12-22)
 
 ## Where things stand
