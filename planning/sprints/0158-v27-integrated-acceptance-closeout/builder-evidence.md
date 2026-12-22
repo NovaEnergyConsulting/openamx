@@ -1,7 +1,12 @@
 # Sprint 158 Builder Evidence — V0.27 Integrated Acceptance and Closeout
 
-**Status:** Verification complete; Builder recommends closeout with recorded
-residuals. Product Owner disposition is separate and pending.
+**Status:** ACCEPTED/CLOSED by the Product Owner on 2026-12-22 after the
+Builder's verification closeout. The Product Owner confirmed that checks and
+tests were performed and V0.27.0 feature implementation is complete.
+
+The Product Owner stated: “I have now performed checks and tests. The sprint
+can be accepted and closed. This completes the implementation of features for
+version 0.27.0.”
 
 ## Authority and starting state
 
@@ -130,12 +135,13 @@ row was changed.
 
 ## Recommendation
 
-**Builder recommendation: close Sprint 158 with recorded residuals, pending
-separate Product Owner disposition.** The evidence proves the listed root,
-runtime, desktop service/worker, build, compile, and protocol surfaces only.
-It does not establish browser visual acceptance, a clean VS Code host run,
-completion of the S155 `an.allclose` correction, fresh CLI file emission,
-release readiness, or platform certification.
+**Builder recommendation:** Close Sprint 158 with recorded residuals. The
+Product Owner accepted and closed the sprint. The evidence proves the listed
+root, runtime, desktop service/worker, build, compile, and protocol surfaces
+only. It does not establish browser visual acceptance, a clean VS Code host
+run, completion of the S155 `an.allclose` correction, fresh CLI file
+emission, release readiness, or platform certification. The Product Owner's
+acceptance does not reclassify these recorded residuals.
 
 ## Plan corrections
 

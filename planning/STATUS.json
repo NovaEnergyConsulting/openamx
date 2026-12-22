@@ -1,5 +1,5 @@
 {
   "phase": "sprint-closed",
   "sprint": "158",
-  "note": "Sprint 158 Builder verification is complete with recorded residuals. Root, runtime, desktop service/worker, build, VS Code compile, and Node 22 protocol checks passed; desktop UI was blocked before startup and VS Code host was 32/1 on EBUSY. Preserve S152-S157 evidence, the S155 allclose residual, and S157 CLI AMX6001 disposition. Product Owner disposition remains separate; no release or platform-readiness claim."
+  "note": "Sprint 158 is ACCEPTED/CLOSED by the Product Owner, who confirmed checks and tests were performed and V0.27.0 feature implementation is complete. Preserve the recorded desktop UI startup block, VS Code 32/1 EBUSY result, S155 allclose residual, and S157 CLI AMX6001 disposition. This acceptance is not a release or platform-readiness claim."
 }

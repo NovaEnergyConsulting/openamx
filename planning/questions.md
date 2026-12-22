@@ -1,5 +1,12 @@
 # Planning Questions (Sprint 002)
 
+## V0.27 Sprint 158 Product Owner Disposition (2026-12-22)
+
+- **Resolved:** The Product Owner accepted and closed Sprint 158 and confirmed
+  completion of V0.27.0 feature implementation.
+- No additional S158 scope question remains. Keep the recorded validation
+  residuals visible; any release or publication decision is separate.
+
 ## V0.27 Sprint 158 Builder Closeout (2026-12-22)
 
 - No new S158 product-semantic question was raised. The integrated matrix is

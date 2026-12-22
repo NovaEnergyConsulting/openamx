@@ -1,19 +1,19 @@
 # BUILDER HANDOFF — V0.27 Sprint 158 Integrated Acceptance (2026-12-22)
 
 ## Where things stand
-Sprint 158 completed the authorized cross-surface checks for V0.27. The root, desktop service/worker, and current Node 22 protocol checks passed; one desktop browser run could not start and the VS Code host run retained one Windows cleanup failure. The Builder recommends closeout with those residuals visible; Product Owner disposition is still separate.
+The Product Owner accepted and closed Sprint 158 after performing checks and tests, confirming that V0.27.0 feature implementation is complete. Root, desktop service/worker, and current Node 22 protocol checks passed; the recorded desktop browser startup block and VS Code cleanup failure remain visible. This closes the sprint, not a release or platform-readiness claim.
 
 ## Executive summary
-**Business outcome**: Current direct evidence is recorded for the V0.27 root, runtime, desktop, and VS Code surfaces without changing product code.
+**Business outcome**: Sprint 158 is accepted and closed, completing implementation of the V0.27.0 features with cross-surface evidence and recorded residuals.
 
-**Current focus**: Obtain separate Product Owner disposition for the Builder's closeout recommendation; keep the S155 `an.allclose` correction on its separate path.
+**Current focus**: Carry the accepted V0.27.0 implementation baseline forward; keep the S155 `an.allclose` correction on its separate path.
 
 **What is proven**: Catalog/build and root test results, Bun and Node 22.23.2 native smoke, S153 package and worker probes, desktop typecheck/tests/web build, VS Code compilation, and a current Node 22 LSP handshake.
 
 **What is not live**: No release, deployment, certification, platform-readiness, or visual UI acceptance is claimed. The desktop browser suite did not start, VS Code host cleanup has an EBUSY residual, and the omitted-tolerance `an.allclose` correction is not verified.
 
 ## Current status
-The authorized integrated verification matrix is complete. The root suite passed 875/0 with 6,958 expectations; the separate VS Code host suite reported 32 passing and 1 failing on EBUSY. Desktop typecheck, service tests, worker tests, and web build passed; its single UI attempt was blocked before test startup. No source or generated-source changes were made.
+Sprint 158 is accepted and closed by the Product Owner, who confirmed that checks and tests were performed and V0.27.0 feature implementation is complete. The root suite passed 875/0 with 6,958 expectations; the separate VS Code host suite reported 32 passing and 1 failing on EBUSY. Desktop typecheck, service tests, worker tests, and web build passed; its single UI attempt was blocked before test startup. No source or generated-source changes were made.
 
 ## Since last sprint
 S157 remains complete with its own residuals: 31/2 VS Code EBUSY, the CLI AMX6001 refusal because its target existed, and the separately assigned S155 `an.allclose` issue. S158's 32/1 VS Code run is a new distinct result. The S156 32/1 host and desktop Playwright pre-start failures remain historical and unchanged.
@@ -44,7 +44,7 @@ S157 remains complete with its own residuals: 31/2 VS Code EBUSY, the CLI AMX600
 - S157 CLI file emission remains unverified because the approved target already existed; no new target is authorized.
 
 ## Open questions for the Architect
-No new S158 product-scope question is open. Product Owner disposition of this closeout recommendation remains outstanding; the S155 correction remains separately assigned.
+No new S158 product-scope question is open. Product Owner disposition is ACCEPTED/CLOSED; the S155 correction remains separately assigned.
 
 ## Validation / test status
 **Tests:** 907 passing, 1 failing.
@@ -87,9 +87,9 @@ present, so its status is NOT RUN/ATTENTION.
 None — the plan held. The first desktop UI and VS Code host outcomes matched the packet's defined failure classifications; no scope change or source repair was needed.
 
 ## Recommended next Architect action
-**Do:** Submit the Builder's closeout recommendation and this evidence for separate Product Owner disposition; keep the S155 runtime correction distinct.
-**Owner:** Architect / Product Owner.
-**Decision:** Whether to accept and close S158 with the recorded host/UI and `an.allclose` residuals. No release or platform claim is implied.
+**Do:** Carry the accepted S158 closeout and completed V0.27.0 feature implementation into future planning; keep the S155 runtime correction distinct.
+**Owner:** Architect.
+**Decision:** No further S158 disposition is pending. Any release or publication decision remains separate.
 
 ---
 

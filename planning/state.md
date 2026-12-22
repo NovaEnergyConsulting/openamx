@@ -1,5 +1,14 @@
 # Planning State
 
+## V0.27 Sprint 158 Product Owner Acceptance (2026-12-22)
+
+- The Product Owner confirmed: “I have now performed checks and tests. The
+  sprint can be accepted and closed. This completes the implementation of
+  features for version 0.27.0.”
+- Sprint 158 is ACCEPTED/CLOSED. V0.27.0 feature implementation is complete.
+  The Builder's recorded evidence and host/UI residuals remain unchanged;
+  acceptance does not add a release, deployment, or platform-readiness claim.
+
 ## V0.27 Sprint 158 Builder Closeout (2026-12-22)
 
 - The approved integrated verification matrix completed on branch

@@ -1,5 +1,13 @@
 # Planning Decisions
 
+## V0.27 Sprint 158 Product Owner Disposition (2026-12-22)
+
+- The Product Owner accepted and closed Sprint 158 after performing checks
+  and tests, and confirmed that V0.27.0 feature implementation is complete.
+- Preserve the Builder's recorded EBUSY, desktop UI startup, S155
+  `an.allclose`, and S157 CLI residuals as evidence; acceptance does not
+  reclassify them or imply release/publication.
+
 ## V0.27 Sprint 158 Builder Closeout (2026-12-22)
 
 - The Lead Developer authorized the exact S158 command matrix and listed
