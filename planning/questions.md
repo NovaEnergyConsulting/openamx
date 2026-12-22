@@ -1,5 +1,17 @@
 # Planning Questions (Sprint 002)
 
+## V0.27 Sprint 157 Planning (2026-12-22)
+
+- No new product-semantic decision is open for the S157 master-plan scope.
+  Use S153's accepted inventory and S155 runtime semantics for interpreter/
+  transpiler parity, specification, and numerical example.
+- Preserve S156's final VS Code 32/1 EBUSY and desktop Playwright startup
+  block as accepted residuals. No runner repair, clean-host claim, or visual
+  acceptance is authorized by S157.
+- The Builder needs a separate file-by-file code gate. In particular, keep
+  Generator/session state per generated `run()` and shared only across that
+  run's imported modules/functions.
+
 ## V0.27 Sprint 156 Planning (2026-12-22)
 
 - No new product-semantic decision is open for the master-plan scope:

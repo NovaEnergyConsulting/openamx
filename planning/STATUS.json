@@ -1,5 +1,5 @@
 {
-  "phase": "sprint-closed",
-  "sprint": "156",
-  "note": "Sprint 156 accepted and closed with recorded residuals: VS Code EBUSY cleanup failure and desktop Playwright webServer startup block. No runner repair or diagram output change was made."
+  "phase": "apply-pack",
+  "sprint": "157",
+  "note": "Sprint 157 Architect pack prepared for transpiler parity, V0.27 specification, and numerical-computing example. Preserve S156 VS Code EBUSY and desktop Playwright startup residuals; Builder code gate required."
 }

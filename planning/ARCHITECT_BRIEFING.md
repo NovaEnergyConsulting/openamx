@@ -1,3 +1,56 @@
+# ARCHITECT UPDATE — V0.27 Sprint 157 Planning (2026-12-22)
+
+## Where things stand
+Sprint 156 connected native API help to VS Code and desktop's existing editor
+path. It closed with a VS Code cleanup failure and a desktop UI runner that
+could not start. Sprint 157 now focuses on generated-TypeScript parity and
+the public V0.27 documentation/example.
+
+## Executive summary
+**Business outcome**: Authors will be able to transpile approved `an` calls
+and get behavior matching the interpreter, with a documented, testable V0.27
+contract.
+
+**Current focus**: Builder handoff for shared-runtime lowering, per-run
+native state, parity tests, and docs/examples.
+
+**What is proven**: S155 runtime and diagram isolation passed; S156 native
+completion/signature wiring passed its root, desktop service, and focused
+feature checks.
+
+**What is not live**: Transpiled `an` execution, the V0.27 spec/example,
+visual desktop/VS Code acceptance, clean S156 host/UI runs, or release
+readiness.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| S155 runtime/catalog | passed | Root 869/0, diagram 28/0, Node 22.23.2 smoke, and desktop checks passed. |
+| S156 editor integration | passed | Root/desktop checks and new VS Code feature test passed; overloads reach LSP/RPC. |
+| S156 host/UI runners | attention | VS Code final 32/1 EBUSY; desktop Playwright failed before startup. |
+| S157 parity gate | attention | Transpiler lowering, strict compile, generated-runtime state, and public docs/example remain to be implemented and verified. |
+
+## Plan corrections
+S155 showed that private `NativeResult` alternatives and complete
+Boolean/Complex/Number result-element categories must survive generated-code
+typing without becoming public types. S155's Node smoke needed a narrow
+extensionless ESM resolver. S156's final VS Code host run remained 32/1 EBUSY
+and desktop Playwright did not start. S157 carries these forward: test
+generated code independently from interpreter-only checks, use one run-scoped
+native context shared across imports/functions, and retain runner residuals
+without unrelated repairs.
+
+## Recommended next Architect action
+**Do:** Hand off S157 for a Builder code gate covering transpiler lowering,
+parity tests, spec/example, and docs.
+**Owner:** Builder / Product Owner.
+**Decision:** Preserve per-run native state, private catalog result types,
+the shared runtime boundary, and S156 runner residuals; no release authority
+follows.
+
+---
+
 # BUILDER HANDOFF — V0.27 Sprint 156 (2026-12-22)
 
 ## Where things stand

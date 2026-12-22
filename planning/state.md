@@ -1,5 +1,29 @@
 # Planning State
 
+## V0.27 Sprint 157 Architect Pack (2026-12-22)
+
+- S156 was accepted and closed with recorded residuals: final VS Code host
+  suite 32/1 at Windows EBUSY cleanup, and desktop Playwright failed before
+  startup. No visual acceptance is claimed.
+- S157 plans transpiler lowering through the existing
+  `openamx/transpiler-runtime`, strict TypeScript compilation, and
+  interpreter/transpiler parity, plus the V0.27 spec/example/root/desktop/
+  VS Code documentation updates.
+- Carry forward S155's private `NativeResult` and Generator handling,
+  complete catalog result categories, one run-scoped runtime context shared
+  across imports, and the package-free diagram evaluator. Preserve S156
+  runner residuals; do not fix or reclassify them.
+
+## V0.27 Sprint 156 Product Owner Closeout (2026-12-22)
+
+- The Product Owner accepted and closed S156 with recorded residuals. The
+  final VS Code host suite was 32/1 at Windows EBUSY cleanup; desktop
+  `test:ui` failed before Playwright startup. No visual pass or clean-host
+  claim follows.
+- Root, desktop typecheck/RPC/tests/web build, and the new VS Code native
+  feature test passed at recorded scope. Full per-command evidence is in
+  [S156 Builder evidence](./sprints/0156-v27-editor-desktop-vscode-integration/builder-evidence.md).
+
 ## V0.27 Sprint 156 Builder Closeout (2026-12-22)
 
 - The approved VS Code LSP and desktop typed-RPC/CodeMirror implementation is

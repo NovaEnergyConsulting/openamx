@@ -210,9 +210,9 @@ Code bundles before committing to production integration.
 
 V0.26 Sprint 152 is the latest accepted closeout. V0.25 Sprint 146 and V0.26
 Sprints 147-152 are closed. The Product Owner accepted S153's GO recommendation
-for `numpy-ts@1.8.0`, S154 with recorded residuals, and S155 with a recorded
-VS Code EBUSY residual on 2026-12-22; **Sprint 156 is next**. Keep all
-S152-S155 evidence and residuals unchanged.
+for `numpy-ts@1.8.0`, S154 and S155 with recorded residuals, and S156 with
+recorded VS Code EBUSY and desktop UI-runner residuals on 2026-12-22;
+**Sprint 157 is next**. Keep all S152-S156 evidence and residuals unchanged.
 
 ### Sprint 153: numpy-ts Qualification and Numerical Contract
 
@@ -322,18 +322,34 @@ recorded.
   Windows UI-runner startup issue; do not repair unrelated test-runner
   behavior or claim visual acceptance without direct evidence.
 
+S156 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. Root and desktop service/
+build checks passed, but the final VS Code host suite was 32/1 at Windows
+EBUSY and desktop `test:ui` failed before Playwright startup. No visual
+acceptance or clean host-suite claim follows.
+
 ### Sprint 157: Transpiler Parity, Documentation, and Examples
 
 Depends on S154's AST/catalog and S155's runtime adapter. Documentation and
-examples may begin from the S153-approved contract.
+examples may begin from the S153-approved contract. S156 is closed with the
+VS Code and desktop UI-runner residuals recorded; S157 does not repair or
+reclassify them.
 
 - Lower `an` calls through the shared transpiler runtime and verify strict
   TypeScript compilation, interpreter/transpiler parity, Measurement values,
   mutation, seeded randomness, and diagnostic identity.
+- Create a fresh private native execution context per generated top-level
+  run, shared by that run's imported modules and functions. Preserve S154/
+  S155 private `NativeResult`/`NativeGenerator` boundaries and all catalog
+  result-element categories, including Boolean/Complex dtype unions.
+- Do not emit direct `numpy-ts` imports in generated modules. Lower through
+  `openamx/transpiler-runtime`, with no process-global Generator state.
+- Keep diagrams on the existing package-free frame evaluator; precompute
+  native values before diagram creation and pass AMX values into the view.
 - Add the V0.27 language specification, update relevant root/desktop/VS Code
   docs, and add/update a numerical-computing example and table of contents.
 - Verify documented snippets against the approved callable inventory and
-  explicit exclusions.
+  explicit exclusions, and execute the example through both interpreter and
+  strict-compiled transpiled output.
 
 ### Sprint 158: Integrated Acceptance and V0.27 Closeout
 
