@@ -32,7 +32,6 @@ import { fieldRegistry } from '../typechecker/declarationRegistry';
 import { canonicalUnit, composeUnits, isAffineUnit, isMeasurement, measurement, measurementDisplayValue, measurementPhysicalValue, powerUnit, sqrtMeasurement, unitFromMetadata, type MeasurementUnit, type MeasurementValue } from './measurement';
 import { complexBinary, complexUnary, createComplex, isComplex } from './complex';
 import { createDiagramModel } from './diagramModel';
-import { evaluateNativeApiCall } from './nativeApiRuntime';
 
 export function validateRuntimeValue(
   value: unknown,
@@ -447,8 +446,17 @@ export function evaluateExpression(
       return evalFunctionCall(node as FunctionCallNode, env, file);
 
     case 'qualifiedNativeCall': {
+      const executor = env.getNativeCallExecutor();
+      if (!executor) {
+        return staticError(
+          'AMX3004',
+          `Qualified native call '${node.path.join('.')}' is unavailable in this evaluation context`,
+          node.source,
+          file
+        );
+      }
       const args = node.arguments.map(argument => evaluateExpression(argument, env, file));
-      return evaluateNativeApiCall(node, args, env, file);
+      return executor(node, args, env, file);
     }
 
     case 'rangeExpression':

@@ -47,7 +47,118 @@ output.
 
 ---
 
-# BUILDER HANDOFF — V0.27 Sprint 155 Stage 2 Halt (2026-12-22)
+# BUILDER HANDOFF — V0.27 Sprint 155 Stage 2A Test Halt (2026-12-22)
+
+## Where things stand
+The revised Stage 2A isolation changes are in place, but the diagram suite
+still has one source-location assertion failure after two focused repairs.
+The required build has not been run; the old oversized generated diagram file
+remains untouched and unaccepted.
+
+## Executive summary
+**Business outcome**: Stage 1 is proven; Stage 2A executor isolation is
+partially implemented and paused for a source-location decision.
+
+**Current focus**: Architect amendment of the test/acceptance wording to
+reflect the accepted function-declaration source context.
+
+**What is proven**: Stage 1 passed its catalog check, 45/0 focused tests, root
+build, and whitespace check. Stage 2A direct/transitive native-call rejection
+is implemented; one assertion remains failing.
+
+**What is not live**: Isolated bundle proof, Stage 2A build completion,
+runtime-suite completion, Node smoke, full root suite, desktop/VS Code checks,
+or release readiness.
+
+## Current status
+**PAUSED AFTER TWO FOCUSED REPAIR ATTEMPTS.** The remaining test expects the
+transitive `an.size` location at line 2, column 44, but the diagnostic points
+to the function declaration start at line 2, column 1. No third repair or
+build was attempted.
+
+## Since last sprint
+S154 remains accepted with its private `NativeResult<...>` static category.
+The Architect amended S155 to reject Measurement inputs for all FFT calls
+except value-preserving `fftshift`/`ifftshift`. Stage 1 also corrected
+`ArrayInput` catalog classification and scalar/list Boolean inference.
+
+## Architecture / file map
+- Stage 1 changed [nativeApi.ts](../src/numeric/nativeApi.ts),
+  [check-native-api-catalog.ts](../scripts/check-native-api-catalog.ts),
+  [checkDocument.ts](../src/typechecker/checkDocument.ts), and
+  [nativeApi.test.ts](../tests/nativeApi.test.ts).
+- Stage 2A changed [environment.ts](../src/runtime/environment.ts),
+  [evaluateExpression.ts](../src/runtime/evaluateExpression.ts),
+  [evaluateDocument.ts](../src/runtime/evaluateDocument.ts),
+  [diagramModel.ts](../src/runtime/diagramModel.ts),
+  [build-diagram-runtime.ts](../scripts/build-diagram-runtime.ts),
+  [diagram.test.ts](../tests/diagram.test.ts), and
+  [nativeApiRuntime.ts](../src/runtime/nativeApiRuntime.ts).
+- No Stage 2A build was run, so the unaccepted
+  [diagramBrowserRuntime.ts](../src/renderer/diagramBrowserRuntime.ts) remains
+  at 8,782,086 bytes.
+
+## Decisions
+- Keep the exact `numpy-ts@1.8.0` pin and private `NativeResult<...>` type.
+- Keep native execution out of diagram frames; compute native results in the
+  main runtime and pass AMX values to diagrams.
+- Reject direct/transitive native calls in diagram-frame expressions before
+  rendering, while preserving ordinary dynamic `fn` behavior.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Catalog and static Measurement rules | passed | All 406 paths have rules; catalog check passes; Stage 1 tests/build passed. |
+| Executor isolation wiring | attention | Stage 2A changes are present, but the focused diagram suite has one remaining location assertion failure. |
+| Diagram bundle proof | attention | No post-isolation build has run; the 8.78 MB pre-amendment output remains unaccepted. |
+
+## Risks / watch-items
+- Do not run another repair or build until the source-location issue is
+  replanned; the two-attempt limit has been reached.
+- The previous generated diagram output remains modified in the committed
+  baseline; no manual restoration is authorized.
+- No Stage 2A bundle proof, root build, runtime suite, Node smoke, desktop, or
+  VS Code validation is claimed.
+
+## Open questions for the Architect
+- Amend the S155 test/acceptance wording to record the Lead Developer's
+  decision that the function declaration start is sufficient source context
+  for a transitive native call.
+- Return the amended packet with a revised Builder gate before work resumes.
+
+## Validation / test status
+**Tests:** 72 passing, 1 failing.
+
+Latest combined Stage 2A run: 72 passed, 1 failed. The remaining failure is
+the expected-versus-actual source column for a transitive native call. Stage
+1's separate 45/0 result remains proven. No Stage 2A build or bundle test ran.
+
+## Evidence
+
+| Exact command | Result |
+| --- | --- |
+| `bun run check:native-api-catalog` | Exit 0; 406 paths, 1,203 proposed rows, 844 exclusions, 700 package files. |
+| `bun test tests/diagram.test.ts tests/nativeApi.test.ts tests/measurements.test.ts tests/listSemantics.test.ts` | First exit 1: 71/2; after repair 1: 72/1; after repair 2: 72/1 (remaining expected column 44, actual column 1). |
+| Stage 2A pre/post inventory | Bun cache +7 files / 355,331 bytes; temp +1 zero-byte file; root `dist`, `node_modules`, and generated diagram output unchanged. |
+
+## Plan corrections
+The Stage 2A scanner finds transitive calls through user-defined functions,
+but the function-body AST's source location is the declaration start rather
+than the inner native token. The Lead Developer accepts that source context;
+the Architect must amend the S155 test/acceptance text before Builder work
+resumes.
+
+## Recommended next Architect action
+**Do:** Amend the S155 test/acceptance wording and return a revised Builder
+gate.
+**Owner:** Lead Developer / Architect.
+**Decision:** No further repair or build until the amended packet and revised
+gate are in place.
+
+---
+
+# Previous Builder Handoff — V0.27 Sprint 155 Stage 2 Halt (2026-12-22)
 
 ## Where things stand
 Stage 1 passed its focused checks, and Stage 2 runtime work began. The first

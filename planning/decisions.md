@@ -32,6 +32,16 @@
   build script and prove the `numpy-ts` module is absent. No manual restore or
   code-gate approval is implied.
 
+## V0.27 Sprint 155 Transitive Diagnostic Location (2026-12-22)
+
+- The Lead Developer accepts a source-located diagnostic at the function
+  declaration start when a native call is discovered transitively in that
+  function body. This is sufficient source context for the diagram-frame
+  rejection.
+- The Architect should amend the S155 acceptance/test expectation to match.
+  This decision does not bypass the Builder's two-attempt stop or grant a new
+  code gate; resume only after the amended packet is returned.
+
 ## V0.27 Sprint 155 Architect Decisions (2026-12-22)
 
 - Keep S154's private `NativeResult<...>` static category and avoid broadening

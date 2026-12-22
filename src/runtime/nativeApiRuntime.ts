@@ -426,7 +426,9 @@ function getMeasurementInputs(
   }
   return indices.flatMap(index => {
     const values = collectMeasurements(args[index]);
-    const vector = values[0]?.unit.vector ?? staticMeasurementVector(node.arguments[index]!, env);
+    const vector = values[0]
+      ? new Map(Object.entries(values[0].unit.vector))
+      : staticMeasurementVector(node.arguments[index]!, env);
     if (!vector) return [];
     for (const value of values) {
       const valueVector = new Map(Object.entries(value.unit.vector));

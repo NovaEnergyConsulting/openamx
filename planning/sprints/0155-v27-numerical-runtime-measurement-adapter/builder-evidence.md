@@ -1,10 +1,9 @@
 # Sprint 155 Builder Evidence — Stage 2 Halted on Protected Output
 
-**Status:** STAGE 2 PAUSED pending separate approval for the protected
-generated diagram runtime change. Stage 1 passed its review checkpoint and
-Stage 2 code-gate approval was received. No source or generated file was
-manually edited, restored, or cleaned after the build changed the protected
-output; only planning evidence was recorded.
+**Status:** STAGE 2A PAUSED after two focused repair attempts on a
+transitive-call source-location test. The revised Stage 2A gate and command
+scope were approved. No Stage 2A build was run, and the protected generated
+diagram file was not changed during Stage 2A.
 
 ## Stage 2 stop condition
 
@@ -19,6 +18,32 @@ output; only planning evidence was recorded.
   the generated file, or run further tests. The Lead Developer chose a replan
   to isolate the numerical runtime from the diagram bundle. The changed output
   remains untouched and unaccepted.
+
+## Stage 2A test halt
+
+- The approved isolation changes remove the static adapter import from the
+  shared evaluator, inject the executor in normal document evaluation, and
+  guard diagram frame expressions against direct/transitive native calls.
+- The first authorized focused command
+  `bun test tests/diagram.test.ts tests/nativeApi.test.ts tests/measurements.test.ts tests/listSemantics.test.ts`
+  exited 1 with 71 passing and 2 failing tests. One test incorrectly relied on
+  a function closing over a local binding; the other assertion expected an
+  object matcher to inspect an `AmxError`.
+- Repair attempt 1 passed the binding as an explicit function parameter and
+  checked diagnostic fields individually. The rerun exited 1 with 72 passing,
+  1 failing; the remaining assertion expected the transitive `an.size` token
+  at line 2, column 44.
+- Repair attempt 2 preferred the call's first `pathSources` location over its
+  expression source. The rerun still exited 1 with 72 passing, 1 failing:
+  the function-body AST provides line 2, column 1 (the function declaration
+  start), not column 44. The source-located diagnostic is emitted before
+  rendering, but the test's more precise location criterion remains unmet.
+- Per the two-attempt limit, Builder stopped. No third test correction, root
+  build, diagram-bundle proof, or Stage 2B runtime test was run.
+- The Lead Developer then accepted the declaration-start location as
+  sufficient source context and directed the Architect to amend the
+  test/acceptance wording. This decision does not authorize a third repair;
+  Builder remains paused for the amended packet and a revised code gate.
 
 ## Policy and implementation summary
 
@@ -35,16 +60,18 @@ output; only planning evidence was recorded.
 
 - Branch: `feat/create-v0.27`.
 - Starting commit: `6f2c8bb708b092c6c251b154615fa2bdc9c4f038`.
-- The original worktree was clean at commit start. Current changes include
-  Architect planning updates, the Stage 1 files below, and S155 evidence;
-  Stage 2 runtime files changed as listed below, but runtime tests and smoke
-  files have not been added.
+- The Stage 2A starting commit is `5aaec47a14b4752beb9b9a7ec8bae0917cbe01bc`
+  on `feat/create-v0.27`; the worktree was clean apart from the lifecycle
+  marker update after gate approval. The original Stage 2 generated-output
+  change is committed in the preceding baseline and remains unaccepted.
 - Stage 1 changed files: `src/numeric/nativeApi.ts`,
   `scripts/check-native-api-catalog.ts`, `src/typechecker/checkDocument.ts`,
   and `tests/nativeApi.test.ts`.
-- Stage 2 changed files before the stop: `src/runtime/environment.ts`,
-  `src/runtime/evaluateExpression.ts`, and new
-  `src/runtime/nativeApiRuntime.ts`. No Stage 2 test or smoke file was added.
+- Stage 2A changed files before the stop: `src/runtime/environment.ts`,
+  `src/runtime/evaluateExpression.ts`, `src/runtime/evaluateDocument.ts`,
+  `src/runtime/diagramModel.ts`, `scripts/build-diagram-runtime.ts`,
+  `tests/diagram.test.ts`, and the existing
+  `src/runtime/nativeApiRuntime.ts`. No Stage 2B test or smoke file was added.
 - Host: Windows `10.0.26300.0`, PowerShell `5.1.26100.10248`, Bun `1.4.5`,
   PATH Node `v24.13.1`, VS Code CLI `1.151.1` x64, portable Node `v22.23.2`.
 - The root remains pinned to exact `numpy-ts@1.8.0` and S153 integrity
@@ -64,6 +91,8 @@ output; only planning evidence was recorded.
 | `bun test tests/nativeApi.test.ts tests/measurements.test.ts tests/listSemantics.test.ts` | Repository root | Final exit 0; 45 passed, 0 failed, 816 expectations. |
 | `bun run build` | Repository root | First exit 2 with TS18046 at `checkDocument.ts:1398` and TS2739 at `:1480`; one focused repair changed exponent narrowing and vector typing. Retry exit 0. |
 | `bun run build` | Repository root | Stage 2 first attempt exit 2 with TS2322 and TS2345 in `nativeApiRuntime.ts`. The build also changed the protected diagram runtime, so the required stop condition prevented any repair retry. |
+| `bun run check:native-api-catalog` | Repository root | Stage 2A exit 0; 406 paths, 1,203 proposed rows, 844 exclusions, 700 package files verified. |
+| `bun test tests/diagram.test.ts tests/nativeApi.test.ts tests/measurements.test.ts tests/listSemantics.test.ts` | Repository root | Stage 2A first exit 1: 71/2; repair 1 exit 1: 72/1; repair 2 exit 1: 72/1. Remaining failure is the transitive native-call column expectation (actual 1, expected 44). |
 | `git diff --check` | Repository root | Exit 0; no whitespace errors. Git emitted the existing LF-to-CRLF warning for `src/numeric/nativeApi.ts`. |
 
 The first focused suite run found `ArrayInput` signatures classified as
@@ -162,6 +191,22 @@ Root `dist` grew by 4 files / 17,497,424 bytes; `%TEMP%` grew by 4 files /
 126,061 bytes. Bun cache and `node_modules` were unchanged. No cleanup or
 restoration was performed.
 
+Stage 2A pre/post-test snapshots are
+[`stage2a-pre-run-inventory.csv`](./evidence/stage2a-pre-run-inventory.csv),
+[`stage2a-pre-run-inventory-roots.csv`](./evidence/stage2a-pre-run-inventory-roots.csv),
+[`stage2a-pre-run-metadata.json`](./evidence/stage2a-pre-run-metadata.json),
+[`stage2a-package-metadata.jsonl`](./evidence/stage2a-package-metadata.jsonl),
+[`stage2a-retry1-pre-inventory.csv`](./evidence/stage2a-retry1-pre-inventory.csv),
+[`stage2a-post-tests-inventory.csv`](./evidence/stage2a-post-tests-inventory.csv),
+[`stage2a-post-tests-inventory-roots.csv`](./evidence/stage2a-post-tests-inventory-roots.csv),
+and
+[`stage2a-post-tests-delta.csv`](./evidence/stage2a-post-tests-delta.csv).
+The test runs added 7 Bun cache files / 355,331 bytes and one zero-byte temp
+file. Root `dist`, `node_modules`, and the unaccepted diagram runtime were
+unchanged during Stage 2A; nothing was cleaned or restored. The bundle graph
+has not yet been re-verified after isolation because the Stage 2A tests did
+not pass.
+
 ## Plan corrections
 
 The S153 FFT Measurement rule cannot be represented by the current AMX
@@ -172,4 +217,8 @@ corrected and covered by focused tests. The first Stage 2 build pulled the
 native runtime into the protected diagram bundle and changed its generated
 output substantially. The Lead Developer chose replan isolation and did not
 accept the generated output. The Architect must revise the runtime boundary
-before Builder work resumes.
+before Builder work resumes. Stage 2A now isolates the executor, but its
+transitive diagnostic points to the function declaration start (line 2,
+column 1) rather than the native call token (column 44). The Lead Developer
+accepts that source context; the Architect must amend the S155 test/acceptance
+wording before Builder work resumes.

@@ -85,6 +85,59 @@ function hasDiagramControls(content: readonly DiagramContentNode[]): boolean {
   return content.some(node => node.type !== 'diagramElement');
 }
 
+function sourceLocationFrom(value: unknown): SourceLocation | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const candidate = value as Partial<SourceLocation>;
+  return typeof candidate.line === 'number' && typeof candidate.column === 'number'
+    ? candidate as SourceLocation
+    : undefined;
+}
+
+function assertDiagramHasNoNativeFrameCalls(
+  declaration: DiagramDeclarationNode,
+  env: Environment,
+  file?: string
+): void {
+  const visitedNodes = new WeakSet<object>();
+  const visitedFunctions = new Set<string>();
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) {
+      value.forEach(visit);
+      return;
+    }
+    if (!value || typeof value !== 'object' || visitedNodes.has(value)) return;
+    visitedNodes.add(value);
+    const node = value as Record<string, unknown>;
+    if (node.type === 'qualifiedNativeCall') {
+      const segments = Array.isArray(node.path)
+        ? node.path.filter((segment): segment is string => typeof segment === 'string')
+        : [];
+      const pathSource = Array.isArray(node.pathSources)
+        ? sourceLocationFrom(node.pathSources[0])
+        : undefined;
+      staticError(
+        'AMX3007',
+        `Native call '${segments.join('.') || 'an'}' cannot be evaluated by a diagram frame; compute it in the document runtime`,
+        pathSource ?? sourceLocationFrom(node.source),
+        file
+      );
+    }
+    if (node.type === 'functionCall' && typeof node.callee === 'string'
+      && !visitedFunctions.has(node.callee)) {
+      const fn = env.functions.get(node.callee);
+      if (fn) {
+        visitedFunctions.add(node.callee);
+        visit(fn.body);
+      }
+    }
+    for (const [key, child] of Object.entries(node)) {
+      if (key === 'source' || key === 'pathSources' || key.startsWith('$')) continue;
+      visit(child);
+    }
+  };
+  visit(declaration);
+}
+
 function assertLegacyDiagramSerializationSupported(model: DiagramSceneModel): void {
   if (hasDiagramControls(model.declaration.content)) {
     throw new Error('Version 1 control-bearing diagram models are missing expanded instances.');
@@ -792,6 +845,7 @@ export function createDiagramModel(
   documentNodeIndex: number,
   statementIndex: number
 ): DiagramSceneModel {
+  assertDiagramHasNoNativeFrameCalls(sourceDeclaration, sourceEnvironment, file);
   const declaration = freezeData(cloneData(sourceDeclaration));
   const env = cloneEnvironment(sourceEnvironment);
   const getDiagramProperty = (name: string): DiagramPropertyNode => {

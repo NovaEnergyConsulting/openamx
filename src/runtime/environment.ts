@@ -1,10 +1,16 @@
-import { throwUndefinedIdentifier } from '../diagnostics/errors';
-import { ChartDeclarationNode, EnumDeclarationNode, FunctionDeclarationNode, SourceLocation, TableDeclarationNode, TypeDeclarationNode } from '../ast/types';
+import { AmxError, throwUndefinedIdentifier } from '../diagnostics/errors';
+import { ChartDeclarationNode, EnumDeclarationNode, FunctionDeclarationNode, QualifiedNativeCallNode, SourceLocation, TableDeclarationNode, TypeDeclarationNode } from '../ast/types';
 import type { CheckedType } from '../typechecker/checkDocument';
 import type { DimensionUnitRegistry } from '../typechecker/dimensionTypes';
 import type { DiagramSceneModel } from './diagramModel';
 import type { ComplexValue } from './complex';
-import { AmxError } from '../diagnostics/errors';
+
+export type NativeCallExecutor = (
+  node: QualifiedNativeCallNode,
+  args: readonly unknown[],
+  environment: Environment,
+  file?: string
+) => unknown;
 
 const nativeGeneratorOwners = new WeakMap<object, object>();
 
@@ -87,6 +93,7 @@ export interface DiagramEmission {
 export class Environment {
   private store: Map<string, unknown> = new Map();
   private nativeEvaluationIdentity: object;
+  private nativeCallExecutor?: NativeCallExecutor;
   readonly recordTypes: Map<string, TypeDeclarationNode>;
   readonly enumDeclarations = new Map<string, EnumDeclarationNode>();
   readonly enumValues = new Map<string, Record<string, string | number>>();
@@ -123,6 +130,7 @@ export class Environment {
   createCallFrame(parameters: Record<string, unknown>): Environment {
     const frame = new Environment(this.recordTypes, this.functions, this.dimensionRegistry, this.nativeEvaluationIdentity);
     frame.validationMode = this.validationMode;
+    frame.nativeCallExecutor = this.nativeCallExecutor;
     for (const [name, type] of this.bindingTypes) frame.bindingTypes.set(name, type);
     for (const [name, declaration] of this.enumDeclarations) frame.enumDeclarations.set(name, declaration);
     for (const [name, values] of this.enumValues) frame.enumValues.set(name, values);
@@ -191,6 +199,14 @@ export class Environment {
       && nativeGeneratorOwners.get(value) === this.nativeEvaluationIdentity;
   }
 
+  setNativeCallExecutor(executor: NativeCallExecutor): void {
+    this.nativeCallExecutor = executor;
+  }
+
+  getNativeCallExecutor(): NativeCallExecutor | undefined {
+    return this.nativeCallExecutor;
+  }
+
   /**
    * Return a plain object snapshot of current bindings (for evaluateDocument result).
    */
@@ -212,6 +228,7 @@ export class Environment {
   clear(): void {
     this.store.clear();
     this.nativeEvaluationIdentity = {};
+    this.nativeCallExecutor = undefined;
     this.immutableValues = new WeakSet<object>();
     this.viewDefinitions.clear();
     this.viewEmissions.length = 0;

@@ -1,0 +1,27 @@
+﻿{
+    "capturedAtUtc":  "2026-12-22T01:31:41.0521849Z",
+    "branch":  "feat/create-v0.27",
+    "commit":  "5aaec47a14b4752beb9b9a7ec8bae0917cbe01bc",
+    "gitStatus":  [
+                      "## feat/create-v0.27",
+                      " M planning/STATUS.json",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/stage2a-package-metadata.jsonl",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/stage2a-pre-run-inventory-roots.csv",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/stage2a-pre-run-inventory.csv",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/stage2a-pre-run-metadata.json"
+                  ],
+    "osVersion":  "Microsoft Windows NT 10.0.26300.0",
+    "bun":  "1.4.5",
+    "pathNode":  "v24.13.1",
+    "portableNode22":  "v22.23.2",
+    "vscode":  "1.151.1; 5333c1dd678257d8b3d71cbd683e0923ad2d3d0d; x64",
+    "bunInstallCache":  "C:\\Users\\gamez\\.bun\\install\\cache",
+    "temp":  "C:\\Users\\gamez\\AppData\\Local\\Temp",
+    "tmp":  "C:\\Users\\gamez\\AppData\\Local\\Temp",
+    "tempAndTmpSamePhysicalPath":  true,
+    "numpyTsPinnedVersion":  "1.8.0",
+    "numpyTsIntegrity":  "sha512-ZhVAy86NHvUoxYS2Kbl2tOODXTXLafyuZG5TpvgGiv8H67ObS8v78RlQHqG5DBpv3tEWUhcd8kTgqBLnFXKjig==",
+    "diagramRuntimeGitBlob":  "1406b1f622133e1072c5457af9e31f09f4f9088b",
+    "diagramRuntimeSha256":  "B42948345B1EB447055B9B1F36623A86A01142952C241FD927B6551AB21EF45B",
+    "diagramRuntimeBytes":  8782086
+}

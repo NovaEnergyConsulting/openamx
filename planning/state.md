@@ -1,5 +1,22 @@
 # Planning State
 
+## V0.27 Sprint 155 Stage 2A Test Halt (2026-12-22)
+
+- Under the revised diagram-isolation packet and approved Stage 2A gate,
+  normal document evaluation receives the native executor while the shared
+  evaluator remains package-free. Diagram models scan direct and transitive
+  frame calls for native operations.
+- The authorized focused suites still have one failure after two focused
+  repairs: a transitive `an.size` call is rejected, but its diagnostic points
+  to the function declaration start (line 2, column 1), while the test expects
+  the call token (column 44). No third repair, build, or runtime test was run.
+- The Lead Developer accepts the declaration-start location as sufficient
+  source context and asks the Architect to amend the S155 test/acceptance
+  wording. Builder remains stopped under the two-attempt rule until the
+  amended packet and a new code gate arrive. The 8,782,086-byte generated
+  diagram output remains unaccepted and untouched. Evidence is in
+  [S155 Builder evidence](./sprints/0155-v27-numerical-runtime-measurement-adapter/builder-evidence.md).
+
 ## V0.27 Sprint 155 Diagram Bundle Isolation Amendment (2026-12-22)
 
 - The Stage 2 build revealed that importing `nativeApiRuntime` from the shared

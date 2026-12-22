@@ -1063,6 +1063,95 @@ describe('diagram language and shared scene model', () => {
     expect(env.diagramEmissions[1].model.initialFrame.elements[0]).toMatchObject({ primitive: 'circle', cx: 1 });
     expect(env.diagramEmissions[17].model.initialFrame.elements[0]).toMatchObject({ primitive: 'circle', cx: 17 });
   });
+
+  it('precomputes native values in the document runtime and preserves dynamic fn frames', () => {
+    const source = [
+      '```amx',
+      'fn count(values: Number[]): Number = an.size(values)',
+      'let values: Number[] = an.array([2, 4])',
+      'let countValue: Number = count(values)',
+      'fn position(t: Number, offset: Number): Number = offset + t',
+      'diagram nativeBindings {',
+      '  title: "Native bindings"',
+      '  description: "Precomputed native result"',
+      '  width: 20',
+      '  height: 20',
+      '  time t from 0 to 1 duration 1',
+      '  circle value {',
+      '    cx: position(t, countValue)',
+      '    cy: 1',
+      '    r: 1',
+      '    stroke: "#263238"',
+      '    lineWidth: 1',
+      '  }',
+      '}',
+      '```'
+    ].join('\n');
+    const env = evaluateDocumentEnvironment(parseDocumentText(source), 'native-bindings.amx');
+    const model = env.diagramEmissions[0]!.model;
+
+    expect(env.get('countValue')).toBe(2);
+    expect(evaluateDiagramFrame(model, 0.25).elements.find(element => element.name === 'value'))
+      .toMatchObject({ primitive: 'circle', cx: 2.25 });
+    const restored = deserializeDiagramSceneModel(serializeDiagramSceneModel(model));
+    expect(evaluateDiagramFrame(restored, 0.75).elements.find(element => element.name === 'value'))
+      .toMatchObject({ primitive: 'circle', cx: 2.75 });
+  });
+
+  it('rejects direct and transitive native calls in diagram-frame expressions before rendering', () => {
+    const directLines = [
+      '```amx',
+      'diagram directNative {',
+      '  title: "Direct native"',
+      '  description: "Rejected before rendering"',
+      '  width: 20',
+      '  height: 20',
+      '  time t from 0 to 1 duration 1',
+      '  circle value {',
+      '    cx: an.size([1, 2])',
+      '    cy: 1',
+      '    r: 1',
+      '    stroke: "#263238"',
+      '    lineWidth: 1',
+      '  }',
+      '}',
+      '```'
+    ];
+    const direct = captureFailure(() =>
+      evaluateDocumentEnvironment(parseDocumentText(directLines.join('\n')), 'direct-native.amx'));
+    expect(direct).toMatchObject({
+      code: 'AMX3007',
+      file: 'direct-native.amx',
+      line: 9,
+      column: directLines[8]!.indexOf('an.size') + 1
+    });
+
+    const transitiveLines = [
+      '```amx',
+      'fn nativeCount(values: Number[]): Number = an.size(values)',
+      'diagram transitiveNative {',
+      '  title: "Transitive native"',
+      '  description: "Rejected before rendering"',
+      '  width: 20',
+      '  height: 20',
+      '  time t from 0 to 1 duration 1',
+      '  circle value {',
+      '    cx: nativeCount([1, 2])',
+      '    cy: 1',
+      '    r: 1',
+      '    stroke: "#263238"',
+      '    lineWidth: 1',
+      '  }',
+      '}',
+      '```'
+    ];
+    const transitive = captureFailure(() =>
+      evaluateDocumentEnvironment(parseDocumentText(transitiveLines.join('\n')), 'transitive-native.amx'));
+    expect(transitive.code).toBe('AMX3007');
+    expect(transitive.file).toBe('transitive-native.amx');
+    expect(transitive.line).toBe(2);
+    expect(transitive.column).toBe(transitiveLines[1]!.indexOf('an.size') + 1);
+  });
 });
 
 function smallDiagram(name: string, x = '1'): string[] {

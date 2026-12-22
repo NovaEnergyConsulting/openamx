@@ -2,6 +2,7 @@ import { OpenAmxDocument } from '../ast/types';
 import { Environment } from './environment';
 import { checkDocumentWithRuntimePlan } from '../typechecker/checkDocument';
 import { evaluateDocumentNodesWithRuntimeModels, prepareTypeScriptBlocks } from './typescriptBridge';
+import { evaluateNativeApiCall } from './nativeApiRuntime';
 
 /**
  * Evaluate an OpenAmxDocument in source order.
@@ -26,6 +27,7 @@ export function evaluateDocumentEnvironment(doc: OpenAmxDocument, file?: string)
     units: checked.result.units,
     baseUnits: checked.result.baseUnits
   });
+  env.setNativeCallExecutor(evaluateNativeApiCall);
   for (const [name, type] of checked.result.bindingTypes) env.bindingTypes.set(name, type);
   evaluateDocumentNodesWithRuntimeModels(doc, env, file, checked.typescriptBlocks, prepared, checked);
 
