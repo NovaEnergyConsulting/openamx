@@ -288,6 +288,10 @@ Depends on S154's qualified-call AST and static API catalog.
   calls before each frame is drawn. Compute numerical results in the normal
   document runtime and pass them as AMX bindings; direct or transitive native
   calls in diagram-frame expressions are rejected before browser rendering.
+- Direct native-call diagnostics use the qualified path/argument location.
+  For a native call discovered transitively in a user-defined function, the
+  function declaration start is sufficient source context when the inner
+  token location is unavailable; no exact nested-token column is required.
 - Regenerate the diagram runtime only through its build script and verify the
   build graph excludes `numpy-ts`. The oversized pre-amendment generated
   output is not accepted or manually restored.

@@ -163,9 +163,13 @@
 
 - Validate operation arguments before package invocation. Map shape, dtype,
   unsupported operation, unit, package, and non-finite failures to the
-  existing diagnostic conventions with the most specific expression/
-  argument source. Narrowly catch package invocation errors, rethrow existing
-  `AmxError`s, and preserve the original cause/message in new AMX failures.
+  existing diagnostic conventions. Use the qualified path or argument
+  source for direct calls. For a native call found transitively in a
+  user-defined function, the declaration start of the function body
+  containing the native call is an accepted source location when the inner
+  call token is not available. Narrowly catch package invocation errors,
+  rethrow existing `AmxError`s, and preserve the original cause/message in
+  new AMX failures.
 - Ensure calls cannot mutate input AMX lists, including on errors. Keep list
   identity/alias rules, deep-copied user-function list parameters, imported
   immutability, and existing JSON/CSV/report output formats.

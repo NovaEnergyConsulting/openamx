@@ -1,5 +1,5 @@
 {
-  "phase": "awaiting-approval",
+  "phase": "apply-pack",
   "sprint": "155",
-  "note": "Stage 2A halted after two focused repair attempts. The Lead Developer accepts the function declaration start as source context; Architect must amend the test/acceptance and reissue the Builder gate before work resumes."
+  "note": "Sprint 155 packet amended to accept the containing function declaration start for transitive native-call diagnostics. Two prior attempts remain historical; Builder needs a revised code gate before revalidation."
 }

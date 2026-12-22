@@ -1,3 +1,49 @@
+# ARCHITECT AMENDMENT — V0.27 Sprint 155 Transitive Diagnostic Source (2026-12-22)
+
+## Where things stand
+The transitive native-call guard reports the start of the containing `fn`
+declaration because that is the source range retained by the function-body
+AST. The Lead Developer accepts that location as sufficient; the packet no
+longer requires the nested native token's exact column.
+
+## Executive summary
+**Business outcome**: S155 has a feasible diagnostic acceptance rule for
+direct and transitive native calls without expanding the AST source model.
+
+**Current focus**: Return the amended packet for a revised Builder code gate.
+The two prior repair attempts remain historical and are not reset.
+
+**What is proven**: The Builder reproduced the transitive diagnostic at line
+2, column 1 after two focused repairs; the exact evidence is preserved.
+
+**What is not live**: The amended test has not been rerun, and no build,
+diagram bundle proof, runtime suite, Node smoke, or integrated validation is
+claimed.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Diagnostic policy | passed | Direct calls use path/argument source; transitive calls may use the containing function declaration start. |
+| Packet alignment | passed | Requirements, blueprint, acceptance, handoff, and planning ledgers now state the accepted source-location boundary. |
+| Builder continuation | attention | A revised code gate is required; the two prior attempts remain recorded. |
+
+## Plan corrections
+The AST for a user-defined function body may retain only the declaration
+start when a qualified native call is discovered transitively. The Builder's
+actual diagnostic at that location is now accepted; the S155 test no longer
+requires column 44 for the nested token. This changes the acceptance
+criterion, not the diagnostic implementation or retry history.
+
+## Recommended next Architect action
+**Do:** Return the amended S155 packet for a revised Builder code gate.
+**Owner:** Builder / Product Owner.
+**Decision:** Keep the declaration-start source location for transitive
+calls; do not reset the two prior attempts or require a third repair for the
+superseded column assertion.
+
+---
+
 # ARCHITECT AMENDMENT — V0.27 Sprint 155 Diagram Runtime Isolation (2026-12-22)
 
 ## Where things stand

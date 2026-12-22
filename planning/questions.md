@@ -1,16 +1,17 @@
 # Planning Questions (Sprint 002)
 
-## V0.27 Sprint 155 Stage 2A Source-Location Halt (2026-12-22)
+## V0.27 Sprint 155 Stage 2A Source-Location Decision (2026-12-22)
 
-- The Stage 2A diagram suite still fails one assertion after two focused
-  repairs. Direct/transitive native-call rejection occurs before rendering,
-  but the transitive diagnostic points to the function declaration start
-  (line 2, column 1), not the native-call token (expected column 44).
-- **Resolved by Lead Developer:** a diagnostic at the function declaration
-  start is sufficient source context for a transitive native call.
-- **Next action:** Architect should amend the S155 test/acceptance wording and
-  return a revised Builder gate. Builder stopped without a third repair or
-  root build.
+- **Resolved by Lead Developer:** a diagnostic at the containing function
+  declaration start (line 2, column 1) is sufficient source context for a
+  transitive native call; the exact inner-token column (44 in the old fixture)
+  is not required. Direct-call location requirements remain unchanged.
+- Architect amended the S155 acceptance/test expectation. The two prior
+  attempts remain recorded and are not reset. After a revised code gate, the
+  test can be revalidated once under the new criterion; other distinct
+  failures retain the standard two-attempt limit.
+- Builder remains stopped pending the revised code gate; no third repair or
+  build was run.
 
 ## V0.27 Sprint 155 Stage 2 Protected Output Stop (2026-12-22)
 

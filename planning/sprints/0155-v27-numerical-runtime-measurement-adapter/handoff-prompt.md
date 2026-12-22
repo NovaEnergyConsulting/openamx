@@ -85,6 +85,14 @@ treatment. Do not implement transpiler or editor-surface integration.
   pre-amendment output and must remain untouched until an approved build
   regenerates it from the isolated dependency graph. Do not manually restore
   the old 80,283-byte version.
+- The Lead Developer accepts a diagnostic at the containing user-function
+  declaration start for a transitive native call when the inner token is not
+  available. Direct-call diagnostics should still use the native path or
+  argument source. The previous test's exact column-44 expectation is
+  superseded. The two prior repair attempts remain recorded; this acceptance
+  change is not a retry-budget reset. After a revised code gate, update the
+  assertion and run the test once under the amended criterion. A distinct new
+  failure remains subject to the standard two-attempt limit.
 - Complete the S153-defined Measurement families that S154 deferred.
   Represent Measurement behavior per catalog operation, and use the same
   machine-readable rule in static checking and runtime validation. Any
@@ -168,7 +176,9 @@ test.
 7. Add focused runtime, Measurement, random, error, list-immutability, and
    serialization tests plus the direct Node 22.23.2 smoke harness. Include
    FFT tests for static/runtime Measurement rejection, exact-unit-preserving
-   shifts, and Complex result preservation.
+   shifts, and Complex result preservation. Update the transitive diagnostic
+   test to accept the containing function declaration start; do not spend a
+   third repair attempt trying to recover the inner token column.
 8. Run authorized commands. Capture first failures/retries, post-run
    inventories, `diagramBrowserRuntime.ts` hash and size, bundle module-graph
    proof, test arithmetic, and exact runtime results. Stop if `numpy-ts`

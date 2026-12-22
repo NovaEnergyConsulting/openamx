@@ -1,20 +1,21 @@
 # Planning State
 
-## V0.27 Sprint 155 Stage 2A Test Halt (2026-12-22)
+## V0.27 Sprint 155 Stage 2A Diagnostic Acceptance Amendment (2026-12-22)
 
 - Under the revised diagram-isolation packet and approved Stage 2A gate,
   normal document evaluation receives the native executor while the shared
   evaluator remains package-free. Diagram models scan direct and transitive
   frame calls for native operations.
-- The authorized focused suites still have one failure after two focused
-  repairs: a transitive `an.size` call is rejected, but its diagnostic points
-  to the function declaration start (line 2, column 1), while the test expects
-  the call token (column 44). No third repair, build, or runtime test was run.
-- The Lead Developer accepts the declaration-start location as sufficient
-  source context and asks the Architect to amend the S155 test/acceptance
-  wording. Builder remains stopped under the two-attempt rule until the
-  amended packet and a new code gate arrive. The 8,782,086-byte generated
-  diagram output remains unaccepted and untouched. Evidence is in
+- After two focused repairs, the remaining `an.size` transitive-call
+  diagnostic points to the containing function declaration start (line 2,
+  column 1), not the inner token (column 44). The Lead Developer accepts this
+  as sufficient source context. The S155 acceptance and test expectation are
+  amended; no third repair was made.
+- The two historical attempts remain recorded and are not reset. The Builder
+  may revalidate once under the changed acceptance after a revised code gate;
+  any distinct new failure remains subject to the standard two-attempt limit.
+  The 8,782,086-byte generated diagram output remains unaccepted and
+  untouched. Evidence is in
   [S155 Builder evidence](./sprints/0155-v27-numerical-runtime-measurement-adapter/builder-evidence.md).
 
 ## V0.27 Sprint 155 Diagram Bundle Isolation Amendment (2026-12-22)

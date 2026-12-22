@@ -38,9 +38,14 @@
   declaration start when a native call is discovered transitively in that
   function body. This is sufficient source context for the diagram-frame
   rejection.
-- The Architect should amend the S155 acceptance/test expectation to match.
-  This decision does not bypass the Builder's two-attempt stop or grant a new
-  code gate; resume only after the amended packet is returned.
+- The Architect amended the S155 acceptance and test expectation: direct
+  calls retain call/path or argument locations, while transitive calls may
+  report the containing function declaration start if the inner token source
+  is unavailable.
+- The two prior repair attempts remain historical and are not reset. After a
+  revised code gate, the test may be run once as revalidation under the
+  changed criterion. Any distinct failure remains subject to the standard
+  two-attempt limit.
 
 ## V0.27 Sprint 155 Architect Decisions (2026-12-22)
 

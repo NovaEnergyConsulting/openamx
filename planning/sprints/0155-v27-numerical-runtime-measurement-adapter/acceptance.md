@@ -118,11 +118,20 @@ intact. Transpiler/UI integration and release remain out of scope.
   runtime and supplied as AMX bindings. A direct or transitive native call
   from an expression that the browser frame evaluator would execute fails
   with a source-located diagnostic before scene serialization/rendering; it
-  must not fail later as an opaque browser runtime error.
+  must not fail later as an opaque browser runtime error. A direct call's
+  diagnostic points to the qualified call/path or offending argument.
+- For a transitive native call in a user-defined function, a source-located
+  diagnostic at the declaration start of the function body containing the
+  call is sufficient when the inner native token location is unavailable.
+  The diagnostic includes file, line, and column. Do not require the exact
+  nested native-call column (the superseded assertion expected column 44;
+  the accepted function-declaration location is column 1 in that fixture).
 - Tests show: (1) top-level native evaluation and ordinary `fn` use in a
   diagram work; (2) dynamic time-dependent `fn` calls still produce the
-  expected frames; (3) direct and transitive native frame calls fail clearly;
-  and (4) the generated diagram bundle remains free of `numpy-ts`.
+  expected frames; (3) direct diagnostics identify the native path; (4)
+  transitive diagnostics identify the containing function declaration start;
+  (5) direct and transitive native frame calls fail clearly; and (6) the
+  generated diagram bundle remains free of `numpy-ts`.
 - The Stage 2 pre-amendment 8,782,086-byte diagram output remains unaccepted
   and untouched until the approved isolated build generates its replacement.
   Do not restore the old 80,283-byte blob manually; record old/new hashes,

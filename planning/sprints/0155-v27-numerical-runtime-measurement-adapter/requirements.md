@@ -101,6 +101,12 @@ Measurement, evaluation, module, and serialization contracts.
   diagnostics. Preserve the original package cause/message when reporting a
   failure; do not broadly catch errors, silently default, or return
   success-shaped values.
+- For a direct qualified native call, report its call/path or offending
+  argument source. When a native call is discovered transitively in a
+  user-defined function body and the inner call token is not available to the
+  caller, the function declaration start is an accepted source location. The
+  diagnostic must still identify the file, line, and column; S155 does not
+  require the inner native token's exact column for this transitive case.
 - Isolate numerical dispatch from the browser diagram runtime. The shared
   expression evaluator must not statically import `nativeApiRuntime`;
   inject the native-call executor only into normal document evaluation.
@@ -175,6 +181,10 @@ Measurement, evaluation, module, and serialization contracts.
   generic catalog references and small hard-coded allowlist did not cover all
   S153-approved Measurement families; S155 is responsible for completing
   their static and runtime classification.
+- The Lead Developer accepted the declaration-start source location for a
+  transitive native call. Preserve precise direct-call locations, but do not
+  retry or expand scope to recover the inner token's column where the
+  function-body AST provides only its declaration source.
 - The S153 FFT row's Measurement-unit preservation is superseded for S155 by
   the Lead Developer decision: reject Measurement for all FFT callables
   except `fftshift`/`ifftshift`, which preserve the original Measurement
