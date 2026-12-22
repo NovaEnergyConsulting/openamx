@@ -1,5 +1,19 @@
 # Planning State
 
+## V0.27 Sprint 156 Architect Pack (2026-12-22)
+
+- S155 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. The native runtime,
+  catalog, and diagram isolation checks passed; two authorized VS Code host
+  runs reported 31/1 on Windows EBUSY during temporary workspace cleanup.
+- S156 plans catalog-backed diagnostics, completion, and overload-aware
+  signature help through VS Code's LSP and desktop CodeMirror's existing
+  typed RPC. It preserves all overloads at both surface boundaries and does
+  not add a desktop LSP.
+- Carry forward S155's private result types, diagram bundle exclusion,
+  EBUSY evidence, and the desktop `test:ui` startup history. Inventory host
+  temp roots and generated diagram output before tests/builds; no cleanup or
+  runner repair is authorized by this planning packet.
+
 ## V0.27 Sprint 155 Stage 2B Runtime Completion (2026-12-22)
 
 - The approved adapter now dispatches the accepted 406-path catalog, converts

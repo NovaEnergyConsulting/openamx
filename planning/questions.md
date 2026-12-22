@@ -1,5 +1,17 @@
 # Planning Questions (Sprint 002)
 
+## V0.27 Sprint 156 Planning (2026-12-22)
+
+- No new product-semantic decision is open for the master-plan scope:
+  integrate native diagnostics, nested completions, and overload-aware
+  signature help through existing VS Code LSP and desktop typed RPC.
+- Preserve S155's accepted EBUSY residual and the separate historical host
+  outcomes. If VS Code or desktop UI runners fail before assertions, classify
+  the exact surface BLOCKED/NOT RUN and do not infer feature acceptance.
+- Obtain the Builder's separate staged code-gate approval and command/host
+  authorization before implementation. Do not add a desktop LSP, fix
+  unrelated runner issues, or claim visual acceptance from RPC/service tests.
+
 ## V0.27 Sprint 155 Stage 2B Closeout (2026-12-22)
 
 - **Resolved by Product Owner:** Sprint 155 is accepted and closed with

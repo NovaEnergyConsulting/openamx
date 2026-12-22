@@ -1,5 +1,5 @@
 {
-  "phase": "sprint-closed",
-  "sprint": "155",
-  "note": "Sprint 155 accepted and closed with the Windows VS Code EBUSY temp-directory cleanup failure recorded as a residual; no release or visual-acceptance claim."
+  "phase": "apply-pack",
+  "sprint": "156",
+  "note": "Sprint 156 Architect pack prepared for catalog-backed VS Code LSP and desktop CodeMirror integration. Preserve S155's VS Code EBUSY residual; Builder code gate and host authorization remain required."
 }

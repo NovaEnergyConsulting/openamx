@@ -1,3 +1,47 @@
+# ARCHITECT UPDATE — V0.27 Sprint 156 Planning (2026-12-22)
+
+## Where things stand
+Sprint 155 is accepted and closed with the numerical runtime in place and an
+inherited Windows VS Code EBUSY cleanup failure recorded. Sprint 156 now
+connects the shared native catalog to the two editor surfaces without adding
+a second desktop transport.
+
+## Executive summary
+**Business outcome**: Native API diagnostics, completion, and signature help
+will be available in both VS Code and desktop CodeMirror.
+
+**Current focus**: Prepare the Builder handoff for catalog-backed LSP and
+typed-RPC integration, including overload preservation.
+
+**What is proven**: S155 root/runtime, diagram, Node 22.23.2, and desktop
+checks passed; the diagram bundle excludes `numpy-ts`.
+
+**What is not live**: S156 editor-surface integration, visual UI acceptance,
+a clean VS Code host-suite result, or release/platform readiness.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Shared catalog/runtime | passed | S155 accepted; root, diagram, Node, and desktop checks passed. |
+| VS Code host | attention | S155 has two 31/1 EBUSY runs; S154's separate 32/0 remains visible. |
+| Surface integration contract | passed | Existing LSP and typed desktop RPC paths are defined; no second desktop LSP. |
+
+## Plan corrections
+S155 confirmed the package-free diagram evaluator boundary and accepted
+declaration-start source context for transitive native diagnostics. S156
+preserves those behaviors, inventories temporary roots before host tests, and
+does not accept a visual/UI pass from service or protocol evidence alone.
+
+## Recommended next Architect action
+**Do:** Hand off Sprint 156 for a staged Builder code gate and authorized
+surface integration.
+**Owner:** Builder / Product Owner.
+**Decision:** Preserve the EBUSY residual and keep desktop on typed RPC; no
+release or visual-acceptance authority follows.
+
+---
+
 # BUILDER HANDOFF — V0.27 Sprint 155 Stage 2B Runtime Completion (2026-12-22)
 
 ## Where things stand

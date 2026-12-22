@@ -1,5 +1,20 @@
 # Planning Decisions
 
+## V0.27 Sprint 156 Architect Decisions (2026-12-22)
+
+- Reuse S154/S155 shared catalog and editor facts as the only source of
+  native names/signatures. VS Code maps all applicable overloads into LSP
+  signature help; desktop RPC carries a signature list, active signature,
+  and active parameter to CodeMirror.
+- Keep desktop on its existing typed RPC; do not add an LSP transport.
+  Preserve path/revision, active request identity, unsaved-buffer overlays,
+  stale-response rejection, workspace bounds, and Markdown/TypeScript
+  boundaries.
+- Keep S155's two VS Code 31/1 EBUSY results as an accepted residual; retain
+  S153's 31/1 and S154's separate 32/0. Do not repair the unrelated runner
+  under S156. Preserve the generated S155 diagram bundle hash and verify it
+  remains free of `numpy-ts`.
+
 ## V0.27 Sprint 155 Product Owner Closeout (2026-12-22)
 
 - **Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.** The Product Owner

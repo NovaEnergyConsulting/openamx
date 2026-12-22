@@ -210,8 +210,9 @@ Code bundles before committing to production integration.
 
 V0.26 Sprint 152 is the latest accepted closeout. V0.25 Sprint 146 and V0.26
 Sprints 147-152 are closed. The Product Owner accepted S153's GO recommendation
-for `numpy-ts@1.8.0` and S154 with recorded residuals on 2026-12-22;
-**Sprint 155 is next**. Keep all S152-S154 evidence and residuals unchanged.
+for `numpy-ts@1.8.0`, S154 with recorded residuals, and S155 with a recorded
+VS Code EBUSY residual on 2026-12-22; **Sprint 156 is next**. Keep all
+S152-S155 evidence and residuals unchanged.
 
 ### Sprint 153: numpy-ts Qualification and Numerical Contract
 
@@ -296,18 +297,30 @@ Depends on S154's qualified-call AST and static API catalog.
   build graph excludes `numpy-ts`. The oversized pre-amendment generated
   output is not accepted or manually restored.
 
+S155 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. Two VS Code host runs
+reported 31/1 at Windows EBUSY during temporary-directory cleanup; preserve
+S153's matching 31/1 and S154's distinct 32/0. No release or visual
+acceptance is implied.
+
 ### Sprint 156: Editor, Desktop, and VS Code Integration
 
 Depends on S154's API catalog; can proceed in parallel with S155 once the
-static call contract is stable.
+static call contract is stable. S155 is now closed with the EBUSY residual
+recorded.
 
 - Use the shared catalog for language-service diagnostics, completion, and
   signature help, including nested `an` namespaces and ndarray wrappers.
+- Forward every applicable catalog overload through the VS Code LSP and
+  desktop typed RPC. Desktop CodeMirror displays the available signatures,
+  active overload, and active parameter from the shared signature facts.
 - Verify desktop CodeMirror through its existing RPC and VS Code through the
   extension host/server bundle; do not add a second desktop LSP transport.
 - Preserve unsaved-buffer freshness, source ranges, cancellation/stale
   response behavior, and Markdown/TypeScript fence boundaries.
 - Add focused editor and applicable desktop/VS Code regression tests.
+- Preserve S155's VS Code EBUSY host-test residual and the prior desktop
+  Windows UI-runner startup issue; do not repair unrelated test-runner
+  behavior or claim visual acceptance without direct evidence.
 
 ### Sprint 157: Transpiler Parity, Documentation, and Examples
 
