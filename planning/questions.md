@@ -1,5 +1,17 @@
 # Planning Questions (Sprint 002)
 
+## V0.27 Sprint 155 Stage 2B Closeout (2026-12-22)
+
+- **Resolved by Product Owner:** Sprint 155 is accepted and closed with
+  recorded residuals. Two authorized VS Code host runs each passed 31 tests
+  and failed 1 with Windows `EBUSY` while removing an
+  `openamx-workspace-import-*` temporary directory. S153 has the same 31/1
+  result; S154's separate baseline is 32/0. The failure remains unmodified
+  and is not represented as a pass.
+- All scoped runtime, catalog, root, Node, and desktop checks passed. No
+  product-semantic question is open. See
+  [S155 Builder evidence](./sprints/0155-v27-numerical-runtime-measurement-adapter/builder-evidence.md).
+
 ## V0.27 Sprint 155 Stage 2A Source-Location Decision (2026-12-22)
 
 - **Resolved by Lead Developer:** a diagnostic at the containing function
@@ -7,11 +19,10 @@
   transitive native call; the exact inner-token column (44 in the old fixture)
   is not required. Direct-call location requirements remain unchanged.
 - Architect amended the S155 acceptance/test expectation. The two prior
-  attempts remain recorded and are not reset. After a revised code gate, the
-  test can be revalidated once under the new criterion; other distinct
-  failures retain the standard two-attempt limit.
-- Builder remains stopped pending the revised code gate; no third repair or
-  build was run.
+  attempts remain historical. The authorized revalidation passed 28/0;
+  Stage 2A build and diagram bundle proof also passed.
+- **Next action:** operator review Stage 2A and issue a separate Stage 2B code
+  gate for runtime completion.
 
 ## V0.27 Sprint 155 Stage 2 Protected Output Stop (2026-12-22)
 

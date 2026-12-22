@@ -202,6 +202,11 @@ function containsInternalNativeValue(type: CheckedType): boolean {
     || (type.kind === 'list' || type.kind === 'nullable') && containsInternalNativeValue(type.element);
 }
 
+function containsUnstorableNativeValue(type: CheckedType): boolean {
+  return type.kind === 'named' && ['NativeGenerator', 'NativeUnknown', 'NativeObject'].includes(type.name)
+    || (type.kind === 'list' || type.kind === 'nullable') && containsUnstorableNativeValue(type.element);
+}
+
 function measurementRuleAcceptsValues(rule: NativeMeasurementRuleId): boolean {
   return rule !== 'reject' && rule !== 'seeded-random' && rule !== 'fft-reject';
 }
@@ -308,7 +313,30 @@ function nativeResultsType(signatures: readonly NativeApiSignature[], arguments_
     if (result.name === 'Complex') { addCategory('complex'); continue; }
     addCategory('unknown');
   }
+  const uniqueCategories = [...new Set(categories)];
+  if (uniqueCategories.length === 1 && uniqueCategories[0] === 'array') {
+    return named('NativeResult<array>');
+  }
   return nativeResultUnion(categories);
+}
+
+function nativeDtypeResultType(
+  expression: Extract<V02ExpressionNode, { type: 'qualifiedNativeCall' }>,
+  signatures: readonly NativeApiSignature[]
+): CheckedType | undefined {
+  const resultCategories = new Set(signatures.flatMap(signature => signature.resultCategories));
+  if (resultCategories.size !== 1 || !resultCategories.has('array')) return undefined;
+  const dtypeIndices = signatures.map(signature => signature.parameters.findIndex(parameter => parameter.name === 'dtype'))
+    .filter(index => index >= 0);
+  const dtypeIndex = dtypeIndices[0];
+  const dtypeArgument = dtypeIndex === undefined ? undefined : expression.arguments[dtypeIndex];
+  if (!dtypeArgument || dtypeArgument.type !== 'stringLiteral') return undefined;
+  const dtype = dtypeArgument.value;
+  const resultCategory = dtype === 'bool' ? 'boolean'
+    : dtype.startsWith('complex') ? 'complex'
+      : /^(?:float|u?int)\d+$/.test(dtype) ? 'number' : undefined;
+  if (!resultCategory) return undefined;
+  return named(`NativeResult<${['array', resultCategory].sort().join('|')}>`);
 }
 
 export function checkingActivated(_doc: OpenAmxDocument): boolean {
@@ -1257,7 +1285,10 @@ function checkDocumentInternal(
         expression.arguments[mismatch]?.source ?? location);
     }
 
-    if (!hasMeasurement) return nativeResultsType(compatible, actualTypes);
+    if (!hasMeasurement) {
+      return nativeDtypeResultType(expression, compatible)
+        ?? nativeResultsType(compatible, actualTypes);
+    }
 
     const firstVector = (type: CheckedType): ReadonlyMap<string, number> | undefined => {
       if (type.kind === 'measurement') return type.vector;
@@ -1330,7 +1361,8 @@ function checkDocumentInternal(
             measurementError(`'${path}' requires compatible Measurements`, containsMeasurement(actualTypes[0]!) ? 0 : 1);
           }
         }
-        if (measurementIndices.some(index => index > 1 && vectorAt(index).size)) {
+        if (measurementIndices.some(index => index > 1
+          && (vectorAt(index).size || argumentHasAffineUnit(expression.arguments[index]!)))) {
           measurementError(`Comparison tolerances for '${path}' must be dimensionless`, measurementIndices.find(index => index > 1)!);
         }
         const resultCategories = new Set(compatible.flatMap(signature => signature.resultCategories));
@@ -2648,7 +2680,7 @@ function checkDocumentInternal(
         if (!target && actual.kind === 'null') fail('AMX3002', 'Null needs a nullable type annotation', statement.expression.source);
         if (target) requireType(actual, target, statement.expression.source ?? statement.source);
         const finalType = target ?? actual;
-        if (containsInternalNativeValue(finalType) && finalType.kind !== 'named') {
+        if (containsUnstorableNativeValue(finalType) && finalType.kind !== 'named') {
           fail('AMX3005', 'Internal native API values cannot be stored in a list or record', statement.expression.source);
         }
         if (statement.exported && containsInternalNativeValue(finalType)) {

@@ -1,4 +1,141 @@
-# ARCHITECT AMENDMENT — V0.27 Sprint 155 Transitive Diagnostic Source (2026-12-22)
+# BUILDER HANDOFF — V0.27 Sprint 155 Stage 2B Runtime Completion (2026-12-22)
+
+## Where things stand
+Stage 2B is implemented: approved `an` operations now run through the runtime
+adapter, preserve Measurement units, and keep seeded random state inside one
+evaluation. Root, diagram, Node 22, and desktop checks passed, and the
+regenerated diagram bundle contains no `numpy-ts`. Two VS Code runs each
+passed 31 tests and failed one on a Windows EBUSY temporary-directory cleanup
+issue. The Product Owner accepted and closed the sprint with that failure
+recorded as a residual; no release or visual-acceptance claim is made.
+
+## Executive summary
+**Business outcome**: The interpreter now executes the approved catalog
+through one runtime adapter with scalar/list conversion, Measurement rules,
+Complex output preservation, and evaluation-scoped Generators.
+
+**Current status**: Product Owner accepted Sprint 155 as closed with recorded
+residuals. The VS Code EBUSY result remains visible and is not called a pass.
+
+**What is proven**: Catalog consistency, focused tests 54/0 (910 expectations),
+diagram tests 28/0, root tests 869 across 59 files (6,861 expectations), root
+build, portable Node 22.23.2 smoke, and desktop typecheck/tests/RPC/web build
+passed. The diagram bundle has 11 inputs and no `numpy-ts`.
+
+**What is not claimed**: A clean VS Code host suite, visual UI acceptance,
+release readiness, or platform certification.
+
+## Current status
+Stage 2B implementation and authorized checks are complete. The Product Owner
+accepted and closed Sprint 155 with recorded residuals on 2026-12-22. Two
+authorized VS Code runs each reported 31/1 on Windows `EBUSY` during temporary
+workspace directory removal; the final revalidation reproduced the failure.
+The Builder did not modify the unrelated runner behavior.
+
+## Since last sprint
+S154 remains accepted with its private `NativeResult<...>` category. S155 now
+implements the shared native runtime and Measurement rules while retaining
+the amended FFT boundary and diagram isolation.
+
+## Architecture / file map
+- Adapter and Measurement conversion: [nativeApiRuntime.ts](../src/runtime/nativeApiRuntime.ts),
+  [measurement.ts](../src/runtime/measurement.ts), and
+  [environment.ts](../src/runtime/environment.ts).
+- Native executor boundary and actual-result validation:
+  [evaluateDocument.ts](../src/runtime/evaluateDocument.ts),
+  [evaluateExpression.ts](../src/runtime/evaluateExpression.ts), and
+  [checkDocument.ts](../src/typechecker/checkDocument.ts).
+- Shared catalog metadata and checks: [nativeApi.ts](../src/numeric/nativeApi.ts),
+  [check-native-api-catalog.ts](../scripts/check-native-api-catalog.ts),
+  [nativeApi.test.ts](../tests/nativeApi.test.ts), and
+  [nativeApiRuntime.test.ts](../tests/nativeApiRuntime.test.ts).
+- Node smoke: [smoke-native-api-node.mjs](../scripts/smoke-native-api-node.mjs).
+- Diagram isolation and generated output:
+  [diagramModel.ts](../src/runtime/diagramModel.ts),
+  [build-diagram-runtime.ts](../scripts/build-diagram-runtime.ts), and
+  [diagramBrowserRuntime.ts](../src/renderer/diagramBrowserRuntime.ts).
+
+## Decisions
+- Keep the exact `numpy-ts@1.8.0` pin and S154's private
+  `NativeResult<...>` category.
+- The Lead Developer's FFT Measurement exception remains: only
+  `fftshift`/`ifftshift` accept Measurements, preserving the exact leaves.
+- No new product-semantic decision was made in Stage 2B. Catalog result
+  alternatives remain private; no public `CheckedType` union was added.
+- The accepted transitive native-call source location remains the containing
+  function declaration start when the inner token is unavailable.
+- Product Owner disposition: Sprint 155 is accepted and closed with the
+  VS Code EBUSY residual recorded. This is not a clean-host or release claim.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Catalog and Measurement rules | passed | 406 catalog paths verified; focused runtime/static tests passed. |
+| Native runtime and Node smoke | passed | Root 869 tests/59 files; Node 22.23.2 smoke passed. |
+| Diagram isolation | passed | Diagram tests 28/0; generated bundle has 11 inputs and no `numpy-ts`. |
+| Desktop checks | passed | Typecheck, 9/0 tests plus RPC, and web build passed. |
+| VS Code host suite | accepted residual | Two runs each 31 passing, 1 EBUSY temp cleanup failure; S153 had the same, S154 was 32/0. |
+
+## Risks / watch-items
+- Both VS Code runs reported `EBUSY` removing temporary
+  `openamx-workspace-import-*` directories under the user temp folder.
+  Preserve the S153 31/1 and S154 32/0 results separately; the single final
+  revalidation did not change the outcome and no runner fix was made.
+- The generated diagram runtime changed only through authorized build scripts
+  and remains free of `numpy-ts`; current size is 83,556 bytes.
+- The test runners changed cache/output/temp inventories. The Builder did not
+  manually clean or restore them; full deltas are in S155 evidence.
+
+## Open questions for the Architect
+No open product-scope questions remain. Preserve the VS Code EBUSY as an
+accepted, recorded residual; any future runner work requires its own scope.
+
+## Validation / test status
+**Tests:** focused 54/0 (910 expectations); diagram 28/0; root 869 tests
+across 59 files with no failures (6,861 expectations); desktop 9/0 plus RPC.
+VS Code 31/1 EBUSY on both authorized runs. Portable Node 22.23.2 smoke
+passed.
+
+## Evidence
+
+| Exact command | Result |
+| --- | --- |
+| `bun run scripts/check-native-api-catalog.ts --write-catalog` | Exit 0; generated catalog from 2,047 accepted inventory rows. |
+| `bun run check:native-api-catalog` | Exit 0; 406 paths, 1,203 proposed rows, 844 exclusions, 700 package files. |
+| `bun test tests/nativeApiRuntime.test.ts tests/nativeApi.test.ts tests/measurements.test.ts tests/listSemantics.test.ts` | Exit 0; 54 passed, 0 failed, 910 expectations. |
+| `bun test tests/diagram.test.ts` | Exit 0; 28 passed, 0 failed, 297 expectations. |
+| `bun run build` | Exit 0; TypeScript passed; diagram bundle check: 11 inputs, no `numpy-ts`. |
+| `bun test` | Final exit 0; 869 tests across 59 files, 6,861 expectations; no failing tests. |
+| Portable Node 22.23.2 `--version` and `scripts/smoke-native-api-node.mjs` | Exit 0; Node `v22.23.2`; numeric, Measurement, Complex FFT, and seeded Generator smoke passed; handle excluded. |
+| `desktop-app/`: `bun run typecheck`, `bun run test`, `bun run build:web` | All exit 0; typecheck passed, 9/0 plus RPC, 4,130 Vite modules; non-failing large chunk warning. |
+| `vscode-extension/`: `bun run test` | Two authorized runs, both exit 1; 31 passing, 1 EBUSY temp-directory cleanup failure. |
+| `git diff --check` | Exit 0; no whitespace errors. Git warned that `src/numeric/nativeApi.ts` and `src/renderer/diagramBrowserRuntime.ts` may be converted from LF to CRLF. |
+
+## Plan corrections
+The plan underestimated that runtime validation had to understand private
+`NativeResult` categories inside inferred list results, and that the catalog
+parser collapsed dtype unions containing Boolean. The implementation gate was
+amended to cover those directly related boundaries without a public type
+union. The Node smoke also needed a narrow ESM extension resolver for the
+repository's compiled output. The final VS Code revalidation reproduced the
+historical EBUSY cleanup issue; no unrelated runner repair or cleanup was
+performed.
+
+## Recommended next Architect action
+**Do:** Carry the accepted S155 closeout and its VS Code EBUSY residual into
+the next approved sprint.
+**Owner:** Lead Developer / Architect.
+**Decision:** Sprint 155 is closed; do not treat the host failure as a clean
+pass or as release/platform certification.
+
+---
+
+# Previous Builder Handoff — V0.27 Sprint 155 Stage 2A Isolation Checkpoint (2026-12-22)
+
+---
+
+# Previous Architect Amendment — V0.27 Sprint 155 Transitive Diagnostic Source (2026-12-22)
 
 ## Where things stand
 The transitive native-call guard reports the start of the containing `fn`

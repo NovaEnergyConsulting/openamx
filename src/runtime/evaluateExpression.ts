@@ -33,6 +33,43 @@ import { canonicalUnit, composeUnits, isAffineUnit, isMeasurement, measurement, 
 import { complexBinary, complexUnary, createComplex, isComplex } from './complex';
 import { createDiagramModel } from './diagramModel';
 
+function isNormalizedNativeValue(value: unknown, active = new WeakSet<object>()): boolean {
+  if (isNativeGeneratorHandle(value)) return false;
+  if (isMeasurement(value)) {
+    return Number.isFinite(value.value) && Number.isFinite(measurementPhysicalValue(value));
+  }
+  if (isComplex(value)) return true;
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (typeof value === 'boolean' || typeof value === 'string' || value === null) return true;
+  if (!Array.isArray(value)) return false;
+  try {
+    if (Object.getPrototypeOf(value) !== Array.prototype || active.has(value)) return false;
+    active.add(value);
+    for (let index = 0; index < value.length; index++) {
+      const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+      if (!descriptor || !('value' in descriptor) || descriptor.enumerable !== true
+        || !isNormalizedNativeValue(descriptor.value, active)) return false;
+    }
+    return Reflect.ownKeys(value).every(key => key === 'length'
+      || typeof key === 'string' && /^(0|[1-9]\d*)$/.test(key) && Number(key) < value.length);
+  } catch {
+    return false;
+  } finally {
+    active.delete(value);
+  }
+}
+
+function nativeResultCategory(value: unknown): string {
+  if (isMeasurement(value)) return 'number';
+  if (isComplex(value)) return 'complex';
+  if (Array.isArray(value)) return 'array';
+  if (value === null) return 'null';
+  if (typeof value === 'number') return 'number';
+  if (typeof value === 'boolean') return 'boolean';
+  if (typeof value === 'string') return 'string';
+  return 'unknown';
+}
+
 export function validateRuntimeValue(
   value: unknown,
   expected: CheckedType,
@@ -168,6 +205,16 @@ export function validateRuntimeValue(
     }
     if (target.name === 'NativeGenerator') {
       report('Expected an evaluation-owned NativeGenerator', target, actual, dataPath, fieldSource);
+      return;
+    }
+    const nativeAlternatives = target.name.match(/^NativeResult<(.+)>$/)?.[1].split('|');
+    if (nativeAlternatives || target.name === 'NativeUnknown') {
+      const category = nativeResultCategory(actual);
+      const accepted = nativeAlternatives?.includes(category) ?? true;
+      if (!accepted || !isNormalizedNativeValue(actual)) {
+        report(`Expected a normalized native result${nativeAlternatives ? ` (${nativeAlternatives.join(' or ')})` : ''}`,
+          target, actual, dataPath, fieldSource);
+      }
       return;
     }
     const enumeration = env.enumDeclarations.get(target.name);

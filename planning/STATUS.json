@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
+  "phase": "sprint-closed",
   "sprint": "155",
-  "note": "Sprint 155 packet amended to accept the containing function declaration start for transitive native-call diagnostics. Two prior attempts remain historical; Builder needs a revised code gate before revalidation."
+  "note": "Sprint 155 accepted and closed with the Windows VS Code EBUSY temp-directory cleanup failure recorded as a residual; no release or visual-acceptance claim."
 }

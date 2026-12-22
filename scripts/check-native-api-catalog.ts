@@ -213,10 +213,21 @@ function resultElementCategories(type: ts.TypeNode, source: ts.SourceFile): Nati
     const name = candidate.typeName.getText(source).split('.').at(-1);
     if (!name || !/^(ArrayInput|NDArray|NDArrayCore|NDArrayClass|NDArrayCoreClass|ArrayLike|ReadonlyArray|RngArray|Array)$/.test(name)) continue;
     const text = candidate.getText(source);
-    if (/"bool"/.test(text)) categories.add('boolean');
-    else if (/complex|Complex/.test(text)) categories.add('complex');
-    else if (/\bD\b|MathResult|Promote|Abs</.test(text)) continue;
-    else categories.add('number');
+    let recognizedDtype = false;
+    if (/"bool"/.test(text)) {
+      categories.add('boolean');
+      recognizedDtype = true;
+    }
+    if (/complex|Complex/.test(text)) {
+      categories.add('complex');
+      recognizedDtype = true;
+    }
+    if (/"(?:float|u?int)\d+"/.test(text)) {
+      categories.add('number');
+      recognizedDtype = true;
+    }
+    if (!recognizedDtype && /\bD\b|MathResult|Promote|Abs</.test(text)) continue;
+    if (!recognizedDtype) categories.add('number');
   }
   return [...categories];
 }

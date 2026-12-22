@@ -1,5 +1,30 @@
 # Planning Decisions
 
+## V0.27 Sprint 155 Product Owner Closeout (2026-12-22)
+
+- **Disposition: ACCEPTED/CLOSED WITH RECORDED RESIDUALS.** The Product Owner
+  directed: "Flag this sprint as completed and accepted."
+- Accept the VS Code host EBUSY cleanup failure as a recorded residual:
+  two authorized runs reported 31/1; S153 recorded the same result and S154
+  separately recorded 32/0. The test was not repaired, and this acceptance
+  does not assert a clean VS Code run.
+- Root, catalog, diagram, Node 22.23.2, and desktop checks passed. No release,
+  publication, deployment, visual UI acceptance, or platform certification
+  authority follows.
+
+## V0.27 Sprint 155 Builder Findings (2026-12-22)
+
+- No new product-semantic decision was made during Stage 2B. The Builder
+  completed the approved runtime adapter and the code-gate amendments needed
+  to validate private `NativeResult<...>` alternatives and dtype-union
+  results; these remain private implementation details.
+- Root, focused, diagram, Node 22.23.2, and desktop checks passed. The
+  generated diagram bundle remains free of `numpy-ts`.
+- Two authorized VS Code host runs each ended 31/1 on Windows `EBUSY` during
+  temp directory removal. Preserve this as a test-runner residual; do not
+  infer visual acceptance or repair unrelated runner behavior. The Product
+  Owner accepted S155 with this recorded residual.
+
 ## V0.27 Sprint 155 Product-Owner Decision (2026-12-22)
 
 - Reject Measurement inputs to all `an.fft.*` operations except value-

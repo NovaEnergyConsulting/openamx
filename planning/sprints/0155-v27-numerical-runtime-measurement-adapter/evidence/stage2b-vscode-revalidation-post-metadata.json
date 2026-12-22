@@ -1,0 +1,7 @@
+﻿{
+    "capturedAtUtc":  "2026-12-22T04:29:44.3938809Z",
+    "inventoryEntries":  94385,
+    "testResult":  "31 passing, 1 failing: EBUSY removing openamx-workspace-import temporary directory",
+    "temp":  "C:\\Users\\gamez\\AppData\\Local\\Temp",
+    "reportedTempDExists":  false
+}

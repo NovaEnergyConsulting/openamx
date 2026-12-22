@@ -85,6 +85,14 @@ describe('V0.27 qualified native API catalog', () => {
     })).toThrow(/Measurement rule/);
   });
 
+  it('records every scalar element category admitted by FFT dtype unions', () => {
+    const fft = NATIVE_API_CATALOG.find(operation => operation.path === 'an.fft.fft');
+    expect(fft).toBeDefined();
+    for (const signature of fft!.signatures) {
+      expect(new Set(signature.resultElementCategories)).toEqual(new Set(['boolean', 'complex', 'number']));
+    }
+  });
+
   it('rejects package-version drift, missing or stale entries, duplicates, and undeclared calls', () => {
     const snapshot = catalogSnapshot();
     expect(() => assertNativeApiCatalogConsistent({ ...snapshot, packageVersion: '1.8.1' })).toThrow(/version/);

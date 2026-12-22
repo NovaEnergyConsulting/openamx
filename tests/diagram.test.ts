@@ -1150,7 +1150,7 @@ describe('diagram language and shared scene model', () => {
     expect(transitive.code).toBe('AMX3007');
     expect(transitive.file).toBe('transitive-native.amx');
     expect(transitive.line).toBe(2);
-    expect(transitive.column).toBe(transitiveLines[1]!.indexOf('an.size') + 1);
+    expect(transitive.column).toBe(1);
   });
 });
 

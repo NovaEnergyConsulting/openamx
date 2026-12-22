@@ -316,8 +316,9 @@ function validateIntegerDtypeValues(
 
 function shouldCreatePackageArray(parameter: NativeApiParameter, operation: NativeApiOperation, index: number, value: unknown): boolean {
   if (operation.wrapper === 'ndarray' && index === 0) return true;
-  if (!Array.isArray(value)) return false;
-  return /(?:NDArray|ArrayInput|ArrayLike|RngArray)/.test(parameter.sourceType);
+  if (!parameter.categories.includes('array')
+    || !/(?:NDArray|ArrayInput|ArrayLike|RngArray)/.test(parameter.sourceType)) return false;
+  return Array.isArray(value) || leafCategory(value) !== undefined;
 }
 
 function resolvePackageCallable(operation: NativeApiOperation, context: NativeCallContext): Function {
@@ -345,7 +346,10 @@ function resolvePackageCallable(operation: NativeApiOperation, context: NativeCa
   return value;
 }
 
-function measurementArgumentIndices(operation: NativeApiOperation): readonly number[] {
+function measurementArgumentIndices(
+  operation: NativeApiOperation,
+  args: readonly unknown[] = []
+): readonly number[] {
   switch (operation.measurementRule) {
     case 'dimensionless':
     case 'sqrt':
@@ -376,11 +380,14 @@ function measurementArgumentIndices(operation: NativeApiOperation): readonly num
     case 'selection':
       if (operation.path === 'an.where') return [1, 2];
       if (operation.path === 'an.choose') return [1];
-      if (operation.path === 'an.select') return [1, 2, 3];
+      if (operation.path === 'an.select') return [1, 2];
       if (['an.intersect1d', 'an.union1d', 'an.setdiff1d', 'an.setxor1d'].includes(operation.path)) return [0, 1];
-      if (operation.path === 'an.broadcast_arrays') return operation.signatures[0]?.parameters.map((_, index) => index) ?? [0];
+      if (operation.path === 'an.broadcast_arrays') {
+        return args.map((_, index) => index);
+      }
       return [0];
     case 'comparison': {
+      if (operation.path === 'an.allclose' || operation.path === 'an.isclose') return [0, 1, 2, 3];
       const second = operation.signatures[0]?.parameters[1];
       return second && second.name !== 'axis' && second.name !== 'keepdims' && !second.optional
         ? [0, 1]
@@ -415,7 +422,7 @@ function getMeasurementInputs(
   env: Environment,
   context: NativeCallContext
 ): MeasurementInput[] {
-  const indices = measurementArgumentIndices(operation);
+  const indices = measurementArgumentIndices(operation, args);
   const actualIndices = args.flatMap((value, index) => containsMeasurement(value) ? [index] : []);
   const unsupportedIndex = actualIndices.find(index => !indices.includes(index));
   if (unsupportedIndex !== undefined) {
@@ -451,7 +458,13 @@ function ensureMeasurementRuleInputs(
   const path = operation.path;
   const first = inputs[0]!;
   const affine = values.some(value => isAffineUnit(value.unit));
-  const vectorsMatch = inputs.every(input => sameVector(first.vector, input.vector));
+  const comparisonWithTolerances = operation.measurementRule === 'comparison'
+    && ['an.allclose', 'an.isclose'].includes(path);
+  const dimensionInputs = comparisonWithTolerances
+    ? inputs.filter(input => input.index <= 1)
+    : inputs;
+  const dimensionReference = dimensionInputs[0] ?? first;
+  const vectorsMatch = dimensionInputs.every(input => sameVector(dimensionReference.vector, input.vector));
   switch (operation.measurementRule) {
     case 'reject':
     case 'seeded-random':
@@ -468,15 +481,33 @@ function ensureMeasurementRuleInputs(
     case 'copy':
     case 'fft-shift':
       if (!vectorsMatch) measurementError(context, `'${path}' requires compatible Measurement dimensions`);
+      if (operation.measurementRule === 'selection' || operation.measurementRule === 'minmax') {
+        const valueIndices = measurementArgumentIndices(operation, args);
+        for (const index of valueIndices) {
+          if (args[index] !== undefined && !containsMeasurement(args[index]) && first.vector.size) {
+            measurementError(context, `'${path}' requires compatible Measurement dimensions`, index);
+          }
+        }
+      }
       if (operation.measurementRule === 'comparison') {
-        const secondVector = inputs.find(input => input.index === 1)?.vector;
-        if (secondVector && !inputs.some(input => input.index === 0)
-          && secondVector.size) measurementError(context, `'${path}' requires compatible Measurement dimensions`, 1);
-        if (inputs.length === 1 && first.index === 0
-          && first.vector.size && operation.signatures[0]?.parameters[1]
-          && !operation.signatures[0].parameters[1]!.optional
-          && operation.signatures[0].parameters[1]!.name !== 'axis') {
-          measurementError(context, `'${path}' cannot compare a dimensional Measurement with a Number`, 1);
+        if (comparisonWithTolerances) {
+          const tolerance = inputs.find(input => input.index > 1 && (
+            input.vector.size || input.values.some(value => isAffineUnit(value.unit))
+          ));
+          if (tolerance) {
+            measurementError(context, `'${path}' tolerances must be dimensionless, non-affine Measurements`, tolerance.index);
+          }
+        }
+        const second = operation.signatures[0]?.parameters[1];
+        const binaryComparison = second && second.name !== 'axis'
+          && second.name !== 'keepdims' && !second.optional;
+        if (binaryComparison) {
+          const left = inputs.find(input => input.index === 0)?.vector ?? new Map<string, number>();
+          const right = inputs.find(input => input.index === 1)?.vector ?? new Map<string, number>();
+          if (!sameVector(left, right)) {
+            measurementError(context, `'${path}' requires compatible Measurement dimensions`,
+              inputs.some(input => input.index === 0) ? 1 : 0);
+          }
         }
       }
       if (operation.path === 'an.where' && inputs.some(input => input.index === 0)) {
@@ -484,10 +515,17 @@ function ensureMeasurementRuleInputs(
       }
       return;
     case 'add-subtract':
-      if (!inputs.some(input => input.index === 0)) {
+      const leftInput = inputs.find(input => input.index === 0);
+      if (!leftInput) {
         measurementError(context, `'${path}' requires a Measurement as its left operand`, 1);
       }
-      if (!vectorsMatch) measurementError(context, `'${path}' requires compatible Measurements`, 1);
+      const rightInput = inputs.find(input => input.index === 1);
+      if (leftInput.vector.size && !rightInput) {
+        measurementError(context, `'${path}' requires compatible Measurements`, 1);
+      }
+      if (rightInput && !sameVector(leftInput.vector, rightInput.vector)) {
+        measurementError(context, `'${path}' requires compatible Measurements`, 1);
+      }
       if (path === 'an.add' && affine) {
         measurementError(context, 'Direct addition of affine Measurements is not supported');
       }
@@ -509,8 +547,17 @@ function ensureMeasurementRuleInputs(
     case 'mean':
     case 'linear-trace':
     case 'unit-preserving':
-      if (operation.measurementRule === 'unit-preserving' && path === 'an.clip' && !vectorsMatch) {
-        measurementError(context, `'${path}' requires compatible Measurement bounds`);
+      if (operation.measurementRule === 'unit-preserving' && path === 'an.clip') {
+        const data = inputs.find(input => input.index === 0);
+        if (!data) measurementError(context, `'${path}' requires Measurement values`, 0);
+        if (!vectorsMatch) measurementError(context, `'${path}' requires compatible Measurement bounds`);
+        if (data.vector.size) {
+          for (const index of [1, 2]) {
+            if (args[index] !== undefined && !containsMeasurement(args[index])) {
+              measurementError(context, `'${path}' requires compatible Measurement bounds`, index);
+            }
+          }
+        }
       }
       return;
   }
@@ -657,7 +704,7 @@ function normalizePackageResult(
   signature: NativeApiSignature,
   context: NativeCallContext
 ): unknown {
-  if (isPackageArray(value)) {
+  if (packageArray(value, context)) {
     const shape = [...value.shape];
     assertRepresentableShape(shape, context);
     if (value.ndim === 0) return normalizeLeaf(value.item(), value.dtype, context);
@@ -780,8 +827,21 @@ function byPhysicalValue(
   }, context);
 }
 
-function withDisplayUnit(value: unknown, unit: MeasurementUnit, context: NativeCallContext): unknown {
-  return mapNumericTree(value, number => measurement(number, unit), context);
+function withPhysicalUnit(value: unknown, unit: MeasurementUnit, context: NativeCallContext): unknown {
+  return mapNumericTree(value, number => measurementFromPhysical(number, unit, context), context);
+}
+
+function withDifferenceUnit(value: unknown, unit: MeasurementUnit, context: NativeCallContext): unknown {
+  return mapNumericTree(value, number => {
+    if (!Number.isFinite(number) || !Number.isFinite(unit.scale) || unit.scale <= 0) {
+      throwMeasurementDomainError(`Measurement result from '${context.path}' must be finite`, context.source, context.file);
+    }
+    const display = number / unit.scale;
+    if (!Number.isFinite(display)) {
+      throwMeasurementDomainError(`Measurement display result from '${context.path}' must be finite`, context.source, context.file);
+    }
+    return measurement(display, unit);
+  }, context);
 }
 
 function withSourceUnits(value: unknown, source: unknown, fallbackUnit: MeasurementUnit, context: NativeCallContext): unknown {
@@ -889,13 +949,17 @@ function reconstructMeasurementResult(
     || operation.measurementRule === 'linear-inverse') {
     const unit = getResultUnit(operation, inputs, args, context, env);
     if (!Object.keys(unit.vector).length) return value;
-    return withDisplayUnit(value, unit, context);
+    return withPhysicalUnit(value, unit, context);
   }
   const unit = getResultUnit(operation, inputs, args, context, env);
-  return withDisplayUnit(value, unit, context);
+  if (operation.measurementRule === 'add-subtract' && operation.path === 'an.subtract') {
+    return withDifferenceUnit(value, unit, context);
+  }
+  return withPhysicalUnit(value, unit, context);
 }
 
     function validateDtypeValues(
+      operation: NativeApiOperation,
       args: readonly unknown[],
       signature: NativeApiSignature,
       dtype: DType | undefined,
@@ -904,7 +968,9 @@ function reconstructMeasurementResult(
       if (!dtype) return;
       for (let index = 0; index < args.length; index++) {
         const parameter = parameterAt(signature, index);
-        if (!parameter || !/(?:NDArray|ArrayInput|ArrayLike|RngArray)/.test(parameter.sourceType)) continue;
+        if (!parameter || (operation.path === 'an.array' && index !== 0)
+          || (operation.path !== 'an.array'
+          && !/(?:NDArray|ArrayInput|ArrayLike|RngArray)/.test(parameter.sourceType))) continue;
         const tree = inspectTree(args[index], context, index);
         if (dtype === 'bool' && tree.category && tree.category !== 'boolean') {
           argumentError(context, index, `Explicit bool dtype for '${context.path}' requires Boolean inputs`);
@@ -1009,10 +1075,16 @@ function reconstructMeasurementResult(
       if (node.path[0] !== 'an') fail('AMX3004', `Unknown native namespace '${node.path[0]}'`, context.source, file);
       const signature = findSignature(operation, args, env, context);
       const dtype = explicitDtype(signature, args, context);
-      validateDtypeValues(args, signature, dtype, context);
+      validateDtypeValues(operation, args, signature, dtype, context);
       const measurementInputs = getMeasurementInputs(operation, args, node, env, context);
       ensureMeasurementRuleInputs(operation, args, measurementInputs, context);
       rejectEmptyMeasurementReduction(operation, measurementInputs, context);
+      if (path === 'an.random.default_rng') {
+        const seed = args[0];
+        if (typeof seed !== 'number' || !Number.isSafeInteger(seed)) {
+          argumentError(context, 0, 'an.random.default_rng requires an explicit finite safe-integer seed');
+        }
+      }
       const emptySum = emptyMeasurementSum(operation, args, measurementInputs, env, context);
       if (emptySum) return emptySum;
 
@@ -1050,10 +1122,6 @@ function reconstructMeasurementResult(
       }
 
       if (path === 'an.random.default_rng') {
-        const seed = args[0];
-        if (typeof seed !== 'number' || !Number.isSafeInteger(seed)) {
-          argumentError(context, 0, 'an.random.default_rng requires an explicit finite safe-integer seed');
-        }
         const handle = createNativeGeneratorHandle(env.getNativeEvaluationIdentity());
         generatorStates.set(handle, { evaluationIdentity: env.getNativeEvaluationIdentity(), generator: rawResult });
         return handle;

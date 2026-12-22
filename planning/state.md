@@ -1,5 +1,45 @@
 # Planning State
 
+## V0.27 Sprint 155 Stage 2B Runtime Completion (2026-12-22)
+
+- The approved adapter now dispatches the accepted 406-path catalog, converts
+  scalar/list values, restores physical Measurement results to their selected
+  units, enforces the amended FFT boundary, and keeps seeded Generators
+  evaluation-scoped. Private `NativeResult<...>` values are validated against
+  actual scalar/list results without adding a public `CheckedType` union.
+- Catalog verification passed; the focused native/runtime/Measurement/list
+  suite passed 54/0 (910 expectations); diagram tests passed 28/0; the root
+  build proved 11 diagram inputs and no `numpy-ts`; and the full root suite
+  passed 869 tests across 59 files (6,861 expectations). Portable Node 22.23.2
+  smoke and desktop typecheck, tests/RPC, and web build passed.
+- Two authorized VS Code host runs each reported 31 passing and 1 failing on
+  `EBUSY` while removing a temporary workspace directory. S153 recorded the
+  same 31/1 failure, while S154 recorded 32/0. One final revalidation
+  reproduced the failure; Builder did not repair the unrelated host-test
+  cleanup issue. The Product Owner accepted Sprint 155 as **CLOSED WITH
+  RECORDED RESIDUALS** on 2026-12-22. No release or visual-acceptance claim
+  follows.
+- The root build regenerated the diagram runtime to 83,556 bytes (Git blob
+  `09126f86625592e71b025e88ad542e78195677cb`, SHA-256
+  `2FBD331995C107E99A7CA688B4075E4D870D37D7282A26232C775B8212E8A89D`).
+  Its bundle check passed with 11 inputs and no `numpy-ts`.
+- Exact command output, approved scope amendments, first failures/retries,
+  package metadata, and pre/post inventories are recorded in
+  [S155 Builder evidence](./sprints/0155-v27-numerical-runtime-measurement-adapter/builder-evidence.md).
+
+## V0.27 Sprint 155 Stage 2A Isolation Checkpoint (2026-12-22)
+
+- The single diagram revalidation under the amended diagnostic criterion
+  passed 28/0. The previous native/Measurement/list regressions were 45/0.
+- `bun run build` passed and the bundle graph reported 11 inputs with no
+  `numpy-ts`. The authorized build regenerated the diagram runtime to 82,384
+  bytes (Git blob `7616107ae4db92ccaeb663bd060e7381af390680`, SHA-256
+  `BB6C96142E4A784C6B43BFFE5209BB8D81BEBD0C9B704911BCB9D1232DAC6206`).
+- Stage 2A awaits operator review. Full runtime completion, runtime tests,
+  Node smoke, full suite, and host validation remain Stage 2B and require a
+  separate code gate. Detailed validation and inventories are in
+  [S155 Builder evidence](./sprints/0155-v27-numerical-runtime-measurement-adapter/builder-evidence.md).
+
 ## V0.27 Sprint 155 Stage 2A Diagnostic Acceptance Amendment (2026-12-22)
 
 - Under the revised diagram-isolation packet and approved Stage 2A gate,

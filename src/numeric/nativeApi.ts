@@ -11049,7 +11049,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
         "resultCategories": [
           "array"
         ],
-        "resultElementCategories": [],
+        "resultElementCategories": [
+          "number"
+        ],
         "minimumArity": 1,
         "maximumArity": 3
       },
@@ -11703,7 +11705,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
         "resultCategories": [
           "array"
         ],
-        "resultElementCategories": [],
+        "resultElementCategories": [
+          "number"
+        ],
         "minimumArity": 1,
         "maximumArity": 5
       },
@@ -16107,7 +16111,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -16145,7 +16149,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -16157,7 +16163,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -16195,7 +16201,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -16271,7 +16279,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -16309,7 +16317,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -16321,7 +16331,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -16359,7 +16369,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -16455,7 +16467,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 2
@@ -16487,7 +16501,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 2
@@ -16563,7 +16579,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -16601,7 +16617,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -16613,7 +16631,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -16651,7 +16669,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -16727,7 +16747,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -16748,7 +16768,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 2
@@ -16760,7 +16782,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -16781,7 +16803,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 2
@@ -16857,7 +16881,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -16895,7 +16919,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -16907,7 +16933,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -16945,7 +16971,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -17021,7 +17049,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -17059,7 +17087,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -17071,7 +17101,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -17109,7 +17139,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -17185,7 +17217,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -17223,7 +17255,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -17235,7 +17269,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -17273,7 +17307,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -17349,7 +17385,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -17387,7 +17423,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -17399,7 +17437,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -17437,7 +17475,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -17513,7 +17553,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -17534,7 +17574,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 2
@@ -17546,7 +17588,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -17567,7 +17609,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 2
@@ -17643,7 +17687,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -17681,7 +17725,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -17693,7 +17739,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -17731,7 +17777,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -17807,7 +17855,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -17845,7 +17893,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -17857,7 +17907,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -17895,7 +17945,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -17971,7 +18023,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -18009,7 +18061,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -18021,7 +18075,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -18059,7 +18113,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -18135,7 +18191,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -18173,7 +18229,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -18185,7 +18243,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -18223,7 +18281,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -18299,7 +18359,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -18337,7 +18397,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -18349,7 +18411,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -18387,7 +18449,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -18463,7 +18527,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -18501,7 +18565,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -18513,7 +18579,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -18551,7 +18617,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -18647,7 +18715,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 2
@@ -18679,7 +18749,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 2
@@ -18755,7 +18827,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -18793,7 +18865,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -18805,7 +18879,7 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
             "name": "a",
             "sourceType": "ArrayInput",
             "categories": [
-              "object"
+              "array"
             ],
             "optional": false,
             "rest": false
@@ -18843,7 +18917,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 1,
         "maximumArity": 4
@@ -19640,7 +19716,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
         "resultCategories": [
           "array"
         ],
-        "resultElementCategories": [],
+        "resultElementCategories": [
+          "number"
+        ],
         "minimumArity": 2,
         "maximumArity": 2
       },
@@ -41496,7 +41574,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
         "resultCategories": [
           "array"
         ],
-        "resultElementCategories": [],
+        "resultElementCategories": [
+          "number"
+        ],
         "minimumArity": 1,
         "maximumArity": 2
       },
@@ -41778,7 +41858,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
         "resultCategories": [
           "array"
         ],
-        "resultElementCategories": [],
+        "resultElementCategories": [
+          "number"
+        ],
         "minimumArity": 1,
         "maximumArity": 3
       },
@@ -44065,7 +44147,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 3,
         "maximumArity": 5
@@ -44185,7 +44269,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 2,
         "maximumArity": 5
@@ -44246,7 +44332,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 3,
         "maximumArity": 5
@@ -44308,7 +44396,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 2,
         "maximumArity": 5
@@ -45426,7 +45516,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
           "array"
         ],
         "resultElementCategories": [
-          "boolean"
+          "boolean",
+          "complex",
+          "number"
         ],
         "minimumArity": 2,
         "maximumArity": 2
@@ -55933,7 +56025,9 @@ const NATIVE_API_CATALOG_DATA: readonly NativeApiOperationData[] = [
         "resultCategories": [
           "array"
         ],
-        "resultElementCategories": [],
+        "resultElementCategories": [
+          "number"
+        ],
         "minimumArity": 1,
         "maximumArity": 3
       },

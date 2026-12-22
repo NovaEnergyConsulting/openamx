@@ -1,0 +1,29 @@
+﻿{
+    "capturedAtUtc":  "2026-12-22T02:17:20.1339332Z",
+    "branch":  "feat/create-v0.27",
+    "commit":  "e5a2eb4d567df3314a200b7ecb4fc2787193ec3a",
+    "gitStatus":  [
+                      "## feat/create-v0.27",
+                      " M planning/STATUS.json",
+                      " M src/renderer/diagramBrowserRuntime.ts",
+                      " M tests/diagram.test.ts",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/stage2a-postbuild-delta.csv",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/stage2a-postbuild-inventory-roots.csv",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/stage2a-postbuild-inventory.csv",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/stage2a-prebuild-inventory-roots.csv",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/stage2a-prebuild-inventory.csv",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/stage2a-prebuild-metadata.json",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/stage2a-revalidation-pre-inventory.csv",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/stage2a-revalidation-pre-metadata.json",
+                      "?? planning/sprints/0155-v27-numerical-runtime-measurement-adapter/evidence/stage2a-revalidation-pre-roots.csv"
+                  ],
+    "bun":  "1.4.5",
+    "node":  "v24.13.1",
+    "portableNode22":  "v22.23.2",
+    "temp":  "C:\\Users\\gamez\\AppData\\Local\\Temp",
+    "tmp":  "C:\\Users\\gamez\\AppData\\Local\\Temp",
+    "bunInstallCache":  "C:\\Users\\gamez\\.bun\\install\\cache",
+    "diagramRuntimeGitBlob":  "7616107ae4db92ccaeb663bd060e7381af390680",
+    "diagramRuntimeSha256":  "BB6C96142E4A784C6B43BFFE5209BB8D81BEBD0C9B704911BCB9D1232DAC6206",
+    "diagramRuntimeBytes":  82384
+}
