@@ -1,0 +1,99 @@
+# Sprint 155 Acceptance Criteria
+
+Sprint 155 is complete when all accepted S154 native API paths execute
+through one safe runtime adapter, runtime values are normalized to the AMX
+contract, every S153-defined Measurement rule is implemented consistently in
+static checking and runtime validation, and existing AMX semantics remain
+intact. Transpiler/UI integration and release remain out of scope.
+
+## Catalog and Runtime Boundary
+
+- The production root remains pinned to exact `numpy-ts@1.8.0` and S153
+  integrity; no manifest/lockfile or child-package change occurs.
+- Every one of the 406 accepted AMX call paths marked `PROPOSE` has a
+  deterministic runtime dispatch mapping. Every `EXCLUDE` and unknown path
+  fails explicitly before invocation. No arbitrary user-supplied property
+  access, constructor, or unlisted package callable is reachable.
+- The runtime adapter is the only `numpy-ts` invocation boundary. Package
+  imports, catalog dispatch, static checking, and runtime Measurement rules
+  cannot drift into separate path allowlists.
+- `NativeResult<...>` remains the private conservative S154 static category;
+  it is not made a public union or AMX type. Actual backend scalar/array/
+  multi-result values are normalized from their runtime shape and category
+  and validated by existing runtime/output boundaries.
+
+## Input, Output, Shape, and Dtype
+
+- Finite Number, Boolean, and Complex scalar/list inputs convert correctly.
+  Nested arrays preserve rectangular dimensions, standard trailing-axis
+  broadcasting, scalar behavior, and declared operation result order.
+- Ragged/mixed/unsupported input, invalid rank/shape/axis/index, invalid
+  explicit dtype, integer range loss, unsupported BigInt promotion, empty
+  ambiguity, and non-finite inputs/results fail with source-located AMX
+  diagnostics before returning any partial result.
+- Backend Boolean array leaves normalize to AMX `Boolean`, Complex values to
+  finite AMX Complex, arrays to fresh nested lists, rank-zero values to
+  scalars, and multi-results to the documented outer list. No backend
+  `NDArray`, typed array, generator, or opaque object escapes.
+- Dtype is inferred per call or validated as an explicit per-call option.
+  No hidden dtype metadata is added to AMX values or serialization.
+
+## Measurement Contract
+
+- Every proposed API catalog entry has one machine-readable Measurement rule:
+  an explicit accepted operation rule or explicit rejection. Catalog
+  consistency checking fails on a missing, duplicate, or invalid rule.
+- Static checking and runtime adapter consume the same rule identifiers.
+  They implement S153's accepted arithmetic/power, dimensionless,
+  comparison, selection/shape, aggregate/statistics, linear-algebra, FFT,
+  difference/gradient, copy, and random Measurement contracts; unsupported
+  cases fail with `AMX3007` and source context.
+- Compatible units normalize through physical values and reconstruct in the
+  S153-selected display unit. `sum`/`mean` use the first display unit;
+  `min`/`max` preserve the selected input's unit; derived product/power/
+  reciprocal units use existing helpers and the specified scales.
+- Affine restrictions, incompatible dimensions, unsupported dimensionless
+  functions, invalid matrix/FFT/difference dimensional cases, empty typed
+  aggregates, and absent canonical units behave exactly as S153 specifies.
+  No unit is silently discarded or guessed.
+
+## Generator, Mutation, Errors, and Outputs
+
+- `default_rng` requires a finite safe-integer seed; equal seeds reproduce
+  results and independent generators maintain independent state. Random
+  calls without a generator from the current evaluation fail. No
+  process-global or time-seeded operation is exposed.
+- A `NativeGenerator` can be held for use within its evaluation only. It is
+  not a public AMX value, type annotation, export, `Environment.toObject()`
+  result, CLI result, diagram value, or JSON/CSV/report serialization value.
+- AMX input list identity is not mutated by successful or failed native
+  operations. Existing aliases, user-function deep-copy behavior, and
+  imported immutability remain unchanged. No excluded mutating ndarray
+  method is exposed.
+- Package/adapter failures map to source-located AMX diagnostics and retain
+  useful package error context. Existing `AmxError`s remain intact; no broad
+  catch, silent fallback, or success-shaped default is introduced.
+- JSON/CSV/report output remains the existing AMX scalar/list/Measurement/
+  record contract. Unsupported internal handles cannot be serialized or
+  leak into outputs.
+
+## Verification, Corrections, and Scope
+
+- `bun run check:native-api-catalog`, focused runtime/Measurement tests,
+  `bun run build`, full root `bun test`, and the direct Node 22.23.2
+  OpenAMX runtime smoke pass. Desktop and VS Code checks are run after
+  authorization or explicitly classified BLOCKED/NOT RUN.
+- S154 baselines are preserved distinctly: root 855/0; desktop 9/0 plus RPC;
+  VS Code 32/0. S153 VS Code 31/1 EBUSY and desktop `test:ui` startup failure
+  remain historical; no visual UI pass or inherited-failure fix is implied.
+- Bun-native registry metadata is used; no npm metadata command is run.
+  Pre/post inventories include `%TEMP%`, `%TMP%`, actual test-runner roots,
+  package/build/test caches, and `src/renderer/diagramBrowserRuntime.ts`.
+  No output/cache/temp root is cleaned/restored; the protected generated file
+  is unchanged unless a separately approved plan explicitly allows it.
+- Builder evidence records exact file list, package/runtime versions,
+  commands/CWDs, test-count arithmetic, Node 22 smoke result, inventories,
+  first failures/retries, and deviations. `git diff --check` passes.
+- No transpiler feature, desktop/VS Code UI integration, documentation/
+  example work, publication, deployment, distribution, certification, or
+  release claim is made.

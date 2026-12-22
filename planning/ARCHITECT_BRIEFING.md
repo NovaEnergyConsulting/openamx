@@ -1,3 +1,41 @@
+# ARCHITECT UPDATE — V0.27 Sprint 155 Planning (2026-12-22)
+
+## Where things stand
+Sprint 154 is accepted and closed with a private `NativeResult<...>` static
+type and remaining S153-defined Measurement rules assigned to S155. The
+candidate remains pinned at `numpy-ts@1.8.0`; no numerical execution is live
+yet.
+
+## Executive summary
+**Business outcome**: S155 is planned to implement the interpreter-side
+numerical runtime and Measurement adapter while preserving S154's static
+result boundary.
+
+**Current focus**: Builder handoff for S155, after its separate code gate and
+command authorization.
+
+**What is proven**: S154 root tests/build, desktop checks, and VS Code host
+tests passed at its recorded scope.
+
+**What is not live**: Numerical evaluation and Measurement arrays, random
+execution, transpiler support, editor-surface wiring, visual acceptance, or
+release/platform readiness.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| S154 syntax/catalog | passed | Product Owner accepted closeout; all 406 paths and exclusions retained. |
+| S155 runtime contract | attention | `NativeResult<...>` remains private/conservative; S155 must complete the Measurement rule coverage. |
+| Validation boundary | attention | Use Bun-native package metadata; inventory OS temp roots and generated diagram output before tests/builds. |
+
+## Recommended next Architect action
+**Do:** Hand off Sprint 155 for the Builder's file-by-file code gate and authorized runtime implementation.
+**Owner:** Builder / Product Owner.
+**Decision:** Preserve the exact `numpy-ts@1.8.0` pin and S154's accepted residual boundaries; no release authority follows.
+
+---
+
 # ARCHITECT BRIEFING — V0.27 Sprint 154 Builder Submission (2026-12-22)
 
 ## Where things stand

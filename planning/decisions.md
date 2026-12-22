@@ -1,5 +1,21 @@
 # Planning Decisions
 
+## V0.27 Sprint 155 Architect Decisions (2026-12-22)
+
+- Keep S154's private `NativeResult<...>` static category and avoid broadening
+  the public `CheckedType` union. The runtime adapter determines scalar,
+  array, and multi-result AMX values from actual results and catalog metadata.
+- Complete all S153-approved Measurement operation rules in S155. Every
+  catalog path must state either its machine-readable accepted rule or
+  explicit Measurement rejection; static checking and runtime consume the
+  same rule.
+- Keep `NativeGenerator` evaluation-scoped and unavailable through exports,
+  `Environment.toObject()`, CLI result maps, diagrams, and serialization.
+- Preserve exact `numpy-ts@1.8.0`. Use Bun-native metadata checks only; a
+  changed latest candidate or integrity requires a new Product Owner
+  decision. Do not modify or restore the generated diagram runtime without
+  separate approval.
+
 ## V0.27 Sprint 154 Product Owner Closeout (2026-12-22)
 
 - **Disposition:** ACCEPTED/CLOSED WITH RECORDED RESIDUALS. The Product Owner

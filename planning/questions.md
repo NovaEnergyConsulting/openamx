@@ -1,5 +1,18 @@
 # Planning Questions (Sprint 002)
 
+## V0.27 Sprint 155 Planning (2026-12-22)
+
+- No new Product Owner decision is required to plan S155: S154 explicitly
+  accepted carrying `NativeResult<...>` forward and deferred the remaining
+  S153-defined Measurement families to this runtime sprint.
+- If a proposed API path has no deterministic S153 Measurement rule or safe
+  runtime binding, stop and request a scoped decision instead of silently
+  omitting it or stripping units.
+- Before Builder work, obtain the separate code-gate approval and command/
+  network authorization. Use Bun-native registry checks; inventory OS temp
+  roots and `src/renderer/diagramBrowserRuntime.ts`; do not clean or restore
+  caches.
+
 ## V0.27 Sprint 154 Builder Follow-up (2026-12-22)
 
 - **Disposition:** resolved by the Product Owner on 2026-12-22. S154 is

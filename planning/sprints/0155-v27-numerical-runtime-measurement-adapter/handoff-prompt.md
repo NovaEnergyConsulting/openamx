@@ -1,0 +1,145 @@
+# Sprint 155 Handoff Prompt: Numerical Runtime and Measurement Adapter
+
+You are the Builder for OpenAMX Sprint 155. Implement the runtime adapter for
+the S154 `an` catalog, with safe AMX/backend conversion, source-located
+failures, the explicit seeded Generator contract, and every Measurement
+behavior accepted in S153. Preserve S154's private `NativeResult<...>`
+static treatment. Do not implement transpiler or editor-surface integration.
+
+## Read First
+
+- `.agents/120x-agent-identity.md` and `.agents/main.md`.
+- `planning/state.md`, `planning/decisions.md`, `planning/questions.md`, and
+  `planning/ARCHITECT_BRIEFING.md`, including its Executive summary,
+  Readiness signals, Plan corrections, and recommended next action.
+- `planning/plan-openamxV27MasterSprintPlan.md` and all four documents in
+  `planning/sprints/0155-v27-numerical-runtime-measurement-adapter/`.
+- S153's `builder-evidence.md`, `api-inventory.csv`,
+  `api-inventory-notes.md`, and `numerical-contract.md`.
+- S154's `builder-evidence.md`, `src/numeric/nativeApi.ts`,
+  `scripts/check-native-api-catalog.ts`, and focused
+  `tests/nativeApi.test.ts`.
+
+## Task Contract
+
+- **objective**: Execute accepted qualified `an` catalog calls in the
+  interpreter through one safe runtime adapter, preserving the S153 value,
+  Measurement, dtype, random, error, alias, and serialization contracts.
+- **owns**: After the separate Builder code gate: `src/runtime/nativeApiRuntime.ts`
+  (new), `src/runtime/evaluateExpression.ts`, narrowly scoped
+  `src/runtime/environment.ts` and `src/runtime/measurement.ts`,
+  `src/typechecker/checkDocument.ts`, `src/numeric/nativeApi.ts`,
+  `scripts/check-native-api-catalog.ts`, `tests/nativeApiRuntime.test.ts`
+  (new) and directly related runtime/Measurement tests,
+  `scripts/smoke-native-api-node.mjs` (new), this sprint's
+  `builder-evidence.md`, and S155-specific planning-ledger additions.
+- **must_not**: Do not alter the exact `numpy-ts@1.8.0` pin, any manifest or
+  lockfile, `moduleLoader.ts`, public `CheckedType` into a union, the
+  S154-qualified grammar/AST/catalog surface, transpiler/emitter, desktop/
+  VS Code UI/RPC/LSP, docs/examples, or prior sprint evidence. Do not expose
+  excluded APIs, arbitrary package properties, BigInt, mutators, global/
+  unseeded randomness, async/path I/O, or undefined Measurement behavior.
+  Do not run npm metadata/install commands, clean/restore caches/temp data,
+  or edit/restore the generated diagram runtime without separate approval.
+- **acceptance**: Meet every criterion in `acceptance.md`: deterministic
+  runtime coverage for all 406 PROPOSE paths, robust scalar/list/tuple
+  normalization, complete shared Measurement rules, evaluation-owned seeded
+  generators that never escape, explicit diagnostics, no input mutation,
+  unchanged serialization/list/module semantics, successful root/Node
+  verification, and honest preservation of prior baselines.
+- **verification**: After explicit Builder code-gate and command/network
+  authorization, run the Bun metadata fetch, catalog check, focused/full root
+  tests/build, exact Node 22.23.2 smoke, authorized desktop and VS Code
+  commands, and final `git diff --check` below. Inventory relevant output,
+  package/test caches, `%TEMP%`/`%TMP%`, runner temp roots, and the generated
+  diagram file before and after write-capable validation.
+
+## Product and Implementation Decisions
+
+- S154 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. Keep the exact root
+  `numpy-ts@1.8.0` package pin. If registry latest or exact-package integrity
+  differs, stop for a new Product Owner decision; do not upgrade.
+- Retain S154's private, conservative `NativeResult<...>` static category.
+  Runtime scalar/list/multi-result normalization is determined by actual
+  returned values and catalog metadata. Do not widen the public checker
+  union to address this residual.
+- Complete the S153-defined Measurement families that S154 deferred.
+  Represent Measurement behavior per catalog operation, and use the same
+  machine-readable rule in static checking and runtime validation. Any
+  proposed path without an explicit S153 rule must reject Measurement input.
+- `NativeGenerator` is evaluation-scoped and internal. It can be held in an
+  environment for later calls, but must not be exported, returned by
+  `Environment.toObject()`, exposed through CLI/diagram values, or serialized.
+- Use Bun-native registry metadata only. Before tests, resolve and inventory
+  the actual OS temp roots; before builds, hash/inventory the tracked
+  `src/renderer/diagramBrowserRuntime.ts`. S154's npm-cache baseline gap is
+  accepted and irrecoverable; do not rerun npm commands or clean caches.
+
+## Builder Code Gate
+
+Before editing any source, test, script, or other app file, post the exact
+file-by-file implementation plan, scope guards, and acceptance criteria, then
+stop and wait for explicit human approval of that Builder plan. The prior
+Product Owner package decision and acceptance of this sprint packet are not
+code-gate approval. Obtain separate authorization for Bun registry access,
+build/test/host commands, inventories, retries, and output/temp roots.
+
+## Verification Commands
+
+Run only after the code gate and separate command/network authorization.
+Use repository root unless a different CWD is listed. The Node executable is
+the existing S148 portable runtime; do not download or substitute Node.
+
+- Repository root:
+  - `bun -e "for (const request of ['latest','1.8.0']) { const response=await fetch('https://registry.npmjs.org/numpy-ts/'+request); if(!response.ok) throw new Error(request+' registry status '+response.status); const data=await response.json(); console.log(JSON.stringify({request,version:data.version,license:data.license,engines:data.engines,exports:request==='1.8.0'?data.exports:undefined,integrity:data.dist?.integrity})); }"`
+  - `bun run check:native-api-catalog`
+  - `bun test tests/nativeApiRuntime.test.ts tests/nativeApi.test.ts tests/measurements.test.ts tests/listSemantics.test.ts`
+  - `bun run build`
+  - `bun test`
+  - `& .\planning\sprints\0148-v26-langium-ast-complete-document-facade\spike\.runtime\node-v22.23.2-win-x64\node.exe --version`
+  - `& .\planning\sprints\0148-v26-langium-ast-complete-document-facade\spike\.runtime\node-v22.23.2-win-x64\node.exe .\scripts\smoke-native-api-node.mjs`
+  - `git diff --check`
+- `desktop-app/`:
+  - `bun run typecheck`
+  - `bun run test`
+  - `bun run build:web`
+- `vscode-extension/`:
+  - `bun run test`
+
+`tests/nativeApiRuntime.test.ts`, `scripts/smoke-native-api-node.mjs`, and
+the catalog's machine-readable Measurement rules/checks are S155
+deliverables. Run the Node smoke after the root build. The desktop UI runner
+failure from S153 is not authorization to repair its runner; do not infer
+visual acceptance. Inventory VS Code host temporary roots before its test.
+The generated diagram runtime is protected: if the build changes its
+pre-inventoried hash, stop for approval rather than reverting or accepting
+the change.
+
+## Builder Work
+
+1. Establish Builder code-gate approval and command authorization; record
+   branch, worktree, versions, S154 root dependency pin, and all repository/
+   OS-temp output inventories.
+2. Fetch metadata using the exact Bun command. Check latest and pinned
+   integrity against S153. Stop if version/integrity changed.
+3. Add per-operation Measurement rules to the shared catalog and make the
+   catalog checker verify complete rule coverage. Remove duplicate partial
+   Measurement allowlists from static and runtime consumers.
+4. Implement one safe runtime adapter and dispatch all accepted catalog
+   `PROPOSE` paths. Normalize actual scalar/list/multi-results; validate
+   shapes, dtypes, unsupported values, package errors, and Measurement rules.
+5. Implement evaluation-scoped explicit Generators, deterministic
+   per-generator state, and output/environment non-escape. Preserve AMX list
+   aliasing, function copy boundaries, imported immutability, module loading,
+   and output formats.
+6. Expand static Measurement checking to the same catalog rule set. Retain
+   private `NativeResult<...>` and existing public checker types.
+7. Add focused runtime, Measurement, random, error, list-immutability, and
+   serialization tests plus the direct Node 22.23.2 smoke harness.
+8. Run authorized commands. Capture first failures/retries, post-run
+   inventories, `diagramBrowserRuntime.ts` hash, test arithmetic, and exact
+   runtime results. Stop on unexpected generated output changes; never clean
+   or restore caches/temp roots.
+9. Update S155 evidence and ledgers only. Preserve all S154/S153/S152
+   results, and report exact changed files, deviations, and unresolved
+   blockers for separate Product Owner disposition.

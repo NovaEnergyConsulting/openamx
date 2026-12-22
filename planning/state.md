@@ -1,5 +1,22 @@
 # Planning State
 
+## V0.27 Sprint 155 Architect Pack (2026-12-22)
+
+- S154 was accepted and closed with residuals. The Product Owner accepted the
+  private `NativeResult<...>` static category and assigned the remaining
+  S153-defined Measurement rules to S155. The S155 pack preserves that type
+  boundary while implementing runtime scalar/list normalization from actual
+  backend results.
+- S155 is scoped to the root `numpy-ts@1.8.0` runtime adapter, safe
+  AMX/backend conversion, complete per-operation Measurement rules shared by
+  static checking and runtime validation, and evaluation-scoped explicit
+  generators. Transpiler and editor surfaces remain later sprints.
+- Carried forward S154 plan corrections: use Bun-native package metadata,
+  inventory OS temporary roots and the tracked
+  `src/renderer/diagramBrowserRuntime.ts` before write-capable validation, and
+  stop for approval if that generated file changes. No cache cleanup or
+  restoration is authorized.
+
 ## V0.27 Sprint 154 Product Owner Closeout (2026-12-22)
 
 - The Product Owner accepted and closed Sprint 154 with recorded residuals.

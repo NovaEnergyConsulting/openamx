@@ -205,9 +205,9 @@ Code bundles before committing to production integration.
 ## Sprint Sequence
 
 V0.26 Sprint 152 is the latest accepted closeout. V0.25 Sprint 146 and V0.26
-Sprints 147-152 are closed. Sprint 153's Builder GO recommendation for
-`numpy-ts@1.8.0` was accepted by the Product Owner on 2026-12-22;
-**Sprint 154 is next**. Keep all S152/S153 evidence and residuals unchanged.
+Sprints 147-152 are closed. The Product Owner accepted S153's GO recommendation
+for `numpy-ts@1.8.0` and S154 with recorded residuals on 2026-12-22;
+**Sprint 155 is next**. Keep all S152-S154 evidence and residuals unchanged.
 
 ### Sprint 153: numpy-ts Qualification and Numerical Contract
 
@@ -243,6 +243,11 @@ runtime dispatch remains Sprint 155.
   tests, including malformed/incomplete qualified calls and user-function
   name conflicts.
 
+S154 is ACCEPTED/CLOSED WITH RECORDED RESIDUALS. The Product Owner accepted
+the private `NativeResult<...>` representation and assigned the remaining
+S153-defined Measurement static rules to S155. Preserve both decisions and
+do not broaden public `CheckedType` as a side effect of S155.
+
 ### Sprint 155: Numerical Runtime and Measurement Adapter
 
 Depends on S154's qualified-call AST and static API catalog.
@@ -257,6 +262,18 @@ Depends on S154's qualified-call AST and static API catalog.
 - Add focused runtime tests for vector/matrix operations, broadcasting,
   reductions, units, affine restrictions, mutation, deterministic random
   calls, error locations, and output serialization.
+- Retain S154's private `NativeResult<...>` static type; normalize scalar,
+  array, and multi-result values from actual runtime results without adding a
+  public union.
+- Assign every proposed catalog path a machine-readable Measurement rule
+  consumed by both static checking and runtime validation. Complete all
+  S153-approved Measurement families and explicitly reject unspecified ones.
+- Treat `NativeGenerator` as an evaluation-scoped, non-serializable handle;
+  it must not escape through environment results, exports, CLI values, or
+  output serialization.
+- Use Bun-native registry metadata only. Inventory resolved OS temporary
+  roots and the tracked generated diagram runtime before tests/builds; stop
+  rather than silently accept a generated-output change.
 
 ### Sprint 156: Editor, Desktop, and VS Code Integration
 
