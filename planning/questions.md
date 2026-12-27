@@ -1,5 +1,29 @@
 # Planning Questions (Sprint 002)
 
+## Post-V0.28 Desktop Follow-Up — Sprint 162 (2026-12-28)
+
+- **Resolved by Lead Developer:** Keep V0.28 closed; include the graph RPC
+  timeout and all six Sprint 161 UI residuals in a successor diagnosis; plan
+  implementation only after that evidence.
+- **Open for S162 reproduction:** Which exact desktop executable/build and
+  repository revision produced the graph timeout? The screenshot title says
+  V0.27.0 and does not identify whether `getProjectGraph`,
+  `getProjectGraphState`, or another layer timed out.
+- **Open for S162 reproduction:** Is a sanitized minimal project and the
+  relevant app/webview log available? If not, the Builder must request them
+  from the Lead Developer and record live reproduction as blocked.
+- The six residual test files and prior results are recorded in S161
+  evidence. Recheck them only under S162's explicit per-command output gate.
+- **Open for live Graph diagnosis:** The user reported that the sanitized
+  fixture, relevant runtime logs, and actual build identity are unavailable.
+  Request those inputs before any live reproduction; do not access the
+  unrelated project path in the screenshot.
+- **Resolved for S162 test continuation:** After the diagram test changed
+  the two protected S112 outputs, the Lead Developer separately authorized
+  restoring only those two paths. They match their baseline hashes. All six
+  residual files now have one current S162 result under separate command
+  gates. No additional test run is authorized by this closeout.
+
 ## V0.28 Sprint 161 Builder Closeout Questions (2026-12-28)
 
 - **Resolved by Lead Developer:** Close Sprint 160 and V0.28 feature

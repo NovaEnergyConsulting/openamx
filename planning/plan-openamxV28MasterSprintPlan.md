@@ -306,3 +306,21 @@ Acceptance cases:
   explorer is minimized. Sprint 160 must first reproduce it in the real-App
   harness and verify the fix against the observed failure mode rather than
   assume a cause from the current panel configuration.
+
+## Post-V0.28 Follow-Up (2026-12-28)
+
+V0.28 remains closed by Lead Developer direction, with Sprint 161's six
+unresolved UI failures retained as attention. This follow-up does not change
+the V0.28 acceptance result or S160/S161 evidence.
+
+The Lead Developer requested successor work covering those six residuals
+and a newly reported Graph view `RPC request timed out` symptom. Sprint 162
+is a read-only test and diagnosis stage; it must verify the actual app build
+and identify the failing RPC boundary rather than infer a cause from the
+screenshot. The screenshot title says V0.27.0, and the exact build/revision
+and a reproducible project are not yet established.
+
+Prepare one or more narrowly scoped repair sprint packs only after Sprint
+162 supplies current outcomes, supported causes, candidate files, focused
+tests, and any missing reproducer or observability requirements. This is
+successor follow-up, not a V0.28 reopening or release-readiness decision.

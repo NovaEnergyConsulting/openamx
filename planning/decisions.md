@@ -1,5 +1,35 @@
 # Planning Decisions
 
+## Sprint 162 Builder Closeout (2026-12-28)
+
+- Do not infer the timed-out graph operation from the screenshot, graph
+  harness test, or service-level test. Live diagnosis requires the sanitized
+  project fixture, relevant app/webview logs, and actual executable/build
+  identity.
+- The diagram test's two changed Sprint 112 outputs were restored only after
+  separate explicit approval; their hashes match the pre-run baselines. The
+  other five residual UI files ran once after their own command/output gates.
+- All six residual assertions match the S161 observed failures, but the
+  current rechecks do not establish their underlying causes or change S161's
+  S160 causality conclusions.
+- Do not infer a Graph RPC layer or define repair scope until the missing
+  reproduction evidence exists. S162 made no source or test edits; V0.28
+  remains closed.
+
+## Post-V0.28 Desktop Follow-Up — Sprint 162 Pack (2026-12-28)
+
+- Keep V0.28 closed with the existing S160/S161 results and attention
+  residuals unchanged.
+- Include the newly reported Graph RPC timeout and all six S161 residuals in
+  successor diagnosis. Do not assume the screenshot identifies the timed-out
+  operation; its window title reports V0.27.0, so verify the actual build and
+  revision used for any reproduction.
+- Sprint 162 is diagnosis only. Do not pre-authorize or pre-scope code/test
+  corrections; prepare follow-up sprint(s) from S162 evidence.
+- Preserve S161's conclusion that its six failures were not attributed to
+  S160. New evidence may update current outcomes but must not erase the
+  historical conclusion or label the failures pre-existing.
+
 ## V0.28 Sprint 160 Lead Developer Closeout (2026-12-28)
 
 - Following S161's isolated triage, the Lead Developer directed S160 and

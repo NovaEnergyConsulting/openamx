@@ -1,3 +1,100 @@
+# SPRINT 0162 BUILDER STATUS — Desktop Graph RPC and UI Residual Diagnosis
+
+## Where things stand
+
+The graph checks passed in the mock UI harness and desktop service, but neither proves the native desktop connection works. All six residual UI files were rechecked once; their assertion failures match the prior observations, and the diagram test's two protected outputs were restored after separate approval. The live timeout remains blocked until the sanitized project, app logs, and exact build identity are available.
+
+## Executive summary
+
+**Business outcome**: Sprint 0162 recorded current evidence for all six residual UI files and the graph service/harness checks; the live Graph timeout remains blocked.
+
+**Current focus**: Obtain the missing live-reproduction inputs and plan owner-specific follow-up only after causes are supported.
+
+**What is proven**: The graph UI harness passed 9/9, the graph service test passed 8/8, and the six residual tests total 5 passed, 6 failed, and 1 skipped. Each residual failure matches the S161 assertion observation. The two changed S112 outputs were restored to their recorded baseline hashes after separate approval.
+
+**What is not live**: No native desktop reproduction was performed; the mock UI and service tests do not prove a native RPC round trip. The underlying causes of the six residual failures and the specific timed-out graph operation remain unidentified.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Graph view harness and service behavior | passed | Authorized graph UI test passed 9/9; `projectGraph.test.ts` passed 8/8. These checks are not native RPC evidence. |
+| Six residual UI outcomes recorded | attention | Each file ran once with one worker; aggregate 5 passed, 6 failed, and 1 skipped. Failures match the S161 assertion observations. |
+| Live Graph timeout diagnosis | attention | Sanitized fixture, runtime logs, and actual target-build identity remain unavailable; no RPC operation is attributed. |
+
+## Current status
+
+S162's authorized diagnostic checks are closed. The diagram UI test changed the two pre-inventoried S112 protected outputs; after separate approval, only those files were restored and their hashes match the pre-run baselines. All six residual UI files have one current result. No production or test source was changed, the live Graph issue remains blocked, and V0.28 remains closed.
+
+## Since last sprint
+
+S161's six residual outcomes and causality conclusions remain intact. S162 rechecked all six residual files once and added current graph harness/service results, but did not establish the cause of any residual or the live Graph timeout.
+
+## Architecture / file map
+
+- `planning/sprints/0162-desktop-graph-rpc-and-ui-residual-diagnosis/builder-evidence.md`: exact evidence, seven-row matrix, protected-output hashes, and blockers.
+- `desktop-app/src/mainview/components/ProjectGraphView.vue`: distinguishes graph load, saved-state load, rendering, and later save paths.
+- `desktop-app/src/bun/desktopService.ts` and `desktop-app/src/bun/projectGraph.ts`: service handler and graph construction.
+- `desktop-app/src/bun/index.ts` and `desktop-app/src/shared/rpc.ts`: Electrobun request-handler registration and typed RPC contract.
+- `planning/sprints/0161-v28-ui-residual-triage-closeout/builder-evidence.md`: unchanged historical residual outcomes and S160 comparison.
+- `planning/state.md`, `planning/decisions.md`, `planning/questions.md`, and `planning/STATUS.json`: S162 closeout status and outstanding live-reproduction inputs.
+
+## Decisions
+
+- Do not infer the timed-out operation from the screenshot or from mock/service tests.
+- Restore the two changed S112 outputs only after separate explicit approval; both now match their pre-run hashes.
+- Each residual test file was run once. Do not rerun them as part of S162.
+- Do not pre-scope repairs from assertions without supported causes; keep S160 causality findings unchanged.
+- Keep V0.28 closed and preserve S160/S161 records.
+
+## Risks / watch-items
+
+- The actual executable/build and revision from the reported screenshot are unknown; the local package version is `0.27.0`, but no desktop process was running.
+- All six residual behaviors remain unresolved; the one-worker rechecks confirm their assertions still fail but do not establish their underlying causes.
+- The graph timeout's actual executable/build revision and runtime logs are unavailable.
+- No live Graph request logs or approved sanitized fixture were available.
+
+## Open questions for the Architect
+
+- Can the Lead Developer provide a sanitized minimal project, app/main-process and webview logs, and the exact executable/build/revision used for the timeout?
+- Can the Lead Developer provide a sanitized minimal project, app/main-process and webview logs, and the exact executable/build/revision used for the timeout?
+- Which owners should receive the six residuals for cause investigation and future disposition?
+- Who owns each residual for future follow-up? No repair sprint is proposed without supported causes.
+
+## Validation / test status
+
+**Tests:** 22 passing, 6 failing.
+
+One additional test was skipped. This total is 9 graph harness passes + 8 graph service passes + 5 passes and 6 failures across the six residual files, plus 1 skipped native WebView2 test. The UI harness is mock-based, and no native desktop RPC claim is supported.
+
+## Evidence
+
+- From `desktop-app`, `bun test src/bun/projectGraph.test.ts`: exit 0; 8 passed, 0 failed, 45 expectations.
+- From `desktop-app`, `bun run test:ui -- tests/ui/document-graph-view.pw.ts --workers=1`: user authorized; exit 0; 9 passed. This test uses the mock Vite harness.
+- From `desktop-app`, `bun run test:ui -- tests/ui/diagram-playback.pw.ts --workers=1`: user authorized; exit 1; 4 passed, 1 failed, 1 skipped. The last `.runtime-status` expected `AMXD011` but showed `Preview reflects the current buffer.` The test changed both protected S112 files; after a separate stop and approval, only those files were restored to their pre-run hashes.
+- From `desktop-app`, `bun run test:ui -- tests/ui/help-center.pw.ts --workers=1`: user authorized; exit 1; 1 passed, 1 failed; expected 17 topic IDs, observed 18.
+- From `desktop-app`, `bun run test:ui -- tests/ui/html-chart-security.pw.ts --workers=1`: user authorized; exit 1; 0 passed, 1 failed; expected more than 100 chart data rows, observed 0.
+- From `desktop-app`, `bun run test:ui -- tests/ui/shell-components.pw.ts --workers=1`: user authorized; exit 1; 0 passed, 1 failed; expected `Saved report.html`, observed `Saved report.pdf (256 bytes)`.
+- From `desktop-app`, `bun run test:ui -- tests/ui/v13-language-editor.pw.ts --workers=1`: user authorized; exit 1; 0 passed, 1 failed; expected the source editor to be focused, but it was inactive.
+- From `desktop-app`, `bun run test:ui -- tests/ui/v27-native-api-editor.pw.ts --workers=1`: user authorized; exit 1; 0 passed, 1 failed; `.editor-signature-help` was absent.
+- The separately authorized `git restore -- <path> <path>` command exited 0; both protected output hashes matched their pre-run baselines. Status and hashes were checked after each later UI command and remained clean.
+- Before the authorized restoration, `git diff --check` exited 0 and warned that the changed S112 raw JSON would be converted from LF to CRLF on a future Git touch.
+- Final verification after restoration and documentation updates: `git diff --check` exited 0 without warnings; `git status --short --untracked-files=all` exited 0 with the existing Architect pack and S162 planning/evidence changes, and no protected-output modifications; `git diff --cached --name-status` had no output; `planning/STATUS.json` parsed as valid JSON.
+- From the repository root, `git rev-parse HEAD`: `6f60ac9fd005e50693a6ea115e263809a2efdea6`.
+- Environment: Windows 11 Home build 26300, Bun 1.4.5, Node v24.13.1, Playwright 1.64.1, HeadlessChrome 156.0.8078.4. Desktop package version is 0.27.0; no desktop process was running.
+
+## Plan corrections
+
+None — the plan held. Its protected-output stop rule worked as intended; separate approval enabled restoration and the remaining five checks. Missing fixture/log/build identity blocks live graph diagnosis, and the residual assertions do not prove repair causes.
+
+## Recommended next Architect action
+
+**Do:** Obtain the sanitized reproducer, relevant logs, and exact target build identity for the Graph timeout; route the six residuals for evidence-based owner follow-up.
+**Owner:** Lead Developer / Architect.
+**Decision:** S162 checks are closed with the live Graph diagnosis blocked; do not infer repair causes or reopen V0.28.
+
+---
+
 # BUILDER CLOSEOUT — V0.28 Sprint 161 / Sprint 160 Disposition (2026-12-28)
 
 ## Where things stand

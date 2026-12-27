@@ -1,5 +1,36 @@
 # Planning State
 
+## Sprint 162 Builder Closeout (2026-12-28)
+
+- The authorized graph UI harness test passed 9/9 and the graph service test
+  passed 8/8. All six S161 residual files were run once with one worker:
+  5 passed, 6 failed, and 1 skipped. Each failure matches the S161
+  assertion observation; no underlying repair cause was established.
+- The diagram test changed the two inventoried Sprint 112 protected outputs.
+  After the Builder stopped, the Lead Developer separately authorized
+  restoring only those paths. Both hashes match their pre-run baselines.
+  Each of the other five UI commands had its own command/output authorization.
+- Live graph timeout reproduction is blocked because the sanitized fixture,
+  relevant app/webview logs, and verified executable/build revision were not
+  available. The mock UI and service tests do not prove a native desktop RPC
+  round trip. No source/test correction or repair scope is authorized.
+- Sprint 162 diagnostic checks are closed with the live graph reproduction
+  recorded as blocked and residual failures retained as attention. V0.28 and
+  S160/S161 evidence remain unchanged. See the S162 `builder-evidence.md`.
+
+## Post-V0.28 Desktop Follow-Up — Sprint 162 Pack (2026-12-28)
+
+- The Lead Developer confirmed that V0.28 remains closed. The graph timeout
+  and all six Sprint 161 UI residuals are successor follow-up scope, not a
+  reopening or rewrite of the V0.28 disposition.
+- At pack preparation, Sprint 162 was a read-only diagnosis pack covering
+  the reported Graph RPC timeout and one-worker rechecks of the six residual
+  UI tests. Builder results and the current stop are recorded above.
+- Sprint 161 remains the historical evidence baseline: six isolated failures
+  were not attributed to S160, and no complete pre-S160 UI baseline exists.
+- Prepare repair sprint(s) only after S162 identifies supported causes,
+  candidate files, focused tests, and any required repro inputs.
+
 ## V0.28 Sprint 160 Lead Developer Disposition (2026-12-28)
 
 - Following Sprint 161's isolated triage, the Lead Developer directed

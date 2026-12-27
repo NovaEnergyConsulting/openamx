@@ -1,5 +1,5 @@
 {
   "phase": "sprint-closed",
-  "sprint": "161",
-  "note": "Sprint 161 Builder triage is complete: six one-worker UI tests were isolated, none was attributed to S160, and no code/test edits were warranted. The isolated aggregate was 5 passed, 6 failed, 1 skipped; retain S160's full-suite 78/6/1 evidence. The two protected S112 outputs were restored after separate approval. On 2026-12-28, the Lead Developer directed Sprint 160 and V0.28 feature implementation to close with the six UI failures retained as attention residuals; this is not release or platform-readiness approval."
+  "sprint": "162",
+  "note": "Sprint 162 diagnostic checks are closed. The graph mock-harness and service tests passed; all six residual UI files were run once with 5 passed, 6 failed, and 1 skipped. The diagram test's two protected S112 outputs were restored to baseline only after separate approval. Live Graph diagnosis remains blocked pending a sanitized fixture, relevant app/webview logs, and verified executable/build identity. No source/test changes or repair scope; V0.28 remains closed. See S162 builder-evidence.md."
 }
