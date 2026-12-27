@@ -1,5 +1,19 @@
 # Planning Questions (Sprint 002)
 
+## Desktop Graph Follow-Up — Sprint 163 (2026-12-28)
+
+- **Open for S163 evidence review:** Which project-local fixture, app/webview
+  logs, and executable/build files correspond to the reported Graph timeout?
+  The Lead Developer confirmed relevant files are present locally, but their
+  paths and incident provenance have not yet been established.
+- **Open for live reproduction:** Does a safe, identifiable local executable
+  and fixture reproduce the timeout, and which request/layer emits it? Do not
+  launch until the exact target, fixture, command, and possible writes have
+  passed a separate command/output gate.
+- **Pending Lead Developer decisions:** The Lead Developer owns disposition
+  of each of the six residual UI behaviors. No individual decision was
+  supplied for this pack; preserve the S162 outcomes and do not infer fixes.
+
 ## Post-V0.28 Desktop Follow-Up — Sprint 162 (2026-12-28)
 
 - **Resolved by Lead Developer:** Keep V0.28 closed; include the graph RPC

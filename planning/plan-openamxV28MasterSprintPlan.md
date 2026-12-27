@@ -324,3 +324,21 @@ Prepare one or more narrowly scoped repair sprint packs only after Sprint
 162 supplies current outcomes, supported causes, candidate files, focused
 tests, and any missing reproducer or observability requirements. This is
 successor follow-up, not a V0.28 reopening or release-readiness decision.
+
+## Sprint 163 Plan Correction and Scope (2026-12-28)
+
+After the S162 closeout, the Lead Developer clarified that incident-related
+files are present in the current project directory, including files not
+checked into Git. This changes the next step from requesting an external
+project by default to a bounded, local evidence inventory. It does not
+establish which files are relevant, that the target build matches the
+screenshot, or that the timeout's request boundary is known.
+
+Sprint 163 is a read-only live Graph diagnosis gate. Identify local fixture,
+logs, and executable/build provenance; perform at most one live reproduction
+only after a separate command/output authorization; otherwise record the
+precise blocker. Do not rerun the S162 tests, modify or commit local assets,
+or pre-scope a repair from unsupported causes. The Lead Developer owns the
+six S161/S162 residual dispositions; they remain unresolved until that owner
+makes individual decisions. V0.28 and the earlier S160/S161/S162 results
+remain closed and unchanged.

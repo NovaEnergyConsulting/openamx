@@ -1,5 +1,19 @@
 # Planning State
 
+## Sprint 163 Architect Pack (2026-12-28)
+
+- Sprint 0163 is planned as a read-only, local-evidence diagnosis of the
+  reported desktop Graph RPC timeout. The Lead Developer confirmed relevant
+  files are in the project directory, including untracked/ignored files;
+  their association with the incident and target build remain to be verified.
+- The sprint pack is in
+  `planning/sprints/0163-desktop-graph-rpc-live-diagnosis/`. It permits one
+  live reproduction only after a separate command/output authorization;
+  otherwise the Builder records the precise blocker.
+- The six UI residual results remain as recorded in S162. The Lead Developer
+  owns their decisions; no per-residual disposition or repair scope has been
+  selected. V0.28 remains closed.
+
 ## Sprint 162 Builder Closeout (2026-12-28)
 
 - The authorized graph UI harness test passed 9/9 and the graph service test

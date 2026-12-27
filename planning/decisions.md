@@ -1,5 +1,19 @@
 # Planning Decisions
 
+## Sprint 163 Architect Pack (2026-12-28)
+
+- Use only project-local evidence clearly associated with the Graph timeout,
+  including relevant files that are not tracked by Git. Keep local artifacts
+  unmodified and out of commits; do not expose private contents or paths in
+  tracked evidence.
+- Verify executable/build provenance before any reproduction. A screenshot
+  title or the current package version is not sufficient evidence of the
+  target build.
+- Sprint 163 is diagnosis only. Do not rerun S162 Graph/residual tests,
+  assign residual causes, or make source/test corrections.
+- The Lead Developer owns the six residual dispositions. Preserve their
+  S162 outcomes until the Lead Developer makes individual decisions.
+
 ## Sprint 162 Builder Closeout (2026-12-28)
 
 - Do not infer the timed-out graph operation from the screenshot, graph
