@@ -45,3 +45,4 @@ coverage/
 
 # Bun lockfile is committed (bun.lockb or bun.lock)
 # Do not ignore lockfiles for reproducibility in this project
+.codegraphy/*
