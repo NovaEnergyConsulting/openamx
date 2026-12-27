@@ -1,5 +1,19 @@
 # Planning State
 
+## V0.28 Sprint 161 Architect Pack (2026-12-28)
+
+- Prepared the integrated acceptance follow-up pack after S160's final UI
+  suite reported 78 passed, 6 failed, and 1 skipped.
+- The six failures have no established causal link to S160. Sprint 161
+  requires one-worker, per-file triage and permits corrections only for
+  regressions demonstrated to originate in S160, after fresh code gates.
+- S160 remains open pending an evidence-based residual disposition and
+  separate Product Owner acceptance. No Sprint 161 test or implementation
+  work has started.
+- Before UI tests, the Builder must inventory the two known S112 tracked
+  outputs and obtain explicit command/output authorization. No restoration
+  or cleanup is implied.
+
 ## V0.28 Sprint 160 Architect Pack (2026-12-27)
 
 - Prepared the four-file implementation pack for the Project Explorer tree

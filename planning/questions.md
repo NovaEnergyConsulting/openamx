@@ -1,5 +1,24 @@
 # Planning Questions (Sprint 002)
 
+## V0.28 Sprint 160 UI Residual Disposition (2026-12-28)
+
+- Six failures remain from the final full UI run: diagram playback, Help
+  Center topic count, chart data rows, export status, V0.13 editor focus, and
+  V0.27 signature help.
+- No causal connection to S160 has been established. S158 did not reach UI
+  assertions, so the failures cannot yet be labeled pre-existing.
+- Sprint 161 will classify each failure in isolation. Any unrelated or
+  unresolved issue remains an attention residual for separate Product Owner
+  disposition; it is not authorized for broad repair in S161.
+
+## V0.28 Sprint 161 Planning (2026-12-28)
+
+- The Architect bounded S161 to per-file causal triage, narrowly gated
+  repairs of proven S160 regressions, and an honest V0.28 closeout
+  recommendation.
+- Before UI commands, inventory the two S112 artifacts previously rewritten
+  by the full suite and obtain explicit command/output authorization.
+
 ## V0.28 Sprint 160 Planning (2026-12-27)
 
 - **Resolved by Product Owner:** Sprint 160 implements the Project Explorer

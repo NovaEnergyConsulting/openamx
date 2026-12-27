@@ -1,5 +1,20 @@
 # Planning Decisions
 
+## V0.28 Sprint 161 Residual Scope (2026-12-28)
+
+- Bound S161 to evidence-based triage of the six remaining S160 UI failures.
+  Do not presume they are pre-existing because S158's UI suite never reached
+  tests.
+- Repair only a failure proven to result from an S160-owned change, after a
+  fresh file-specific Builder code gate. Do not repair unrelated product or
+  test behavior under S161; report it for separate Product Owner disposition.
+- Preserve S160's 78/6/1 result and evidence. If S161 makes no changes, do not
+  repeat the full UI suite just to seek a different result. If approved
+  changes are made, run one integrated full suite after focused verification.
+- Before any UI command, inventory the two tracked S112 outputs known to be
+  written by diagram playback tests and obtain explicit command/output
+  approval. Do not restore them without separate approval.
+
 ## V0.28 Sprint 160 Scope and Sequence (2026-12-27)
 
 - By Product Owner decision, use Sprint 160 for the V0.28 Project Explorer

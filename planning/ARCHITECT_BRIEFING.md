@@ -1,3 +1,59 @@
+# ARCHITECT UPDATE — V0.28 Sprint 161 Residual Triage Planning (2026-12-28)
+
+## Where things stand
+
+The Explorer tree and minimized-splitter fix passed their focused checks and
+visual reviews. The final desktop UI run still has six failures, and the
+Builder stopped without a third full run or unrelated fixes. Sprint 160
+remains open; Sprint 161 is now scoped to determine which failures, if any,
+were caused by Sprint 160.
+
+## Executive summary
+
+**Business outcome**: The Explorer redesign and splitter correction are
+implemented, but the complete desktop UI result is not green.
+
+**Current focus**: Isolate the six failures, fix only demonstrated Sprint
+160 regressions under fresh code gates, and submit a closeout recommendation.
+
+**What is proven**: Focused Explorer and splitter suites passed, both visual
+checkpoints were accepted, desktop typecheck/service tests and web build
+passed, and the final full UI suite reached assertions with 78 passed, 6
+failed, and 1 skipped.
+
+**What is not live**: The six failures are not causally classified, Sprint
+160 is not closed, and no release or platform-readiness claim is supported.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Explorer and minimized/restored splitter behavior | passed | Focused suites passed 6/6 and 3/3; standard/narrow visual checkpoints were accepted. |
+| Full desktop UI acceptance | attention | Final suite reached assertions but reported 78 passed, 6 failed, 1 skipped. |
+| Residual causality and closeout | attention | No complete pre-S160 UI baseline exists; S161 triage and separate Product Owner disposition remain. |
+
+## Plan corrections
+
+S160's plan did not account for tests tied to the old Explorer markup and for
+the mock-RPC source-resolution ordering bug; those were corrected under
+separate narrow approvals. Six other failures remain without confirmed
+causality. S161 now requires serial per-file classification before repairs,
+limits fixes to demonstrated S160 regressions, preserves the S160 full-run
+result, and adds explicit inventory/authorization for the two tracked S112
+outputs written by diagram tests. Do not call failures pre-existing without
+evidence or broaden into unrelated maintenance.
+
+## Recommended next Architect action
+
+**Do:** Hand Sprint 161 to the Builder for approved serial triage; require a
+fresh file-by-file code gate for any S160-linked correction.
+**Owner:** Builder / Lead Developer; Product Owner for residual disposition.
+**Decision:** Keep Sprint 160 open until the six failures are classified and
+the Product Owner accepts or returns its closeout recommendation. No release
+or platform-readiness claim follows.
+
+---
+
 # BUILDER HANDOFF — V0.28 Sprint 160 Acceptance Hold (2026-12-27)
 
 ## Where things stand

@@ -166,11 +166,48 @@ all V0.28 runs.
 
 ### Sprint 161: Integrated Desktop UX Acceptance and V0.28 Closeout
 
+#### Plan correction (2026-12-28)
+
+Sprint 160's final UI run reached assertions and reported 78 passed, 6 failed,
+and 1 skipped. The six remaining failures have not been causally attributed
+to Sprint 160. The earlier S158 Windows UI run never started its tests, so it
+is not a complete pre-S160 baseline. Sprint 161 must classify each failure
+against the S160 diff before calling it unrelated or changing code. Repair
+only a demonstrated S160 regression under a fresh file-specific code gate;
+otherwise retain the failure for separate Product Owner disposition. The
+S160 run also rewrote two tracked Sprint 112 artifacts, so their state must
+be inventoried before any new UI run and they must not be restored without
+separate approval.
+
 Depends on Sprint 160.
 
-- Run desktop typecheck, tests, web build, and Playwright UI tests. Record
-  commands, working directories, runtime/tool versions, raw outcomes, and
-  whether each UI test reached its assertions.
+- If S161 makes no code/test changes, retain S160's verified desktop and UI
+  results. If approved changes are made, rerun desktop typecheck, service/RPC
+  tests, web build, affected UI tests, and one full UI suite. Record commands,
+  working directories, runtime/tool versions, raw outcomes, and whether each
+  UI test reached its assertions.
+- Start with bounded, serial triage of the six remaining failures:
+  `diagram-playback.pw.ts` (AMXD011 status), `help-center.pw.ts` (17 expected
+  topics, 18 observed), `html-chart-security.pw.ts` (more than 100 expected
+  chart rows, 0 observed), `shell-components.pw.ts` (HTML expected, PDF
+  status observed), `v13-language-editor.pw.ts` (CodeMirror focus), and
+  `v27-native-api-editor.pw.ts` (signature help absent). Preserve each first
+  result and record its causal relationship, or lack of one, to S160.
+- Do not modify unrelated diagram, chart, export, language-editor, or
+  signature-help behavior. If triage proves a failure is unrelated to S160,
+  record it as an attention residual with an owner/disposition recommendation
+  instead of widening V0.28 scope.
+- If S161 makes no code/test changes, use S160's final full-suite outcome and
+  the serial triage as the current evidence; do not repeat the full suite
+  merely to seek a different outcome. After any approved code/test correction,
+  run the affected tests and one full UI suite for integrated evidence.
+- Before any UI command, capture the state of
+  `sprints/0112-v18-scene-serialization-render-compatibility/artifacts/raw/production-browser-measurements-v2.json`
+  and
+  `sprints/0112-v18-scene-serialization-render-compatibility/artifacts/ui/standalone-diagram-frame-error.png`.
+  The Sprint 160 diagram test rewrote these tracked files. Include those
+  potential writes in the Builder's command gate; do not restore or clean
+  them without separate explicit approval.
 - If the existing Windows Playwright web-server startup block recurs, preserve
   the first failure and make only the narrow startup change needed for these
   tests; rerun the scoped acceptance after that change. Do not represent a
@@ -178,7 +215,8 @@ Depends on Sprint 160.
 - Directly inspect the explorer at standard and narrow widths, including
   expanded and minimized states, toolbar fit, tree readability, search
   results, and splitter interaction. Keep this visual evidence distinct from
-  automated checks.
+  automated checks; repeat the review only if an approved S161 change affects
+  the visible Explorer or workbench.
 - Record remaining failures or blocked rows and submit the V0.28 closeout for
   separate Product Owner disposition. No release or platform-readiness claim
   follows.
