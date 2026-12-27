@@ -1,5 +1,22 @@
 # Planning Questions (Sprint 002)
 
+## V0.28 Sprint 161 Builder Closeout Questions (2026-12-28)
+
+- **Resolved by Lead Developer:** Close Sprint 160 and V0.28 feature
+  implementation with the six full-UI failures recorded as attention. This
+  does not reclassify them as pre-existing or passing and does not authorize
+  release.
+- **Open for Architect/Product Owner:** assign or defer each residual in its
+  owning area; release and platform-readiness decisions remain separate.
+- The six isolated failures are unrelated to S160 changes, but remain
+  unresolved product/test behavior: diagram runtime status, Help Center
+  topic inventory, chart data rows, export format, V0.13 editor focus, and
+  V0.27 signature help.
+- No residual has been labeled pre-existing because there is no complete
+  pre-S160 UI baseline.
+- The two S112 outputs modified by the diagram test were restored after
+  separate approval; no source/test edits or release claims were made.
+
 ## V0.28 Sprint 160 UI Residual Disposition (2026-12-28)
 
 - Six failures remain from the final full UI run: diagram playback, Help

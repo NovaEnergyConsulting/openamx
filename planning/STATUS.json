@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
+  "phase": "sprint-closed",
   "sprint": "161",
-  "note": "Sprint 160 remains open: focused Explorer/splitter checks and visual checkpoints passed, but the final full UI suite reported 78 passed, 6 failed, 1 skipped. Sprint 161 is the bounded residual-triage and V0.28 closeout pack; classify each failure and repair only proven S160 regressions under fresh code gates. Inventory known test-written S112 outputs before UI commands. No release or platform-readiness claim."
+  "note": "Sprint 161 Builder triage is complete: six one-worker UI tests were isolated, none was attributed to S160, and no code/test edits were warranted. The isolated aggregate was 5 passed, 6 failed, 1 skipped; retain S160's full-suite 78/6/1 evidence. The two protected S112 outputs were restored after separate approval. On 2026-12-28, the Lead Developer directed Sprint 160 and V0.28 feature implementation to close with the six UI failures retained as attention residuals; this is not release or platform-readiness approval."
 }

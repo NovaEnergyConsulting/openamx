@@ -238,8 +238,8 @@ regressions. The remaining failures were:
 The first full UI attempt had 14 failures; the approved test updates and
 one-file harness correction reduced that result to six. The two full runs
 exhausted the Builder's repair budget. No third full run or unrelated repair
-was attempted. Sprint 160 remains unclosed pending Architect/Lead Developer
-disposition.
+was attempted. At that point Sprint 160 awaited disposition; the subsequent
+Lead Developer closeout is recorded below.
 
 The full UI suite also regenerated two tracked files outside S160, both clean
 before testing:
@@ -251,3 +251,12 @@ They are outputs written by `tests/ui/diagram-playback.pw.ts`; no manual edits
 were made. With explicit operator approval, only these two paths were
 restored to their committed contents. The final
 `git diff --check` exited 0 with no whitespace errors.
+
+## Lead Developer Disposition (2026-12-28)
+
+Following Sprint 161's isolated triage, the Lead Developer directed Sprint
+160 and V0.28 feature implementation to close. The six failures remain
+unresolved attention residuals: the full UI suite is not green, and there is
+no complete pre-S160 baseline to call them pre-existing. No code/test changes
+or additional test runs were authorized by this disposition. Release,
+deployment, and platform readiness remain separate.

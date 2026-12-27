@@ -1,3 +1,141 @@
+# BUILDER CLOSEOUT — V0.28 Sprint 161 / Sprint 160 Disposition (2026-12-28)
+
+## Where things stand
+
+Sprint 161 isolated all six remaining UI failures and found none attributable
+to Sprint 160. At the Lead Developer's direction, Sprint 160 and the V0.28
+feature implementation are now closed with those failures retained as
+attention residuals; the full UI suite is not represented as passing. No
+release or platform-readiness decision is included.
+
+## Executive summary
+
+**Business outcome**: Sprint 161 completed residual triage; Sprint 160's
+Explorer and splitter implementation is accepted with six unresolved UI
+failures recorded as attention.
+
+**Current focus**: Route the six unrelated UI residuals to their owning areas
+for future disposition without reopening S160 implementation.
+
+**What is proven**: All six named tests ran serially with one worker and
+reached their failed assertions. The S160 code diff does not cause these
+failures. The isolated result is 5 passed, 6 failed, and 1 skipped; the
+existing S160 full-suite result remains 78/6/1.
+
+**What is not live**: The six residual behaviors remain unresolved and are
+not called pre-existing because there is no complete pre-S160 UI baseline.
+The full UI suite is not green; no release or platform-readiness claim is
+supported.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Six residuals isolated and compared with S160 changes | passed | One-worker results and a six-row causality matrix are recorded in S161 Builder evidence. |
+| Full desktop UI acceptance | attention | The isolated tests total 5 passed, 6 failed, and 1 skipped; S160's final full run remains 78/6/1. |
+| Sprint 160 implementation disposition | passed | Lead Developer directed S160/V0.28 feature closeout with six UI failures retained as attention. |
+
+## Current status
+
+No source or test edits were warranted during S161 triage. All six failures
+were classified as unrelated to S160 changes, not as pre-existing. The
+diagram test rewrote two protected S112 outputs; both were restored to their
+pre-run hashes after separate explicit approval. Sprint 161 triage is
+complete, and Sprint 160 is closed with residuals by Lead Developer direction.
+
+## Since last sprint
+
+Sprint 160's Explorer and minimized-splitter work remains implemented with
+its focused checks and visual checkpoints recorded. Sprint 161 isolated the
+six remaining UI failures without widening scope or repeating the full suite.
+
+## Architecture / file map
+
+- `planning/sprints/0161-v28-ui-residual-triage-closeout/builder-evidence.md`:
+  exact commands, outcomes, protected-output inventory, and six-row
+  causality disposition.
+- `planning/state.md`, `planning/decisions.md`, and `planning/questions.md`:
+  S161 triage and S160 closeout with residual ownership left open.
+- `planning/STATUS.json`: S161 Builder closeout marker.
+- `planning/ARCHITECT_BRIEFING.md`: this current-state handoff.
+- No application or test files changed.
+
+## Decisions
+
+- Do not change source/tests: none of the six failures was shown to result
+  from an S160-owned change.
+- Retain S160's final 78/6/1 full-suite result; do not run another full suite
+  solely to seek a different outcome.
+- Preserve the absence of a complete pre-S160 baseline; do not describe
+  these failures as pre-existing.
+- Close Sprint 160 with the six failures recorded as attention; do not infer
+  full UI success or release readiness.
+
+## Risks / watch-items
+
+- Six unrelated UI behaviors still fail their isolated tests.
+- No complete S158 UI baseline exists, so chronology does not establish that
+  any residual is pre-existing.
+- No release, deployment, or platform-readiness claim follows from this
+  Builder evidence.
+
+## Open questions for the Architect
+
+- Which owner/backlog should receive each of the six residuals, and should
+  any be scheduled for follow-up?
+- No further S160 implementation decision is open; the full UI result stays
+  visible as attention.
+
+## Validation / test status
+
+**Tests:** 5 passing, 6 failing.
+
+One additional test was skipped because the packaged WebView2 test requires
+`OPENAMX_NATIVE_CDP_URL`. The six commands and individual counts are recorded in
+`builder-evidence.md`. No source/test changes were made during S161 triage;
+the approved S160 implementation remains unchanged. The full-suite result
+remains 78 passed, 6 failed, and 1 skipped. `git diff --check` passed.
+
+## Evidence
+
+- `bun run test:ui -- tests/ui/diagram-playback.pw.ts --workers=1`
+  (`desktop-app`): exit 1; 4 passed, 1 failed, 1 skipped.
+- `bun run test:ui -- tests/ui/help-center.pw.ts --workers=1`
+  (`desktop-app`): exit 1; 1 passed, 1 failed.
+- `bun run test:ui -- tests/ui/html-chart-security.pw.ts --workers=1`
+  (`desktop-app`): exit 1; 1 failed.
+- `bun run test:ui -- tests/ui/shell-components.pw.ts --workers=1`
+  (`desktop-app`): exit 1; 1 failed.
+- `bun run test:ui -- tests/ui/v13-language-editor.pw.ts --workers=1`
+  (`desktop-app`): exit 1; 1 failed.
+- `bun run test:ui -- tests/ui/v27-native-api-editor.pw.ts --workers=1`
+  (`desktop-app`): exit 1; 1 failed.
+- The diagram run changed both inventoried S112 outputs. After explicit
+  restoration approval, `git restore --` was run for only those two paths
+  (exit 0); both SHA-256 hashes returned to their baselines.
+- `git diff --check` (repository root): exit 0.
+- Environment: Bun 1.4.5, Node v24.13.1, Playwright 1.64.1, and
+  HeadlessChrome 156.0.8078.4.
+
+## Plan corrections
+
+The S160 acceptance matrix required a green full UI suite, but the suite
+retained six failures that S161 isolated as unrelated to S160; there is no
+complete pre-S160 UI baseline to label them pre-existing. The Lead Developer
+closed S160 with those failures explicitly recorded as attention, not as
+passing. Their future owners remain a planning question.
+
+## Recommended next Architect action
+
+**Do:** Route each of the six attention residuals to its owning area or
+backlog without reopening S160 implementation.
+**Owner:** Architect.
+**Decision:** S160 and V0.28 feature implementation are closed with six UI
+failures retained as attention. No release or platform-readiness claim
+follows.
+
+---
+
 # ARCHITECT UPDATE — V0.28 Sprint 161 Residual Triage Planning (2026-12-28)
 
 ## Where things stand

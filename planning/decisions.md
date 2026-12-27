@@ -1,5 +1,29 @@
 # Planning Decisions
 
+## V0.28 Sprint 160 Lead Developer Closeout (2026-12-28)
+
+- Following S161's isolated triage, the Lead Developer directed S160 and
+  V0.28 feature implementation to close.
+- Record the six unresolved UI failures as attention; retain the exact full
+  UI result of 78 passed, 6 failed, and 1 skipped. Do not label them
+  pre-existing or passing.
+- No release, publication, deployment, distribution, certification, or
+  platform-readiness authority follows.
+
+## V0.28 Sprint 161 Builder Causality Findings (2026-12-28)
+
+- Serial isolated evidence found no demonstrated S160 cause for any of the
+  six residual UI failures. Keep each as unrelated behavior for separate
+  Product Owner disposition; do not call them pre-existing without a
+  complete pre-S160 UI baseline.
+- Make no code/test changes. Preserve S160's final 78 passed, 6 failed,
+  1 skipped result and do not repeat the full suite.
+- The diagram test changed the two known tracked S112 outputs. Restore only
+  those files after separate explicit approval; their final hashes match the
+  pre-run inventory.
+- At the time of S161 triage, S160 awaited disposition. The later Lead
+  Developer closeout is recorded above.
+
 ## V0.28 Sprint 161 Residual Scope (2026-12-28)
 
 - Bound S161 to evidence-based triage of the six remaining S160 UI failures.
@@ -82,6 +106,9 @@
   full-UI failures to the Architect for separate follow-up planning.
 - No third full UI run or unrelated repair is authorized in this Builder
   session. Sprint 161 remains integrated V0.28 acceptance and closeout.
+- This 2026-12-27 disposition was superseded by the Lead Developer's
+  2026-12-28 direction to close S160 with the six failures retained as
+  attention residuals.
 
 ## V0.27 Sprint 159 Product Owner Disposition (2026-12-27)
 

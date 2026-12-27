@@ -1,5 +1,30 @@
 # Planning State
 
+## V0.28 Sprint 160 Lead Developer Disposition (2026-12-28)
+
+- Following Sprint 161's isolated triage, the Lead Developer directed
+  finalization of Sprint 160 and the V0.28 feature implementation.
+- Close S160 with the six unresolved UI failures recorded as attention. The
+  full suite remains 78 passed, 6 failed, and 1 skipped; do not label the
+  failures pre-existing or imply a green full-suite result.
+- This disposition grants no release, deployment, or platform-readiness
+  authority. Residual ownership remains for future planning.
+
+## V0.28 Sprint 161 Builder Closeout (2026-12-28)
+
+- Completed the six authorized one-worker UI runs and recorded isolated
+  assertion outcomes and S160 causality comparisons in Sprint 161 evidence.
+- The six failures are unrelated to S160 changes; none is labeled
+  pre-existing because S158 did not reach UI assertions. No source/test
+  edits were made. The isolated aggregate is 5 passed, 6 failed, and 1
+  skipped; S160's 78/6/1 full-suite result remains unchanged.
+- The diagram test rewrote two protected S112 outputs. After separate
+  explicit approval, only those two files were restored to baseline hashes.
+- Sprint 161 Builder triage is complete. At that point Sprint 160 awaited
+  separate disposition; the Lead Developer later closed S160 with the six
+  residuals recorded as attention. No release or platform-readiness claim
+  follows.
+
 ## V0.28 Sprint 161 Architect Pack (2026-12-28)
 
 - Prepared the integrated acceptance follow-up pack after S160's final UI
