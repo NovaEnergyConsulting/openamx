@@ -387,7 +387,9 @@ function measurementArgumentIndices(
       }
       return [0];
     case 'comparison': {
-      if (operation.path === 'an.allclose' || operation.path === 'an.isclose') return [0, 1, 2, 3];
+      if (operation.path === 'an.allclose' || operation.path === 'an.isclose') {
+        return args.map((_, index) => index);
+      }
       const second = operation.signatures[0]?.parameters[1];
       return second && second.name !== 'axis' && second.name !== 'keepdims' && !second.optional
         ? [0, 1]
@@ -422,7 +424,8 @@ function getMeasurementInputs(
   env: Environment,
   context: NativeCallContext
 ): MeasurementInput[] {
-  const indices = measurementArgumentIndices(operation, args);
+  const indices = measurementArgumentIndices(operation, args)
+    .filter(index => index < node.arguments.length);
   const actualIndices = args.flatMap((value, index) => containsMeasurement(value) ? [index] : []);
   const unsupportedIndex = actualIndices.find(index => !indices.includes(index));
   if (unsupportedIndex !== undefined) {

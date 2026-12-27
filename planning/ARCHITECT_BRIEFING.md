@@ -1,3 +1,80 @@
+# BUILDER HANDOFF — V0.27 Sprint 159 Runtime Correction (2026-12-27)
+
+## Where things stand
+The interpreter now handles omitted tolerance arguments for both closeness checks without looking up missing source details. The runtime and focused checks passed, and the full project test suite passed. The Builder's work is complete; separate Product Owner acceptance and any release decision are still pending.
+
+## Executive summary
+**Business outcome**: Fixed the omitted-optional-tolerance runtime failure for `an.allclose` and `an.isclose`.
+
+**Current focus**: Submit the verified Builder closeout for separate Product Owner disposition.
+
+**What is proven**: Omitted two-argument and `rtol`-only calls execute for numeric and Measurement values; the no-emit typecheck, focused runtime suite, full root suite, and whitespace check passed.
+
+**What is not live**: No release, deployment, publication, or platform-readiness claim is made. Desktop, browser, and VS Code suites were outside S159 scope; prior host/UI/CLI residuals remain unchanged.
+
+## Current status
+S159 implementation and Builder verification are complete. The full root suite passed 876 tests with 0 failures across 59 files; the focused runtime suite passed 9/0. This is Builder closeout only, not Product Owner acceptance or release authorization.
+
+## Since last sprint
+S158 remains accepted and closed with its recorded residuals. S159 fixes the separately tracked omitted-tolerance runtime behavior for both `an.allclose` and `an.isclose`; it does not reopen, retry, repair, or reclassify S155-S158 host/UI/CLI results.
+
+## Architecture / file map
+- `src/runtime/nativeApiRuntime.ts`: Measurement argument selection for comparison calls uses supplied positional arguments and available source nodes.
+- `tests/nativeApiRuntime.test.ts`: interpreter regressions for both APIs, omitted tolerance shapes, numeric/Measurement operands, and unsupported Measurement tolerances.
+- `planning/sprints/0159-v27-optional-tolerance-runtime-fix/builder-evidence.md`: commands, results, changed files, and test arithmetic.
+- `planning/state.md`, `planning/decisions.md`, `planning/STATUS.json`, and this briefing: S159 closeout records.
+- No `planning/ROADMAP.md` exists; no roadmap row was changed.
+
+## Decisions
+- Leave omitted tolerances out of runtime Measurement analysis and pass only caller-provided arguments to the package, preserving its defaults.
+- Keep compared-Measurement unit checks and the dimensionless, non-affine rule for supplied Measurement tolerances.
+- Keep all S155-S158 evidence and residuals separate and unchanged. Do not infer Product Owner acceptance, release, or platform readiness from passing S159 checks.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Omitted-tolerance interpreter behavior for both APIs | passed | Focused regression suite passed 9/0, including numeric and Measurement cases. |
+| Root typecheck and tests | passed | No-emit typecheck passed; root suite passed 876/0 across 59 files. |
+| Release/platform and inherited host/UI/CLI disposition | attention | S159 grants no release authority; prior residuals remain recorded and were not rerun. |
+
+## Risks / watch-items
+- Product Owner disposition of this Builder closeout is still separate.
+- The scoped root checks do not constitute desktop, browser, VS Code, release, or platform-readiness validation.
+- S158 acceptance and the historical S155-S158 residuals remain intact and must not be merged or reclassified.
+
+## Open questions for the Architect
+No implementation or product-semantic question remains within S159. Product Owner disposition is still required before describing the sprint as accepted.
+
+## Validation / test status
+**Tests:** 876 passing, 0 failing.
+
+The full root suite includes the focused runtime test file; its 9 tests are not added a second time. Relative to S158's recorded 875-test root result, S159 adds one regression test, yielding 876 passing root tests. The focused suite reports 107 expectations; the full root run reports 6,976 expectations across 59 files.
+
+## Evidence
+
+All commands ran from the repository root on Windows with Bun 1.4.5.
+
+| Exact command | CWD | Result |
+| --- | --- | --- |
+| `bun run tsc --noEmit` | Repository root | Exit 0; no-emit TypeScript check passed. |
+| `bun test tests/nativeApiRuntime.test.ts` (first run) | Repository root | Exit 1; 8 passed, 1 failed, 103 expectations. The test expected source line 3 but the wrapped document correctly reported line 4. |
+| `bun test tests/nativeApiRuntime.test.ts` (after correcting that assertion) | Repository root | Exit 0; 9 passed, 0 failed, 107 expectations. |
+| `bun test` | Repository root | Exit 0; 876 passed, 0 failed, 6,976 expectations across 59 files. |
+| `git diff --check` | Repository root | Exit 0; no whitespace errors. |
+
+The test-only line expectation was corrected once within scope; no product-code repair was required beyond the approved runtime change.
+
+## Plan corrections
+None — the plan held.
+
+## Recommended next Architect action
+**Do:** Request separate Product Owner disposition of the verified S159 Builder closeout, then plan the next sprint without reopening prior residuals.
+**Owner:** Architect to coordinate; Product Owner to accept or return the closeout.
+**Decision:** Builder verification is complete; acceptance and any release/platform decision remain separate.
+
+---
+
 # BUILDER HANDOFF — V0.27 Sprint 158 Integrated Acceptance (2026-12-22)
 
 ## Where things stand

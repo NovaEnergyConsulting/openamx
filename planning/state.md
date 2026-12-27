@@ -1,5 +1,20 @@
 # Planning State
 
+## V0.27 Sprint 159 Builder Closeout (2026-12-27)
+
+- Implemented the approved omitted-tolerance runtime correction for both
+  `an.allclose` and `an.isclose`. Measurement argument discovery now follows
+  supplied positional arguments and available source nodes; provided values
+  retain existing validation and omitted tolerances remain omitted.
+- `bun run tsc --noEmit` passed. The focused runtime suite passed 9/0 with
+  107 expectations after correcting an initial test-only source-line
+  expectation; the full root suite passed 876/0 across 59 files with 6,976
+  expectations. `git diff --check` passed.
+- S159 implementation and Builder verification are complete. Sprint 158's
+  acceptance and all S155-S158 residuals remain unchanged. This is not
+  Product Owner acceptance, a release, deployment, or platform-readiness
+  claim.
+
 ## V0.27 Sprint 159 Architect Pack (2026-12-27)
 
 - Prepared the four-file pack for the optional-tolerance runtime correction

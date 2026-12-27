@@ -145,6 +145,43 @@ describe('Sprint 155 native API runtime adapter', () => {
     expect(measurementValue(values.trace)).toMatchObject({ value: 3, unit: { text: 'kilometer', scale: 1000 } });
   });
 
+  it('handles omitted allclose and isclose tolerances without missing source arguments', () => {
+    const values = run([
+      'dimension Length',
+      'unit meter: Length',
+      'let allcloseNumericDefault = an.allclose(1, 1.000000001)',
+      'let iscloseNumericDefault = an.isclose(1, 1.000000001)',
+      'let allcloseNumericRtol = an.allclose(1, 1.005, 0.01)',
+      'let iscloseNumericRtol = an.isclose(1, 1.005, 0.01)',
+      'let allcloseMeasurementDefault = an.allclose(1 meter, 1.000000001 meter)',
+      'let iscloseMeasurementDefault = an.isclose(1 meter, 1.000000001 meter)',
+      'let allcloseMeasurementRtol = an.allclose(1 meter, 1.005 meter, 0.01)',
+      'let iscloseMeasurementRtol = an.isclose(1 meter, 1.005 meter, 0.01)'
+    ].join('\n'));
+
+    expect(values.allcloseNumericDefault).toBe(true);
+    expect(values.iscloseNumericDefault).toBe(true);
+    expect(values.allcloseNumericRtol).toBe(true);
+    expect(values.iscloseNumericRtol).toBe(true);
+    expect(values.allcloseMeasurementDefault).toBe(true);
+    expect(values.iscloseMeasurementDefault).toBe(true);
+    expect(values.allcloseMeasurementRtol).toBe(true);
+    expect(values.iscloseMeasurementRtol).toBe(true);
+
+    for (const path of ['an.allclose', 'an.isclose']) {
+      const error = expectAmxError(
+        () => run([
+          'dimension Length',
+          'unit meter: Length',
+          `let invalid = ${path}(1 meter, 1 meter, 1 meter)`
+        ].join('\n')),
+        'AMX3007'
+      );
+      expect(error.file).toBe('native-api-runtime.amx');
+      expect(error.line).toBe(4);
+    }
+  });
+
   it('accepts only dimensionless Measurements for elementary functions and rejects unspecified rules', () => {
     const dimensionless = {
       scale: 1,

@@ -1,5 +1,19 @@
 # Planning Decisions
 
+## V0.27 Sprint 159 Builder Closeout (2026-12-27)
+
+- Restrict Measurement argument discovery for `an.allclose` and `an.isclose`
+  to supplied positional arguments with corresponding source nodes. Keep the
+  backend arguments unchanged so omitted tolerance defaults remain owned by
+  the package.
+- Focused interpreter tests cover both calls with two arguments and with only
+  `rtol` supplied, using numeric and Measurement operands. Existing fully
+  supplied tolerance behavior remains covered; dimensioned Measurement
+  tolerances still produce the established source-located AMX error.
+- The exact commands and first focused-test assertion correction are recorded
+  in the S159 `builder-evidence.md`. No scope expansion or prior sprint
+  residual change was needed.
+
 ## V0.27 Sprint 159 Scope (2026-12-27)
 
 - The Product Owner selected both `an.allclose` and `an.isclose` for the

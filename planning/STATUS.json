@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
+  "phase": "sprint-closed",
   "sprint": "159",
-  "note": "Sprint 159's Architect pack is prepared for the narrowly scoped V0.27 an.allclose/an.isclose omitted-optional-tolerance runtime correction. The Builder code gate remains required; no implementation or validation is authorized by this status. Sprint 158 remains ACCEPTED/CLOSED with its recorded residuals; no release or platform-readiness claim."
+  "note": "Sprint 159 Builder implementation and verification are complete for the narrowly scoped V0.27 an.allclose/an.isclose omitted-optional-tolerance runtime correction. Await separate Product Owner disposition; Sprint 158 remains ACCEPTED/CLOSED with its recorded residuals. No release or platform-readiness claim."
 }
