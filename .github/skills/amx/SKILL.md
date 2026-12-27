@@ -13,21 +13,20 @@ files.
 
 ## Current language and runtime
 
-The current repository package version is 0.23.0. The working tree also
-includes the V0.24 affine declaration semantics documented in
-`docs/language-spec-v0.24.md`; use forward conversion formulas for affine
-declarations. The latest language additions include V0.23 static enum
-preservation, offset-bearing DateTime operations, and Complex numbers, V0.22
-TypeScript blocks, V0.20 AMX-to-TypeScript graph transpilation, and V0.19
-affine/offset units and chart-table visibility with `showTable`. Earlier
-additions include
-statement-bodied functions (V0.16), runtime type predicates, math and text
-functions, and numeric formatting (V0.14), as well as records, enums,
-measurements, and report views. Use only features supported by the installed
-runtime: check `openamx --version` when available. If a project provides a
-newer specification or runtime, verify its contract before using newer syntax.
-Do not treat plans or examples from another language as evidence that a
-construct is supported.
+The current repository package version is 0.27.0. V0.27 adds a catalogued
+numerical API under the reserved `an` namespace; its accepted operations,
+value/shape rules, Measurement policy, seeded random state, and transpiler
+boundary are specified in `docs/language-spec-v0.27.md`. Use only catalogued
+calls, not arbitrary `numpy-ts` or JavaScript APIs. V0.24 defines forward
+conversion formulas for affine unit declarations. Earlier additions include
+V0.23 static enum preservation, offset-bearing DateTime operations, and
+Complex numbers; V0.22 synchronous TypeScript blocks; V0.20 AMX-to-TypeScript
+graph transpilation; and V0.19 affine units and chart-table visibility with
+`showTable`. Use only features supported by the installed runtime: check
+`openamx --version` when available. If a project provides a different
+specification or runtime, verify its contract before using newer syntax. Do
+not treat plans or examples from another language as evidence that a construct
+is supported.
 
 OpenAMX is domain-neutral. The author defines the domain's types, calculations,
 units, and interpretation. Do not present included demonstrations or
@@ -79,12 +78,10 @@ domain rules.
 5. If the CLI is not installed, the supported CLI uses Bun 1.4.4 or newer:
    install Bun using its official instructions, then install OpenAMX with
    `bun add -g @nova-energy/openamx`. Do not assume Node.js or Deno can run it.
-   The desktop app bundles its runtime and does not require Bun. V0.21 desktop
-   builds check for stable updates at launch and on request; an update is
-   downloaded only after the user chooses Update. Existing V0.20 installations
-   need a normal V0.21 installer upgrade before update checks are available.
-   The VS Code extension provides editor analysis, not document execution or
-   input validation.
+   The desktop app bundles its runtime and does not require Bun; use its
+   current release and update guidance rather than assuming its runtime
+   matches a separately installed CLI. The VS Code extension provides editor
+   analysis, not document execution or input validation.
 
 ## Document and language essentials
 
@@ -124,10 +121,12 @@ let firstLabel = "Item ${values[1]}"
 let hasThree = total >= 3 and enabled
 ```
 
-The built-in types are `Number`, `String`, `Boolean`, and `DateTime`. A
-`DateTime` is an RFC 3339 string with seconds and a timezone, accepted as a
-DateTime only in a context that expects that type. Types can be user-declared
-record or enum names, or imported names. Type suffixes apply left to right:
+The built-in types are `Number`, `String`, `Boolean`, `DateTime`, and
+`Complex`. A `DateTime` is an offset-bearing RFC 3339 string with seconds,
+accepted as a DateTime only in a context that expects that type. `Complex`
+values have finite real and imaginary components. Types can be user-declared
+record or enum names, or imported names; `DateTimeUnit` is a built-in enum.
+Type suffixes apply left to right:
 `Asset?[]` is a list of nullable assets; `Asset[]?` is a nullable list of
 non-null assets. Empty lists need an expected list type, for example
 `let none: Number[] = []`.
@@ -252,7 +251,9 @@ cannot refer to bindings or function calls. Record types are nominal. In
 inheritance, list every parent after `extends` and mark each replacing field
 with `override`. Enums are declared as `enum Status = { OPEN, CLOSED }`;
 implicit numeric members start at `1`. If one member has an explicit value,
-all must have unique literal values of the same primitive type.
+all must have unique literal values of the same primitive type. Distinct
+declared enums remain statically incompatible even when their runtime
+primitive values match.
 
 Double-quoted strings interpolate `${expression}`; single-quoted strings do
 not. Supported escapes are `\\`, `\"`, `\'`, `\n`, `\r`, `\t`, and `\${`.
@@ -314,17 +315,86 @@ They may not contain nested loops, expression-form loops, `break`, or
 Common standard-library signatures are `sum`, `mean`, `min`, and `max` on
 lists; `abs`, `round(value, digits?)`, `sqrt`, and `pow(base, exponent)`;
 `len`, `trim`, `left(text, count?)`, `right(text, count?)`; and
-`format(value, pattern, locale?)`. For math, constants `PI` and `E` and
+`format(value, pattern, locale?)`. For real math, constants `PI` and `E` and
 `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh`, `asinh`,
-`acosh`, `atanh`, `ln`, `log`, `exp` are available. Trigonometry uses radians;
-`ln` is natural log and `log` is base 10. `is` tests a runtime value against
-a visible type but does not narrow its static type. These are functions, not
-methods: use `len(values)`, not `values.len()`.
+`acosh`, `atanh`, `ln`, `log`, and `exp` are available. Trigonometry uses
+radians; `ln` is natural log and `log` is base 10 for Numbers.
+
+DateTime functions are `now()`, `createDateTime(day, month, year, hours?,
+minutes?, seconds?)`, `dateDiff(from, to, units)`,
+`addToDateTime(datetime, value, units)`, and
+`subtractFromDateTime(datetime, value, units)`. `DateTimeUnit` has exactly
+`years`, `months`, `days`, `hours`, `minutes`, and `seconds`. `now` and
+`createDateTime` use the host's local offset; AMX does not provide named
+timezones. Complex literals use the exact lowercase suffix `im`, such as
+`2 + 3im`. Complex values support unary signs, `+`, `-`, `*`, `/`, equality,
+and powers with a real exponent. Complex overloads include `abs`,
+`conjugate`, `arg`, `sqrt`, `exp`, `log`, `sin`, and `cos`; `abs` returns a
+Number, `arg` is in radians, and `log` is base 10. Complex values are not
+implicitly converted to strings. `is` tests a runtime value against a visible
+type but does not narrow its static type. These are functions, not methods:
+use `len(values)`, not `values.len()`.
 
 `format` accepts only numeric patterns of the form `0` or `#,##0`, optionally
 followed by `.` and one to six zeroes, optionally prefixed by `$`, `€`, or
 `£`, and optionally suffixed by `%`. Supported locales are `en-US` (default),
 `de-DE`, and `fr-FR`; it is not a general date formatter.
+
+### Catalogued numerical API (V0.27)
+
+V0.27 provides approved numerical operations as qualified function calls under
+the reserved `an` root:
+
+```amx
+let inverse = an.linalg.inv([[4, 7], [2, 6]])
+let shifted = an.fft.fftshift([1, 2, 3, 4])
+```
+
+The accepted surface is the pinned `numpy-ts@1.8.0` inventory of 406
+canonical AMX paths, not the full package API. Use editor completion/signature
+help or the catalog-backed diagnostics to discover supported paths and
+signatures. `np`, package imports, arbitrary property access, receiver-call
+syntax, and dynamic lookup are unsupported. The eight method-only wrappers
+`an.ndarray.astype`, `col`, `cols`, `get`, `iget`, `row`, `rows`, and `slice`
+are called as functions with an AMX list as the first argument; they do not
+enable arbitrary ndarray methods.
+
+The public inputs and results are AMX values: Numbers, Booleans, Complex
+values, Measurements where allowed, and rectangular nested lists. Nested
+lists represent array shape; no ndarray or public Generator type is exposed.
+Operations follow catalogued broadcasting and result rules. Ragged or
+unsupported lists, invalid shapes, unsupported leaves, and package-domain
+errors fail with source-located diagnostics. Dtype is selected per call and
+is not stored on the returned list. The checker infers scalar-versus-list
+shape for catalogued scalar-preserving calls such as `an.abs` and
+`an.multiply`; supported list inputs preserve their shape. If a native call's
+shape or value category is ambiguous, its result cannot satisfy a concrete
+annotation or export; an annotation does not disambiguate it.
+
+For native Measurement operations, compatible units are normalized for
+computation and supported results are reconstructed in the selected display
+unit. Unsupported dimensional operations and incompatible dimensions fail.
+Only `an.fft.fftshift` and `an.fft.ifftshift` accept Measurements in the FFT
+namespace, preserving their display units; other FFT calls reject them.
+Precompute native results before a dynamic diagram and pass AMX values into
+it; dynamic diagram frames use the package-free evaluator.
+
+Random operations require an explicit Generator created with a finite safe
+integer seed:
+
+```amx
+let generator = an.random.default_rng(2027)
+let samples = an.random.random(generator, 3)
+```
+
+For seeded random operations with an optional `size`, omitting `size` returns
+a scalar; a statically numeric `size` returns a one-dimensional list.
+Generator handles are evaluation-scoped and cannot be returned, exported,
+serialized, or placed in a view. Each generated TypeScript `run()` gets a
+fresh native context, shared by its imported modules and functions. Do not
+use `an.allclose` with omitted optional tolerance arguments: that accepted
+call form currently fails at runtime; use a verified predicate such as
+`an.array_equal` where appropriate.
 
 ### Measurements and units
 
@@ -463,18 +533,36 @@ openamx run analysis.amx --output summary=out/summary.json
 CSV output is limited to lists of flat records with scalar fields; use JSON
 for nested records/lists.
 
+### TypeScript blocks (V0.22)
+
+An exact lowercase backtick fence labeled `ts` executes synchronously in the
+mixed-language evaluator. Blocks are source-ordered: they can read earlier
+AMX values and supported outputs from earlier TypeScript blocks, but not later
+declarations. Only explicitly annotated top-level `const` and `let` data
+declarations cross block boundaries; local helpers and unannotated
+declarations stay within their block. Use only the documented TypeScript-to-AMX
+type mappings; DateTime outputs, arbitrary object shapes, and opaque values
+are not supported. The whole document is statically checked before execution.
+
+TypeScript blocks are trusted executable code, not a sandbox, and run with
+host Bun capabilities. Do not run untrusted documents with TypeScript blocks.
+Imports, package loading, async functions, and top-level `await` are not
+supported. The VS Code extension analyzes these blocks but does not execute
+them. See `docs/language-spec-v0.22.md` for the complete bridge contract.
+
 ### TypeScript transpilation
 
-V0.20 adds AMX-to-TypeScript graph transpilation for calculation and data
-workflows. Use it when generated TypeScript is requested; it is separate from
-running or rendering the AMX document:
+AMX-to-TypeScript graph transpilation supports calculation and data workflows.
+Use it when generated TypeScript is requested; it is separate from running or
+rendering the AMX document:
 
 ```sh
 openamx transpile analysis.amx --out-dir typescript-output
 ```
 
 Transpilation checks and lowers the entry document and its reachable relative
-`.amx` imports into a corresponding `.ts` graph. The generated entry exposes
+`.amx` imports into a corresponding `.ts` graph, including supported
+TypeScript blocks. The generated entry exposes
 typed `AMXRunInputs` and `AMXRunExports`, a synchronous `run(inputs)` function,
 and an `AMXRunResult` containing `exports` and `views`; only explicitly
 exported document values are returned. The helper runtime is imported from
@@ -482,12 +570,15 @@ exported document values are returned. The helper runtime is imported from
 TypeScript, execute Markdown interpolation, or render HTML/PDF/DOCX. Keep the
 output directory separate from the AMX import tree; existing graph targets are
 refused unless `--overwrite` is specified. Continue to run the original AMX
-document to validate its calculations and inputs.
+document to validate its calculations and inputs. Catalogued `an` calls
+delegate to the shared native adapter in this helper; each generated `run()`
+creates a fresh native context shared by that run's modules and functions.
 
 ### Values, records, and collections
 
-- Common types are `Number`, `String`, `Boolean`, and `DateTime`. Use `T[]`
-  for lists and `T?` for nullable values. Record types define named fields.
+- Common types are `Number`, `String`, `Boolean`, `DateTime`, and `Complex`.
+  Use `T[]` for lists and `T?` for nullable values. Record types define named
+  fields.
 - `let name: Type = expression` declares a value; type annotations may be
   omitted when inference is clear. Use named intermediate values for
   nontrivial calculations.
@@ -506,9 +597,9 @@ document to validate its calculations and inputs.
   `note?: String? = null` allows the field to be absent or explicitly null.
   Record inheritance uses `extends` and requires `override` when replacing an
   inherited field; a child record is still not assignable to its parent.
-- Enums evaluate to their underlying primitive values, not a distinct nominal
-  type. Implicit numeric members start at `1`; explicit members must all have
-  unique literals of the same primitive type.
+- Enums retain distinct static types, but evaluate to their underlying
+  primitive values. Implicit numeric members start at `1`; explicit members
+  must all have unique literals of the same primitive type.
 - Lists use 1-based positive integer indexes, not zero-based indexes.
   Expression-form loops collect each returned value into a list:
 
