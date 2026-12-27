@@ -1,5 +1,17 @@
 # Planning State
 
+## V0.27 Sprint 159 Architect Pack (2026-12-27)
+
+- Prepared the four-file pack for the optional-tolerance runtime correction
+  assigned separately after S155 and carried through S157-S158.
+- Product Owner scope: cover both `an.allclose` and `an.isclose`, which share
+  the Measurement comparison argument path. Limit implementation to runtime
+  argument/source-node handling and focused regression tests.
+- No Builder implementation or validation has started. A fresh, explicit
+  file-by-file code-gate approval is required.
+- S158 remains accepted and closed. Its host/UI residuals, the S157 CLI
+  disposition, and all prior sprint evidence remain unchanged.
+
 ## V0.27 Sprint 158 Product Owner Acceptance (2026-12-22)
 
 - The Product Owner confirmed: “I have now performed checks and tests. The

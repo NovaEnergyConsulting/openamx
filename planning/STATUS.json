@@ -1,5 +1,5 @@
 {
-  "phase": "sprint-closed",
-  "sprint": "158",
-  "note": "Sprint 158 is ACCEPTED/CLOSED by the Product Owner, who confirmed checks and tests were performed and V0.27.0 feature implementation is complete. Preserve the recorded desktop UI startup block, VS Code 32/1 EBUSY result, S155 allclose residual, and S157 CLI AMX6001 disposition. This acceptance is not a release or platform-readiness claim."
+  "phase": "apply-pack",
+  "sprint": "159",
+  "note": "Sprint 159's Architect pack is prepared for the narrowly scoped V0.27 an.allclose/an.isclose omitted-optional-tolerance runtime correction. The Builder code gate remains required; no implementation or validation is authorized by this status. Sprint 158 remains ACCEPTED/CLOSED with its recorded residuals; no release or platform-readiness claim."
 }

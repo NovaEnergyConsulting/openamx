@@ -1,5 +1,16 @@
 # Planning Decisions
 
+## V0.27 Sprint 159 Scope (2026-12-27)
+
+- The Product Owner selected both `an.allclose` and `an.isclose` for the
+  omitted-optional-tolerance runtime correction because they share the
+  affected Measurement comparison path.
+- Restrict the follow-up to supplied-argument/source-node handling and
+  focused runtime tests. Preserve package defaults, existing Measurement
+  checks, S158 acceptance, and all separate S155-S158 residuals.
+- Preparing this pack does not approve Builder source/test edits; the
+  Builder must pass a fresh explicit code gate before implementation.
+
 ## V0.27 Sprint 158 Product Owner Disposition (2026-12-22)
 
 - The Product Owner accepted and closed Sprint 158 after performing checks
