@@ -1,5 +1,21 @@
 # Planning Questions (Sprint 002)
 
+## V0.28 Sprint 160 Planning (2026-12-27)
+
+- **Resolved by Product Owner:** Sprint 160 implements the Project Explorer
+  tree/toolbar and minimized-Explorer splitter correction; Sprint 161 is
+  integrated V0.28 acceptance and closeout. The V0.28 master plan was
+  amended to reflect the repository's actual sprint numbering.
+- No new product-semantic question remains for this pack. Preserve the
+  conditional, narrowly gated Playwright startup fix and separate visual
+  acceptance evidence.
+
+## V0.27 Sprint 159 Product Owner Disposition (2026-12-27)
+
+- **Resolved by Product Owner:** Accept the S159 Builder implementation and
+  test closeout for the omitted-tolerance correction. This is not a release
+  or platform-readiness decision.
+
 ## V0.27 Sprint 158 Product Owner Disposition (2026-12-22)
 
 - **Resolved:** The Product Owner accepted and closed Sprint 158 and confirmed

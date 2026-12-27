@@ -1,3 +1,57 @@
+# ARCHITECT UPDATE — V0.28 Sprint 160 Planning (2026-12-27)
+
+## Where things stand
+
+The V0.27 omitted-tolerance runtime correction is implemented, verified, and
+accepted by the Product Owner. V0.28 work has not started. The numbering now
+matches the repository: Sprint 160 is the Explorer and splitter
+implementation; Sprint 161 is integrated acceptance and closeout.
+
+## Executive summary
+
+**Business outcome**: The `an.allclose` and `an.isclose` runtime correction
+is accepted; V0.28 implementation is now sequenced without reusing its sprint
+number.
+
+**Current focus**: Hand the staged Sprint 160 Project Explorer and splitter
+implementation pack to the Builder for its separate code gates.
+
+**What is proven**: S159 typecheck, focused runtime tests, full root tests,
+and whitespace check passed; its Product Owner acceptance is recorded.
+
+**What is not live**: The V0.28 Explorer redesign and splitter fix are not
+implemented or visually accepted. No release, deployment, or platform
+readiness is claimed.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| S159 runtime correction | passed | Product Owner accepted the verified S159 implementation and test closeout. |
+| S160 V0.28 implementation readiness | passed | Scope and renumbering are agreed and recorded in the amended V0.28 plan and four-file pack. |
+| V0.28 UI and visual acceptance | attention | Implementation has not started; S160 code gates and visual checkpoints remain. |
+
+## Plan corrections
+
+The V0.28 master plan assigned Project Explorer implementation to Sprint 159
+and integrated acceptance to Sprint 160. The repository used Sprint 159 for
+the distinct V0.27 runtime correction. By Product Owner decision, the master
+plan now assigns the same V0.28 implementation to Sprint 160 and its
+integrated acceptance/closeout to Sprint 161; product scope is unchanged.
+Sprint 158's historical Playwright startup block remains separate from S160
+results.
+
+## Recommended next Architect action
+
+**Do:** Hand Sprint 160 to the Builder for the Stage 1 code gate, then require
+the documented visual checkpoint before any Stage 2 splitter edits.
+**Owner:** Builder / Product Owner.
+**Decision:** S159's implementation and test closeout is accepted only; no
+release or platform authority follows. S160 implementation still requires
+separate staged Builder approvals.
+
+---
+
 # BUILDER HANDOFF — V0.27 Sprint 159 Runtime Correction (2026-12-27)
 
 ## Where things stand

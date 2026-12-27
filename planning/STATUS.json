@@ -1,5 +1,5 @@
 {
-  "phase": "sprint-closed",
-  "sprint": "159",
-  "note": "Sprint 159 Builder implementation and verification are complete for the narrowly scoped V0.27 an.allclose/an.isclose omitted-optional-tolerance runtime correction. Await separate Product Owner disposition; Sprint 158 remains ACCEPTED/CLOSED with its recorded residuals. No release or platform-readiness claim."
+  "phase": "apply-pack",
+  "sprint": "160",
+  "note": "Sprint 159 V0.27 runtime correction Builder closeout is accepted by the Product Owner; this is not release approval. Sprint 160 Architect pack is prepared for V0.28 Project Explorer and minimized-splitter implementation. Sprint 161 is reserved for integrated V0.28 acceptance and closeout. Builder code gates remain required."
 }

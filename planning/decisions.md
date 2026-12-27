@@ -1,5 +1,24 @@
 # Planning Decisions
 
+## V0.28 Sprint 160 Scope and Sequence (2026-12-27)
+
+- By Product Owner decision, use Sprint 160 for the V0.28 Project Explorer
+  tree/toolbar and minimized-Explorer splitter implementation. Reserve Sprint
+  161 for integrated desktop UX acceptance and V0.28 closeout.
+- Keep the V0.28 product scope unchanged. Update the master plan visibly to
+  explain that Sprint 159 was consumed by the separate V0.27 runtime
+  correction.
+- Require staged Builder code gates and direct visual checkpoints between
+  Explorer and splitter implementation. A Playwright startup fix is
+  conditional on a new S160 failure before assertions and requires its own
+  narrow code gate.
+
+## V0.27 Sprint 159 Product Owner Disposition (2026-12-27)
+
+- The Product Owner accepted the S159 Builder implementation and verification
+  closeout. This does not authorize release, publication, deployment,
+  distribution, certification, or platform readiness.
+
 ## V0.27 Sprint 159 Builder Closeout (2026-12-27)
 
 - Restrict Measurement argument discovery for `an.allclose` and `an.isclose`

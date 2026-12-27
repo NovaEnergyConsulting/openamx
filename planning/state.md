@@ -1,5 +1,24 @@
 # Planning State
 
+## V0.28 Sprint 160 Architect Pack (2026-12-27)
+
+- Prepared the four-file implementation pack for the Project Explorer tree
+  and toolbar, plus the minimized-Explorer workbench splitter correction.
+- The Product Owner approved the numbering correction: V0.28 implementation
+  is Sprint 160 and integrated acceptance/closeout is Sprint 161. The
+  V0.28 master plan was amended visibly; product scope is unchanged.
+- Sprint 159's V0.27 runtime correction Builder closeout is accepted by the
+  Product Owner, without release, deployment, or platform-readiness authority.
+- No S160 implementation has started. Separate staged Builder code gates
+  and operator visual checkpoints are required.
+
+## V0.27 Sprint 159 Product Owner Acceptance (2026-12-27)
+
+- The Product Owner accepted the S159 implementation and verification
+  closeout for the `an.allclose`/`an.isclose` omitted-tolerance correction.
+  This acceptance is limited to that sprint's implementation and checks; it
+  does not authorize release, deployment, publication, or platform claims.
+
 ## V0.27 Sprint 159 Builder Closeout (2026-12-27)
 
 - Implemented the approved omitted-tolerance runtime correction for both

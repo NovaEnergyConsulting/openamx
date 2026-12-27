@@ -24,9 +24,12 @@ without changing the layout contract, and add a regression test.
 Planning authority: the [V0.27 master plan](plan-openamxV27MasterSprintPlan.md)
 and current [planning state](state.md), [decisions](decisions.md), and
 [questions](questions.md). Sprint 158 is ACCEPTED/CLOSED and V0.27.0
-implementation is complete. Sprint 159 is the next available sprint. The
-accepted S158 Windows Playwright startup block is historical; V0.28 must
-record its own UI test result and must not claim that the old run passed.
+implementation is complete. Sprint 159 was used for the separate V0.27
+optional-tolerance runtime correction and its Builder closeout was accepted
+on 2026-12-27. Sprint 160 is the next available sprint for V0.28
+implementation. The accepted S158 Windows Playwright startup block is
+historical; V0.28 must record its own UI test result and must not claim that
+the old run passed.
 
 ## Confirmed Product Decisions
 
@@ -131,11 +134,22 @@ record its own UI test result and must not claim that the old run passed.
 
 ## Sprint Sequence
 
-Sprint 158 is the latest accepted V0.27 closeout. Sprint 159 is next; Sprint
-160 is reserved for integrated V0.28 acceptance and closeout. Keep the V0.27
-S158 UI startup result distinct from all V0.28 runs.
+### Plan correction (2026-12-27)
 
-### Sprint 159: Project Explorer Tree, Toolbar, and Splitter
+The original sequence assigned the V0.28 Project Explorer implementation to
+Sprint 159 and integrated acceptance to Sprint 160. The repository used
+Sprint 159 for the separately assigned V0.27 runtime correction, which the
+Product Owner has now accepted. Keep that V0.27 work distinct; shift V0.28
+implementation to Sprint 160 and integrated acceptance to Sprint 161. Product
+scope and acceptance expectations are unchanged.
+
+Sprint 158 remains the accepted V0.27 feature closeout; Sprint 159 is the
+separately accepted V0.27 runtime correction. Sprint 160 is the V0.28
+implementation sprint and Sprint 161 is reserved for integrated V0.28
+acceptance and closeout. Keep the V0.27 S158 UI startup result distinct from
+all V0.28 runs.
+
+### Sprint 160: Project Explorer Tree, Toolbar, and Splitter
 
 - Build the hierarchical tree and compact toolbar using existing project
   inputs and action events. Preserve the search, menu, keyboard, active-file,
@@ -150,9 +164,9 @@ S158 UI startup result distinct from all V0.28 runs.
   `App.vue` can proceed as separate implementation tracks; integrated
   verification depends on both.
 
-### Sprint 160: Integrated Desktop UX Acceptance and V0.28 Closeout
+### Sprint 161: Integrated Desktop UX Acceptance and V0.28 Closeout
 
-Depends on Sprint 159.
+Depends on Sprint 160.
 
 - Run desktop typecheck, tests, web build, and Playwright UI tests. Record
   commands, working directories, runtime/tool versions, raw outcomes, and
@@ -250,7 +264,7 @@ Acceptance cases:
   The V0.28 closeout must distinguish that historical result from the new
   test run and must not infer browser acceptance from typecheck or build
   success.
-- The report describes the editor/preview splitter as frozen when the
-  explorer is minimized. Sprint 159 must first reproduce it in the real-App
+-   The report describes the editor/preview splitter as frozen when the
+  explorer is minimized. Sprint 160 must first reproduce it in the real-App
   harness and verify the fix against the observed failure mode rather than
   assume a cause from the current panel configuration.
