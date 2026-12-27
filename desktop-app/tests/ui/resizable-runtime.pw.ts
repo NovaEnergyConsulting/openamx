@@ -140,6 +140,90 @@ test("App.vue splitters preserve bounded three-panel geometry and keyboard opera
 	expect(invalidLayoutWarnings).toEqual([]);
 });
 
+test("App.vue keeps the editor/context splitter operable while Explorer is minimized", async ({ page }) => {
+	const invalidLayoutWarnings: string[] = [];
+	page.on("console", message => {
+		if (message.type() === "warning" && message.text().includes("Invalid layout total size")) invalidLayoutWarnings.push(message.text());
+	});
+	await openWorkbench(page, 1024, 720);
+	const explorerPanel = page.locator(".workbench-explorer-panel");
+	const editorPanel = page.locator(".workbench-editor-panel");
+	const contextPanel = page.locator(".workbench-context-panel");
+	const contextHandle = page.getByRole("separator", { name: "Resize editor and contextual pane" });
+	const initial = await panelGeometry(page);
+	const expandedExplorerWidth = initial.panels[0]!.width;
+	expect(expandedExplorerWidth).toBeGreaterThanOrEqual(160);
+	expect(expandedExplorerWidth).toBeLessThanOrEqual(400);
+
+	await page.getByRole("button", { name: "Minimize project explorer" }).click();
+	await expect(page.locator(".explorer-minimized")).toBeVisible();
+	const handles = page.locator(".resizable-handle");
+	await expect(handles).toHaveCount(2);
+	const disabledExplorerHandle = handles.first();
+	await expect(disabledExplorerHandle).toHaveAttribute("aria-hidden", "true");
+	await expect(disabledExplorerHandle).toHaveAttribute("tabindex", "-1");
+	await expect(disabledExplorerHandle).not.toBeVisible();
+	await expect(contextHandle).toHaveAttribute("aria-controls", "editor-panel");
+
+	let geometry = await panelGeometry(page);
+	expect(geometry.panels[0]!.width).toBeGreaterThanOrEqual(46);
+	expect(geometry.panels[0]!.width).toBeLessThanOrEqual(50);
+	const beforeKeyboard = geometry.panels[1]!.width;
+	await contextHandle.focus();
+	await page.keyboard.press("Home");
+	geometry = await panelGeometry(page);
+	const afterHome = geometry.panels[1]!.width;
+	expect(Math.abs(afterHome - beforeKeyboard)).toBeGreaterThan(10);
+	expect(afterHome).toBeGreaterThanOrEqual(260);
+	expect(geometry.panels[2]!.width).toBeGreaterThanOrEqual(260);
+
+	await page.keyboard.press("End");
+	geometry = await panelGeometry(page);
+	const beforePointer = geometry.panels[1]!.width;
+	expect(beforePointer).toBeGreaterThan(afterHome);
+	const contextHandleBounds = await contextHandle.boundingBox();
+	expect(contextHandleBounds).not.toBeNull();
+	if (!contextHandleBounds) throw new Error("Editor/context resize handle has no browser bounds.");
+	await page.mouse.move(contextHandleBounds.x + 1, contextHandleBounds.y + contextHandleBounds.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(contextHandleBounds.x - 29, contextHandleBounds.y + contextHandleBounds.height / 2, { steps: 4 });
+	await page.mouse.up();
+	geometry = await panelGeometry(page);
+	expect(geometry.panels[1]!.width).toBeLessThan(beforePointer);
+	expect(geometry.panels[2]!.width).toBeGreaterThanOrEqual(260);
+	expect(geometry.panels[0]!.width).toBeGreaterThanOrEqual(46);
+	expect(geometry.panels[0]!.width).toBeLessThanOrEqual(50);
+	expect(invalidLayoutWarnings).toEqual([]);
+
+	await page.getByRole("button", { name: "Expand project explorer" }).click();
+	await expect(page.locator(".explorer-minimized")).toHaveCount(0);
+	geometry = await panelGeometry(page);
+	expect(geometry.panels[0]!.width).toBeGreaterThan(expandedExplorerWidth - 3);
+	expect(geometry.panels[0]!.width).toBeLessThan(expandedExplorerWidth + 3);
+	await expect(contextHandle).toHaveAttribute("aria-controls", "editor-panel");
+
+	const beforeRestoredKeyboard = geometry.panels[1]!.width;
+	await contextHandle.focus();
+	await page.keyboard.press("ArrowRight");
+	geometry = await panelGeometry(page);
+	expect(geometry.panels[1]!.width).toBeGreaterThan(beforeRestoredKeyboard);
+
+	const restoredHandleBounds = await contextHandle.boundingBox();
+	expect(restoredHandleBounds).not.toBeNull();
+	if (!restoredHandleBounds) throw new Error("Restored editor/context resize handle has no browser bounds.");
+	const beforeRestoredPointer = geometry.panels[1]!.width;
+	await page.mouse.move(restoredHandleBounds.x + 1, restoredHandleBounds.y + restoredHandleBounds.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(restoredHandleBounds.x - 29, restoredHandleBounds.y + restoredHandleBounds.height / 2, { steps: 4 });
+	await page.mouse.up();
+	geometry = await panelGeometry(page);
+	expect(geometry.panels[1]!.width).toBeLessThan(beforeRestoredPointer);
+	expect(geometry.panels[2]!.width).toBeGreaterThanOrEqual(260);
+	await expect(explorerPanel).toBeVisible();
+	await expect(editorPanel).toBeVisible();
+	await expect(contextPanel).toBeVisible();
+});
+
 test("App.vue restores a recent project with its workbench and bottom runtime", async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto("/?scenario=recent");

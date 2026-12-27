@@ -11,7 +11,7 @@ export default defineConfig({
 		headless: true
 	},
 	webServer: {
-		command: "./node_modules/.bin/vite --config spikes/sprint042-workflow-harness/vite.config.ts --host 127.0.0.1 --port 4183 --strictPort",
+		command: "bun run vite --config spikes/sprint042-workflow-harness/vite.config.ts --host 127.0.0.1 --port 4183 --strictPort",
 		url: "http://127.0.0.1:4183/",
 		reuseExistingServer: !process.env.CI,
 		timeout: 30_000

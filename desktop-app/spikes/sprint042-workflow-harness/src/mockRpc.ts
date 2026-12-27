@@ -588,11 +588,12 @@ const request = {
 	async formatBuffer() { return { ok: true as const, text: formatAmxDocument(currentText) }; },
 	async openDocument({ path }: { path: string }) {
 		const changedPath = path !== activePath;
+		const nextText = changedPath ? sourceForPath(path) : currentText;
 		activePath = path;
 		hasActiveDocument = true;
 		lastOpenedPath = path;
 		if (changedPath) documentRevision = 0;
-		currentText = sourceForPath(activePath);
+		currentText = nextText;
 		savedText = currentText;
 		return { ok: true as const, document: document() };
 	},

@@ -33,7 +33,8 @@ test("explorer counts, menus, and project-scoped native actions", async ({ page 
 
 	const search = explorer.getByRole("textbox", { name: "Search project files" });
 	await search.fill("preview");
-	await expect(explorer.locator(".folder")).toContainText(["reports"]);
+	await expect(explorer.getByRole("treeitem", { name: "reports, folder actions" })).toBeVisible();
+	await expect(explorer.locator(".file").filter({ hasText: "preview.html" })).toBeVisible();
 	await expect(count).toHaveText("2/4");
 	await search.fill("");
 
@@ -59,7 +60,7 @@ test("explorer counts, menus, and project-scoped native actions", async ({ page 
 	await expect(reportMenu.getByRole("menuitem", { name: "Duplicate" })).toBeFocused();
 	await page.keyboard.press("Escape");
 
-	const folder = explorer.getByRole("button", { name: "libraries, folder actions" });
+	const folder = explorer.getByRole("treeitem", { name: "libraries, folder actions" });
 	await folder.click({ button: "right" });
 	const folderMenu = page.getByRole("menu", { name: "libraries actions" });
 	await expect(folderMenu.getByRole("menuitem", { name: "New AMX file" })).toBeVisible();
@@ -79,6 +80,67 @@ test("explorer counts, menus, and project-scoped native actions", async ({ page 
 	await expect.poll(async () => (await explorerCalls(page)).at(-1)).toEqual({ operation: "openProjectItem", path: "reports\\preview.html", action: "open" });
 });
 
+test("explorer tree expansion, search restoration, toolbar, and collapsed rail", async ({ page }) => {
+	await openWorkflowFixture(page);
+	const explorer = page.locator(".explorer");
+	const toolbar = explorer.getByRole("toolbar", { name: "Project explorer actions" });
+	const graph = toolbar.getByRole("button", { name: "Graph view" });
+	await expect(graph).toHaveAttribute("title", "Graph view");
+	await expect(toolbar.getByRole("button", { name: "Project Files" })).toHaveAttribute("title", "Project Files");
+	await expect(toolbar.getByRole("button", { name: "Minimize project explorer" })).toHaveAttribute("title", "Minimize project explorer");
+
+	const root = explorer.getByRole("treeitem", { name: "Root Folder" });
+	const libraries = explorer.getByRole("treeitem", { name: "libraries, folder actions" });
+	const reports = explorer.getByRole("treeitem", { name: "reports, folder actions" });
+	const report = explorer.locator(".file").filter({ hasText: "report.amx" });
+	const preview = explorer.locator(".file").filter({ hasText: "preview.html" });
+	await expect(root).toHaveAttribute("aria-expanded", "true");
+	await expect(libraries).toHaveAttribute("aria-expanded", "true");
+	await expect(reports).toHaveAttribute("aria-expanded", "true");
+	await expect(report).toHaveAttribute("aria-current", "page");
+
+	await reports.click();
+	await expect(reports).toHaveAttribute("aria-expanded", "false");
+	await expect(preview).toBeHidden();
+
+	const search = explorer.getByRole("textbox", { name: "Search project files" });
+	await search.fill("PREVIEW");
+	await expect(reports).toHaveAttribute("aria-expanded", "true");
+	await expect(preview).toBeVisible();
+	await expect(libraries).toHaveCount(0);
+	await expect(explorer.locator(".section-heading span").nth(1)).toHaveText("2/4");
+	await search.fill("");
+	await expect(reports).toHaveAttribute("aria-expanded", "false");
+	await expect(preview).toBeHidden();
+	await reports.click();
+
+	await graph.click();
+	await expect(graph).toHaveAttribute("aria-pressed", "true");
+	await graph.click();
+	await expect(graph).toHaveAttribute("aria-pressed", "false");
+	await toolbar.getByRole("button", { name: "Minimize project explorer" }).click();
+	const rail = explorer.locator(".explorer-rail");
+	await expect(rail.getByRole("button", { name: "Expand project explorer" })).toBeVisible();
+	await expect(rail.getByRole("button", { name: "Graph view" })).toBeVisible();
+	await expect(rail.getByRole("button", { name: "Project Files" })).toBeVisible();
+	await page.setViewportSize({ width: 700, height: 800 });
+	const panelBounds = await explorer.boundingBox();
+	if (!panelBounds) throw new Error("The minimized explorer panel is not measurable.");
+	const controlBounds = await rail.locator(".explorer-rail-control").evaluateAll(elements => elements.map(element => {
+		const bounds = element.getBoundingClientRect();
+		return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
+	}));
+	expect(controlBounds).toHaveLength(3);
+	for (const bounds of controlBounds) {
+		expect(bounds.x).toBeGreaterThanOrEqual(panelBounds.x);
+		expect(bounds.x + bounds.width).toBeLessThanOrEqual(panelBounds.x + panelBounds.width);
+		expect(bounds.y).toBeGreaterThanOrEqual(panelBounds.y);
+		expect(bounds.y + bounds.height).toBeLessThanOrEqual(panelBounds.y + panelBounds.height);
+	}
+	await rail.getByRole("button", { name: "Expand project explorer" }).click();
+	await expect(toolbar).toBeVisible();
+});
+
 test("create, duplicate, and move menu actions reconcile success and failure", async ({ page }) => {
 	await openWorkflowFixture(page);
 	const explorer = page.locator(".explorer");
@@ -94,12 +156,12 @@ test("create, duplicate, and move menu actions reconcile success and failure", a
 	await expect(explorer.locator(".file").filter({ hasText: "created.csv" })).toBeVisible();
 	await expect.poll(() => activePath(page)).toMatch(/\/created\.csv$/);
 
-	const libraries = explorer.getByRole("button", { name: "libraries, folder actions" });
+	const libraries = explorer.getByRole("treeitem", { name: "libraries, folder actions" });
 	await libraries.click({ button: "right" });
 	await acceptPrompt(page, () => page.getByRole("menu", { name: "libraries actions" }).getByRole("menuitem", { name: "New folder" }).click(), "libraries/new-folder");
-	await expect(explorer.getByRole("button", { name: "libraries/new-folder, folder actions" })).toBeVisible();
+	await expect(explorer.getByRole("treeitem", { name: "libraries/new-folder, folder actions" })).toBeVisible();
 
-	await explorer.getByRole("button", { name: "libraries, folder actions" }).click({ button: "right" });
+	await explorer.getByRole("treeitem", { name: "libraries, folder actions" }).click({ button: "right" });
 	await acceptPrompt(page, () => page.getByRole("menu", { name: "libraries actions" }).getByRole("menuitem", { name: "New folder" }).click(), "libraries/reject-folder");
 	await expect(page.locator("body")).toContainText("Simulated folder creation rejection.");
 	await expect(explorer.getByRole("button", { name: /reject-folder/ })).toHaveCount(0);
@@ -144,7 +206,7 @@ test("file drop shares move RPC and invalid file drops do not mutate", async ({ 
 	const explorer = page.locator(".explorer");
 	const report = explorer.locator(".file").filter({ hasText: "report.amx" });
 	const otherFile = explorer.locator(".file").filter({ hasText: "data.csv" });
-	const folder = explorer.getByRole("button", { name: "libraries, folder actions" });
+	const folder = explorer.getByRole("treeitem", { name: "libraries, folder actions" });
 
 	await report.dragTo(otherFile);
 	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "moveProjectFile")).toHaveLength(0);

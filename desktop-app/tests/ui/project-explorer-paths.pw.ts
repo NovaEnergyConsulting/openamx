@@ -8,15 +8,18 @@ test("Windows separators group nested project files and preserve RPC paths", asy
 	await page.getByRole("button", { name: "Open project" }).click();
 
 	const explorer = page.locator(".explorer");
-	const groups = page.locator(".explorer > div");
-	const rootGroup = groups.filter({ hasText: "Root Folder" });
-	const librariesGroup = groups.filter({ hasText: "libraries" });
-	await expect(rootGroup).toHaveCount(1);
-	await expect(librariesGroup).toHaveCount(1);
-	await expect(librariesGroup.locator(".file span")).toHaveText(["asset-management.amx"]);
-	expect(await rootGroup.locator(".file span").allTextContents()).not.toContain("libraries\\asset-management.amx");
+	const root = explorer.getByRole("treeitem", { name: "Root Folder" });
+	const libraries = explorer.getByRole("treeitem", { name: "libraries, folder actions" });
+	const nestedFile = explorer.getByRole("treeitem", { name: "asset-management.amx amx" });
+	const rootFile = explorer.getByRole("treeitem", { name: "report.amx amx" });
+	await expect(root).toHaveAttribute("aria-expanded", "true");
+	await expect(libraries).toHaveAttribute("aria-expanded", "true");
+	await expect(libraries).toHaveAttribute("aria-level", "2");
+	await expect(nestedFile).toHaveAttribute("aria-level", "3");
+	await expect(rootFile).toHaveAttribute("aria-level", "2");
+	expect(await explorer.locator(".file").allTextContents()).not.toContain("libraries\\asset-management.amx");
 
-	await librariesGroup.locator(".file").click();
+	await nestedFile.click();
 	const snapshot = await page.evaluate(() =>
 		(window as Window & { __openamxHarnessSnapshot: () => { lastOpenedPath: string } }).__openamxHarnessSnapshot()
 	);

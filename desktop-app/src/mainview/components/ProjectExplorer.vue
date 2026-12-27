@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { ChevronDown, ChevronRight, Ellipsis, File as FileIcon, Folder, FolderOpen, Network, PanelLeftClose, PanelLeftOpen, Search } from "@lucide/vue";
+import { TreeItem, TreeRoot, type TreeItemSelectEvent } from "reka-ui";
 import type { ProjectFile, WorkbenchState } from "../../shared/rpc";
 
 type EditableKind = "amx" | "csv" | "json" | "css";
 type ExplorerMenu = { kind: "actions" | "file" | "folder"; path?: string; fileKind?: ProjectFile["kind"]; x: number; y: number };
+type ExplorerFolder = { path: string; name: string; folders: ExplorerFolder[]; files: ProjectFile[] };
+type ExplorerTreeItem = { key: string; kind: "folder" | "file"; path: string; name: string; file?: ProjectFile; children?: ExplorerTreeItem[] };
 
 const props = defineProps<{ files: ProjectFile[]; folders: string[]; workbench: WorkbenchState; canMoveActive: boolean; graphMode: boolean; collapsed: boolean }>();
 const emit = defineEmits<{
@@ -17,7 +21,7 @@ const search = ref("");
 const menu = ref<ExplorerMenu | null>(null);
 const newSubmenuOpen = ref(false);
 const menuInvoker = ref<HTMLElement | null>(null);
-const visibleFiles = computed(() => props.files.filter(file => file.path.toLowerCase().includes(search.value.toLowerCase())));
+const expandedFolders = ref(new Set<string>());
 const menuStyle = computed(() => {
 	if (!menu.value) return {};
 	return {
@@ -30,8 +34,132 @@ function normalizePath(path: string): string {
 	return path.replaceAll("\\", "/");
 }
 
+function folderPath(path: string): string {
+	return normalizePath(path).replace(/^\.\/+/, "").replace(/\/+$/, "") || ".";
+}
+
 function fileName(path: string): string {
 	return normalizePath(path).split("/").pop() ?? path;
+}
+
+const projectTree = computed(() => {
+	const root: ExplorerFolder = { path: ".", name: "Root Folder", folders: [], files: [] };
+	const foldersByPath = new Map([[root.path, root]]);
+	const ensureFolder = (path: string): ExplorerFolder => {
+		const normalized = folderPath(path);
+		if (normalized === ".") return root;
+		let parent = root;
+		const segments = normalized.split("/").filter(Boolean);
+		for (let index = 0; index < segments.length; index++) {
+			const currentPath = segments.slice(0, index + 1).join("/");
+			let folder = foldersByPath.get(currentPath);
+			if (!folder) {
+				folder = { path: currentPath, name: segments[index], folders: [], files: [] };
+				foldersByPath.set(currentPath, folder);
+				parent.folders.push(folder);
+			}
+			parent = folder;
+		}
+		return parent;
+	};
+
+	for (const path of props.folders) ensureFolder(path);
+	for (const file of props.files) {
+		const segments = normalizePath(file.path).split("/").filter(Boolean);
+		const parentPath = segments.slice(0, -1).join("/") || ".";
+		ensureFolder(parentPath).files.push(file);
+	}
+
+	const sortFolder = (folder: ExplorerFolder) => {
+		folder.folders.sort((left, right) => left.name.localeCompare(right.name));
+		folder.files.sort((left, right) => fileName(left.path).localeCompare(fileName(right.path)));
+		for (const child of folder.folders) sortFolder(child);
+	};
+	sortFolder(root);
+	return root;
+});
+
+const allFolderPaths = computed(() => {
+	const paths: string[] = [];
+	const collect = (folder: ExplorerFolder) => {
+		paths.push(folder.path);
+		for (const child of folder.folders) collect(child);
+	};
+	collect(projectTree.value);
+	return paths;
+});
+const knownFolderPaths = new Set<string>();
+watch(allFolderPaths, paths => {
+	const available = new Set(paths);
+	const next = new Set([...expandedFolders.value].filter(path => available.has(path)));
+	for (const path of paths) {
+		if (!knownFolderPaths.has(path)) next.add(path);
+	}
+	expandedFolders.value = next;
+	knownFolderPaths.clear();
+	for (const path of paths) knownFolderPaths.add(path);
+}, { immediate: true });
+
+const visibleTree = computed<ExplorerFolder | undefined>(() => {
+	const query = normalizePath(search.value).toLowerCase();
+	if (!query) return projectTree.value;
+	const filterFolder = (folder: ExplorerFolder): ExplorerFolder | undefined => {
+		const folders = folder.folders.map(filterFolder).filter((child): child is ExplorerFolder => child !== undefined);
+		const files = folder.files.filter(file => normalizePath(file.path).toLowerCase().includes(query));
+		if (folder.path !== "." && folder.path.toLowerCase().includes(query)) return { ...folder, folders, files };
+		if (!folders.length && !files.length) return undefined;
+		return { ...folder, folders, files };
+	};
+	return filterFolder(projectTree.value);
+});
+
+function toTreeItem(folder: ExplorerFolder): ExplorerTreeItem {
+	const children: ExplorerTreeItem[] = [
+		...folder.folders.map(toTreeItem),
+		...folder.files.map(file => ({ key: `file:${file.path}`, kind: "file" as const, path: file.path, name: fileName(file.path), file }))
+	];
+	return { key: `folder:${folder.path}`, kind: "folder", path: folder.path, name: folder.name, children: children.length ? children : undefined };
+}
+
+const visibleTreeItems = computed(() => visibleTree.value && (props.files.length || props.folders.length) ? [toTreeItem(visibleTree.value)] : []);
+const expandedTreeKeys = computed({
+	get() {
+		if (!search.value) return [...expandedFolders.value].map(path => `folder:${path}`);
+		const keys: string[] = [];
+		const collect = (item: ExplorerTreeItem) => {
+			if (item.kind !== "folder") return;
+			keys.push(item.key);
+			for (const child of item.children ?? []) collect(child);
+		};
+		for (const item of visibleTreeItems.value) collect(item);
+		return keys;
+	},
+	set(keys: string[]) {
+		if (search.value) return;
+		expandedFolders.value = new Set(keys.filter(key => key.startsWith("folder:")).map(key => key.slice("folder:".length)));
+	}
+});
+
+function treeItemKey(item: ExplorerTreeItem): string {
+	return item.key;
+}
+
+function treeItemChildren(item: ExplorerTreeItem): ExplorerTreeItem[] | undefined {
+	return item.children;
+}
+
+function handleTreeSelect(event: TreeItemSelectEvent<ExplorerTreeItem>) {
+	const item = event.detail.value;
+	if (item?.kind === "file" && item.file) emit("open", item.file.path);
+}
+
+function showTreeMenu(event: MouseEvent | KeyboardEvent, item: ExplorerTreeItem) {
+	if (item.kind === "file") showMenu(event, "file", item.file?.path ?? item.path, item.file?.kind);
+	else if (item.path !== ".") showMenu(event, "folder", item.path);
+}
+
+function onTreeKeydown(event: KeyboardEvent, item: ExplorerTreeItem) {
+	if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) showTreeMenu(event, item);
 }
 
 function isEditable(kind: ProjectFile["kind"] | undefined): boolean {
@@ -41,21 +169,6 @@ function isEditable(kind: ProjectFile["kind"] | undefined): boolean {
 function isGeneratedOutput(kind: ProjectFile["kind"] | undefined): boolean {
 	return kind === "html-output" || kind === "pdf-output" || kind === "docx-output";
 }
-
-const groupedFiles = computed(() => {
-	const groups = new Map<string, ProjectFile[]>();
-	for (const file of visibleFiles.value) {
-		const path = normalizePath(file.path);
-		const separator = path.lastIndexOf("/");
-		const folder = separator === -1 ? "." : path.slice(0, separator);
-		groups.set(folder, [...(groups.get(folder) ?? []), file]);
-	}
-	for (const folderPath of props.folders) {
-		const folder = normalizePath(folderPath);
-		if (folder.toLowerCase().includes(search.value.toLowerCase())) groups.set(folder, groups.get(folder) ?? []);
-	}
-	return [...groups].sort(([left], [right]) => left.localeCompare(right));
-});
 
 function showMenu(event: MouseEvent | KeyboardEvent, kind: ExplorerMenu["kind"], path?: string, fileKind?: ProjectFile["kind"]) {
 	event.preventDefault();
@@ -75,10 +188,6 @@ function showActions(event: MouseEvent) {
 		return;
 	}
 	showMenu(event, "actions");
-}
-
-function onRowKeydown(event: KeyboardEvent, kind: ExplorerMenu["kind"], path: string, fileKind?: ProjectFile["kind"]) {
-	if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) showMenu(event, kind, path, fileKind);
 }
 
 function beginFileDrag(event: DragEvent, path: string, kind: ProjectFile["kind"]) {
@@ -154,27 +263,57 @@ onUnmounted(() => window.removeEventListener("pointerdown", onWindowPointerDown,
 <template>
 	<aside class="explorer" :class="{ 'explorer-minimized': collapsed }" aria-label="Project explorer">
 		<div v-if="collapsed" class="explorer-rail">
-			<button class="explorer-rail-control" type="button" aria-label="Expand project explorer" title="Expand project explorer" @click="emit('toggleExplorerCollapsed', false)">&gt;</button>
-			<button class="explorer-rail-control" type="button" aria-label="Graph view" title="Graph view" :aria-pressed="graphMode" @click="emit('toggleGraphView')">G</button>
-			<button class="explorer-rail-control explorer-actions-trigger" type="button" aria-label="Project Files" title="Project Files" aria-haspopup="menu" :aria-expanded="menu?.kind === 'actions'" @click="showActions">F</button>
+			<button class="explorer-rail-control" type="button" aria-label="Expand project explorer" title="Expand project explorer" @click="emit('toggleExplorerCollapsed', false)"><PanelLeftOpen :size="16" aria-hidden="true" /></button>
+			<button class="explorer-rail-control" type="button" aria-label="Graph view" title="Graph view" :aria-pressed="graphMode" @click="emit('toggleGraphView')"><Network :size="16" aria-hidden="true" /></button>
+			<button class="explorer-rail-control explorer-actions-trigger" type="button" aria-label="Project Files" title="Project Files" aria-haspopup="menu" :aria-expanded="menu?.kind === 'actions'" @click="showActions"><Ellipsis :size="16" aria-hidden="true" /></button>
 		</div>
 		<template v-else>
-		<div class="section-heading"><span>PROJECT</span><span :aria-label="`${folders.length} folders, ${files.length} files`">{{ folders.length }}/{{ files.length }}</span></div>
-		<div class="explorer-actions">
-			<button class="graph-view-toggle" type="button" :aria-pressed="graphMode" @click="emit('toggleGraphView')">Graph view</button>
-			<button class="explorer-actions-trigger" type="button" aria-haspopup="menu" :aria-expanded="menu?.kind === 'actions'" @click="showActions">Project Files</button>
+		<div class="explorer-header">
+			<div class="section-heading"><span>PROJECT</span><span :aria-label="`${folders.length} folders, ${files.length} files`">{{ folders.length }}/{{ files.length }}</span></div>
+			<div class="explorer-actions" role="toolbar" aria-label="Project explorer actions">
+				<button class="graph-view-toggle explorer-toolbar-button" type="button" aria-label="Graph view" title="Graph view" :aria-pressed="graphMode" @click="emit('toggleGraphView')"><Network :size="15" aria-hidden="true" /></button>
+				<button class="explorer-actions-trigger explorer-toolbar-button" type="button" aria-label="Project Files" title="Project Files" aria-haspopup="menu" :aria-expanded="menu?.kind === 'actions'" @click="showActions"><Ellipsis :size="16" aria-hidden="true" /></button>
+				<button class="explorer-collapse-toggle explorer-toolbar-button" type="button" aria-label="Minimize project explorer" title="Minimize project explorer" @click="emit('toggleExplorerCollapsed', true)"><PanelLeftClose :size="15" aria-hidden="true" /></button>
+			</div>
 		</div>
-		<button class="explorer-collapse-toggle" type="button" aria-label="Minimize project explorer" title="Minimize project explorer" @click="emit('toggleExplorerCollapsed', true)">Hide</button>
-		<input id="project-search" v-model="search" aria-label="Search project files" placeholder="Search files">
-		<div v-for="[folder, entries] in groupedFiles" :key="folder">
-			<p v-if="folder === '.'" class="folder" @dragover="allowFolderDrop" @drop="dropFileOnFolder($event, '.')">Root Folder</p>
-			<button v-else type="button" class="folder" :aria-label="`${folder}, folder actions`" @contextmenu="showMenu($event, 'folder', folder)" @keydown="onRowKeydown($event, 'folder', folder)" @dragover="allowFolderDrop" @drop="dropFileOnFolder($event, folder)">{{ folder }}</button>
-			<button v-for="file in entries" :key="file.path" type="button" class="file" :draggable="isEditable(file.kind)" :class="{ selected: workbench.active?.endsWith(file.path) }" :aria-current="workbench.active?.endsWith(file.path) ? 'page' : undefined" @click="emit('open', file.path)" @contextmenu="showMenu($event, 'file', file.path, file.kind)" @keydown="onRowKeydown($event, 'file', file.path, file.kind)" @dragstart="beginFileDrag($event, file.path, file.kind)" @dragover.prevent @drop="rejectFileDrop">
-				<span>{{ fileName(file.path) }}</span><small>{{ file.kind }}</small>
-			</button>
-		</div>
+		<label class="explorer-search"><Search :size="14" aria-hidden="true" /><input id="project-search" v-model="search" aria-label="Search project files" placeholder="Search files"></label>
+		<TreeRoot v-if="visibleTreeItems.length" v-model:expanded="expandedTreeKeys" class="explorer-tree" :items="visibleTreeItems" :get-key="treeItemKey" :get-children="treeItemChildren" aria-label="Project files" v-slot="{ flattenItems }">
+			<TreeItem
+				v-for="flattened in flattenItems"
+				:key="flattened._id"
+				:value="flattened.value"
+				:level="flattened.level"
+				:class="[flattened.value.kind, { selected: flattened.value.kind === 'file' && workbench.active?.endsWith(flattened.value.file?.path ?? '') }]"
+				:aria-label="flattened.value.kind === 'folder' ? (flattened.value.path === '.' ? 'Root Folder' : `${flattened.value.path}, folder actions`) : `${flattened.value.name} ${flattened.value.file?.kind ?? ''}`"
+				:aria-current="flattened.value.kind === 'file' && workbench.active?.endsWith(flattened.value.file?.path ?? '') ? 'page' : undefined"
+				:draggable="flattened.value.kind === 'file' && !!flattened.value.file && isEditable(flattened.value.file.kind)"
+				@select="handleTreeSelect"
+				@contextmenu="showTreeMenu($event, flattened.value)"
+				@keydown="onTreeKeydown($event, flattened.value)"
+				@dragstart="flattened.value.file && beginFileDrag($event, flattened.value.file.path, flattened.value.file.kind)"
+				@dragover="flattened.value.kind === 'folder' ? allowFolderDrop($event) : $event.preventDefault()"
+				@drop="flattened.value.kind === 'folder' ? dropFileOnFolder($event, flattened.value.path) : rejectFileDrop($event)"
+			>
+				<template #default="{ isExpanded }">
+					<div class="explorer-tree-row" :style="{ paddingLeft: `${(flattened.level - 1) * 14 + 4}px` }">
+						<template v-if="flattened.value.kind === 'folder'">
+							<ChevronDown v-if="flattened.value.children && isExpanded" class="explorer-tree-chevron" :size="13" aria-hidden="true" />
+							<ChevronRight v-else-if="flattened.value.children" class="explorer-tree-chevron" :size="13" aria-hidden="true" />
+							<span v-else class="explorer-tree-chevron-spacer"></span>
+							<FolderOpen v-if="isExpanded" class="explorer-tree-icon" :size="15" aria-hidden="true" />
+							<Folder v-else class="explorer-tree-icon" :size="15" aria-hidden="true" />
+							<span class="explorer-tree-name">{{ flattened.value.name }}</span>
+						</template>
+						<template v-else>
+							<span class="explorer-tree-chevron-spacer"></span><FileIcon class="explorer-tree-icon" :size="14" aria-hidden="true" />
+							<span class="explorer-tree-name">{{ flattened.value.name }}</span><small>{{ flattened.value.file?.kind }}</small>
+						</template>
+					</div>
+				</template>
+			</TreeItem>
+		</TreeRoot>
 		<p v-if="!files.length && !folders.length" class="muted">No supported project files yet.</p>
-		<p v-else-if="!groupedFiles.length" class="muted">No matching files or folders.</p>
+		<p v-else-if="search && !visibleTreeItems.length" class="muted">No matching files or folders.</p>
 		</template>
 		<div v-if="menu" class="explorer-menu" :style="menuStyle" :aria-label="menu.kind === 'actions' ? 'Project Files' : `${menu.path} actions`" role="menu" @keydown="onMenuKeydown">
 			<template v-if="menu.kind === 'actions'">

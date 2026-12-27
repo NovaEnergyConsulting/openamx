@@ -12,6 +12,82 @@
 - No S160 implementation has started. Separate staged Builder code gates
   and operator visual checkpoints are required.
 
+## V0.28 Sprint 160 Stage 1 Builder Checkpoint (2026-12-27)
+
+- Implemented the Project Explorer tree, toolbar, help update, responsive
+  collapsed rail, and focused workflow regressions under the approved Stage 1
+  gate. Reused the installed Reka UI tree primitives without adding a
+  dependency.
+- Desktop typecheck passed and the focused Playwright workflow suite passed
+  6/0 after the separately approved Windows startup correction. The first UI
+  attempt remains recorded as a pre-assertion startup failure.
+- Direct review covered expanded and minimized Explorer states at 1280px and
+  700px. The Stage 1 evidence records a panel-normalization warning seen on
+  minimize for the later splitter investigation; no splitter code has been
+  changed.
+- The operator accepted the Stage 1 visual checkpoint. Read-only Stage 2
+  reproduction confirmed the splitter handle-index failure; at that
+  checkpoint no Stage 2 source/test edits had been made and a fresh code gate
+  was pending.
+- Sprint 161 remains integrated acceptance and closeout.
+
+## V0.28 Sprint 160 Stage 2 Builder Checkpoint (2026-12-27)
+
+- The approved three-file splitter correction keeps Reka UI's panel/handle
+  indices aligned when the Explorer is minimized, computes valid collapsed
+  defaults, and preserves the expanded Explorer width through collapsed
+  resizing.
+- Desktop typecheck passed and the focused resizable-runtime suite passed
+  3/0. Direct visual review covered expanded and minimized states at 1280px
+  and 700px; the Stage 2 evidence records geometry and the accepted warning
+  fix.
+- The operator accepted the Stage 2 visual checkpoint. Integrated verification
+  and the remaining UI-test disposition are recorded below. Sprint 161 remains
+  integrated V0.28 acceptance and closeout.
+
+## V0.28 Sprint 160 Integrated Verification Checkpoint (2026-12-27)
+
+- Desktop typecheck, desktop service/RPC tests (9/0; 116 expectations), and
+  `build:web` passed. The full UI suite reached assertions but exited 1 with
+  70 passed, 14 failed, and 1 skipped.
+- Eight failures across `css-editor.pw.ts`, `document-graph-view.pw.ts`,
+  `initial-active-document.pw.ts`, `project-explorer-paths.pw.ts`, and
+  `workbench-comfort.pw.ts` are due to tests using the old CSS creation
+  entry point, grouped Explorer/buttons, or former Help text. No repair has
+  started at that point; the Lead Developer approved a five-file,
+  test-only adaptation.
+- Six other failures have no identified connection to this sprint and are
+  preserved for separate disposition. Final whitespace validation is pending.
+
+## V0.28 Sprint 160 Dependent UI Test Checkpoint (2026-12-27)
+
+- The approved five-file test adaptation passed 20/22 focused UI tests
+  serially. The remaining two `initial-active-document.pw.ts` failures show
+  the harness serving report content (`3`) after opening `second.amx`
+  (expected `5`).
+- Read-only trace located the cause in `spikes/sprint042-workflow-harness/src/mockRpc.ts`:
+  `openDocument` changed `activePath` before resolving the new source. The
+  approved one-file fixture correction now resolves changed-path content
+  before updating the active path; all seven `initial-active-document`
+  tests pass.
+
+## V0.28 Sprint 160 Builder Stop / Architect Handoff (2026-12-27)
+
+- The approved dependent-test and fixture corrections cleared the scoped
+  Explorer/splitter tests. The single permitted full-suite rerun reached all
+  assertions and reported 78 passed, 6 failed, and 1 skipped.
+- The six remaining failures are in diagram playback, help-topic count,
+  chart rows, export status, V0.13 editor focus, and V0.27 signature help.
+  No causal connection to this sprint has been identified; no third full
+  UI run or unrelated repair was attempted.
+- The Lead Developer chose Architect follow-up; Sprint 160 remains open for
+  a separately scoped disposition.
+- The full UI command regenerated two tracked Sprint 112 evidence files that
+  were clean before testing. With explicit approval, only those two files
+  were restored; final `git diff --check` passed.
+- Sprint 160 is not closed against its full UI acceptance criterion. Hand the
+  six residuals to the Architect/Lead Developer for separate disposition.
+
 ## V0.27 Sprint 159 Product Owner Acceptance (2026-12-27)
 
 - The Product Owner accepted the S159 implementation and verification

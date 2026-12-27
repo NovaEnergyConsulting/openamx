@@ -131,7 +131,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .tab button span { color: var(--shell-link); }
 .entry-actions { display: flex; min-height: 32px; align-items: center; gap: 8px; border-bottom: 1px solid var(--shell-line); font-size: 11px; }
 .entry-actions span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.folder { display: block; width: 100%; margin: 12px 0 2px; padding: 0; border: 0; background: transparent; color: var(--shell-muted); text-align: left; overflow-wrap: anywhere; font: 11px "DM Mono", monospace; }
+.folder { display: flex; width: 100%; min-width: 0; margin: 0; border: 0; border-radius: 3px; padding: 0; background: transparent; color: var(--shell-muted); text-align: left; overflow-wrap: anywhere; font: 11px "DM Mono", monospace; }
 .file.selected { background: var(--shell-selection); font-weight: 700; }
 .palette-backdrop { position: fixed; z-index: 20; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding: min(16vh, 100px) 16px 16px; background: var(--shell-overlay); }
 .palette { width: min(100%, 520px); max-height: 75vh; overflow: auto; border: 1px solid var(--shell-line); background: var(--shell-surface); padding: 12px; box-shadow: 0 16px 40px var(--shell-shadow); }
@@ -198,17 +198,35 @@ input { min-width: 0; padding: 9px 10px; font: 12px "DM Mono", monospace; }
 .workbench-explorer-panel > .explorer, .workbench-editor-panel > .editor-pane, .workbench-context-panel > .preview-pane { height: 100%; }
 .workbench-editor-panel > .graph-pane { height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
 .explorer { min-width: 0; overflow: auto; padding: 12px; border: 0; background: var(--shell-raised); }
-.explorer-actions { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 8px; }
-.explorer-actions button { min-width: 0; min-height: 30px; padding: 4px 8px; font-size: 11px; line-height: 1.2; }
+.explorer-header { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.explorer-actions { display: flex; flex: none; justify-content: flex-end; gap: 3px; }
+.explorer-actions button { display: grid; width: 28px; min-width: 28px; min-height: 28px; place-items: center; padding: 4px; font-size: 11px; line-height: 1.2; }
 .explorer-actions .graph-view-toggle { background: transparent; color: var(--shell-ink); }
 .explorer-actions .graph-view-toggle[aria-pressed="true"] { border-color: var(--shell-focus); background: var(--shell-selection); color: var(--shell-ink); }
 .explorer-actions button:focus-visible { outline: 2px solid var(--shell-focus); outline-offset: 2px; }
-.explorer-collapse-toggle { display: block; min-height: 28px; margin: -3px 0 8px auto; border-color: var(--shell-line); padding: 3px 7px; background: transparent; color: var(--shell-ink); font-size: 10px; }
+.explorer-collapse-toggle { border-color: var(--shell-line); background: transparent; color: var(--shell-ink); }
+.explorer-search { display: flex; min-width: 0; min-height: 30px; align-items: center; gap: 6px; margin: 9px 0 7px; border: 1px solid var(--shell-line); border-radius: 3px; padding: 0 7px; color: var(--shell-muted); }
+.explorer-search:focus-within { outline: 2px solid var(--shell-focus); outline-offset: 1px; }
+.explorer-search input { width: 100%; min-width: 0; border: 0; padding: 5px 0; background: transparent; color: var(--shell-ink); font: 11px "DM Sans", sans-serif; outline: 0; }
+.explorer-tree { display: grid; min-width: 0; gap: 1px; margin: 0; padding: 0; list-style: none; }
+.explorer-tree [role="treeitem"] { min-width: 0; outline: 0; cursor: default; }
+.explorer-tree [role="treeitem"]:focus-visible { outline: 2px solid var(--shell-focus); outline-offset: -2px; }
+.explorer-tree .explorer-tree-row { display: flex; min-width: 0; min-height: 28px; align-items: center; gap: 5px; padding-top: 3px; padding-right: 5px; padding-bottom: 3px; }
+.explorer-tree .folder .explorer-tree-row { overflow-wrap: anywhere; }
+.explorer-tree .folder[aria-expanded="true"] .explorer-tree-row,
+.explorer-tree .folder[aria-expanded="false"] .explorer-tree-row { cursor: pointer; }
+.explorer-tree .folder:hover .explorer-tree-row,
+.explorer-tree .file:hover .explorer-tree-row { background: color-mix(in srgb, var(--shell-accent) 14%, transparent); }
+.explorer-tree .explorer-tree-chevron,
+.explorer-tree .explorer-tree-chevron-spacer { width: 13px; min-width: 13px; color: var(--shell-muted); }
+.explorer-tree .explorer-tree-icon { flex: none; color: var(--shell-accent); }
+.explorer-tree .explorer-tree-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.explorer-tree .file small { flex: none; color: var(--shell-muted); font-size: 9px; }
 .explorer-minimized { display: flex; align-items: center; overflow: visible; padding: 6px; }
 .explorer-rail { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 6px; }
 .explorer-rail-control { display: grid; width: 34px; min-width: 34px; min-height: 34px; place-items: center; border-color: var(--shell-line); padding: 4px; background: transparent; color: var(--shell-ink); font-size: 10px; }
 .explorer-rail-control[aria-pressed="true"] { border-color: var(--shell-focus); background: var(--shell-selection); }
-.explorer-rail-control:focus-visible, .explorer-collapse-toggle:focus-visible { outline: 2px solid var(--shell-focus); outline-offset: 2px; }
+.explorer-rail-control:focus-visible { outline: 2px solid var(--shell-focus); outline-offset: 2px; }
 .project-graph-view { display: flex; height: 100%; min-width: 0; min-height: 0; flex-direction: column; overflow: hidden; background: var(--shell-surface); color: var(--shell-ink); }
 .graph-feedback { margin: 0; padding: 12px; color: var(--shell-muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .graph-error { border-bottom: 1px solid var(--shell-danger); color: var(--shell-danger); }
@@ -241,16 +259,15 @@ input { min-width: 0; padding: 9px 10px; font: 12px "DM Mono", monospace; }
 .explorer-menu button:hover, .explorer-menu button:focus-visible { background: var(--shell-selection); outline: none; }
 .explorer-menu button:disabled { color: var(--shell-muted); cursor: not-allowed; }
 .explorer-submenu { position: absolute; top: 0; left: calc(100% + 4px); display: grid; min-width: 150px; gap: 2px; padding: 4px; border: 1px solid var(--shell-line); border-radius: 4px; background: var(--shell-raised); box-shadow: 0 8px 24px #0003; }
-.section-heading { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; color: var(--shell-muted); font: 10px "DM Mono", monospace; }
+.section-heading { display: flex; min-width: 0; flex: 1; justify-content: space-between; gap: 6px; margin: 0; color: var(--shell-muted); font: 10px "DM Mono", monospace; }
 .section-heading button { margin: -5px 0; }
 .resizable-handle { position: relative; z-index: 2; width: 8px; min-width: 8px; flex: 0 0 8px; cursor: col-resize; outline: 0; touch-action: none; }
+.explorer-resize-handle-hidden { visibility: hidden; }
 .resizable-handle-track { position: absolute; top: 0; bottom: 0; left: 50%; width: 8px; transform: translateX(-50%); background: var(--shell-line); pointer-events: none; }
 .resizable-handle:hover .resizable-handle-track, .resizable-handle[data-state="drag"] .resizable-handle-track { background: var(--shell-accent); }
 .resizable-handle:focus-visible .resizable-handle-track { outline: 2px solid var(--shell-focus); outline-offset: 1px; background: var(--shell-accent); }
 .kicker { color: var(--shell-accent); margin: 0 0 12px; }
-.file { display: flex; width: 100%; justify-content: space-between; gap: 6px; border: 0; border-bottom: 1px solid var(--shell-line); border-radius: 0; padding: 8px 4px; background: transparent; color: var(--shell-ink); text-align: left; font: 11px "DM Mono", monospace; }
-.file small { color: var(--shell-muted); font-size: 9px; }
-.file:hover { background: color-mix(in srgb, var(--shell-accent) 14%, transparent); }
+.file { display: flex; width: 100%; min-width: 0; justify-content: space-between; gap: 6px; border: 0; border-bottom: 1px solid var(--shell-line); border-radius: 3px; padding: 0; background: transparent; color: var(--shell-ink); text-align: left; font: 11px "DM Mono", monospace; }
 .editor-pane, .preview-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--shell-surface); }
 .pane-header { min-height: 40px; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-bottom: 1px solid var(--shell-line); font-size: 12px; }
 .pane-header strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -445,6 +462,8 @@ code { color: var(--shell-code); font-size: 10px; }
 	.workbench.explorer-collapsed.graph-mode .workbench-panel-group { grid-template-rows: 44px minmax(0, 1fr); }
 	.resizable-handle { display: none; }
 	.workbench .explorer { max-height: none; min-height: 0; overflow: auto; }
+	.workbench .explorer-minimized { justify-content: flex-start; padding: 4px 6px; }
+	.workbench .explorer-minimized .explorer-rail { width: auto; flex-direction: row; }
 	.workbench .editor-pane, .workbench .preview-pane { min-height: 0; }
 	.workbench.focus-editor .workbench-panel-group { grid-template-rows: minmax(0, 1fr); }
 	.workbench.focus-editor .workbench-editor-panel { grid-row: 1; }

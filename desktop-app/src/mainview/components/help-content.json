@@ -137,9 +137,9 @@
       "summary": "Find, navigate, manage project files, and explore project relationships.",
       "terms": "project explorer search folders files create AMX CSV JSON CSS duplicate move rename drag drop context menu Trash restore reveal graph view node relationships imports exports inputs outputs minimize collapse restore",
       "steps": [
-        "Search filters the hierarchical file list; the folder/file counts show the whole project and do not change with the search.",
-        "Choose Graph view beside Project Files to explore document relationships. Select an editable file node, or focus it and press Enter/Space, to open that document. Generated HTML, PDF, and DOCX nodes open externally; endpoint nodes are informational.",
-        "Use Minimize project explorer to collapse the file list to a compact rail. Graph view and Project Files remain available there; choose Expand project explorer to restore the file list.",
+        "Folders appear in an expandable tree and start expanded. Click a folder or use the tree arrow keys to expand or collapse it. Search matches project paths without regard to case, reveals matching items and their ancestors, and restores the previous expansion state when cleared; counts always show the whole project.",
+        "The compact icon toolbar provides Graph view and Project Files actions. Choose Graph view to explore document relationships. Select an editable file node, or focus it and press Enter/Space, to open that document. Generated HTML, PDF, and DOCX nodes open externally; endpoint nodes are informational.",
+        "Use the toolbar's Minimize project explorer control to collapse the tree to a rail. Graph view and Project Files remain available there; choose Expand project explorer to restore the tree.",
         "Create AMX, CSV, JSON, or CSS files in the project, and create empty folders. File actions are available from the Project menu and applicable file or folder context menus.",
         "Duplicate, rename, move, or drag eligible files to a folder. File moves preserve AMX imports where required; invalid destinations and collisions do not overwrite project files.",
         "Delete moves files to Trash. Restore returns a file to its original location when the parent still exists and the destination is available. Empty Trash requires confirmation.",

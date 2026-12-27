@@ -136,9 +136,9 @@ test("global wrapping defaults on, persists, and editor indentation stays focus-
 	await page.getByRole("button", { name: "Open project" }).click();
 	const editor = page.getByRole("textbox", { name: "OpenAMX source" });
 	await expect(page.locator(".cm-content")).toHaveClass(/cm-lineWrapping/);
-	await page.getByRole("button", { name: "second.amx" }).click();
+	await page.getByRole("treeitem", { name: "second.amx amx" }).click();
 	await expect(page.locator(".cm-content")).toHaveClass(/cm-lineWrapping/);
-	await page.getByRole("button", { name: "report.amx" }).click();
+	await page.getByRole("treeitem", { name: "report.amx amx" }).click();
 	await editor.fill("alpha\nbeta");
 	await editor.press("Home");
 	await editor.press("Tab");
@@ -155,7 +155,7 @@ test("global wrapping defaults on, persists, and editor indentation stays focus-
 	await page.getByRole("button", { name: "Save preferences" }).click();
 	await expect(page.locator(".cm-content")).not.toHaveClass(/cm-lineWrapping/);
 	await expect.poll(() => currentSource(page)).toBe(sourceBeforePreferenceSave);
-	await page.getByRole("button", { name: "second.amx" }).click();
+	await page.getByRole("treeitem", { name: "second.amx amx" }).click();
 	await expect(page.locator(".cm-content")).not.toHaveClass(/cm-lineWrapping/);
 	await page.reload();
 	await page.getByRole("button", { name: "Open project" }).click();

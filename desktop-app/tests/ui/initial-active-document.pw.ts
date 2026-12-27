@@ -109,12 +109,12 @@ test("recovery initializes unsaved source without writing it, and empty projects
 test("paused activation analyzes without preview, resumes once, and non-AMX files skip AMX work", async ({ page }) => {
 	await openProject(page);
 	await expectInitializedIdentity(page, "/sprint042-browser-fixture/report.amx", "3");
-	await page.locator(".explorer").getByRole("button", { name: /report\.amx/ }).click();
+	await page.locator(".explorer").getByRole("treeitem", { name: /report\.amx/ }).click();
 	let facts = await snapshot(page);
 	expect(facts.analysisRequests.filter(request => !request.cursorOffsetProvided)).toHaveLength(1);
 	expect(facts.jobRequests.filter(request => request.operation === "preview")).toHaveLength(1);
 	await page.getByRole("button", { name: "Pause live preview" }).click();
-	await page.locator(".explorer").getByRole("button", { name: /second\.amx/ }).click();
+	await page.locator(".explorer").getByRole("treeitem", { name: /second\.amx/ }).click();
 	await expect.poll(async () => (await snapshot(page)).analysisRequests.filter(request => request.path.endsWith("/second.amx") && !request.cursorOffsetProvided).length).toBe(1);
 	await page.waitForTimeout(500);
 	facts = await snapshot(page);
@@ -130,7 +130,7 @@ test("paused activation analyzes without preview, resumes once, and non-AMX file
 		facts = await snapshot(page);
 		const analysisCount = facts.analysisRequests.filter(request => !request.cursorOffsetProvided).length;
 		const previewCount = facts.jobRequests.filter(request => request.operation === "preview").length;
-		await page.locator(".explorer").getByRole("button", { name: new RegExp(fileName.replace(".", "\\.")) }).click();
+		await page.locator(".explorer").getByRole("treeitem", { name: new RegExp(fileName.replace(".", "\\.")) }).click();
 		await expect.poll(async () => (await snapshot(page)).activePath).toContain(fileName);
 		facts = await snapshot(page);
 		expect(facts.analysisRequests.filter(request => !request.cursorOffsetProvided)).toHaveLength(analysisCount);
@@ -156,7 +156,7 @@ test("mapped data opens its schema context and validates without AMX analysis or
 test("late analysis and cancelled preview cannot replace a newer active document; Run stays explicit", async ({ page }) => {
 	await openProject(page, "stale");
 	await expect.poll(async () => (await snapshot(page)).jobRequests.filter(request => request.operation === "preview").length).toBe(1);
-	await page.locator(".explorer").getByRole("button", { name: /second\.amx/ }).click();
+	await page.locator(".explorer").getByRole("treeitem", { name: /second\.amx/ }).click();
 	await expect(page.locator(".preview-pane .state").last()).toHaveText("success");
 	await expect(page.frameLocator('iframe[title="OpenAMX live HTML preview"]').locator("body")).toContainText("5");
 	await expect.poll(async () => (await snapshot(page)).previewCompletionLog.some(item => item.identity.canonicalActiveUri.endsWith("/report.amx") && item.status === "cancelled")).toBe(true);

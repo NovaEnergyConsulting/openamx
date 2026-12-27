@@ -1,10 +1,17 @@
 import { expect, test } from "@playwright/test";
 
+async function createCssFile(page: import("@playwright/test").Page, name: string) {
+	const explorer = page.locator(".explorer");
+	await explorer.getByRole("button", { name: "Project Files" }).click();
+	await page.getByRole("menu", { name: "Project Files" }).getByRole("menuitem", { name: "New", exact: true }).click();
+	page.once("dialog", dialog => dialog.accept(name));
+	await page.getByRole("menu", { name: "New project item" }).getByRole("menuitem", { name: "CSS file" }).click();
+}
+
 test("creates and edits CSS source from the project explorer", async ({ page }) => {
 	await page.goto("/");
 	await page.getByRole("button", { name: "Open project" }).click();
-	page.once("dialog", dialog => dialog.accept("theme.css"));
-	await page.getByRole("button", { name: "New CSS", exact: true }).click();
+	await createCssFile(page, "theme.css");
 	const cssFile = page.locator(".explorer .file").filter({ hasText: "theme.css" });
 	await expect(cssFile).toBeVisible();
 	await expect(cssFile.locator("small")).toHaveText("css");
@@ -26,8 +33,7 @@ test("creates and edits CSS source from the project explorer", async ({ page }) 
 test("highlights CSS tokens with theme colors and offers CSS completions", async ({ page }) => {
 	await page.goto("/");
 	await page.getByRole("button", { name: "Open project" }).click();
-	page.once("dialog", dialog => dialog.accept("highlight.css"));
-	await page.getByRole("button", { name: "New CSS", exact: true }).click();
+	await createCssFile(page, "highlight.css");
 	const editor = page.getByRole("textbox", { name: "CSS source", exact: true });
 	await editor.fill("/* Stylesheet comment */\n@media screen {\n  .report {\n    color: #123456;\n    margin: 12px;\n  }\n}\n");
 	const selector = editor.locator("span").filter({ hasText: /^report$/ });

@@ -72,9 +72,10 @@ const maximumExplorerPercent = computed(() => workbenchPanelWidth.value > 0 ? ma
 const defaultExplorerPercent = computed(() => workbenchPanelWidth.value > 0
 	? Math.max(160, Math.min(maximumExplorerWidth.value, requestedExplorerWidth.value)) / workbenchPanelTrackWidth.value * 100
 	: 0);
+const activeExplorerPercent = computed(() => explorerCollapsed.value ? collapsedExplorerPercent.value : defaultExplorerPercent.value);
 const maximumContextPercent = computed(() => Math.min(65, 100 - minimumExplorerPercent.value - minimumTrackPercent.value));
 const defaultContextPercent = computed(() => Math.max(minimumContextPercent.value, Math.min(maximumContextPercent.value, requestedPreviewWidth.value)));
-const defaultEditorPercent = computed(() => 100 - defaultExplorerPercent.value - defaultContextPercent.value);
+const defaultEditorPercent = computed(() => 100 - activeExplorerPercent.value - defaultContextPercent.value);
 const editorElement = ref<InstanceType<typeof CodeEditor> | null>(null);
 const dataEditorElement = ref<InstanceType<typeof DataEditorPane> | null>(null);
 let invoker: HTMLElement | null = null;
@@ -754,7 +755,7 @@ async function setExplorerCollapsed(collapsed: boolean) {
 
 function onPanelLayout(layout: number[]) {
 	if ((layout.length !== 2 && layout.length !== 3) || !layout.every(Number.isFinite) || workbenchPanelWidth.value <= 0) return;
-	explorerWidth.value = layout[0]! * workbenchPanelTrackWidth.value / 100;
+	if (!explorerCollapsed.value) explorerWidth.value = layout[0]! * workbenchPanelTrackWidth.value / 100;
 	if (layout.length === 3) previewWidth.value = layout[2]!;
 	if (pointerResizeActive || keyboardResizeActive) panelLayoutChanged = true;
 }
@@ -1937,8 +1938,8 @@ async function openExportedOutput(action: DesktopExportAction) {
 				@manage-trash="openTrash"
 			/>
 			</ResizablePanel>
-			<ResizableHandle v-if="!explorerCollapsed" label="Resize explorer" controls="explorer-panel" :value-text="`${Math.round(explorerWidth)} pixels`" @dragging="onPanelDragging" />
-			<ResizablePanel id="editor-panel" class="workbench-editor-panel" :default-size="graphMode ? 100 - defaultExplorerPercent : defaultEditorPercent" :min-size="minimumTrackPercent" size-unit="%">
+			<ResizableHandle label="Resize explorer" controls="explorer-panel" :value-text="`${Math.round(explorerWidth)} pixels`" :disabled="explorerCollapsed" :aria-hidden="explorerCollapsed ? 'true' : undefined" :tabindex="explorerCollapsed ? -1 : 0" :class="{ 'explorer-resize-handle-hidden': explorerCollapsed }" @dragging="onPanelDragging" />
+			<ResizablePanel id="editor-panel" class="workbench-editor-panel" :default-size="graphMode ? 100 - activeExplorerPercent : defaultEditorPercent" :min-size="minimumTrackPercent" size-unit="%">
 			<section v-if="graphMode" class="graph-pane" aria-label="Graph view">
 				<ProjectGraphView :rpc="props.rpc" :active-document-path="activeGraphDocumentPath" @activate="openGraphDocument" @open-external="openProjectItem($event, 'open')" />
 			</section>

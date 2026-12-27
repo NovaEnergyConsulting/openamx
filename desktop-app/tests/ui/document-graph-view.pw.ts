@@ -38,7 +38,10 @@ async function openGraph(page: import("@playwright/test").Page, scenario = "proj
 test("graph view replaces both document panes and supports keyboard and external navigation", async ({ page }) => {
 	const toggle = await openGraph(page);
 	const actions = page.locator(".explorer-actions").getByRole("button");
-	await expect(actions).toHaveText(["Graph view", "Project Files"]);
+	await expect(actions).toHaveCount(3);
+	await expect(actions.nth(0)).toHaveAttribute("aria-label", "Graph view");
+	await expect(actions.nth(1)).toHaveAttribute("aria-label", "Project Files");
+	await expect(actions.nth(2)).toHaveAttribute("aria-label", "Minimize project explorer");
 	await expect(toggle).toHaveAttribute("aria-pressed", "true");
 	await expect(page.locator(".editor-pane")).toHaveCount(0);
 	await expect(page.locator(".preview-pane")).toHaveCount(0);
@@ -161,7 +164,8 @@ test("graph and explorer controls stay within narrow and wide workbench layouts"
 test("Help Center explains graph navigation and explorer minimization", async ({ page }) => {
 	await page.goto("/?help-section=project-explorer");
 	const help = page.getByRole("dialog");
-	await expect(help).toContainText("Graph view beside Project Files");
+	await expect(help).toContainText("The compact icon toolbar provides Graph view and Project Files actions");
+	await expect(help).toContainText("Graph view to explore document relationships");
 	await expect(help).toContainText("press Enter/Space");
 	await expect(help).toContainText("Minimize project explorer");
 	await expect(help).toContainText("Expand project explorer");

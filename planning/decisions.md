@@ -13,6 +13,61 @@
   conditional on a new S160 failure before assertions and requires its own
   narrow code gate.
 
+## V0.28 Sprint 160 Stage 1 Builder Decisions (2026-12-27)
+
+- Use the already-installed Reka UI `TreeRoot`/`TreeItem` primitives for
+  accessible tree navigation and keyboard expansion; do not add a dependency.
+- Keep folder expansion local. While filtering, expand the matching tree
+  branch without replacing the saved local expansion state; clearing search
+  returns to that state.
+- In the responsive stacked workbench, lay the minimized Explorer actions
+  horizontally so all three controls fit its 44px rail.
+- The initial Windows Playwright startup error occurred before assertions.
+  The Lead Developer separately approved changing only the web-server
+  command to `bun run vite` and one scoped rerun; preserve the original
+  failure.
+
+## V0.28 Sprint 160 Stage 2 Read-only Diagnosis (2026-12-27)
+
+- With the Explorer minimized, App.vue removes the first resize handle but
+  keeps all three panels. Reka UI pairs resize handles with adjacent panels
+  by DOM index; the remaining editor/context handle is therefore bound to
+  the fixed-size Explorer/editor pair, making both pointer and keyboard
+  resizing ineffective.
+- The harness reproduced unchanged panel widths after keyboard and pointer
+  input and showed the surviving handle controlling `explorer-panel`.
+  Collapsed default percentages also total less than 100 because the editor
+  default still subtracts the expanded Explorer width.
+- Preserve the expanded Explorer width when context resizing occurs in the
+  collapsed layout. At the time of diagnosis, the Stage 2 correction and
+  regression test still required a separate code gate.
+
+## V0.28 Sprint 160 Stage 2 Builder Implementation (2026-12-27)
+
+- Keep a hidden, disabled Explorer handle in the panel group while collapsed
+  so the visible editor/context handle retains the correct panel index.
+- Calculate editor and Graph panel defaults from the active Explorer
+  percentage, and do not overwrite the expanded Explorer width from a
+  collapsed layout event.
+- Add minimized/restored pointer and keyboard coverage in the existing
+  resizable-runtime UI test. No RPC, persistence schema, or dependency change.
+
+## V0.28 Sprint 160 Full UI Stop (2026-12-27)
+
+- After separately approved test-callsite and harness-fixture corrections,
+  the one permitted full UI rerun completed with 78 passed, 6 failed, and
+  1 skipped. Preserve the six failures and do not exceed the two-attempt
+  limit or broaden into unrelated repairs.
+- Keep Sprint 160 unclosed until the Architect/Lead Developer decides whether
+  to plan follow-up work or handle these residuals separately.
+
+## V0.28 Sprint 160 Residual Disposition (2026-12-27)
+
+- The Lead Developer chose to keep Sprint 160 open and hand the six remaining
+  full-UI failures to the Architect for separate follow-up planning.
+- No third full UI run or unrelated repair is authorized in this Builder
+  session. Sprint 161 remains integrated V0.28 acceptance and closeout.
+
 ## V0.27 Sprint 159 Product Owner Disposition (2026-12-27)
 
 - The Product Owner accepted the S159 Builder implementation and verification
