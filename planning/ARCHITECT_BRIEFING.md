@@ -1,5 +1,64 @@
 ## Where things stand
 
+The chart-security check is now green after correcting its test setup and
+preview-frame boundary; no renderer change was needed. Five earlier UI
+symptoms remain, and the reported Graph timeout has no incident files or
+identified build. Sprint 0167 turns the confirmed UI choices into focused
+regressions and tests Graph through the current native app build rather than
+waiting on an unavailable old project.
+
+## Executive summary
+
+**Business outcome**: Sprint 0167 is planned to resolve the remaining
+confirmed UI behaviors and verify Graph requests over the current native
+desktop RPC path.
+
+**Current focus**: Apply the Lead Developer's four behavior decisions, safely
+reproduce diagram status, and gather operation-level native Graph evidence.
+
+**What is proven**: S165/S166's chart-security test passes 1/0/0; the
+`showTable` mismatch was a test-contract issue, and the preview image check
+was reading the wrong frame.
+
+**What is not live**: The five remaining UI symptoms have not yet been
+repaired. No evidence identifies the executable or request that produced
+the historical Graph timeout.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Chart-security test contract | passed | Final S166 focused test passed 1/0/0 without a product renderer change. |
+| Remaining UI behavior decisions | passed | Lead Developer confirmed all 18 Help topics, HTML export default, source-editor focus, and signature help at `an.add`'s second argument. |
+| Safe diagram retest | passed | Lead Developer authorized a test-only unique output path and one diagnostic run; the pack preserves prior artifacts. |
+| Current-build native Graph verification | attention | No incident artifacts are available; S167 will build and test the current source through real native WebView2 RPC. |
+
+## Plan corrections
+
+Sprint 0166 established that generated preview HTML contained the image and
+the app-owned iframe represented a different document. Its dedicated
+sandboxed test iframe passes without a renderer/application change; preserve
+that distinction. Sprint 0164 also found the diagram test writes to
+protected/prior-sprint locations and that the shared Playwright output
+directory was not inventoried. Sprint 0167 explicitly routes every generated
+diagram artifact to a new per-test output path, inventories the protected
+files, and uses distinct absent output directories. It does not infer a
+diagram runtime cause before reproduction.
+
+## Recommended next Architect action
+
+**Do**: Hand the Sprint 0167 pack to the Builder for its mandatory
+file-by-file code gates, focused UI repairs, and current-build native Graph
+verification.
+**Owner**: Builder / Lead Developer; Architect for scope and evidence review.
+**Decision**: Preserve V0.28's closed status and all S160-S166 evidence. Do
+not attribute a current-build pass or correction to the unidentified
+historical Graph executable.
+
+---
+
+## Where things stand
+
 The test now checks its generated preview in a dedicated sandboxed frame
 instead of putting it into the app's own managed preview frame. The complete
 focused chart-security test passes, so the chart-table correction and preview

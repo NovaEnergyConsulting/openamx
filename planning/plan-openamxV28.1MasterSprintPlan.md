@@ -3,11 +3,13 @@
 ## Problem and Proposed Approach
 
 V0.28.1 is a bug-finding and repair round for unresolved user-interface
-symptoms carried forward from V0.28. The current planning record identifies
-six failing desktop UI assertions and a reported Graph RPC timeout whose
-request, build provenance, and cause remain unknown. The S162 rechecks still
-failed the six assertions, and S163 could not safely reproduce the Graph
-timeout. None of these results establishes a root cause.
+symptoms carried forward from V0.28. The latest evidence closes the chart
+table assertion as a test-contract correction: Sprint 0165 explicitly enables
+tables in its test-generated source, and Sprint 0166 corrected the test-owned
+preview frame boundary; the focused test now passes 1/0/0 without product
+renderer changes. Five UI symptoms remain: diagram playback status, Help topic
+inventory, export default, editor focus, and signature help. The reported
+Graph RPC timeout remains unattributed to a request or build.
 
 Use an evidence-first sequence: reproduce and classify every recorded
 symptom, confirm the intended product behavior, repair the demonstrated
@@ -34,25 +36,38 @@ context, but V0.28 remains closed and its evidence is not rewritten.
   confirmed contract. Change an assertion only when independent evidence
   establishes that the product contract changed; do not weaken or remove
   coverage to make a suite green.
+- **Lead Developer decisions for Sprint 167:** Keep all 18 Help topics,
+  including `language-v0.27`; open Export with HTML selected; Tab from the
+  outline toggle focuses the source editor; and signature help appears for
+  `an.add` at its second argument in an executable block. The diagram test
+  may be changed to route generated artifacts to a unique Sprint 167 output
+  location before one diagnostic run.
+- **Graph evidence approach:** No incident fixture, logs, or target executable
+  is available. Do not wait for those materials: build and test the current
+  checkout using a synthetic project in an OS temporary directory and the
+  actual native WebView2/RPC path. This establishes current-build behavior;
+  it must not be presented as a root cause or repair of an unidentified
+  historical executable unless the timeout is reproduced there.
 - **Release boundary:** This plan covers bug fixes and verification only.
   Version metadata changes, packaging, publication, deployment, distribution,
   certification, and platform-readiness claims remain separately controlled.
 
 ## Current Evidence Baseline
 
-The latest relevant evidence is [S163 Builder evidence](sprints/0163-desktop-graph-rpc-live-diagnosis/builder-evidence.md),
-which preserves the six S162 results and reports the live Graph diagnosis as
-blocked. S163 made no source or test changes. The recorded symptoms are:
+The latest symptom evidence is [S164 issue ledger](sprints/0164-v0281-reproduction-contract-root-cause-triage/issue-ledger.md),
+with the S165 and S166 chart-test outcomes recorded in their respective
+Builder evidence. The following rows preserve historical outcomes while
+showing the current disposition:
 
 | Symptom | Latest recorded result | Planning treatment |
 | --- | --- | --- |
-| Diagram playback error | S162: 4 passed, 1 failed, 1 skipped. Expected `AMXD011` in runtime status; observed the preview-current message. | Reproduce and trace status propagation; do not infer a renderer or UI cause. |
-| Help topic inventory | S162: 1 passed, 1 failed. Expected 17 topic IDs; observed 18. | Determine the intended topic inventory before deciding whether the UI or assertion is wrong. |
-| Chart data table | S162: 0 passed, 1 failed. Expected more than 100 rows; observed 0. | Trace the generated standalone HTML and its chart-data table. |
-| Export format | S162: 0 passed, 1 failed. Expected `Saved report.html`; observed `Saved report.pdf (256 bytes)`. | Reproduce the export selection and verify the selected format through completion. |
-| V0.13 editor focus | S162: 0 passed, 1 failed. The source editor was not focused after the outline/Tab sequence. | Verify the keyboard-focus contract and resulting focus target. |
-| V0.27 signature help | S162: 0 passed, 1 failed. `.editor-signature-help` was absent. | Trace cursor position, analysis response, and signature-help presentation. |
-| Graph RPC timeout | Live reproduction blocked in S162/S163; the timed-out request is unknown. S162's mock UI test passed 9/9 and service test passed 8/8, neither proving native desktop RPC. | Do not assign a request layer or cause without a native reproduction and operation-level evidence. |
+| Diagram playback error | S162 observed the preview-current status instead of `AMXD011`; S164 did not run the test because it wrote to protected/prior-sprint outputs. | Sprint 167 routes all test-generated writes to a unique output directory, then reproduces and repairs only an evidenced status defect. |
+| Help topic inventory | S164 observed 18 current topics versus 17 expected. | Lead Developer confirmed all 18, including `language-v0.27`; retain the catalog and align the focused assertion. |
+| Chart data table | S165/166 focused chart-security test passes 1/0/0 after the test explicitly enables `showTable` and uses a dedicated sandboxed frame. | Resolved as a test-contract/test-frame correction; no renderer change. Preserve as history and do not reopen. |
+| Export format | S164 observed PDF because the workflow reset its initial selection to PDF. | Lead Developer confirmed HTML is the intended default; preserve other selectable formats. |
+| V0.13 editor focus | S164 observed the editor was not focused after the outline-toggle/Tab sequence. | Lead Developer confirmed the source editor is the intended focus target. |
+| V0.27 signature help | S164 observed `.editor-signature-help` absent for the second `an.add` argument. | Lead Developer confirmed signature help should appear there; trace the native analysis-to-editor path and fix the demonstrated cause. |
+| Graph RPC timeout | S162/S163 could not identify the operation or incident build; the Lead Developer has no incident fixture/log bundle available. | Sprint 167 must verify the current build through native RPC using a synthetic temporary project, measure each Graph operation, and fix any reproduced current-build defect. Do not misattribute results to an unknown historical executable. |
 
 The V0.28 full UI run reported 78 passed, 6 failed, and 1 skipped. Preserve
 that historical result; it is not the V0.28.1 baseline or a passing result.
@@ -78,12 +93,14 @@ skipped across the six files. Neither result is overwritten by this plan.
   and export work may be independent if their confirmed changes do not
   overlap. The V0.13 focus and signature-help tracks both touch the editor
   integration and should be coordinated if they share implementation files.
-  Keep Graph transport work separate until its request boundary is known.
+  Keep Graph transport changes separate from UI repairs and make them only
+  after the current native request boundary is evidenced.
 - Inventory test-written outputs before UI runs. S160/S162 diagram tests
   changed two tracked S112 artifacts, later restored under separate
-  approval. Snapshot and compare those paths before and after the V0.28.1 UI
-  commands; stop and report unexpected changes rather than restoring or
-  cleaning them without approval.
+  approval. Sprint 167 must route every diagram-test write to its own unique
+  Playwright output path and confirm the protected paths remain byte-identical.
+  Use a new output directory per test run; do not restore, clean, or overwrite
+  pre-existing outputs without separate approval.
 
 ## Confirmed Scope
 
@@ -129,10 +146,9 @@ skipped across the six files. Neither result is overwritten by this plan.
 
 ## Sprint Sequence
 
-Sprint 0163 is the latest closed sprint; Sprint 0164 is the verified next
-available number. The number of repair sprints cannot be fixed before
-diagnosis because root causes and any additional reproducible defects are
-unknown.
+Sprint 0166 is closed; Sprint 0167 is the next available sprint. Further
+repair and final-acceptance sprint numbers remain unreserved until the
+evidence-backed work is complete.
 
 ### Sprint 164: Reproduction, Product Contract, and Root-Cause Triage
 
@@ -180,6 +196,33 @@ unknown.
   Do not declare an intermediate sprint or the version complete while any
   issue is unresolved or any required test is failing or skipped.
 
+### Sprint 167: Remaining UI Residuals and Native Graph Verification
+
+- Resolve the five open S164 UI rows against the Lead Developer's confirmed
+  contracts. Align the Help topic assertion to all 18 catalog entries; make
+  HTML the Export default and document it in the Help Center; make the
+  outline/Tab sequence focus the source editor; and make signature help
+  appear for the tested second `an.add` argument. Diagnose the diagram
+  playback-status mismatch after safely routing every test-generated output
+  to a unique Sprint 167 directory.
+- Build the current checkout into a Sprint 167-specific Electrobun build
+  folder and exercise the actual native WebView2 RPC bridge with a synthetic
+  project created in the OS temporary directory. Capture the executable
+  identity, repository revision, and elapsed/result evidence separately for
+  `getProjectGraph`, `getProjectGraphState`, and `setProjectGraphState`;
+  exercise graph rendering, state save, and reload through the native UI.
+- If native execution reproduces a failure or timeout, establish the failing
+  boundary before a fresh file-by-file Builder code gate and correct only
+  that cause. If it does not reproduce, record the current-build native pass
+  and its exact limits; do not claim to have repaired or identified the
+  unknown historical executable.
+- Keep the related App/editor changes serial because they share integration
+  files. Use one-worker focused tests and a distinct, previously absent
+  Playwright output directory for each run. Preserve all S112 and prior-sprint
+  artifacts.
+- Do not close V0.28.1 in Sprint 167. Final integrated acceptance still
+  requires the full verification matrix, zero failures, and zero skips.
+
 ### Final Integrated Acceptance and V0.28.1 Closeout
 
 Assign the next available sprint number after the repair work; do not reserve
@@ -191,8 +234,8 @@ a fixed final sprint number until the number of repair sprints is known.
   Require zero failures and zero skips, including the native WebView2/CDP
   test. If any test fails, skips, or cannot reach its assertions, reopen
   repair work and repeat integrated acceptance after correction.
-- Record visual/native reproduction evidence for the Graph fix and affected
-  desktop UI flows. Preserve the exact historical S160-S163 results.
+- Record visual/native reproduction evidence for Graph and affected desktop
+  UI flows. Preserve the exact historical S160-S166 results.
 - Close V0.28.1 only after all in-scope issues are fixed and every required
   test passes. No release or distribution approval follows.
 
@@ -202,7 +245,7 @@ a fixed final sprint number until the number of repair sprints is known.
   [V0.28 master plan](plan-openamxV28MasterSprintPlan.md),
   [planning state](state.md), [decisions](decisions.md),
   [questions](questions.md), and
-  [S160-S163 sprint records](sprints).
+  [S160-S166 sprint records](sprints).
 - Diagram runtime/status:
   [diagram-playback.pw.ts](../desktop-app/tests/ui/diagram-playback.pw.ts),
   [App.vue](../desktop-app/src/mainview/App.vue), and
@@ -228,6 +271,8 @@ a fixed final sprint number until the number of repair sprints is known.
   [App.vue](../desktop-app/src/mainview/App.vue).
 - Graph RPC:
   [document-graph-view.pw.ts](../desktop-app/tests/ui/document-graph-view.pw.ts),
+  [project-graph-native.pw.ts](../desktop-app/tests/ui/project-graph-native.pw.ts)
+  (Sprint 167),
   [projectGraph.test.ts](../desktop-app/src/bun/projectGraph.test.ts),
   [ProjectGraphView.vue](../desktop-app/src/mainview/components/ProjectGraphView.vue),
   [rpc.ts](../desktop-app/src/shared/rpc.ts),
@@ -287,9 +332,11 @@ without separate approval.
 - **Assumption:** “Additional defects” means defects demonstrated in the
   scoped investigations or required full test matrix, not a general
   open-ended audit of unrelated product areas.
-- **Dependency:** The Graph fix cannot be responsibly scoped until the
-  sanitized project, relevant timestamped runtime logs, and exact executable
-  plus source revision are available. S163 records the required evidence.
+- **Dependency:** The Graph fix cannot be responsibly attributed to the
+  historical incident without its sanitized project, timestamped runtime
+  logs, and exact executable plus source revision. Sprint 167 does not wait
+  on those unavailable inputs; it tests the current build and states the
+  evidence boundary explicitly.
 - **Assumption:** No new feature or persistence/RPC contract is intended;
   change existing behavior only where evidence confirms a defect.
 

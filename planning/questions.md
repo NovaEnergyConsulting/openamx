@@ -1,5 +1,18 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0167 Architect Pack (2026-12-28)
+
+- No product-behavior decision is open for the five UI residuals: the Lead
+  Developer confirmed the Help inventory, HTML export default, editor focus
+  target, and signature-help expectation.
+- The reported Graph incident fixture/logs/build are unavailable. Sprint
+  0167 is not blocked on receiving them; it must produce a native current-
+  build test with an internally generated temporary project. The historical
+  incident remains unattributed unless that exact failure is reproduced.
+- Native test execution requires a test-only WebView2 CDP endpoint for the
+  package built from the Sprint 0167 checkout. A missing endpoint is a
+  verification failure, not a skip or successful disposition.
+
 ## Sprint 0166 Builder Closeout (2026-12-28)
 
 - The preview-image mismatch is resolved for the focused regression by

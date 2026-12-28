@@ -1,5 +1,20 @@
 # Planning Decisions
 
+## Sprint 0167 Architect Pack (2026-12-28)
+
+- Keep all 18 Help Center topics, including `language-v0.27`.
+- Set HTML as the initial Export format; retain other supported formats and
+  state the default in Help Center content.
+- The outline-toggle/Tab sequence must focus the source editor.
+- Signature help must appear for `an.add` at the second argument inside an
+  executable AMX block.
+- Permit a test-only diagram output-path change to a unique Sprint 0167
+  location and one diagnostic run; preserve all existing/protected outputs.
+- Do not wait for unavailable Graph incident materials. Validate the current
+  checkout with a test-created project through the real native WebView2/RPC
+  bridge. Report current-build evidence only; do not assert a cause or fix
+  for an unknown historical executable unless reproduced.
+
 ## Sprint 0166 Builder Closeout (2026-12-28)
 
 - Resolve the preview-image mismatch as a test-frame boundary correction:

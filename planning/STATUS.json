@@ -1,5 +1,5 @@
 {
-  "phase": "sprint-closed",
-  "sprint": "166",
-  "note": "Sprint 0166 closed: the test now checks generated preview HTML in a dedicated sandboxed iframe, and the focused chart-security test passed 1/0/0. Sprint 0165 focused acceptance is satisfied by this final run; retain its original failure and S166 diagnostic failure as historical evidence. Other S164 residuals remain unresolved/blocked; V0.28 remains closed."
+  "phase": "apply-pack",
+  "sprint": "167",
+  "note": "Sprint 0167 Architect Pack: resolve the five remaining S164 UI symptoms against confirmed behavior decisions and verify the current native Graph RPC path with a synthetic temporary project. Preserve S160-S166 evidence; do not claim an unknown historical Graph executable was fixed."
 }

@@ -1,5 +1,22 @@
 # Planning State
 
+## Sprint 0167 Architect Pack (2026-12-28)
+
+- Prepared Sprint 0167 to resolve the five remaining UI rows from the S164
+  issue ledger and verify the current native Graph path. The completed S165/
+  S166 chart-security test correction remains closed at 1/0/0.
+- The Lead Developer confirmed the Help Center should keep 18 topics,
+  Export should initially select HTML, Tab from the outline toggle should
+  focus the source editor, and signature help should appear at the second
+  `an.add` argument in an executable block.
+- The Lead Developer approved routing diagram-test writes to a unique
+  Sprint 0167 output location for one diagnostic run. The pack also directs
+  the Builder to create a synthetic project in OS temp and exercise native
+  Graph RPC against the current build; no incident files are available.
+- The historical Graph executable remains unidentified. Sprint 0167 must
+  report the exact current build and avoid claiming an older executable was
+  fixed. V0.28.1 remains open pending its final integrated acceptance.
+
 ## Sprint 0166 Builder Closeout (2026-12-28)
 
 - The S166 diagnostic showed both generated preview HTML and iframe `srcdoc`
