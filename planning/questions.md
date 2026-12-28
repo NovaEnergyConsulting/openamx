@@ -1,5 +1,15 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0165 Builder Handoff (2026-12-28)
+
+- The approved chart-table correction passes the chart-row and embedded
+  preview chart-table assertions, but the focused file fails later because
+  its embedded preview contains zero `.openamx-narrative-image` elements
+  where one is expected. Should the Architect plan a separate diagnosis or
+  repair before S165 can meet its full-file acceptance? Any follow-up run
+  needs a new, explicitly authorized output path; the S165 output directory
+  already exists.
+
 ## Sprint 0165 Architect Pack (2026-12-28)
 
 - No additional Product Owner decision is needed for the bounded chart

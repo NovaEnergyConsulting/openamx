@@ -1,5 +1,157 @@
 ## Where things stand
 
+The chart-security test now explicitly asks its generated charts to show their
+data tables, so it moved past the original zero-row failure. It then failed
+later because the embedded preview had no narrative image where the test
+expected one, so Sprint 0165 acceptance is not met and no pass is claimed.
+The output directory is now present and must not be overwritten; the later
+failure needs separate scope before further repair work.
+
+## Executive summary
+
+**Business outcome**: The test-local chart contract correction is implemented;
+no product behavior or shared fixture changed.
+
+**Current focus**: Decide how to scope the later embedded-preview
+narrative-image failure and any authorized follow-up verification.
+
+**What is proven**: The focused run rendered 10 charts and 10 canvases without
+browser errors. The chart-row threshold and embedded-preview chart-table
+visibility assertions passed before the test failed at the narrative-image
+assertion.
+
+**What is not live**: The focused file did not pass; later navigation-only
+preview, scroll, and final assertions were not reached. No cause or repair is
+established for the narrative-image failure, and no release or readiness
+claim follows.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Test-local chart-table contract | passed | The run reached the next assertion after the greater-than-100 chart-row check; embedded-preview chart table was visible. |
+| Focused UI acceptance | attention | 0 passed, 1 failed, 0 skipped; preview narrative-image assertion expected 1 and received 0. |
+| Scope preservation | passed | Only the authorized UI test was changed; shared fixture and product source were untouched. |
+| Remaining S164 residuals | attention | No new diagnosis or disposition; retain unresolved/blocked outcomes. |
+
+## Current status
+
+Sprint 0165 implementation is in place, but its required 1/0/0 focused-test
+acceptance is incomplete. The output directory exists from the authorized
+run, so it cannot be reused. Await an Architect decision on separate scope
+and safe follow-up verification; V0.28 remains closed.
+
+## Since last sprint
+
+The generated test input now enables chart tables without changing the shared
+kitchen-sink fixture. The focused run passed the chart-row and preview
+chart-table checks, then exposed a later preview narrative-image failure.
+No further test, source, or product repair was attempted.
+
+## Architecture / file map
+
+- `desktop-app/tests/ui/html-chart-security.pw.ts`: test-local generated AMX
+  source explicitly enables chart tables.
+- `planning/sprints/0165-v0281-chart-table-test-contract-correction/builder-evidence.md`:
+  approval, exact run result, output-path constraint, and changed-file record.
+- `docs/language-spec-v0.19.md`: authoritative false-by-default chart-table
+  contract.
+- `tests/fixtures/examples/kitchen-sink.amx`: shared fixture remains unchanged.
+- Sprint 0164's issue ledger and evidence retain the unresolved/blocked
+  disposition for every other S164 residual.
+
+## Decisions
+
+- Keep the S165 correction limited to generated test input; preserve all
+  assertions and do not change the product or shared fixture.
+- Record the test as failed at the later preview narrative-image assertion.
+  Do not infer a cause or expand S165 to repair it.
+- Do not rerun into the existing S165 output directory. Any follow-up needs
+  separate scope and an authorized output path.
+- Preserve S160-S164 history, other residual outcomes, and V0.28's closed
+  status.
+
+## Risks / watch-items
+
+- The focused test is not green; remaining assertions after line 165 were not
+  reached.
+- The narrative-image failure's cause and owner are unknown.
+- `desktop-app/test-results/sprint0165-chart-contract/` now contains the
+  authorized run's artifacts and must not be replaced or cleaned.
+- Other S164 residuals remain unresolved or blocked; the diagram test remains
+  unsafe to run under its existing output behavior.
+
+## Open questions for the Architect
+
+- Should the embedded-preview narrative-image mismatch receive a separate
+  diagnosis or repair sprint before S165 can satisfy its full-file acceptance?
+- What new, unique output path and exact command should be authorized for any
+  follow-up run?
+- Keep the other S164 product questions, diagram output conflict, and Graph
+  evidence requirements unchanged.
+
+## Validation / test status
+
+**Tests:** 0 passing, 1 failing.
+
+One focused Playwright test ran with one worker; 0 skipped. It passed the
+chart-row threshold and embedded-preview chart-table visibility assertion,
+then failed because the embedded preview contained 0 narrative images
+(expected 1). No broad suite or second run was performed.
+
+## Evidence
+
+- Starting and final revision: `162d2b8f46b5dfc45ecc72bbd17730901914e51f`.
+- Starting worktree was clean. Before the planning closeout edits, the
+  post-run status showed only the authorized UI test modified.
+- `desktop-app/test-results/sprint0165-chart-contract/` was absent before the
+  run and exists afterward; its contents were not cleaned or overwritten.
+- From `D:\Programming\openamx\desktop-app`, ran
+  `bun run test:ui --workers=1 --output test-results/sprint0165-chart-contract tests/ui/html-chart-security.pw.ts`
+  -> exit 1; 0 passed, 1 failed, 0 skipped. Browser output: 10 chart nodes,
+  10 canvases, no browser errors. The greater-than-100 chart-row assertion
+  and preview chart-table visibility assertion passed. Failure:
+  `tests/ui/html-chart-security.pw.ts:165`, expected 1
+  `.openamx-narrative-image`, received 0.
+- From the repository root, `git diff --check` -> exit 0, no output.
+- `git status --short --untracked-files=all` after closeout -> exit 0; six
+  modified files (`desktop-app/tests/ui/html-chart-security.pw.ts`,
+  `planning/ARCHITECT_BRIEFING.md`, `planning/STATUS.json`,
+  `planning/decisions.md`, `planning/questions.md`, and `planning/state.md`)
+  and one untracked file
+  (`planning/sprints/0165-v0281-chart-table-test-contract-correction/builder-evidence.md`).
+  The test output is ignored and isolated under the S165 directory.
+- The required output-path precondition was true before the run. No rerun
+  was attempted because the directory now exists and the handoff forbids
+  overwriting it.
+
+## Plan corrections
+
+The plan correctly identified the chart-table contract mismatch, but its
+assumption that this correction would make the entire focused file pass was
+not borne out: the run reached a later embedded-preview narrative-image
+assertion and failed there. This observation is not attributed to the chart
+change, and the Builder did not expand scope or infer a cause. The Architect
+should explicitly scope the remaining failure and authorize a safe, unique
+output path before further verification.
+
+## Recommended next Architect action
+
+**Do**: Decide whether to plan a separate diagnosis/repair for the preview
+narrative-image assertion and define its safe output-path gate.
+**Owner**: Architect for scope; Lead Developer for any new implementation and
+command/output authorization.
+**Decision**: Keep S165 acceptance incomplete; do not overwrite the existing
+output, alter unrelated assertions, or change other S164 dispositions.
+
+Carry the test-contract correction forward as an implemented but
+not-yet-accepted change. Preserve all prior sprint evidence and keep V0.28
+closed.
+
+---
+
+## Where things stand
+
 Five focused desktop checks were run, and each reproduced a failure; one
 additional Help Center layout check passed. The chart failure's table
 expectation conflicts with the written rule that charts hide their data table

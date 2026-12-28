@@ -1,5 +1,20 @@
 # Planning State
 
+## Sprint 0165 Builder Outcome (2026-12-28)
+
+- Implemented the approved test-local `showTable true` setup in
+  `desktop-app/tests/ui/html-chart-security.pw.ts`. The focused run reported
+  10 charts, 10 canvases, no browser errors, and passed the chart-row and
+  embedded-preview chart-table assertions.
+- The one-test run failed later at the embedded preview narrative-image
+  assertion (`html-chart-security.pw.ts:165`): expected 1 image, received 0.
+  Sprint 0165's required 1/0/0 acceptance is not met; no cause or repair is
+  assigned to this separate observation.
+- The run's isolated output directory now exists and must not be overwritten.
+  No rerun or unrelated repair was attempted. Keep Sprint 0165 in building
+  status pending an Architect scope/verification decision; V0.28 remains
+  closed and the other S164 residuals remain unresolved or blocked.
+
 ## Sprint 0165 Architect Pack (2026-12-28)
 
 - Prepared Sprint 0165 as a bounded V0.28.1 test-contract correction for the

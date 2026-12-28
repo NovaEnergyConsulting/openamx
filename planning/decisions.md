@@ -1,5 +1,18 @@
 # Planning Decisions
 
+## Sprint 0165 Builder Outcome (2026-12-28)
+
+- Keep the test-local chart-table correction and preserve all existing
+  assertions. The chart-row and preview chart-table assertions were reached;
+  the focused file later failed on its preview narrative-image assertion.
+- Do not repair or reclassify that later failure within S165: the approved
+  scope excludes unrelated behavior and no cause was established. Do not
+  rerun into the now-existing `test-results/sprint0165-chart-contract`
+  directory; any further run requires a separately authorized safe output
+  path and scope.
+- Record S165 acceptance as incomplete, not green. Preserve the other S164
+  residuals and V0.28's closed status.
+
 ## Sprint 0165 Architect Pack (2026-12-28)
 
 - Correct the S164 chart table test-contract mismatch by explicitly setting
