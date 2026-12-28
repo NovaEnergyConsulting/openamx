@@ -165,6 +165,12 @@ unknown.
 
 ### Sprint 166 and Subsequent Repair Sprints: Complete the Issue Ledger
 
+- Sprint 166 diagnosed the preview narrative-image assertion failure
+  exposed by Sprint 0165. Generated HTML and iframe `srcdoc` contained the
+  image while the app-owned frame showed different content; the test now
+  checks generated preview content in a test-owned sandboxed iframe. The
+  focused chart-security test passes 1/0/0, satisfying S165's focused
+  acceptance without changing product behavior.
 - Continue sequentially numbered, evidence-based repair sprints for every
   remaining confirmed issue and every new in-scope defect found by the
   required verification matrix.

@@ -1,5 +1,46 @@
 # Planning Decisions
 
+## Sprint 0166 Builder Closeout (2026-12-28)
+
+- Resolve the preview-image mismatch as a test-frame boundary correction:
+  do not use the app-owned, state-bound iframe as the host for generated
+  preview HTML. Retain its sandbox assertion and test the generated HTML in a
+  dedicated sandboxed iframe.
+- The focused test now passes 1/0/0. Mark Sprint 0165's test acceptance
+  satisfied by this final run while preserving the original S165 and S166
+  diagnostic failures as historical evidence.
+- No renderer/application change or unrelated residual disposition is
+  authorized or implied. Keep V0.28 closed.
+
+## Sprint 0166 Builder Diagnosis (2026-12-28)
+
+- Treat the image mismatch as a test-frame selection/lifecycle problem for
+  now: the generated preview string and iframe `srcdoc` both contain the
+  image markup, but the queried frame DOM does not, and the failure snapshot
+  shows the app's “Current preview” content. The exact lifecycle mechanism
+  remains unproven; do not modify renderer or application code on this
+  evidence.
+- Proposed repair is test-only: keep checking the actual app-owned iframe's
+  sandbox attribute, but load generated preview content into a dedicated,
+  test-owned sandboxed iframe for the content/security assertions. Preserve
+  every assertion and obtain a new explicit code gate before editing.
+
+## Sprint 0166 Architect Pack (2026-12-28)
+
+- Bound Sprint 0166 to the preview narrative-image failure at the end of the
+  focused chart-security UI test. Diagnose whether the generated preview
+  markup or the embedded preview frame loses the image; do not presume a
+  renderer, application, or test-harness cause.
+- Preserve every existing assertion and the S165 chart-table setup. Repair
+  only the directly evidenced cause after a fresh code gate naming exact
+  files. If the cause requires wider ownership or behavior decisions, stop
+  and replan.
+- Keep separate, previously absent S166 output directories for diagnosis and
+  final acceptance. Do not clean or overwrite the S165 output or either S166
+  output.
+- Do not close S165 until its focused test passes 1/0/0. Keep other S164
+  residuals unresolved/blocked and V0.28 closed.
+
 ## Sprint 0165 Builder Outcome (2026-12-28)
 
 - Keep the test-local chart-table correction and preserve all existing

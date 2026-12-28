@@ -1,5 +1,37 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0166 Builder Closeout (2026-12-28)
+
+- The preview-image mismatch is resolved for the focused regression by
+  testing generated preview HTML in a test-owned sandboxed iframe; no product
+  behavior decision or source change was needed. S165 focused acceptance is
+  satisfied by the final 1/0/0 run.
+- The remaining Help inventory, export default, editor focus,
+  signature-help, diagram output, and Graph evidence questions remain open
+  as previously recorded. No new decision is assigned to them.
+
+## Sprint 0166 Builder Diagnosis (2026-12-28)
+
+- **Repair code gate pending:** Approve or decline the proposed one-file
+  adjustment in `desktop-app/tests/ui/html-chart-security.pw.ts`: keep the
+  real app-owned iframe sandbox check, but evaluate injected preview HTML in
+  a test-owned sandboxed iframe. This targets the observed document mismatch
+  without changing product behavior or weakening assertions.
+- If approved, run the focused test once using the unused
+  `test-results/sprint0166-preview-image-acceptance` path. Any additional
+  product code requirement returns for replan.
+
+## Sprint 0166 Architect Pack (2026-12-28)
+
+- No additional product behavior decision is currently known to be required.
+  The Builder must establish whether the generated preview HTML contains the
+  narrative image and whether the embedded frame still has that markup at the
+  failing assertion. The root cause and code owner remain unassigned until
+  that evidence exists.
+- A new code gate is required after diagnosis and before any repair. If the
+  cause is outside the focused test and one directly implicated preview-path
+  file, return for a narrower or broader replan rather than improvising.
+
 ## Sprint 0165 Builder Handoff (2026-12-28)
 
 - The approved chart-table correction passes the chart-row and embedded

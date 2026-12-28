@@ -1,5 +1,428 @@
 ## Where things stand
 
+The test now checks its generated preview in a dedicated sandboxed frame
+instead of putting it into the app's own managed preview frame. The complete
+focused chart-security test passes, so the chart-table correction and preview
+image check are both verified. Other S164 issues remain unresolved, and
+V0.28 stays closed.
+
+## Executive summary
+
+**Business outcome**: The focused chart-security regression is green with the
+V0.19 chart-table contract explicit in its generated input; no product
+behavior changed.
+
+**Current focus**: Continue evidence-based follow-up for the remaining
+unresolved S164 issue-ledger rows.
+
+**What is proven**: The focused UI test passed 1/0/0 after moving generated
+preview assertions to a test-owned sandboxed iframe. Existing security,
+navigation, table, image, zoom, print, and isolation assertions remain
+present and ran to completion.
+
+**What is not live**: The other S164 residuals and Graph timeout remain
+unresolved or blocked. No release or platform-readiness claim is made.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Chart-table test contract | passed | Generated charts explicitly enable tables; shared fixture is unchanged. |
+| Focused chart-security test | passed | Final S166 run: 1 passed, 0 failed, 0 skipped. |
+| Scope preservation | passed | Only the authorized UI test and S166 planning/evidence records changed; no product source changed. |
+| Remaining S164 ledger | attention | Other symptoms and Graph remain unresolved/blocked. |
+
+## Current status
+
+Sprint 0166 is closed with its focused regression passing. Sprint 0165's
+focused acceptance is satisfied by the final S166 run, while both earlier
+failed runs remain recorded as historical evidence. V0.28 remains closed.
+
+## Since last sprint
+
+S166 confirmed the generated preview markup and iframe `srcdoc` contained the
+image, but the app-owned frame DOM showed different content. The test now
+checks generated preview content in a dedicated sandboxed iframe; no renderer
+or application source change was needed.
+
+## Architecture / file map
+
+- `desktop-app/tests/ui/html-chart-security.pw.ts`: test-local `showTable`
+  setup plus controlled sandboxed preview assertions.
+- `planning/sprints/0165-v0281-chart-table-test-contract-correction/builder-evidence.md`:
+  original S165 test failure and its scope/evidence.
+- `planning/sprints/0166-v0281-preview-image-regression-followup/builder-evidence.md`:
+  diagnostic evidence, final passing test, and changed-file record.
+- `planning/plan-openamxV28.1MasterSprintPlan.md`: S166 result recorded in
+  the existing V0.28.1 sequence.
+- Other S164 symptoms remain in their existing issue ledger; no disposition
+  was changed.
+
+## Decisions
+
+- Keep the app-owned iframe sandbox check and load test-generated preview
+  HTML in a separate test-owned sandboxed iframe.
+- Accept S165's focused test criterion based on the final 1/0/0 run; retain
+  the original S165 failure and S166 diagnostic failure without rewriting
+  either result.
+- Do not infer or change product renderer/application behavior from this
+  test-frame mismatch.
+- Preserve unrelated S164 outcomes and V0.28's closed status.
+
+## Risks / watch-items
+
+- Other S164 UI residuals still require the previously requested decisions,
+  evidence, or safe test-output plan.
+- The Graph timeout remains blocked pending attributable fixture, logs, and
+  build/revision evidence.
+- S165 and both S166 Playwright output directories contain retained evidence;
+  none may be overwritten or cleaned.
+
+## Open questions for the Architect
+
+- Continue with evidence-based planning for the other unresolved S164
+  symptoms. The S166 preview-image issue has no remaining open question.
+
+## Validation / test status
+
+**Tests:** 1 passing, 0 failing.
+
+The final focused Playwright run used one worker and reported 0 skipped.
+The S166 diagnosis run and initial S165 run each failed at the preview-image
+assertion before the test-harness correction; those failures remain recorded.
+No broad suite was run.
+
+## Evidence
+
+- Repository HEAD remained
+  `b884428f12a4345f24af5388c3a1a98b15c78c6e`; S166 work is uncommitted.
+- S165 focused run from `D:\Programming\openamx\desktop-app`:
+  `bun run test:ui --workers=1 --output test-results/sprint0165-chart-contract tests/ui/html-chart-security.pw.ts`
+  -> exit 1; 0 passed, 1 failed, 0 skipped. It passed the chart-row and
+  preview chart-table checks before the later preview-image assertion failed.
+- S166 diagnostic run from `desktop-app`:
+  `bun run test:ui --workers=1 --output test-results/sprint0166-preview-image-diagnosis tests/ui/html-chart-security.pw.ts`
+  -> exit 1; 0 passed, 1 failed, 0 skipped. Diagnostic values were
+  `generatedPreviewHasNarrativeImage=true` and
+  `srcdocHasNarrativeImage=true`; the frame DOM had zero images and the
+  retained snapshot showed the app's “Current preview” content.
+- Final S166 run from `desktop-app`:
+  `bun run test:ui --workers=1 --output test-results/sprint0166-preview-image-acceptance tests/ui/html-chart-security.pw.ts`
+  -> exit 0; 1 passed, 0 failed, 0 skipped. Browser output reported
+  10 chart nodes, 10 canvases, and no browser errors.
+- Both S166 output paths were absent before their respective runs. The S165
+  output and S166 diagnosis output remain preserved; final acceptance output
+  is isolated in its S166 directory.
+- `git diff --check` -> exit 0, no output. `git status
+  --short --untracked-files=all` after closeout is recorded in S166 evidence.
+- `planning/STATUS.json` parsed successfully as `phase: sprint-closed`,
+  `sprint: 166`. `planning/ROADMAP.md` is absent; the existing master sprint
+  plan was updated instead.
+
+## Plan corrections
+
+S165 correctly fixed the table default but did not reach a later preview
+assertion. S166's diagnostic showed the image present in generated HTML and
+the assigned `srcdoc`, while the app-owned frame DOM showed its own preview
+content. A dedicated test-owned sandboxed iframe made the full focused test
+pass without a product code change or weakened assertion.
+
+## Recommended next Architect action
+
+**Do**: Plan the next evidence-based follow-up for the unresolved S164
+issue-ledger rows.
+**Owner**: Architect for scope and dependencies; Lead Developer for product
+decisions and any new code/command gates.
+**Decision**: Keep all unsupported causes unresolved, preserve V0.28 as
+closed, and make no release/readiness claim.
+
+Continue only with the next approved issue scope; do not expand S166 into
+other residuals.
+
+---
+
+## Where things stand
+
+The diagnostic confirmed the generated preview and the iframe's `srcdoc`
+both contain the image markup, but the queried iframe document does not show
+an image. Its saved snapshot shows the app's own “Current preview” content.
+The likely test-boundary issue can be addressed without changing product
+code, but that one-file repair still needs your explicit approval.
+
+## Executive summary
+
+**Business outcome**: The S165 chart-table setup remains implemented, and
+S166 has narrowed the later preview-image failure to the embedded-frame
+boundary.
+
+**Current focus**: Gate a test-only change that evaluates generated preview
+content in a dedicated sandboxed iframe while retaining the app iframe's
+sandbox check.
+
+**What is proven**: `previewHtml` and the app iframe's `srcdoc` both contain
+the narrative-image markup. At the failing assertion, the frame DOM has zero
+matching images; its saved snapshot shows the app's “Current preview” and
+paragraph `3`.
+
+**What is not live**: The exact frame lifecycle mechanism is not proven, no
+repair has been made, and the full focused test still fails.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Image markup generation | passed | Diagnostic log reports image markup in `previewHtml` and iframe `srcdoc`. |
+| Embedded preview DOM | attention | The queried document has zero image elements and shows app-owned preview content. |
+| Cause-specific code gate | attention | One-file test-harness correction is proposed; explicit approval is pending. |
+| S165 acceptance | attention | The focused file has not passed 1/0/0; S165 remains incomplete. |
+
+## Current status
+
+Sprint 0166 diagnosis is complete; the test-only repair gate is pending.
+No product source was changed. S165 remains incomplete until the focused
+chart-security test passes fully; the two S165/S166 diagnostic outputs remain
+preserved and are not to be overwritten.
+
+## Since last sprint
+
+S166 added bounded diagnostics and ran the focused file once in its unique
+diagnosis directory. Both generated HTML and the iframe's `srcdoc` contain
+the expected image, but the app-owned iframe's queried DOM does not. The
+failure is narrowed to the embedded test boundary, not assigned to a product
+renderer.
+
+## Architecture / file map
+
+- `desktop-app/tests/ui/html-chart-security.pw.ts`: S165 chart-table setup
+  plus S166 diagnostic output; the proposed repair remains unapproved.
+- `desktop-app/test-results/sprint0165-chart-contract/` and
+  `desktop-app/test-results/sprint0166-preview-image-diagnosis/`: preserved
+  test evidence; do not overwrite.
+- `planning/sprints/0166-v0281-preview-image-regression-followup/`:
+  successor scope and handoff.
+- `src/renderer/renderHtml.ts` and
+  `desktop-app/src/mainview/App.vue`: inspected read-only; no product
+  implementation change is authorized by the current gate.
+
+## Decisions
+
+- Keep the repair test-only unless new evidence and a new plan prove a
+  product implementation owner.
+- Retain the app-owned iframe sandbox assertion. Use a test-owned sandboxed
+  iframe for the generated preview content assertions if the Lead Developer
+  approves the one-file gate.
+- Preserve all assertions, the S165 result, and existing test output
+  directories. No unrelated S164 residual is in scope.
+
+## Risks / watch-items
+
+- The exact mechanism behind the stale/wrong iframe document remains
+  unproven; do not infer application behavior from the test harness result.
+- `desktop-app/test-results/sprint0166-preview-image-acceptance/` was absent
+  at the last preflight and must be checked again before use.
+- S165 and S166 diagnostic output paths already exist and must not be reused.
+- Other S164 residuals remain unresolved/blocked; V0.28 remains closed.
+
+## Open questions for the Architect
+
+- None on behavior scope. The one-file repair code gate requires the Lead
+  Developer's explicit approval before any edit.
+
+## Validation / test status
+
+**Tests:** 0 passing, 1 failing.
+
+The S166 diagnostic run used one worker; it failed at the existing image
+assertion after logging both markup checks as true. No final-acceptance or
+broad test run has occurred.
+
+## Evidence
+
+- Repository revision remained
+  `b884428f12a4345f24af5388c3a1a98b15c78c6e`.
+- From `D:\Programming\openamx\desktop-app`, ran
+  `bun run test:ui --workers=1 --output test-results/sprint0166-preview-image-diagnosis tests/ui/html-chart-security.pw.ts`
+  -> exit 1; 0 passed, 1 failed, 0 skipped. Browser output: 10 charts,
+  10 canvases, no browser errors.
+- Diagnostic output:
+  `generatedPreviewHasNarrativeImage=true` and
+  `srcdocHasNarrativeImage=true`; the preview DOM assertion still received
+  zero images. The retained error context shows the app's “Current preview”
+  content and paragraph `3`.
+- S165's previous focused run remains exit 1, 0 passed, 1 failed, 0 skipped;
+  it first exposed this later assertion after its chart-table checks passed.
+- `git diff --check` -> exit 0 after the diagnostic gate. Current changes
+  include only the approved diagnostic test edit and Sprint 0166 planning
+  records. No product implementation change has been made.
+- `desktop-app/test-results/sprint0166-preview-image-diagnosis/` exists;
+  `desktop-app/test-results/sprint0166-preview-image-acceptance/` was absent
+  at the last preflight.
+
+## Plan corrections
+
+The S166 diagnostic distinguishes generated markup from the selected frame:
+both HTML and `srcdoc` contain the image, but the queried DOM shows the app's
+own preview content. This supports a bounded test-harness correction, not a
+renderer fix. The app-owned iframe's lifecycle mechanism remains unproven, so
+the repair should avoid mutating that app-bound iframe and use a test-owned
+sandboxed frame for generated-preview content assertions.
+
+## Recommended next Architect action
+
+**Do**: Approve or decline the single-file test-harness repair gate below.
+**Owner**: Lead Developer for the code-gate decision; Builder for the
+approved change and focused final run.
+**Decision**: No product source edits; preserve S165 as incomplete until the
+focused file passes 1/0/0.
+
+If approved, move only the generated-preview content assertions to a
+test-owned sandboxed iframe. Keep the actual app iframe sandbox check and all
+existing assertions intact.
+
+---
+
+## Where things stand
+
+The chart-table correction is in place, but its focused test exposed a later
+preview-image failure, so Sprint 0165 is not accepted yet. A bounded follow-up
+plan now asks the Builder to determine whether the image is missing from the
+generated preview or lost by the embedded preview frame, then fix only the
+confirmed cause. No cause or product change is assumed.
+
+## Executive summary
+
+**Business outcome**: The chart-table test setup now follows the written
+contract; final focused acceptance remains blocked by a later image check.
+
+**Current focus**: Prepare Sprint 0166 to diagnose and resolve only the
+preview narrative-image mismatch.
+
+**What is proven**: The S165 run reached and passed the chart-row and
+embedded-preview chart-table checks, then observed zero narrative images where
+one was expected.
+
+**What is not live**: The cause and owner of the image mismatch are unknown.
+No S166 code change or diagnosis run has started, and the full focused test
+has not passed.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| S165 chart-table correction | passed | The chart-row and preview chart-table assertions were reached and passed. |
+| S165 focused acceptance | attention | One test failed at the later preview-image assertion; required 1/0/0 is unmet. |
+| S166 scope | passed | Successor scope is limited to diagnosis/fix of that preview-image failure. |
+| Preview-image cause | attention | Generated markup versus embedded-frame state has not been distinguished. |
+
+## Current status
+
+Sprint 0165 remains incomplete. Sprint 0166's bounded pack is prepared for
+diagnosis and a cause-specific repair, with separate output paths and a fresh
+Builder code gate required before any source or test edit. V0.28 remains
+closed; other S164 residuals retain their existing outcomes.
+
+## Since last sprint
+
+S165 explicitly enabled chart tables in the test-generated AMX source. The
+focused file then passed its chart-row and preview chart-table checks but
+failed later on an embedded preview narrative image. Sprint 0166 now owns only
+that newly exposed issue.
+
+## Architecture / file map
+
+- `planning/sprints/0165-v0281-chart-table-test-contract-correction/`:
+  implemented chart-table correction and incomplete acceptance evidence.
+- `planning/sprints/0166-v0281-preview-image-regression-followup/`:
+  bounded diagnosis/repair requirements, blueprint, acceptance, and handoff.
+- `planning/architect-packs/0166-v0281-preview-image-regression-followup.md`:
+  Sprint 0166 task contract and scope.
+- `desktop-app/tests/ui/html-chart-security.pw.ts`: focused failing regression;
+  no S166 edit has been approved or made.
+- `src/renderer/renderHtml.ts` and `desktop-app/src/mainview/App.vue` are
+  read-only investigation candidates, not assigned repair owners.
+
+## Decisions
+
+- Limit S166 to the preview narrative-image assertion exposed by the focused
+  chart-security test. Do not reopen S164's other residuals.
+- Determine whether generated HTML contains the image and whether the
+  embedded frame retains it before assigning a cause.
+- Require a new explicit file-by-file code gate before any source/test edit.
+- Preserve the existing S165 output and use distinct S166 diagnosis and
+  acceptance directories; never overwrite generated results.
+- Keep S165 incomplete until the focused file passes 1/0/0.
+
+## Risks / watch-items
+
+- The S165 failure may be in test setup, embedded-preview lifecycle, or
+  rendering; the available evidence does not establish which.
+- Both new test-output paths must still be absent when the Builder is ready
+  to run them.
+- The S165 test output directory remains present and protected from reuse.
+- Other S164 issues remain unresolved or blocked; no release/readiness
+  authority is implied.
+
+## Open questions for the Architect
+
+- None blocking pack scope. If diagnosis shows the cause is outside the
+  focused test and one directly implicated preview-path file, stop and
+  replan rather than expanding ownership.
+
+## Validation / test status
+
+**Tests:** 0 passing, 1 failing.
+
+S165's single focused test reached the chart-row and embedded-preview
+chart-table checks, then failed on the preview narrative-image assertion.
+Sprint 0166 has not run; no broad suite was run.
+
+## Evidence
+
+- Current HEAD at S166 pack preparation:
+  `b884428f12a4345f24af5388c3a1a98b15c78c6e`, which contains the S165 test
+  correction and evidence. Sprint 0166 planning edits are uncommitted.
+- The S165 focused command, from `D:\Programming\openamx\desktop-app`,
+  was `bun run test:ui --workers=1 --output test-results/sprint0165-chart-contract tests/ui/html-chart-security.pw.ts`.
+  It exited 1 with 0 passing, 1 failing, 0 skipped; expected one
+  `.openamx-narrative-image` in the embedded preview and received zero.
+- The renderer has a shared narrative-image rendering path for standalone
+  and preview modes (`src/renderer/renderHtml.ts`); this does not establish
+  why the embedded preview lacked the image.
+- `desktop-app/test-results/sprint0165-chart-contract/` exists and must not
+  be reused. At pack preparation,
+  `desktop-app/test-results/sprint0166-preview-image-diagnosis/` and
+  `desktop-app/test-results/sprint0166-preview-image-acceptance/` were absent.
+- Sprint 0166 pack validation: `git diff --check` -> exit 0; current status
+  contains six modified planning files and five new pack/sprint files. No
+  S166 test or source change has been made.
+- `planning/ROADMAP.md` and the referenced pack-application script/template
+  are absent; the existing V0.28.1 master sprint plan remains the sequencing
+  record and now names the S166 follow-up.
+
+## Plan corrections
+
+S165's plan correctly identified the chart-table mismatch, but assumed that
+correcting it would make the whole focused file pass. The later preview-image
+failure was only exposed after the row assertion passed. S166 scopes that
+evidence as a separate issue and requires diagnosis before repair; no cause
+is inferred.
+
+## Recommended next Architect action
+
+**Do**: Hand the prepared S166 pack to the Builder for the diagnostic gate,
+then require a fresh file-specific code gate after the cause is established.
+**Owner**: Builder for bounded diagnosis; Lead Developer for each exact
+command/output and code-gate approval.
+**Decision**: Keep S165 incomplete until the focused test passes 1/0/0;
+preserve all unrelated residuals and V0.28's closed status.
+
+Apply only the approved S166 scope. If evidence requires broader ownership,
+stop and replan.
+
+---
+
+## Where things stand
+
 The chart-security test now explicitly asks its generated charts to show their
 data tables, so it moved past the original zero-row failure. It then failed
 later because the embedded preview had no narrative image where the test

@@ -1,5 +1,5 @@
 {
-  "phase": "building",
-  "sprint": "165",
-  "note": "The approved test-local chart-table correction is implemented. The focused test reached and passed its chart-row and embedded-preview chart-table assertions, then failed at the preview narrative-image assertion (expected 1, received 0). Sprint 0165 acceptance is incomplete; do not overwrite or rerun into the existing output directory. Await Architect scope/verification direction. Preserve S160-S164 history and unresolved residuals; V0.28 remains closed."
+  "phase": "sprint-closed",
+  "sprint": "166",
+  "note": "Sprint 0166 closed: the test now checks generated preview HTML in a dedicated sandboxed iframe, and the focused chart-security test passed 1/0/0. Sprint 0165 focused acceptance is satisfied by this final run; retain its original failure and S166 diagnostic failure as historical evidence. Other S164 residuals remain unresolved/blocked; V0.28 remains closed."
 }

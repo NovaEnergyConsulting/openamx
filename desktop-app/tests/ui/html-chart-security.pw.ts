@@ -152,14 +152,18 @@ test("standalone and desktop preview render offline charts without authored navi
 		await page.goto("/");
 		await page.getByRole("button", { name: "Open project" }).click();
 		expect(await page.locator('iframe[title="OpenAMX live HTML preview"]').count()).toBe(1);
-		const frame = page.locator('iframe[title="OpenAMX live HTML preview"]').last();
-		await expect(frame).toHaveAttribute("sandbox", "allow-scripts");
-		const previewAttempts = await outboundRequests(page, async () => {
-			await frame.evaluate((element, srcdoc) => { (element as HTMLIFrameElement).srcdoc = srcdoc; }, previewHtml);
-			await expect(page.frameLocator('iframe[title="OpenAMX live HTML preview"]').last().locator(".openamx-chart-data").first()).toBeVisible();
+		const appPreviewFrame = page.locator('iframe[title="OpenAMX live HTML preview"]').last();
+		await expect(appPreviewFrame).toHaveAttribute("sandbox", "allow-scripts");
+		const previewPage = await page.context().newPage();
+		await previewPage.setContent('<iframe id="chart-security-preview" sandbox="allow-scripts"></iframe>');
+		const previewFrameElement = previewPage.locator("#chart-security-preview");
+		await expect(previewFrameElement).toHaveAttribute("sandbox", "allow-scripts");
+		const previewFrame = previewPage.frameLocator("#chart-security-preview");
+		const previewAttempts = await outboundRequests(previewPage, async () => {
+			await previewFrameElement.evaluate((element, srcdoc) => { (element as HTMLIFrameElement).srcdoc = srcdoc; }, previewHtml);
+			await expect(previewFrame.locator(".openamx-chart-data").first()).toBeVisible();
 		});
 		expect(previewAttempts).toEqual([]);
-		const previewFrame = page.frameLocator('iframe[title="OpenAMX live HTML preview"]').last();
 		await expect(previewFrame.locator("a[data-openamx-target][href='#']")).toHaveCount(2);
 		await expect(previewFrame.locator('a[href^="https:"],a[href^="http:"],a[href^="file:"]')).toHaveCount(0);
 		await expect(previewFrame.locator("img.openamx-narrative-image")).toHaveCount(1);
@@ -263,7 +267,8 @@ test("standalone and desktop preview render offline charts without authored navi
 		await expect(previewFrame.locator('meta[http-equiv="refresh"],form,svg use[href]')).toHaveCount(0);
 		await expect(previewFrame.locator("iframe,object,embed")).toHaveCount(0);
 		await expect(previewFrame.locator(".openamx-chart-plot canvas")).toHaveCount(10);
-		const access = await frame.evaluate(element => {
+		await previewPage.close();
+		const access = await appPreviewFrame.evaluate(element => {
 			const child = (element as HTMLIFrameElement).contentWindow!;
 			try { void child.document.body; return { frameDocumentDenied: false }; }
 			catch { return { frameDocumentDenied: true }; }

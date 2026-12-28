@@ -1,5 +1,49 @@
 # Planning State
 
+## Sprint 0166 Builder Closeout (2026-12-28)
+
+- The S166 diagnostic showed both generated preview HTML and iframe `srcdoc`
+  contained narrative-image markup, while the queried app-owned frame DOM
+  showed different preview content and no image. The approved test-only
+  correction keeps checking the app iframe's sandbox and loads generated
+  preview content into a dedicated sandboxed iframe.
+- The final focused chart-security run passed 1/0/0. This also satisfies
+  Sprint 0165's focused acceptance; preserve its initial failed run and the
+  S166 diagnostic failure as historical evidence.
+- No product source, shared fixture, or unrelated test changed. S166 is
+  closed; other S164 residuals remain unresolved/blocked and V0.28 remains
+  closed. See the S166 `builder-evidence.md`.
+
+## Sprint 0166 Builder Diagnosis (2026-12-28)
+
+- The approved diagnostic run reported that both `previewHtml` and the
+  embedded iframe's current `srcdoc` contain
+  `class="openamx-narrative-image"`, while the iframe DOM locator still
+  finds zero image elements. The retained accessibility snapshot shows the
+  app-owned frame as “Current preview” with paragraph `3`.
+- This narrows the failure to which embedded document the test observes; it
+  does not establish a renderer defect. The proposed bounded correction is to
+  check the app-owned iframe's sandbox separately and load the generated
+  preview into a test-owned sandboxed iframe for its content assertions.
+- No repair has been made. A fresh code gate for that one test file is
+  pending; the S166 acceptance output path remains unused.
+
+## Sprint 0166 Architect Pack (2026-12-28)
+
+- Prepared a bounded successor pack for the preview narrative-image assertion
+  failure first exposed after Sprint 0165's chart-table correction. Scope is
+  limited to diagnosing and fixing that failure and proving the focused
+  chart-security test passes; other S164 residuals remain untouched.
+- Diagnosis must distinguish generated preview HTML from the embedded
+  preview-frame lifecycle before assigning a cause. Any source/test edit
+  requires a fresh, explicit file-by-file Builder code gate.
+- At pack preparation, HEAD is
+  `b884428f12a4345f24af5388c3a1a98b15c78c6e`, containing the S165 test
+  correction and evidence; S166 planning edits remain uncommitted.
+- Sprint 0165 remains incomplete until the focused test meets 1/0/0. The
+  existing S165 Playwright output is preserved; S166 has distinct
+  diagnosis/acceptance output paths. V0.28 remains closed.
+
 ## Sprint 0165 Builder Outcome (2026-12-28)
 
 - Implemented the approved test-local `showTable true` setup in
