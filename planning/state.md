@@ -1,5 +1,19 @@
 # Planning State
 
+## Sprint 0165 Architect Pack (2026-12-28)
+
+- Prepared Sprint 0165 as a bounded V0.28.1 test-contract correction for the
+  chart table assertion. The test will explicitly enable `showTable` in its
+  generated AMX input so its existing visible-table/security coverage matches
+  the V0.19 default-false contract; no product behavior change is planned.
+- The Builder scope is one focused UI test file plus sprint-specific evidence
+  and closeout records. The shared kitchen-sink fixture remains unchanged.
+- The Sprint 0164 diagram output conflict remains blocked and is not run in
+  S165. Help inventory, export default, editor focus, signature help, and
+  Graph remain unresolved/blocked. V0.28 remains closed.
+- The pack is in
+  `planning/sprints/0165-v0281-chart-table-test-contract-correction/`.
+
 ## Sprint 164 Builder Closeout (2026-12-28)
 
 - Ran five of the six gated focused UI files serially. Aggregate: 1 passing,

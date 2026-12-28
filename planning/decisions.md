@@ -1,5 +1,19 @@
 # Planning Decisions
 
+## Sprint 0165 Architect Pack (2026-12-28)
+
+- Correct the S164 chart table test-contract mismatch by explicitly setting
+  `showTable true` for emitted charts in the test-generated source. This
+  preserves the existing visible-table security assertions and does not change
+  product behavior or the shared fixture.
+- Bound S165 to
+  `desktop-app/tests/ui/html-chart-security.pw.ts` and a unique
+  `test-results/sprint0165-chart-contract` output path. If that path already
+  exists, stop rather than overwrite it.
+- Keep the diagram test blocked; do not resolve its prior-sprint output
+  conflict by improvisation. Do not assign repairs or dispositions to other
+  unresolved S164 rows.
+
 ## Sprint 164 Builder Closeout (2026-12-28)
 
 - Keep the diagram residual blocked until the Architect resolves the focused

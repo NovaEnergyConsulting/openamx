@@ -1,5 +1,11 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0165 Architect Pack (2026-12-28)
+
+- No additional Product Owner decision is needed for the bounded chart
+  test-contract correction. The other S164 residuals and Graph evidence
+  questions remain open as recorded below.
+
 ## Sprint 164 Builder Closeout (2026-12-28)
 
 - **Diagram command safety:** The focused file writes the protected S112
