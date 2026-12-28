@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
+  "phase": "sprint-closed",
   "sprint": "164",
-  "note": "Sprint 0164 Architect pack is ready for evidence-only V0.28.1 triage of six UI residuals and the Graph RPC timeout. Preserve S160-S163 history and the protected S112 outputs; no implementation is authorized. Graph reproduction requires attributable fixture/build evidence and separate command/output authorization. V0.28 remains closed."
+  "note": "Sprint 0164 Builder diagnosis is closed with exceptions: five authorized UI files ran (1 passing, 5 failing), the chart-table test expectation conflicts with V0.19 showTable semantics, the diagram test is blocked by hard-coded protected/prior-sprint writes, and Graph remains blocked for missing attributable evidence. Preserve S160-S163 history; no implementation or residual disposition was made. V0.28 remains closed."
 }

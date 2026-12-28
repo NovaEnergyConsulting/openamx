@@ -1,5 +1,22 @@
 # Planning State
 
+## Sprint 164 Builder Closeout (2026-12-28)
+
+- Ran five of the six gated focused UI files serially. Aggregate: 1 passing,
+  5 failing. The Help Center viewport case passed; the other five test cases
+  failed at their recorded assertions. The chart data-table assertion
+  conflicts with the V0.19 `showTable` default-false contract and is the only
+  supported S165 test-contract correction candidate.
+- Did not run the diagram file because its hard-coded writes include both
+  protected S112 outputs and other prior-sprint artifacts, forbidden by the
+  S164 scope. The Graph timeout remains blocked; no attributable fixture,
+  timestamped app/webview logs, or verified executable/build revision was
+  supplied.
+- Protected S112 hashes remained unchanged through all authorized runs.
+  No application/source/test changes were made; tracked changes are limited
+  to the authorized S164 planning records. See the S164 `issue-ledger.md`
+  and `builder-evidence.md`.
+
 ## Sprint 164 Architect Pack (2026-12-28)
 
 - Prepared Sprint 0164 as a diagnosis-only V0.28.1 triage of the six recorded

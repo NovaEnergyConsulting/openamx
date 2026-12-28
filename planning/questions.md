@@ -1,5 +1,26 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 164 Builder Closeout (2026-12-28)
+
+- **Diagram command safety:** The focused file writes the protected S112
+  outputs and other prior-sprint artifacts. What safe test-output plan should
+  the Architect use, or should this symptom remain blocked?
+- **Help Center inventory:** Should the stable topic list include the current
+  `language-v0.27` topic (18 total), or is the expected 17-item test list the
+  intended product contract?
+- **Export default:** Should opening Export select PDF (current behavior) or
+  HTML (the test's expectation)? The test does not select a format.
+- **Editor focus:** Is the intended keyboard sequence from the outline toggle
+  to the source editor on Tab?
+- **Signature help:** For the tested `an.add` call in an executable block,
+  should signature help appear at the second argument? If so, what analysis
+  response/context is required?
+- **Graph evidence:** Which sanitized fixture, timestamped app/webview logs,
+  executable/build identity and repository revision, and preceding action
+  correspond to the reported timeout?
+- **Sprint 165:** Include a focused test-contract correction for the chart
+  table assertion, preserving coverage for the chosen `showTable` behavior.
+
 ## Sprint 164 Architect Pack (2026-12-28)
 
 - **Graph evidence still required:** Which sanitized minimal project,

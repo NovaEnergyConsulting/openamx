@@ -1,5 +1,18 @@
 # Planning Decisions
 
+## Sprint 164 Builder Closeout (2026-12-28)
+
+- Keep the diagram residual blocked until the Architect resolves the focused
+  test's hard-coded writes to protected/prior-sprint outputs without
+  weakening Sprint 0164's preservation constraint.
+- Treat the chart data-table assertion as a test-contract mismatch: the
+  focused fixture omits `showTable`, and V0.19 requires false-by-default
+  chart-table markup omission. Any test correction belongs to a separately
+  approved repair sprint; no S164 test or source edit is authorized.
+- Leave Help topic inventory, export default, editor focus, signature-help
+  cause, and Graph timeout unresolved. Preserve historical S160-S163 results
+  and keep V0.28 closed.
+
 ## Sprint 164 Architect Pack (2026-12-28)
 
 - S164 is read-only diagnosis and planning-record work. Do not implement

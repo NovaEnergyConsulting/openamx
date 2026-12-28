@@ -1,5 +1,165 @@
 ## Where things stand
 
+Five focused desktop checks were run, and each reproduced a failure; one
+additional Help Center layout check passed. The chart failure's table
+expectation conflicts with the written rule that charts hide their data table
+unless requested. The diagram check could not safely run because it writes
+protected older project files, and the Graph timeout still lacks attributable
+project and build evidence. Next, the Architect needs to resolve the test
+output conflict and get decisions on the remaining product behaviors before
+repair work is assigned.
+
+## Executive summary
+
+**Business outcome**: Sprint 0164 produced current, serial evidence for five
+UI files and identified one test-contract mismatch without changing product
+code or tests.
+
+**Current focus**: Resolve the diagram test's protected-output conflict,
+confirm the Help Center inventory/export default/editor-focus contracts, and
+obtain attributable evidence for the Graph timeout.
+
+**What is proven**: Five authorized test files ran with one worker. The
+chart-table assertion is inconsistent with the documented V0.19 behavior
+because the fixture omits `showTable`; all five UI files had at least one
+failed assertion, while the Help Center layout test passed.
+
+**What is not live**: The diagram test was not run, and no native Graph
+reproduction was attempted. No cause is assigned to the Graph timeout or
+the unresolved Help Center, export, focus, or signature-help behaviors.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Focused UI evidence | attention | Five files ran; aggregate 1 passing, 5 failing. |
+| Chart table contract | passed | V0.19 specifies omission when `showTable` is absent/false; the test fixture omits it. |
+| Diagram output safety | attention | The test writes protected and other prior-sprint outputs forbidden by S164. |
+| Graph timeout attribution | attention | No incident-attributed fixture, runtime logs, or verified target build/revision. |
+
+## Current status
+
+Sprint 0164 is closed as a diagnosis with explicit blockers and unresolved
+product decisions. No source/test correction or residual disposition was
+made. V0.28 remains closed.
+
+## Since last sprint
+
+Five focused UI files have fresh S164 results; the S162 historical outcomes
+remain unchanged. The chart table mismatch is explained by the V0.19
+`showTable` default, while the diagram file is blocked by protected writes.
+The Graph timeout remains blocked as in S163.
+
+## Architecture / file map
+
+- `planning/sprints/0164-v0281-reproduction-contract-root-cause-triage/issue-ledger.md`:
+  seven symptom rows, current evidence, contract assessment, and next gates.
+- `planning/sprints/0164-v0281-reproduction-contract-root-cause-triage/builder-evidence.md`:
+  exact commands, results, protected-output hashes, blockers, and closeout
+  verification.
+- `desktop-app/tests/ui/help-center.pw.ts`,
+  `html-chart-security.pw.ts`, `shell-components.pw.ts`,
+  `v13-language-editor.pw.ts`, and `v27-native-api-editor.pw.ts`: the five
+  focused UI files run in S164.
+- `docs/language-spec-v0.19.md` and
+  `tests/fixtures/examples/kitchen-sink.amx`: authoritative chart visibility
+  contract and the fixture that omits `showTable`.
+- The diagram test's writes under S112 and the Graph incident evidence are
+  detailed in the S164 ledger; prior sprint records remain unchanged.
+
+## Decisions
+
+- Do not alter source, tests, protected outputs, or prior-sprint artifacts in
+  S164; no residual disposition or implementation repair was made.
+- Treat the chart-table assertion as a test-contract mismatch under the
+  V0.19 default-false rule. Consider a focused test correction only in an
+  approved successor sprint.
+- Keep Help topic inventory, export default, editor focus, signature-help
+  cause, and Graph timeout unresolved. V0.28 remains closed.
+
+## Risks / watch-items
+
+- The diagram test writes protected S112 outputs and other prior-sprint
+  artifacts; its required focused run conflicts with the no-write scope.
+- `desktop-app/test-results/` was not inventoried before the first UI run;
+  Playwright uses that shared output directory across serial commands.
+- Five UI files still contain failing assertions; only the chart test
+  contract mismatch is supported by current independent contract evidence.
+- The Graph operation and target build remain unknown.
+
+## Open questions for the Architect
+
+- How should the diagram UI test be safely gated without changing protected
+  or prior-sprint artifacts?
+- Should the Help Center's 18-topic catalog, including `language-v0.27`, be
+  the stable inventory? Should Export default to PDF or HTML?
+- What keyboard focus sequence is intended from the outline toggle, and what
+  evidence should establish the expected signature-help trigger?
+- Can the Lead Developer provide the sanitized Graph project, timestamped
+  app/webview logs with operation identifiers, exact executable/build and
+  repository revision, and preceding action?
+
+## Validation / test status
+
+**Tests:** 1 passing, 5 failing.
+
+Five focused UI files ran with one worker. The diagram file was blocked and
+is not counted as a test result; no broad or unrelated suite was run.
+
+## Evidence
+
+- Starting/final revision: `824adcb66d50d69050108085b558aa3fcf8e55ff`.
+- Environment: Windows 11 build `26300`; PowerShell `5.1.26100.10248`;
+  Bun `1.4.5`; Node `v24.13.1`; Git `2.56.1.windows.2`; Playwright
+  `1.64.1`; Chromium `156.0.8078.4`.
+- `bun run test:ui --workers=1 tests/ui/help-center.pw.ts` (from
+  `desktop-app`) -> exit 1; 1 passed, 1 failed; expected 17 topic IDs,
+  received 18.
+- `bun run test:ui --workers=1 tests/ui/html-chart-security.pw.ts` (from
+  `desktop-app`) -> exit 1; 0 passed, 1 failed; 10 charts/canvases, no
+  browser errors, 0 chart data rows (expected more than 100).
+- `bun run test:ui --workers=1 tests/ui/shell-components.pw.ts` (from
+  `desktop-app`) -> exit 1; 0 passed, 1 failed; expected `Saved report.html`,
+  received `Saved report.pdf (256 bytes)`.
+- `bun run test:ui --workers=1 tests/ui/v13-language-editor.pw.ts` (from
+  `desktop-app`) -> exit 1; 0 passed, 1 failed; the source editor was
+  inactive after the outline-toggle/Tab sequence.
+- `bun run test:ui --workers=1 tests/ui/v27-native-api-editor.pw.ts` (from
+  `desktop-app`) -> exit 1; 0 passed, 1 failed; `.editor-signature-help`
+  was absent.
+- Before and after each authorized run, both protected S112 outputs remained
+  present, tracked-clean, and unchanged. Their SHA-256 values are recorded
+  in the S164 `builder-evidence.md`.
+- The diagram test command was not run because its hard-coded writes violate
+  the protected/prior-sprint output constraint. No native Graph action,
+  installer, executable, or mock/service test was run.
+- `git status --short --untracked-files=all` was empty before and after each
+  test run. Final `git diff --check` and final repository status are recorded
+  in the S164 builder evidence.
+
+## Plan corrections
+
+The diagram test's hard-coded artifact writes make its focused run
+incompatible with the S164 prohibition on changing protected/prior-sprint
+outputs. Future planning must provide a safe output approach or keep that row
+blocked; the Builder should not invent one. The shared Playwright results
+directory also needs a pre-run inventory or explicit replacement authorization
+when existing ignored test results must be preserved.
+
+## Recommended next Architect action
+
+**Do**: Plan only the supported chart test-contract correction, resolve the
+diagram output conflict, and obtain the remaining product decisions and Graph
+incident evidence before assigning implementation.
+**Owner**: Architect for scope/test-output planning; Product Owner / Lead
+Developer for user-behavior decisions and Graph evidence.
+**Decision**: Keep unsupported causes unresolved, preserve S160-S163 history,
+and do not reopen V0.28.
+
+---
+
+## Where things stand
+
 Sprint 0163 found local desktop build artifacts, but none can be tied to the
 reported Graph timeout. The only local runtime log has no Graph/RPC/timeout
 markers, the available builds do not identify a source revision, and no
