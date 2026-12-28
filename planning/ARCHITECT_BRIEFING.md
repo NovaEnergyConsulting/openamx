@@ -1,3 +1,140 @@
+## Where things stand
+
+Sprint 0163 found local desktop build artifacts, but none can be tied to the
+reported Graph timeout. The only local runtime log has no Graph/RPC/timeout
+markers, the available builds do not identify a source revision, and no
+incident fixture was found. No app was launched and no tests were rerun; the
+timeout remains blocked, all six UI residuals remain with the Lead Developer,
+and V0.28 stays closed. The next step is to obtain the sanitized project,
+timestamped app/webview logs, and exact executable/build revision.
+
+## Executive summary
+
+**Business outcome**: Sprint 0163 completed a bounded local-evidence review;
+the reported Graph timeout remains unattributed and blocked.
+
+**Current focus**: Obtain an incident-attributed sanitized fixture,
+timestamped app/webview logs, and the exact target executable/build revision.
+
+**What is proven**: The available development log contains no Graph/RPC or
+timeout markers. Local development/stable package metadata does not establish
+the source revision used for the screenshot; static source distinguishes
+graph loading, saved-state loading, rendering, and later state saving.
+
+**What is not live**: No native desktop reproduction was attempted. No
+operation or layer is attributed to the timeout, and no cause or disposition
+was assigned to any of the six UI residuals.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Bounded local candidate inventory | passed | Local log, build metadata, package candidates, and project manifests were inspected by metadata/whitelisted markers; artifacts were left untouched. |
+| Graph timeout attribution | attention | No attributable fixture, relevant runtime log, or verified target build revision; no live run. |
+| Six residual outcomes preserved | passed | S162 outcomes remain unchanged; no residual test was rerun and the Lead Developer retains disposition ownership. |
+
+## Current status
+
+S163 is closed as a read-only diagnosis with the live Graph timeout blocked.
+The exact request remains unknown. No executable, installer, UI command, or
+test was run, and no application/source/test or local incident artifact was
+changed. V0.28 remains closed.
+
+## Since last sprint
+
+The S162 residual outcomes and graph harness/service results remain
+historical and unchanged. S163 inspected local candidate metadata and
+whitelisted log markers, but did not identify an incident fixture, useful
+runtime trace, or target build revision.
+
+## Architecture / file map
+
+- `planning/sprints/0163-desktop-graph-rpc-live-diagnosis/builder-evidence.md`:
+  candidate inventory, build provenance limits, static trace, preserved
+  residual matrix, blocker, and final verification.
+- `desktop-app/src/mainview/components/ProjectGraphView.vue`: separates graph
+  loading, saved-state loading, rendering errors, and delayed state saving.
+- `desktop-app/src/shared/rpc.ts` and `desktop-app/src/bun/index.ts`: typed
+  RPC operations and Electrobun request-handler registration.
+- `desktop-app/src/bun/desktopService.ts` and
+  `desktop-app/src/bun/projectGraph.ts`: project graph enumeration/building
+  and graph-state persistence.
+- S162 evidence remains in
+  `planning/sprints/0162-desktop-graph-rpc-and-ui-residual-diagnosis/builder-evidence.md`;
+  it was not modified.
+
+## Decisions
+
+- Do not launch the installer or development payload; neither is tied to the
+  reported incident.
+- Keep the live Graph diagnosis blocked until the sanitized fixture,
+  timestamped app/webview logs, and exact target build revision are supplied.
+- Preserve all six S162 residual outcomes. The Lead Developer owns their
+  individual disposition; S163 assigns no causes or fixes.
+- Keep V0.28 closed and make no release or platform-readiness claim.
+
+## Risks / watch-items
+
+- Available local build metadata has no verified source revision and cannot
+  be matched to the screenshot's `V0.27.0` title.
+- The only candidate runtime log is not incident-attributed and contains no
+  Graph/RPC/timeout markers.
+- The six residual behaviors remain unresolved; their S162 assertion
+  outcomes do not establish causes.
+
+## Open questions for the Architect
+
+- Can the Lead Developer provide a sanitized minimal fixture, timestamped
+  app/main-process and webview logs with operation/request identifiers, and
+  the exact executable/build plus repository revision used for the timeout?
+- After those inputs are verified, what exact action and command/output
+  should be separately authorized for one live reproduction?
+- Which individual dispositions should the Lead Developer make for the six
+  residual UI behaviors?
+
+## Validation / test status
+
+**Tests:** 0 passing, 0 failing.
+
+No tests were run in S163; rerunning the S162 Graph or residual tests was out
+of scope. The S162 mock UI and service results remain historical and are not
+native desktop RPC proof.
+
+## Evidence
+
+- `git rev-parse HEAD` -> exit 0;
+  `929bc055f24c2acfc32c73e5d76be193e2fcba27`.
+- `git status --short --untracked-files=all` -> exit 0; only the five
+  authorized planning-record edits and the S163 evidence file are present;
+  no application/source/test or local incident artifact is modified.
+- `git diff --check` -> exit 0 with no output.
+- Host: Windows 11 Home build 26300; PowerShell 5.1.26100.10248; Bun 1.4.5;
+  Node v24.13.1. Desktop source package version is 0.27.0.
+- Local development metadata says version 0.27.0/channel `dev`/hash `dev`,
+  with no repository revision. The stable installer metadata says channel
+  `stable`/hash `bi9aqzmp0kst`, also with no repository revision.
+- The local development `app.log` has 10 lines and zero Graph operation,
+  Graph, or timeout markers. It is not tied to the reported incident.
+- No UI command, test, installer, or executable was run. Detailed candidate
+  identifiers and hashes are recorded in the S163 builder evidence.
+
+## Plan corrections
+
+None — the plan held. The local inventory found candidates but did not
+establish incident provenance, fixture safety, or target-build identity, so
+the handoff's stop-before-launch rule was followed.
+
+## Recommended next Architect action
+
+**Do**: Obtain the sanitized fixture, timestamped app/webview logs, and exact
+target executable/build revision; then define a separate command/output gate.
+**Owner**: Lead Developer / Architect.
+**Decision**: Keep the Graph diagnosis blocked until its inputs are
+attributable; preserve residual decisions for the Lead Developer and keep
+V0.28 closed.
+
+---
+
 # SPRINT 0162 BUILDER STATUS — Desktop Graph RPC and UI Residual Diagnosis
 
 ## Where things stand

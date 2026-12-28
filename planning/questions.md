@@ -1,5 +1,18 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 163 Builder Closeout (2026-12-28)
+
+- **Live Graph diagnosis blocked:** Which sanitized minimal project, app and
+  webview logs, and exact executable/build revision correspond to the
+  reported timeout? The inspected local log contains no Graph/RPC/timeout
+  markers, and the available build metadata does not identify a source
+  revision.
+- **Next gate:** Once those inputs are attributable, what exact action and
+  command/output should be separately authorized for one live reproduction?
+- **Residual decisions pending:** The Lead Developer retains disposition
+  ownership of all six UI residuals; no individual decisions were made in
+  S163.
+
 ## Desktop Graph Follow-Up — Sprint 163 (2026-12-28)
 
 - **Open for S163 evidence review:** Which project-local fixture, app/webview

@@ -1,5 +1,18 @@
 # Planning State
 
+## Sprint 163 Builder Closeout (2026-12-28)
+
+- Closed Sprint 0163 as a read-only diagnosis with the live Graph timeout
+  blocked. The local development log has no Graph/RPC/timeout markers, and
+  the available build candidates do not establish incident provenance or a
+  repository revision.
+- No incident-attributed sanitized fixture or timestamped app/webview logs
+  were identified. No executable, installer, or test was run; no local
+  artifact or source/test file was changed.
+- The timed-out Graph request remains unknown. Preserve all six S162 residual
+  outcomes and the Lead Developer's disposition ownership; V0.28 remains
+  closed. See the S163 `builder-evidence.md`.
+
 ## Sprint 163 Architect Pack (2026-12-28)
 
 - Sprint 0163 is planned as a read-only, local-evidence diagnosis of the

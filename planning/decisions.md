@@ -1,5 +1,18 @@
 # Planning Decisions
 
+## Sprint 163 Builder Closeout (2026-12-28)
+
+- Do not launch the available installer or development payload: neither is
+  attributable to the reported timeout, and no safe incident fixture or
+  relevant runtime logs were identified.
+- Keep the live Graph diagnosis blocked until a sanitized fixture,
+  timestamped app/webview logs with operation/request identifiers, and the
+  exact executable/build revision are supplied. Static source and the S162
+  mock/service checks do not identify the timed-out operation.
+- Preserve all six S162 UI outcomes unchanged and leave their dispositions
+  with the Lead Developer. No source/test corrections or residual decisions
+  are authorized; V0.28 remains closed.
+
 ## Sprint 163 Architect Pack (2026-12-28)
 
 - Use only project-local evidence clearly associated with the Graph timeout,
