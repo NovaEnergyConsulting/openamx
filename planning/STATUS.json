@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
+  "phase": "building",
   "sprint": "168",
-  "note": "Sprint 0168 pack assigned for current-build integrated verification. V0.28.1 remains open until the historical Graph timeout is reproduced and attributed; current-build evidence is not a substitute."
+  "note": "The separately authorized Graph-timeout repair is implemented and verified in the relaunched dev app: getProjectGraph and preview invalidation use targeted 15-second budgets; the global 1-second default is unchanged. Focused UI tests, desktop typecheck/unit-RPC tests, and web build pass. Sprint 0168 full matrix and historical Graph incident gate remain open."
 }

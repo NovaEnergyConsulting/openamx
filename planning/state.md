@@ -1,5 +1,62 @@
 # Planning State
 
+## Sprint 0168 Lead Developer Repair Authorization (2026-12-28)
+
+- After the current dev app visibly timed out on Graph RPC for the opened
+  project, the Lead Developer approved a separate, bounded code repair beyond
+  Sprint 0168's original no-code restriction.
+- Approved code scope: add request-option typing for `getProjectGraph`, pass
+  a 15,000 ms per-request timeout only for graph generation, and add a
+  focused harness regression that observes that request option. The first
+  live retry loaded Graph but left a Runtime timeout.
+- The Lead Developer then separately approved the matching 15,000 ms budget
+  for `invalidatePreviewTargets` during Graph transition and a harness
+  regression for that call. Source/test edits are limited to the approved
+  five-file union. The global RPC default and other request budgets are
+  unchanged.
+
+## Sprint 0168 Graph Timeout Repair Outcome (2026-12-28)
+
+- Focused harness tests passed 2/0/0; desktop typecheck passed; desktop
+  unit/RPC tests passed 9/0 with 116 expectations; desktop web build passed.
+- The Lead Developer relaunched the default dev app and reopened the project.
+  The Graph canvas rendered and Runtime reported `SUCCESS` /
+  `Analysis completed for the current buffer.` No RPC-timeout text remained.
+- This verifies the current dev app only. Sprint 0168's full integrated
+  matrix, stable package launch, and historical incident gate remain open.
+
+## Sprint 0168 Builder Blocker (2026-12-28)
+
+- Built the current committed revision into the unique stable Windows test
+  package. The package build passed, but its app launcher returned
+  “The installer package is incomplete” on two attempts, including after
+  staging the matching installer metadata and archive into `.installer`.
+- The localhost CDP endpoint was never made available. No UI, theme, desktop
+  unit/RPC, root, or VS Code test suite ran; Sprint 0168 is blocked and
+  incomplete. No source or test file was changed.
+- Keep V0.28.1 open. The historical Graph executable/build, revision,
+  sanitized project, timestamped logs, and triggering action remain
+  unavailable, so its required reproduction and attribution are still
+  blocked.
+- The Lead Developer authorized `bun run run:app` for exploration only. It
+  launched a dev build from the current checkout in
+  `build\\sprint0168-dev-exploration` and opened the Welcome screen at
+  V0.27.0. A recent-project list was visible; no project was opened. Port
+  `127.0.0.1:9239` was not listening, so this did not satisfy Sprint 0168.
+- The dev launch rebuilt the disposable root `dist`; a subsequent root
+  `bun run build` passed and restored the root package build output. The stable
+  package launch and integrated matrix remain blocked.
+- After the Lead Developer relaunched the dev app and opened
+  `D:\\Programming\\ptdt`, the Graph pane and Runtime drawer visibly showed
+  `RPC request timed out.` The explorer showed 16 folders and 38 files. The
+  bundled RPC default is 1,000 ms and the Graph request uses that default,
+  making latency a plausible but unproven cause.
+- Two attempts to run the read-only graph handler timing command failed at
+  PowerShell/Bun argument parsing before the handler or project files were
+  accessed. Per the two-attempt stop rule, do not retry in this Builder run;
+  request a bounded diagnostic replan. The UI observation is not a native
+  Graph test or acceptance pass.
+
 ## Sprint 0168 Architect Pack (2026-12-28)
 
 - Assigned Sprint 0168 to current-build integrated verification across root,

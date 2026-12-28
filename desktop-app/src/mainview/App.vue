@@ -194,7 +194,7 @@ function closePreviewPort(invalidate: boolean) {
 	previewPortToken = undefined;
 	previewPortIdentity = undefined;
 	if (invalidate && token && identity) {
-		void props.rpc.request.invalidatePreviewTargets({ previewToken: token, identity }).then(result => {
+	void props.rpc.request.invalidatePreviewTargets({ previewToken: token, identity }, { maxRequestTime: 15_000 }).then(result => {
 			if (!result.ok) status.value = result.error.message;
 		}).catch(error => { status.value = error instanceof Error ? error.message : "Preview target invalidation failed."; });
 	}

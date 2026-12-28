@@ -36,6 +36,7 @@ type FlowController = {
 };
 
 const props = defineProps<{ rpc: DesktopRPCClient; activeDocumentPath?: string }>();
+const GRAPH_BUILD_MAX_REQUEST_TIME_MS = 15_000;
 const emit = defineEmits<{
 	activate: [path: string];
 	openExternal: [path: string];
@@ -148,7 +149,7 @@ async function loadGraph() {
 	graphError.value = "";
 	graphStateError.value = "";
 	try {
-		const result = await props.rpc.request.getProjectGraph();
+		const result = await props.rpc.request.getProjectGraph({}, { maxRequestTime: GRAPH_BUILD_MAX_REQUEST_TIME_MS });
 		if (!result.ok) {
 			graphError.value = result.error.message;
 			return;

@@ -1,5 +1,46 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0168 Graph Repair Gate (2026-12-28)
+
+- **Resolved by Lead Developer:** Proceed with a separate bounded repair.
+  Apply a 15,000 ms per-request limit to `getProjectGraph` only; preserve the
+  global default and all other RPC timeouts. Add a focused harness regression
+  and inspect the current dev app after the rebuild. Do not attribute this to
+  the historical incident.
+
+## Sprint 0168 Graph Timeout Repair Outcome (2026-12-28)
+
+- **Resolved for current dev app:** after targeted 15,000 ms budgets for
+  graph generation and preview-target invalidation, the reopened project
+  shows the Graph canvas and Runtime `SUCCESS`, with no RPC-timeout text.
+- **Still open:** stable-package launch procedure, complete integrated
+  acceptance matrix, and historical Graph timeout reproduction/attribution.
+
+## Sprint 0168 Builder Blocker (2026-12-28)
+
+- **Replan required:** What supported launch or packaging procedure starts the
+  exact stable package from `build\\sprint0168-native` with a disposable
+  profile and CDP bound to `127.0.0.1:9239`, without replacing or attaching to
+  the normal desktop installation? The app launcher returned the installer
+  incomplete error both before and after the matching `.installer` metadata
+  and archive were staged. No test endpoint or matrix result is available.
+- The root `bun run run:app` script exists, but delegates to the desktop
+  `bun run run` development build. Can the Architect confirm whether Sprint
+  0168 should remain gated on the exact stable package, or be replanned for a
+  separate development-app investigation?
+- The authorized exploratory dev app opened with a recent-project list, and
+  CDP port `127.0.0.1:9239` was unavailable. What supported method provides
+  an isolated profile and the required CDP endpoint for the exact stable
+  package?
+- The relaunched dev app now visibly times out on `D:\\Programming\\ptdt` in
+  Graph view. The bundled RPC default is 1,000 ms, while Graph requests use
+  that default and server-side graph building enumerates and parses project
+  files. Two read-only timing attempts failed before execution; exact handler
+  duration remains unknown. The Lead Developer then approved a bounded
+  per-request timeout repair, which now passes in the reopened dev app.
+  Revisit measurement only if the current-dev timeout recurs; do not infer
+  historical incident attribution from this result.
+
 ## Sprint 0168 Architect Pack (2026-12-28)
 
 - **Blocking external input:** The historical Graph executable/build, exact

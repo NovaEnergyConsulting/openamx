@@ -271,6 +271,49 @@ and attributed.
 - Sprint 0168 may close as a verification sprint if its acceptance passes.
   It does not close V0.28.1, even if every current-build suite passes.
 
+#### Sprint 0168 Builder status (2026-12-28)
+
+The current stable Windows package build passed, but the exact package could
+not be launched in the required isolated setup. Two launch attempts returned
+the installer-incomplete message, including one after staging the matching
+metadata and archive under `.installer`. The CDP endpoint and full verification
+matrix remain unrun; Sprint 0168 is incomplete and requires an Architect/Lead
+Developer replan of the launch/package-assembly procedure. Do not substitute
+the development `run` script or treat the build as integrated acceptance.
+
+The Lead Developer later authorized root `bun run run:app` for exploration
+only. It built and opened the current V0.27.0 dev app, but the profile was not
+isolated and `127.0.0.1:9239` was not listening. No project or test suite was
+opened; this does not satisfy Sprint 0168 acceptance.
+
+After the Lead Developer relaunched it and opened `D:\Programming\ptdt`, the
+Graph pane and Runtime drawer both displayed `RPC request timed out.` The
+project explorer showed 16 folders and 38 files. The bundled RPC default is
+1,000 ms and Graph calls use that default, which suggests a latency-budget
+hypothesis but does not establish whether the delay is in graph computation
+or transport. Two read-only handler-measurement commands failed before
+execution due to PowerShell/Bun argument quoting; no project contents were
+read. The Builder stopped under the two-attempt rule. This observation is
+exploratory only, not the Sprint 0168 native test or evidence about the
+historical executable.
+
+On 2026-12-28 the Lead Developer explicitly authorized a bounded dev-app
+repair beyond Sprint 0168's original no-code scope: pass a 15,000 ms
+per-request budget only to `getProjectGraph`, preserve the global default and
+other RPC budgets, and add a focused workflow-harness assertion. This current
+dev timeout remains distinct from the historical incident and does not close
+V0.28.1.
+
+The first rebuilt dev app rendered Graph but still showed a Runtime timeout.
+Source tracing found preview-target invalidation also used the shared
+one-second default and surfaced its failure in Runtime. With a fresh explicit
+code gate, that cleanup request received the same targeted 15,000 ms budget.
+The Lead Developer relaunched the default dev app; the project graph canvas
+is visible and Runtime reports `SUCCESS`. Focused UI (2/0/0), desktop
+typecheck, desktop unit/RPC tests (9/0, 116 expectations), and web build all
+pass. The stable-package/full-matrix and historical incident gates remain
+open.
+
 ### Historical Graph Incident and V0.28.1 Closeout
 
 - Do not start the historical reproduction until the affected

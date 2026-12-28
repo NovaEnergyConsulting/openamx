@@ -1,5 +1,58 @@
 # Planning Decisions
 
+## Sprint 0168 Lead Developer Repair Authorization (2026-12-28)
+
+- Apply a 15,000 ms timeout only to the `getProjectGraph` request, which
+  performs project enumeration and graph construction. Do not raise the
+  shared 1,000 ms RPC default or change other Graph state requests.
+- Add a focused workflow-harness assertion for the passed per-request budget.
+  The observed timeout made the default budget a likely lead, but the exact
+  server/transport duration remains unmeasured.
+- Treat this as a separately authorized repair beyond Sprint 0168's original
+  no-code scope. It does not resolve or reproduce the historical Graph
+  timeout and does not close V0.28.1.
+
+## Sprint 0168 Preview Invalidation Follow-up (2026-12-28)
+
+- The Graph canvas loaded after its targeted timeout increase, but Runtime
+  still showed a timeout. Source tracing identified preview-target
+  invalidation during preview-frame removal as another call whose catch
+  surfaces its timeout in Runtime.
+- The Lead Developer approved extending only `invalidatePreviewTargets` to
+  the same 15,000 ms budget. The reopened dev app now shows the graph canvas
+  and Runtime `SUCCESS`. Keep the global default and all other RPCs unchanged.
+
+## Sprint 0168 Graph Timeout Repair Verification (2026-12-28)
+
+- The graph-load and preview-invalidation per-request budget regressions pass.
+  The Lead Developer relaunched the default dev app; the open project shows
+  its Graph canvas and Runtime `SUCCESS`, without RPC-timeout text.
+- Keep the shared 1,000 ms default unchanged. This verifies only the current
+  dev app; it neither attributes the historical Graph timeout nor completes
+  Sprint 0168's full integrated matrix.
+
+## Sprint 0168 Builder Blocker (2026-12-28)
+
+- Do not substitute the root `run:app` script for Sprint 0168's stable
+  package: it delegates to the desktop `run` script, which builds and launches
+  the development environment. It does not validate the exact stable package
+  with an isolated profile and CDP.
+- The Lead Developer authorized `run:app` only as an exploratory dev launch.
+  Keep its successful startup separate from Sprint 0168 acceptance; the
+  current dev run had no CDP listener at `127.0.0.1:9239`.
+- Treat the visible timeout in the reopened dev app as current-build
+  exploratory evidence only. The 1,000 ms RPC default and Graph handler work
+  make a latency-budget issue plausible, but the handler duration was not
+  measured. At this stage, no timeout change was authorized; the later,
+  explicit Lead Developer code gates and their bounded exceptions are
+  recorded in the repair sections above.
+- Stop after two failed PowerShell/Bun invocations of the read-only handler
+  timing diagnostic. They failed before execution and did not access project
+  contents; the Architect must provide a reliable bounded diagnostic method.
+- Keep Sprint 0168 incomplete until the Architect and Lead Developer confirm
+  a safe, reproducible launch/package-assembly path for the exact build with
+  an isolated profile and loopback-only CDP. Do not close V0.28.1.
+
 ## Sprint 0168 Architect Pack (2026-12-28)
 
 - Keep V0.28.1 open until the historical Graph timeout is reproduced and

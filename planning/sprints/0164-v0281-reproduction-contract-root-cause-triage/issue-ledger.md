@@ -34,3 +34,35 @@ above.
 | V0.13 editor focus | Sprint 0167 implemented the confirmed Tab-to-editor behavior; the focused UI test passed 1/0/0. |
 | V0.27 signature help | Sprint 0167 supplied the existing signature-help response in the Vite test mock and dismissed autocomplete before cursor placement; the focused UI test passed 1/0/0. Native service code was unchanged. |
 | Graph RPC timeout | Sprint 0167's native Graph test passed on current committed application revision `05324d988e3ae6398240ad27fd1fa87f44652f7d`. The historical timeout remains unattributed. The Lead Developer requires historical reproduction and attribution before V0.28.1 close; the affected build, project, logs, revision, and triggering action are unavailable. **Blocking.** |
+
+## Sprint 0168 Current Disposition (2026-12-28)
+
+The current stable package was built, but its exact app launcher did not start
+after two attempts; the second followed staging the matching installer
+metadata/archive under `.installer`. The CDP endpoint was unavailable, so no
+current-build Graph operation or integrated test suite ran. This is not
+evidence about the historical timeout and does not change its blocking,
+unattributed status. Preserve the S164/S167 observations above.
+
+The later exploratory `run:app` dev launch opened the current app at V0.27.0,
+but did not provide the required isolated profile or CDP endpoint. No Graph
+operation ran; the historical disposition remains unchanged.
+
+After the Lead Developer relaunched the dev app and opened
+`D:\Programming\ptdt`, the Graph pane and Runtime drawer both displayed
+`RPC request timed out.` The project explorer showed 16 folders and 38 files.
+The generated Electrobun RPC client has a 1,000 ms default request timeout;
+`ProjectGraphView` calls `getProjectGraph` without an override, and the
+desktop handler enumerates the project and builds the graph. This makes
+handler latency a plausible lead, not a demonstrated cause: the two
+read-only timing invocations failed during PowerShell/Bun command parsing
+before execution, and no project contents were read. This is current dev-app
+evidence only; it neither attributes nor reproduces the historical incident.
+
+After the separately authorized current-dev repair, the Lead Developer
+reopened the default dev build on the same project. The Graph canvas loaded,
+and the Runtime drawer reported `SUCCESS` with no timeout text. The fix gives
+`getProjectGraph` and `invalidatePreviewTargets` targeted 15,000 ms request
+budgets while preserving the 1,000 ms global default. This is a verified
+current-dev outcome only; the historical incident remains unattributed and
+blocking.

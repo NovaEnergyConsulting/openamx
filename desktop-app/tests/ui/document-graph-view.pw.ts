@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 type GraphCall = {
 	operation: string;
+	maxRequestTime?: number;
 	graph?: { positions: Record<string, { x: number; y: number }>; viewport: { x: number; y: number; zoom: number } };
 	expectedRevision?: string;
 };
@@ -10,6 +11,7 @@ type GraphHarnessWindow = Window & {
 		activePath: string | null;
 		explorerCalls: Array<{ operation: string; path?: string; action?: string }>;
 		projectGraphCalls: GraphCall[];
+		previewInvalidationMaxRequestTime?: number;
 		projectGraphState?: { positions: Record<string, { x: number; y: number }>; viewport: { x: number; y: number; zoom: number } };
 		explorerCollapsed: boolean;
 		explorerWidth: number;
@@ -73,6 +75,22 @@ test("graph view replaces both document panes and supports keyboard and external
 	await page.keyboard.press("Space");
 	await expect(toggle).toHaveAttribute("aria-pressed", "false");
 	await expect.poll(async () => (await graphSnapshot(page)).activePath).toMatch(/second\.amx$/);
+});
+
+test("graph generation uses an extended per-request RPC timeout", async ({ page }) => {
+	await openGraph(page);
+	const graphCall = (await graphSnapshot(page)).projectGraphCalls.find(call => call.operation === "getProjectGraph");
+	expect(graphCall?.maxRequestTime).toBe(15_000);
+});
+
+test("graph view gives preview cleanup an extended per-request RPC timeout", async ({ page }) => {
+	await page.goto("/?scenario=project-graph-view");
+	await page.getByRole("button", { name: "Open project" }).click();
+	await expect(page.locator(".preview-pane iframe")).toBeVisible();
+	await expect(page.frameLocator(".preview-pane iframe").locator("body")).toContainText("Current preview");
+	await page.getByRole("button", { name: "Graph view" }).click();
+	await expect(page.getByRole("region", { name: "Project graph canvas" })).toBeVisible();
+	await expect.poll(async () => (await graphSnapshot(page)).previewInvalidationMaxRequestTime).toBe(15_000);
 });
 
 test("graph state saves dragged node positions and viewport through revision-aware RPC", async ({ page }) => {

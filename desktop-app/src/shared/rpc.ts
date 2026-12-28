@@ -209,7 +209,7 @@ export interface DesktopRPCClient {
 		setAutosave(params: { enabled: boolean; delayMs: number }): Promise<DesktopRPCResponse<{ enabled: boolean; delayMs: number }>>;
 		startJob(params: { operation: DesktopJobOperation; identity: ActiveDocumentRequestIdentity; selectionId?: string; graphSelectionId?: string; inputInspection?: { name: string; format: "json" | "csv"; text: string }; dataOutput?: { name: string; format: "json" | "csv" } }): Promise<DesktopRPCResponse<{ job: DesktopJobSnapshot }>>;
 		openPreviewTarget(params: { targetId: string; previewToken: string; identity: ActiveDocumentRequestIdentity }): Promise<DesktopRPCResponse<{ opened: boolean; cancelled?: boolean; document?: OpenDocument }>>;
-		invalidatePreviewTargets(params: { previewToken: string; identity: ActiveDocumentRequestIdentity }): Promise<DesktopRPCResponse<{ invalidated: boolean }>>;
+		invalidatePreviewTargets(params: { previewToken: string; identity: ActiveDocumentRequestIdentity }, options?: DesktopRequestOptions): Promise<DesktopRPCResponse<{ invalidated: boolean }>>;
 		getJob(params: { jobId: number }): Promise<DesktopRPCResponse<{ job: DesktopJobSnapshot }>>;
 		cancelJob(params: { jobId: number }): Promise<DesktopRPCResponse<{ job: DesktopJobSnapshot }>>;
 		prepareTransition(params: { action: TransitionAction }): Promise<DesktopRPCResponse<{ ready: boolean; state: WorkbenchState }>>;
@@ -223,7 +223,7 @@ export interface DesktopRPCClient {
 		closeTab(params: { path: string; action: "save" | "discard" | "cancel" }): Promise<DesktopRPCResponse<{ state: WorkbenchState }>>;
 		reloadTab(params: { action: "discard" | "cancel" }): Promise<DesktopRPCResponse<{ document: OpenDocument }>>;
 		listProjectFiles(): Promise<DesktopRPCResponse<{ files: ProjectFile[]; folders: string[] }>>;
-		getProjectGraph(): Promise<DesktopRPCResponse<ProjectGraph>>;
+		getProjectGraph(params?: Record<string, never>, options?: DesktopRequestOptions): Promise<DesktopRPCResponse<ProjectGraph>>;
 		getProjectGraphState(): Promise<DesktopRPCResponse<{ graph?: ProjectGraphState; revision: string }>>;
 		setProjectGraphState(params: { graph: ProjectGraphState; expectedRevision: string }): Promise<DesktopRPCResponse<{ graph: ProjectGraphState; revision: string }>>;
 		createProjectFile(params: { path: string; kind: "amx" | "csv" | "json" | "css" }): Promise<DesktopRPCResponse<{ document: OpenDocument; state: WorkbenchState }>>;

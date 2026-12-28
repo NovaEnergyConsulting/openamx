@@ -56,10 +56,11 @@ let analysisCompletionLog: Array<{ path: string; revision: number; diagnosticCou
 let jobRequests: Array<{ operation: string; identity: NonNullable<WorkbenchState["requestIdentity"]> }> = [];
 let bufferWrites: Array<{ path: string; text: string }> = [];
 let previewNavigationCalls: Array<{ targetId: string; previewToken: string }> = [];
+let previewInvalidationMaxRequestTime: number | undefined;
 let windowsExplorerPathFixture = false;
 let projectExplorerWorkflowFixture = fixtureScenario === "project-explorer-workflows";
 const projectGraphViewFixture = fixtureScenario === "project-graph-view";
-const projectGraphCalls: Array<{ operation: string; graph?: ProjectGraphState; expectedRevision?: string }> = [];
+const projectGraphCalls: Array<{ operation: string; graph?: ProjectGraphState; expectedRevision?: string; maxRequestTime?: number }> = [];
 let projectGraphState: ProjectGraphState | undefined;
 let projectGraphRevision = 0;
 let graphExplorerCollapsed = false;
@@ -438,8 +439,8 @@ const request = {
 			folders: []
 		};
 	},
-	async getProjectGraph(): Promise<{ ok: true; nodes: ProjectGraph["nodes"]; edges: ProjectGraph["edges"]; issues: ProjectGraph["issues"] } | { ok: false; error: { code: string; message: string } }> {
-		projectGraphCalls.push({ operation: "getProjectGraph" });
+	async getProjectGraph(_params?: Record<string, never>, options?: DesktopRequestOptions): Promise<{ ok: true; nodes: ProjectGraph["nodes"]; edges: ProjectGraph["edges"]; issues: ProjectGraph["issues"] } | { ok: false; error: { code: string; message: string } }> {
+		projectGraphCalls.push({ operation: "getProjectGraph", maxRequestTime: options?.maxRequestTime });
 		if (fixtureScenario === "graph-rpc-failure") {
 			return { ok: false, error: { code: "GRAPH_FAILED", message: "Simulated graph request failure." } };
 		}
@@ -725,7 +726,10 @@ const request = {
 		}
 		return { ok: true as const, opened: true };
 	},
-	async invalidatePreviewTargets() { return { ok: true as const, invalidated: true }; },
+	async invalidatePreviewTargets(_params: { previewToken: string; identity: ActiveDocumentRequestIdentity }, options?: DesktopRequestOptions) {
+		previewInvalidationMaxRequestTime = options?.maxRequestTime;
+		return { ok: true as const, invalidated: true };
+	},
 	async pickDestination({ extension }: { extension: string }) {
 		return { ok: true as const, cancelled: false, selectionId: `selection-${++selectedId}`, fileName: `report${extension}` };
 	},
@@ -792,6 +796,7 @@ export function harnessSnapshot() {
 		previewAutosavedAtCompletion: [...previewAutosavedAtCompletion],
 		previewCompletionLog: [...previewCompletionLog],
 		previewNavigationCalls: [...previewNavigationCalls],
+		previewInvalidationMaxRequestTime,
 		explorerCalls: [...explorerCalls],
 		projectGraphCalls: [...projectGraphCalls],
 		projectGraphState,
