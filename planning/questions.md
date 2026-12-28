@@ -1,5 +1,19 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 164 Architect Pack (2026-12-28)
+
+- **Graph evidence still required:** Which sanitized minimal project,
+  timestamped main-process/webview logs, and exact executable/build identity
+  plus source revision correspond to the reported timeout? What action
+  immediately preceded it?
+- **Contract adjudication:** For each of the six UI residuals, what
+  authoritative current product contract explains the expected behavior?
+  Where no approved contract exists or sources conflict, which Product Owner
+  decision is needed before repair planning?
+- **Repair planning gate:** Which issues, if any, have a demonstrated cause,
+  confirmed owner, and focused regression boundary sufficient for Sprint 165?
+  Do not assume a repair from the historical test assertion alone.
+
 ## Sprint 163 Builder Closeout (2026-12-28)
 
 - **Live Graph diagnosis blocked:** Which sanitized minimal project, app and

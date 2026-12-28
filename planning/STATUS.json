@@ -1,5 +1,5 @@
 {
-  "phase": "sprint-closed",
-  "sprint": "163",
-  "note": "Sprint 0163 closed as read-only diagnosis. Local candidates did not establish incident provenance, a sanitized fixture, relevant app/webview logs, or target build revision; no live run or tests were performed. The Graph RPC operation remains unknown. Preserve all six S162 residual outcomes for Lead Developer disposition; V0.28 remains closed. See the S163 builder-evidence.md."
+  "phase": "apply-pack",
+  "sprint": "164",
+  "note": "Sprint 0164 Architect pack is ready for evidence-only V0.28.1 triage of six UI residuals and the Graph RPC timeout. Preserve S160-S163 history and the protected S112 outputs; no implementation is authorized. Graph reproduction requires attributable fixture/build evidence and separate command/output authorization. V0.28 remains closed."
 }

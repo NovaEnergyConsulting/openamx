@@ -1,5 +1,19 @@
 # Planning State
 
+## Sprint 164 Architect Pack (2026-12-28)
+
+- Prepared Sprint 0164 as a diagnosis-only V0.28.1 triage of the six recorded
+  UI failures and the Graph RPC timeout. The pack requires focused, serial UI
+  runs behind per-command output gates and a protected Sprint 112 artifact
+  inventory; no source or test edits are in scope.
+- The Graph row remains gated on attributable sanitized project data,
+  timestamped app/webview logs, and the exact executable/build identity plus
+  source revision. Do not infer a cause or use mock/service results as native
+  RPC proof.
+- Preserve S160-S163 history and the Lead Developer's residual-disposition
+  ownership. V0.28 remains closed. See
+  `planning/sprints/0164-v0281-reproduction-contract-root-cause-triage/`.
+
 ## Sprint 163 Builder Closeout (2026-12-28)
 
 - Closed Sprint 0163 as a read-only diagnosis with the live Graph timeout

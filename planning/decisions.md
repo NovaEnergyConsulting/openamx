@@ -1,5 +1,20 @@
 # Planning Decisions
 
+## Sprint 164 Architect Pack (2026-12-28)
+
+- S164 is read-only diagnosis and planning-record work. Do not implement
+  repairs, weaken tests, alter historical results, or reopen V0.28.
+- Reproduce the six named UI residuals only through their focused test files,
+  one command at a time and one worker, after recording the two protected
+  Sprint 112 outputs and receiving each command/output authorization.
+- A native Graph run requires attributable fixture/build evidence and a
+  separate exact command/output authorization. If unavailable, preserve the
+  Graph row as blocked and name the minimum missing evidence.
+- Classify an assertion mismatch only against an authoritative product
+  contract and direct observation. Unknown or contested behavior remains
+  unresolved; repairs are eligible for Sprint 165 only when cause, owner,
+  and focused test boundary are supported.
+
 ## Sprint 163 Builder Closeout (2026-12-28)
 
 - Do not launch the available installer or development payload: neither is
