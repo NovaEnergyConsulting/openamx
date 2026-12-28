@@ -1,0 +1,301 @@
+# OpenAMX V0.28.1 Bug-Fix Master Sprint Plan
+
+## Problem and Proposed Approach
+
+V0.28.1 is a bug-finding and repair round for unresolved user-interface
+symptoms carried forward from V0.28. The current planning record identifies
+six failing desktop UI assertions and a reported Graph RPC timeout whose
+request, build provenance, and cause remain unknown. The S162 rechecks still
+failed the six assertions, and S163 could not safely reproduce the Graph
+timeout. None of these results establishes a root cause.
+
+Use an evidence-first sequence: reproduce and classify every recorded
+symptom, confirm the intended product behavior, repair the demonstrated
+causes with focused regressions, and continue through as many repair sprints
+as necessary. Close V0.28.1 only when every confirmed issue in scope is
+resolved and the full repository test matrix completes with zero failures
+and zero skips. A blocked reproduction or an unresolved test failure keeps
+the work open; it is not a successful disposition.
+
+The user's request in this planning session is the V0.28.1 feature brief. No
+separate V0.28.1 brief was found in the planning directory. The V0.28 plan,
+the current planning ledgers, and the S160-S163 records establish historical
+context, but V0.28 remains closed and its evidence is not rewritten.
+
+## Confirmed Product Decisions
+
+- **Version and scope:** Target V0.28.1. Cover all seven recorded symptoms
+  below and any additional reproducible UI defects found while investigating
+  those symptoms and running the required test matrix.
+- **Test completion:** Run all repository test scripts, including the root,
+  desktop unit/RPC, desktop UI and theme, and VS Code suites. Acceptance
+  requires zero failures and zero skips.
+- **Test integrity:** Keep tests strong. Fix implementation behavior to the
+  confirmed contract. Change an assertion only when independent evidence
+  establishes that the product contract changed; do not weaken or remove
+  coverage to make a suite green.
+- **Release boundary:** This plan covers bug fixes and verification only.
+  Version metadata changes, packaging, publication, deployment, distribution,
+  certification, and platform-readiness claims remain separately controlled.
+
+## Current Evidence Baseline
+
+The latest relevant evidence is [S163 Builder evidence](sprints/0163-desktop-graph-rpc-live-diagnosis/builder-evidence.md),
+which preserves the six S162 results and reports the live Graph diagnosis as
+blocked. S163 made no source or test changes. The recorded symptoms are:
+
+| Symptom | Latest recorded result | Planning treatment |
+| --- | --- | --- |
+| Diagram playback error | S162: 4 passed, 1 failed, 1 skipped. Expected `AMXD011` in runtime status; observed the preview-current message. | Reproduce and trace status propagation; do not infer a renderer or UI cause. |
+| Help topic inventory | S162: 1 passed, 1 failed. Expected 17 topic IDs; observed 18. | Determine the intended topic inventory before deciding whether the UI or assertion is wrong. |
+| Chart data table | S162: 0 passed, 1 failed. Expected more than 100 rows; observed 0. | Trace the generated standalone HTML and its chart-data table. |
+| Export format | S162: 0 passed, 1 failed. Expected `Saved report.html`; observed `Saved report.pdf (256 bytes)`. | Reproduce the export selection and verify the selected format through completion. |
+| V0.13 editor focus | S162: 0 passed, 1 failed. The source editor was not focused after the outline/Tab sequence. | Verify the keyboard-focus contract and resulting focus target. |
+| V0.27 signature help | S162: 0 passed, 1 failed. `.editor-signature-help` was absent. | Trace cursor position, analysis response, and signature-help presentation. |
+| Graph RPC timeout | Live reproduction blocked in S162/S163; the timed-out request is unknown. S162's mock UI test passed 9/9 and service test passed 8/8, neither proving native desktop RPC. | Do not assign a request layer or cause without a native reproduction and operation-level evidence. |
+
+The V0.28 full UI run reported 78 passed, 6 failed, and 1 skipped. Preserve
+that historical result; it is not the V0.28.1 baseline or a passing result.
+S162's one-worker residual recheck reported 5 passed, 6 failed, and 1
+skipped across the six files. Neither result is overwritten by this plan.
+
+## Recommended Architecture
+
+- Maintain one version-specific issue ledger from Sprint 164 through final
+  acceptance. For every symptom, record the reproduction, intended behavior,
+  observed behavior, root-cause evidence, owner/surface, correction, focused
+  regression, and final verification. Keep test-contract corrections
+  distinguishable from product-code fixes.
+- Begin with the existing assertions and implementation owners. Do not
+  pre-assign causes based on an assertion mismatch or static source tracing.
+  For the Graph symptom, distinguish `getProjectGraph`,
+  `getProjectGraphState`, rendering, and `setProjectGraphState` using
+  native runtime evidence.
+- Add the narrowest regression at the existing test home for a confirmed
+  defect. Preserve useful integration coverage; do not convert a UI failure
+  into a mock-only pass when the reported issue is in the native app.
+- Group repair work by demonstrated ownership and shared files. Help Center
+  and export work may be independent if their confirmed changes do not
+  overlap. The V0.13 focus and signature-help tracks both touch the editor
+  integration and should be coordinated if they share implementation files.
+  Keep Graph transport work separate until its request boundary is known.
+- Inventory test-written outputs before UI runs. S160/S162 diagram tests
+  changed two tracked S112 artifacts, later restored under separate
+  approval. Snapshot and compare those paths before and after the V0.28.1 UI
+  commands; stop and report unexpected changes rather than restoring or
+  cleaning them without approval.
+
+## Confirmed Scope
+
+### Seven Recorded Symptoms
+
+- Diagnose and resolve each of the six UI test failures in the evidence
+  baseline.
+- Diagnose the reported Graph RPC timeout against a verified executable and
+  repository revision, then correct the supported cause and prove the native
+  request succeeds.
+- Resolve any additional reproducible UI defect directly encountered in
+  these flows or discovered by the full test matrix. Do not limit completion
+  to making the seven named assertions pass if the same investigation
+  demonstrates an additional in-scope defect.
+- If evidence establishes that a failing assertion is stale, preserve
+  equivalent or stronger coverage for the confirmed current contract and
+  record why the expectation changed.
+
+### Integrated Verification
+
+- Run all root, desktop, and VS Code test scripts listed under Verification.
+- Run relevant typecheck/build gates and the full desktop UI and theme suites.
+- Enable the native WebView2/CDP-gated test so the final UI suite has zero
+  skips. Use a test-only executable and endpoint if needed; this does not
+  authorize distribution or release packaging.
+- Keep test-run outcomes, test counts, skipped tests, environment, and
+  generated-file deltas in the sprint evidence. A suite is not green if a
+  test did not start, did not reach its assertions, or was skipped.
+
+## Explicit Exclusions
+
+- New product features, redesigns, or unrelated behavior changes.
+- Weakening, removing, or bypassing assertions merely to obtain a passing
+  result.
+- Version metadata bumps or release preparation. The current package
+  manifests report `0.27.0`; this plan does not change them.
+- Packaging for distribution, publication, deployment, certification, or
+  claims of platform readiness.
+- Rewriting V0.28 or S160-S163 history, outcomes, or ownership decisions.
+- Unbounded audits of unrelated product surfaces. Additional work is limited
+  to confirmed defects discovered in the scoped investigations or required
+  repository test matrix.
+
+## Sprint Sequence
+
+Sprint 0163 is the latest closed sprint; Sprint 0164 is the verified next
+available number. The number of repair sprints cannot be fixed before
+diagnosis because root causes and any additional reproducible defects are
+unknown.
+
+### Sprint 164: Reproduction, Product Contract, and Root-Cause Triage
+
+- Establish the current revision, worktree state, runtime/browser versions,
+  and a reproducible baseline for each of the seven symptoms. Preserve the
+  S160-S163 outcomes as historical evidence.
+- For each red assertion, inspect the user-visible behavior and relevant
+  product contract before selecting a correction. Record whether the
+  implementation, test expectation, harness, or environment is at fault.
+- For Graph, obtain a sanitized minimal project, timestamped app/main-process
+  and webview logs, the exact executable/build identity and source revision,
+  and the action preceding the timeout. S163 found no attributable fixture,
+  useful logs, or matching build locally. Keep this row blocked and continue
+  independent triage until the missing evidence is available; do not claim a
+  fix or close the version while it remains unresolved.
+- Produce the issue ledger with confirmed owners, source/test boundaries,
+  reproduction steps, and repair dependencies. No implementation sprint
+  should inherit an assumed cause.
+
+### Sprint 165: First Evidence-Based Repair Sprint
+
+- Implement the first set of independently actionable, confirmed fixes from
+  S164. Add or adapt focused regressions at their existing test homes.
+- Parallelize only tracks with distinct confirmed causes and non-overlapping
+  source/test ownership. Coordinate changes that share `App.vue`,
+  `CodeEditor.vue`, renderer, or test-harness files.
+- Run each affected focused test and its relevant typecheck/build gates. Any
+  failure returns to a repair sprint; it is not deferred as an attention
+  residual.
+
+### Sprint 166 and Subsequent Repair Sprints: Complete the Issue Ledger
+
+- Continue sequentially numbered, evidence-based repair sprints for every
+  remaining confirmed issue and every new in-scope defect found by the
+  required verification matrix.
+- Update the issue ledger as each fix lands. No known issue may be reclassified
+  as unrelated, accepted, or out of scope without a recorded product decision.
+- Preserve focused test results and rerun impacted tests after each correction.
+  Do not declare an intermediate sprint or the version complete while any
+  issue is unresolved or any required test is failing or skipped.
+
+### Final Integrated Acceptance and V0.28.1 Closeout
+
+Assign the next available sprint number after the repair work; do not reserve
+a fixed final sprint number until the number of repair sprints is known.
+
+- Verify every issue-ledger row is resolved with evidence and a passing
+  regression or an evidence-backed test-contract correction.
+- Run the full verification matrix from the specified working directories.
+  Require zero failures and zero skips, including the native WebView2/CDP
+  test. If any test fails, skips, or cannot reach its assertions, reopen
+  repair work and repeat integrated acceptance after correction.
+- Record visual/native reproduction evidence for the Graph fix and affected
+  desktop UI flows. Preserve the exact historical S160-S163 results.
+- Close V0.28.1 only after all in-scope issues are fixed and every required
+  test passes. No release or distribution approval follows.
+
+## Relevant Files and Surfaces
+
+- Planning authority and residual history:
+  [V0.28 master plan](plan-openamxV28MasterSprintPlan.md),
+  [planning state](state.md), [decisions](decisions.md),
+  [questions](questions.md), and
+  [S160-S163 sprint records](sprints).
+- Diagram runtime/status:
+  [diagram-playback.pw.ts](../desktop-app/tests/ui/diagram-playback.pw.ts),
+  [App.vue](../desktop-app/src/mainview/App.vue), and
+  [RuntimePanel.vue](../desktop-app/src/mainview/components/RuntimePanel.vue).
+- Help Center:
+  [help-center.pw.ts](../desktop-app/tests/ui/help-center.pw.ts),
+  [HelpCenterDialog.vue](../desktop-app/src/mainview/components/HelpCenterDialog.vue),
+  and [help-content.json](../desktop-app/src/mainview/components/help-content.json).
+- Chart rendering:
+  [html-chart-security.pw.ts](../desktop-app/tests/ui/html-chart-security.pw.ts),
+  [renderHtml.ts](../src/renderer/renderHtml.ts),
+  [chartModel.ts](../src/renderer/chartModel.ts), and
+  [renderer.test.ts](../tests/renderer.test.ts).
+- Export:
+  [shell-components.pw.ts](../desktop-app/tests/ui/shell-components.pw.ts),
+  [App.vue](../desktop-app/src/mainview/App.vue),
+  [ExportDialog.vue](../desktop-app/src/mainview/components/ExportDialog.vue),
+  and [RuntimePanel.vue](../desktop-app/src/mainview/components/RuntimePanel.vue).
+- Editor focus and signature help:
+  [v13-language-editor.pw.ts](../desktop-app/tests/ui/v13-language-editor.pw.ts),
+  [v27-native-api-editor.pw.ts](../desktop-app/tests/ui/v27-native-api-editor.pw.ts),
+  [CodeEditor.vue](../desktop-app/src/mainview/CodeEditor.vue), and
+  [App.vue](../desktop-app/src/mainview/App.vue).
+- Graph RPC:
+  [document-graph-view.pw.ts](../desktop-app/tests/ui/document-graph-view.pw.ts),
+  [projectGraph.test.ts](../desktop-app/src/bun/projectGraph.test.ts),
+  [ProjectGraphView.vue](../desktop-app/src/mainview/components/ProjectGraphView.vue),
+  [rpc.ts](../desktop-app/src/shared/rpc.ts),
+  [desktopService.ts](../desktop-app/src/bun/desktopService.ts), and
+  [projectGraph.ts](../desktop-app/src/bun/projectGraph.ts).
+- Test execution:
+  [root package scripts](../package.json),
+  [desktop package scripts](../desktop-app/package.json),
+  [VS Code package scripts](../vscode-extension/package.json),
+  [Playwright config](../desktop-app/playwright.config.ts), and the
+  [workflow harness](../desktop-app/spikes/sprint042-workflow-harness/src/main.ts).
+
+## Verification
+
+Run each command from the named working directory. These scripts are present
+in the current package manifests.
+
+| Working directory | Command | Acceptance purpose |
+| --- | --- | --- |
+| Repository root | `bun run test` | Full core/unit test suite. |
+| Repository root | `bun run build` | Core build/type validation for renderer/runtime changes. |
+| `desktop-app` | `bun run typecheck` | Desktop Vue/TypeScript typecheck. |
+| `desktop-app` | `bun run test` | Desktop unit tests and RPC contract check. |
+| `desktop-app` | `bun run build:web` | Desktop web bundle/build validation. |
+| `desktop-app` | `bun run test:ui` | Full desktop Playwright UI suite, with native CDP test enabled. |
+| `desktop-app` | `bun run test:theme` | Desktop theme UI suite. |
+| `vscode-extension` | `bun run test` | VS Code extension compile and integration tests. |
+| Repository root | `git diff --check` | Whitespace validation for implementation and evidence changes. |
+
+Focused tests should also be run from their owning package during repair sprints;
+the full matrix above is mandatory for integrated acceptance. Provide
+`OPENAMX_NATIVE_CDP_URL` and the matching test executable/runtime required by
+the native test. A Playwright skip, blocked startup, missing assertion, or
+unavailable native endpoint is not a pass under the confirmed zero-skip
+gate.
+
+Before UI runs, inventory the two known S112 test-written paths:
+
+- `planning/sprints/0112-v18-scene-serialization-render-compatibility/artifacts/raw/production-browser-measurements-v2.json`
+- `planning/sprints/0112-v18-scene-serialization-render-compatibility/artifacts/ui/standalone-diagram-frame-error.png`
+
+Record before/after state and hashes. If a test changes a protected or
+pre-existing output, stop and report the delta; do not restore or clean it
+without separate approval.
+
+## Decisions and Assumptions
+
+- **Confirmed:** V0.28.1 covers all seven recorded symptoms plus additional
+  reproducible UI defects found during the scoped investigation/test sweep.
+- **Confirmed:** Completion requires all repository test scripts to pass with
+  zero failures and zero skips.
+- **Confirmed:** Tests are not weakened. An assertion may change only when
+  independent evidence confirms the intended contract and equivalent or
+  stronger coverage remains.
+- **Confirmed:** This plan covers fixes and verification only; version
+  metadata and release actions are separate.
+- **Assumption:** “Additional defects” means defects demonstrated in the
+  scoped investigations or required full test matrix, not a general
+  open-ended audit of unrelated product areas.
+- **Dependency:** The Graph fix cannot be responsibly scoped until the
+  sanitized project, relevant timestamped runtime logs, and exact executable
+  plus source revision are available. S163 records the required evidence.
+- **Assumption:** No new feature or persistence/RPC contract is intended;
+  change existing behavior only where evidence confirms a defect.
+
+## Further Considerations
+
+- The optional native WebView2/CDP test was skipped in earlier evidence when
+  `OPENAMX_NATIVE_CDP_URL` was unset. The strict zero-skip acceptance gate
+  therefore needs an operator-provided test runtime, endpoint, and matching
+  executable before final acceptance.
+- Some current failures may be stale expectations rather than product defects;
+  the Help topic inventory is one example requiring contract adjudication.
+  Preserve that distinction in the issue ledger and never infer correctness
+  from a green test alone.
+- The Graph timeout may involve an executable other than the current source
+  build. Verify provenance before attributing it to V0.28 or V0.28.1.
