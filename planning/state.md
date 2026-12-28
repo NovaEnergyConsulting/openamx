@@ -1,5 +1,20 @@
 # Planning State
 
+## Sprint 0167 Builder Closeout (2026-12-28)
+
+- Closed Sprint 0167 after the Vite mock returned signature help using the
+  shared helper and the focused editor test dismissed autocomplete before
+  moving the cursor to `an.add`'s second argument. The UI regression passed
+  1/0/0; no native service or CodeEditor signature logic changed.
+- Focused outcomes: diagram 1/0/0, Help 2/0/0, Export 1/0/0, editor focus
+  1/0/0, signature help 1/0/0, and current-revision native Graph 1/0/0.
+  Desktop typecheck, desktop unit/RPC tests, desktop web build, root build,
+  and root tests all passed.
+- The native Graph result is for committed HEAD
+  `05324d988e3ae6398240ad27fd1fa87f44652f7d` and
+  `build\\sprint0167-native-final` only. The unknown historical incident
+  remains unattributed. V0.28.1 stays open for final integrated acceptance.
+
 ## Sprint 0167 Architect Replan (2026-12-28)
 
 - Reviewed the Builder's pause evidence. The focused signature-help UI test

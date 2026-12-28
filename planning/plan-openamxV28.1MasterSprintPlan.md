@@ -8,8 +8,11 @@ table assertion as a test-contract correction: Sprint 0165 explicitly enables
 tables in its test-generated source, and Sprint 0166 corrected the test-owned
 preview frame boundary; the focused test now passes 1/0/0 without product
 renderer changes. Five UI symptoms remain: diagram playback status, Help topic
-inventory, export default, editor focus, and signature help. The reported
-Graph RPC timeout remains unattributed to a request or build.
+inventory, export default, editor focus, and signature help were the S164
+baseline. Sprint 0167's focused UI checks now pass for all five, and the
+current native Graph path passes on the exact current committed revision.
+The historical Graph RPC timeout remains unattributed to a request or build.
+V0.28.1's separate final integrated acceptance is still required.
 
 Use an evidence-first sequence: reproduce and classify every recorded
 symptom, confirm the intended product behavior, repair the demonstrated
@@ -61,13 +64,13 @@ showing the current disposition:
 
 | Symptom | Latest recorded result | Planning treatment |
 | --- | --- | --- |
-| Diagram playback error | S162 observed the preview-current status instead of `AMXD011`; S164 did not run the test because it wrote to protected/prior-sprint outputs. | Sprint 167 routes all test-generated writes to a unique output directory, then reproduces and repairs only an evidenced status defect. |
-| Help topic inventory | S164 observed 18 current topics versus 17 expected. | Lead Developer confirmed all 18, including `language-v0.27`; retain the catalog and align the focused assertion. |
+| Diagram playback error | S162 observed the preview-current status instead of `AMXD011`; S164 did not run the test because it wrote to protected/prior-sprint outputs. | S167's safely isolated current-source test passed 1/0/0; both protected S112 hashes are unchanged. No product defect was reproduced, and no historical cause is claimed. |
+| Help topic inventory | S164 observed 18 current topics versus 17 expected. | S167 aligns the test to all 18 topics, including `language-v0.27`; focused Help tests passed 2/0/0. |
 | Chart data table | S165/166 focused chart-security test passes 1/0/0 after the test explicitly enables `showTable` and uses a dedicated sandboxed frame. | Resolved as a test-contract/test-frame correction; no renderer change. Preserve as history and do not reopen. |
-| Export format | S164 observed PDF because the workflow reset its initial selection to PDF. | Lead Developer confirmed HTML is the intended default; preserve other selectable formats. |
-| V0.13 editor focus | S164 observed the editor was not focused after the outline-toggle/Tab sequence. | Lead Developer confirmed the source editor is the intended focus target. |
-| V0.27 signature help | S164 observed `.editor-signature-help` absent for the second `an.add` argument. Sprint 0167's focused run showed the Vite workflow mock omits `TextAnalysis.signatureHelp`; the native desktop service constructs it. | Amend Sprint 0167 to supply the established response in the Vite test mock for the tested second argument, preserving the UI assertions and native service tests. Do not alter product signature-help code unless a post-mock failure demonstrates a separate cause. |
-| Graph RPC timeout | S162/S163 could not identify the operation or incident build; the Lead Developer has no incident fixture/log bundle available. | Sprint 167 must verify the current build through native RPC using a synthetic temporary project, measure each Graph operation, and fix any reproduced current-build defect. Do not misattribute results to an unknown historical executable. |
+| Export format | S164 observed PDF because the workflow reset its initial selection to PDF. | S167 now opens Export with HTML and `.html`; the focused test confirmed `Saved report.html` and passed 1/0/0. Other formats remain supported. |
+| V0.13 editor focus | S164 observed the editor was not focused after the outline-toggle/Tab sequence. | S167 routes forward Tab from the outline toggle to the source editor; the focused UI test passed 1/0/0. |
+| V0.27 signature help | S164 observed `.editor-signature-help` absent for the second `an.add` argument. The Vite workflow mock omitted `TextAnalysis.signatureHelp`; the native desktop service constructs it. | S167 adds a test-only response through the shared signature helper and dismisses autocomplete before cursor placement. The UI test passed 1/0/0; native service code was unchanged. |
+| Graph RPC timeout | S162/S163 could not identify the operation or incident build; the Lead Developer has no incident fixture/log bundle available. | S167's native WebView2/RPC test passed on HEAD `05324d988e3ae6398240ad27fd1fa87f44652f7d`: graph load 80.9 ms, initial saved-state load 24.0 ms, state save 7.5 ms, and reload 6.9 ms. This verifies only the current package; the historical timeout remains unattributed. |
 
 The V0.28 full UI run reported 78 passed, 6 failed, and 1 skipped. Preserve
 that historical result; it is not the V0.28.1 baseline or a passing result.
@@ -148,9 +151,9 @@ skipped across the six files. Neither result is overwritten by this plan.
 
 ## Sprint Sequence
 
-Sprint 0166 is closed; Sprint 0167 is the next available sprint. Further
-repair and final-acceptance sprint numbers remain unreserved until the
-evidence-backed work is complete.
+Sprints 0166 and 0167 are closed. Final integrated acceptance remains the
+next unassigned sprint; no final-acceptance sprint number is reserved until
+the evidence-backed scope is planned.
 
 ### Sprint 164: Reproduction, Product Contract, and Root-Cause Triage
 
@@ -238,6 +241,13 @@ evidence-backed work is complete.
   selector was not discovered. Preserve all S112 and prior-sprint artifacts.
 - Do not close V0.28.1 in Sprint 167. Final integrated acceptance still
   requires the full verification matrix, zero failures, and zero skips.
+- **Sprint 0167 Builder closeout (2026-12-28):** all five focused UI rows
+  passed, the native Graph UI/RPC round trip passed on current HEAD, desktop
+  typecheck/unit/RPC/build checks passed, and root build/tests passed
+  (876/0). The final integrated UI/theme/VS Code matrix was not run here.
+  `builder-evidence.md` records exact commands, output folders, protected
+  hashes, current package hash, and Graph operation timings. V0.28.1 remains
+  open; no historical Graph cause or fix is claimed.
 
 ### Final Integrated Acceptance and V0.28.1 Closeout
 

@@ -1,5 +1,19 @@
 # Planning Decisions
 
+## Sprint 0167 Builder Closeout (2026-12-28)
+
+- Supply the Vite workflow harness's `TextAnalysis.signatureHelp` using the
+  shared `editorSignatureHelpFacts` contract. Dismiss the completion popup
+  before the V0.27 test clicks its second argument so the editor emits the
+  cursor-position request. No native signature-help service or CodeEditor
+  change was needed.
+- Accept the current native Graph run only for committed revision
+  `05324d988e3ae6398240ad27fd1fa87f44652f7d` and its isolated
+  `build\\sprint0167-native-final` package. Do not attribute it to the
+  unidentified historical executable.
+- Close Sprint 0167, but keep V0.28.1 open until its separate final
+  integrated acceptance is complete.
+
 ## Sprint 0167 Architect Replan (2026-12-28)
 
 - Include `desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts` in

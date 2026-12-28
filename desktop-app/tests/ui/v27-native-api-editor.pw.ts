@@ -55,6 +55,8 @@ test("desktop CodeMirror presents native completions and every active signature 
 	const completionMenu = page.locator(".cm-tooltip-autocomplete");
 	await expect(completionMenu).toContainText("inv");
 
+	await editor.press("Escape");
+	await expect(completionMenu).toBeHidden();
 	await clickLastTextOccurrence(page, "[2]");
 	const signatureHelp = page.locator(".editor-signature-help");
 	await expect(signatureHelp).toBeVisible();

@@ -2,6 +2,7 @@ import { ref } from "vue";
 import { editorCompletionFacts, prepareEditorCompletion } from "../../../../src/editor/completion";
 import { editorHighlightFacts } from "../../../../src/editor/highlighting";
 import type { EditorModuleAnalysis } from "../../../../src/editor/moduleAnalysis";
+import { editorSignatureHelpFacts } from "../../../../src/editor/signatureHelp";
 import { editorSymbolFacts } from "../../../../src/editor/symbols";
 import { formatAmxDocument } from "../../../../src/formatter/formatAmx";
 import { parseDocumentText } from "../../../../src/parser/parseDocument";
@@ -181,22 +182,34 @@ function analyzeBufferText(text: string, file: string, cursorOffset?: number): T
 	}
 
 	let completions: string[] = [];
+	let signatureHelp: TextAnalysis["signatureHelp"];
 	if (cursorOffset !== undefined) {
 		const offset = Math.max(0, Math.min(text.length, cursorOffset));
 		const prepared = prepareEditorCompletion(text, offset);
 		if (prepared) {
+			let completionAnalysis = prepared.text === text && moduleAnalysis
+				? moduleAnalysis : undefined;
 			try {
-				const completionAnalysis = prepared.text === text && moduleAnalysis
-					? moduleAnalysis : analyzeSingleDocument(prepared.document, file);
+				completionAnalysis ??= analyzeSingleDocument(prepared.document, file);
 				completions = editorCompletionFacts(prepared.text, offset, prepared.document, completionAnalysis, text)
 					.map(item => item.label).slice(0, 200);
 			} catch { completions = []; }
+			const signatureFact = editorSignatureHelpFacts(text, prepared.document, offset, completionAnalysis);
+			if (signatureFact) {
+				const signatures = signatureFact.overloads?.length ? signatureFact.overloads : [signatureFact];
+				signatureHelp = {
+					signatures: signatures.map(({ label, parameters }) => ({ label, parameters })),
+					activeSignature: 0,
+					activeParameter: signatureFact.activeParameter
+				};
+			}
 		}
 	}
 
 	return {
 		diagnostics: analysisError ? analysisDiagnostic(analysisError, file) : [],
 		completions,
+		signatureHelp,
 		highlights: parsedDocument ? editorHighlightFacts(text, parsedDocument).slice(0, 20_000) : [],
 		symbols: moduleAnalysis ? editorSymbolFacts(text, file, moduleAnalysis.document, moduleAnalysis).slice(0, 20_000) : []
 	};

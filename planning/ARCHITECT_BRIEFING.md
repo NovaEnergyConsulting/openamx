@@ -1,3 +1,169 @@
+# Sprint 0167 Builder Closeout (2026-12-28)
+
+## Where things stand
+
+Sprint 0167's focused UI checks now pass, including signature help after the
+Vite test fixture and cursor-placement sequence were corrected. The native
+Graph save/reload check passed on the current committed application revision,
+and desktop/root validation succeeded. V0.28.1 remains open for its separate
+final integrated acceptance; the old Graph incident remains unidentified.
+
+## Executive summary
+
+**Business outcome**: All Sprint 0167 UI residuals now pass focused checks,
+and the current native Graph path has operation-level evidence. The
+signature-help resolution changed only the test harness and test interaction.
+
+**Current focus**: Sprint 0167 is closed. The remaining work is V0.28.1's
+separate full integrated acceptance matrix.
+
+**What is proven**: Diagram 1/0/0, Help 2/0/0, Export 1/0/0, editor focus
+1/0/0, signature help 1/0/0, and current-revision native Graph 1/0/0. Desktop
+typecheck/tests/build:web and root build/tests passed.
+
+**What is not live**: The historical Graph timeout cause/executable remains
+unknown. Full UI/theme/VS Code integrated acceptance and any release or
+readiness claim remain out of scope.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Sprint 0167 focused UI rows | passed | Diagram 1/0/0; Help 2/0/0; Export 1/0/0; focus 1/0/0; signature help 1/0/0. |
+| Current native Graph path | passed | Exact current committed revision; two nodes, no issues, saved position restored after re-entry. |
+| Desktop and root validation | passed | Typecheck, desktop unit/RPC tests, web build, root build, and root tests all passed. |
+| V0.28.1 final integrated acceptance | attention | Full UI/theme/VS Code matrix remains a later sprint; V0.28.1 stays open. |
+
+## Current status
+
+Sprint 0167 is closed with all scoped acceptance and deferred desktop/root
+checks passing. `planning/STATUS.json` records `sprint-closed`, sprint 167.
+No `planning/ROADMAP.md` exists; the V0.28.1 master sprint plan was updated.
+V0.28.1 is not closed.
+
+## Since last sprint
+
+The Vite workflow mock now maps the shared signature helper into
+`TextAnalysis.signatureHelp`. The V0.27 UI test dismisses its completion
+popup before clicking the second `an.add` argument, ensuring the editor emits
+the cursor-position request. The native Graph regression was rebuilt and
+rerun on current HEAD with fresh build and test outputs.
+
+## Architecture / file map
+
+- `desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts`: test-only
+  signature-help result generated through `editorSignatureHelpFacts`.
+- `desktop-app/tests/ui/v27-native-api-editor.pw.ts`: closes autocomplete
+  before the existing signature-help presentation assertions.
+- `desktop-app/tests/ui/project-graph-native.pw.ts`: native WebView2/RPC
+  load, saved-state, drag/save, and reload verification.
+- Existing Sprint 0167 UI changes are committed at the current HEAD:
+  diagram output isolation, 18-topic Help expectation, HTML Export default,
+  and forward-Tab editor focus.
+- `planning/sprints/0167-v0281-residual-issue-repair/builder-evidence.md`:
+  complete command, environment, timing, hash, and changed-file record.
+
+## Decisions
+
+- Keep signature help implemented in the native service; the Vite mock now
+  uses its shared signature helper only for test analysis responses.
+- Preserve all assertions, the focused cursor-at-second-argument behavior,
+  and native service coverage. No signature-related product code changed.
+- Treat Graph results as current-build evidence only for revision
+  `05324d988e3ae6398240ad27fd1fa87f44652f7d`. Do not claim the historical
+  executable was fixed or identified.
+- Close Sprint 0167 only. Keep V0.28.1 open for final integrated acceptance.
+
+## Risks / watch-items
+
+- The historical Graph timeout is still unattributed; the native run proves
+  only the current package and synthetic project.
+- The full UI/theme/VS Code matrix was intentionally left to the final
+  integrated acceptance sprint.
+- The Electrobun package reports version `0.27.0`; no version/release change
+  or readiness claim is authorized by Sprint 0167.
+
+## Open questions for the Architect
+
+No Sprint 0167 questions remain. Plan the separate V0.28.1 final integrated
+acceptance matrix; do not treat this sprint's checks as version closeout.
+
+## Validation / test status
+
+**Tests:** 7 focused UI tests passing, 0 failing.
+
+Help's two tests count as 2/0/0. Desktop `bun run test` passed 9/0 plus the
+typed RPC/service contract checks. Root `bun run test` passed 876/0 across
+59 files with 6,976 expectations. The full UI/theme/VS Code matrix remains
+unrun.
+
+## Evidence
+
+- Current committed revision: `05324d988e3ae6398240ad27fd1fa87f44652f7d`;
+  branch `feat/create-V0.28`. At native build time, the only uncommitted
+  tracked edits were the Vite mock, V0.27 UI test, and planning status. The
+  production build inputs matched committed HEAD; those test-only files are
+  not included in the Electrobun application bundle.
+- From `desktop-app`, exact signature-help command:
+
+  ```powershell
+  bun run test:ui --workers=1 --grep "desktop CodeMirror presents native completions and every active signature overload" --output test-results\sprint0167-signature-help-acceptance-retry1
+  ```
+
+  -> exit 0; 1 passed, 0 failed, 0 skipped. The active `x2` parameter
+  assertion passed.
+- From `desktop-app`, native build and Graph commands:
+
+  ```powershell
+  $env:OPENAMX_ELECTROBUN_BUILD_FOLDER = 'build\sprint0167-native-final'
+  bun run build
+  $env:OPENAMX_ELECTROBUN_BUILD_FOLDER = 'build\sprint0167-native-final'
+  $env:OPENAMX_NATIVE_CDP_URL = 'http://127.0.0.1:9239'
+  bun run test:ui --workers=1 --grep "native Graph RPC loads, saves, and restores graph state" --output test-results\sprint0167-graph-native-current
+  ```
+
+  Build -> exit 0; Graph test -> exit 0, 1 passed, 0 failed, 0 skipped.
+  Package version `0.27.0`; archive SHA-256
+  `9B86D8869A6C3E0D972E0E8330700F7BE41E84EB95569C0A5EFD6BEEFB3B4DAE`.
+  Graph timings: `getProjectGraph` 80.9 ms; initial state load 24.0 ms;
+  state polls 17.1, 4.7, and 13.7 ms; state save 7.5 ms; reloaded state
+  6.9 ms. All returned success; no graph issues; `file:secondary.amx`
+  restored at `(343, 42)`. Detailed JSON is retained under
+  `test-results\sprint0167-graph-native-current`.
+- From `desktop-app`: `bun run typecheck` -> exit 0; `bun run test` ->
+  exit 0, 9 passed, 0 failed, 116 expectations, plus RPC/service contract
+  checks; `bun run build:web` -> exit 0, 4,130 Vite modules and the existing
+  non-fatal chunk advisory.
+- From the repository root: `bun run build` -> exit 0, offline diagram
+  runtime PASS for 11 inputs and TypeScript build complete; `bun run test`
+  -> exit 0, 876 passed, 0 failed, 6,976 expectations across 59 files;
+  `git diff --check` -> exit 0.
+- Protected Sprint 112 hashes remain unchanged:
+  `production-browser-measurements-v2.json` =
+  `448E6CB1D8EB5EC72097B280F4552128867AC29F2C9514C1C6ED6F51AFD30C14`;
+  `standalone-diagram-frame-error.png` =
+  `7C43E8DF4D4D4A1835606064FD8B7A415F3547165F1AC4C0E9CB8D63BEFD66EF`.
+- Earlier diagram, Help, Export, focus, and their historical diagnostic
+  outputs remain recorded in `builder-evidence.md`; none was overwritten.
+
+## Plan corrections
+
+After the mock response was added, evidence showed the UI test left
+autocomplete open: the DOM cursor remained at source offset 83 instead of
+the second argument at offset 114, and no cursor-position RPC was issued.
+Closing the completion popup before the click restored the intended test
+interaction without changing product behavior. The earlier Windows file
+selector issue remains recorded; title-filtered commands were used.
+
+## Recommended next Architect action
+
+**Do**: Plan V0.28.1's final integrated acceptance matrix.
+**Owner**: Architect, with Lead Developer approval.
+**Decision**: Keep V0.28.1 open until the full matrix completes with zero
+failures and zero skips.
+
+---
+
 # ARCHITECT REPLAN — Sprint 0167 Signature-Help Harness and Current-Build Verification (2026-12-28)
 
 ## Where things stand

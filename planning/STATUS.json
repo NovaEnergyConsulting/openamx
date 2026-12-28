@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
+  "phase": "sprint-closed",
   "sprint": "167",
-  "note": "Architect replan is written for Sprint 0167: include the Vite mock's established signatureHelp response and rerun native Graph on current committed HEAD into fresh outputs. Builder implementation and deferred validation remain; Sprint 0167 and V0.28.1 are open."
+  "note": "Sprint 0167 closed with focused UI/Graph acceptance and desktop/root validation passing. Current native Graph evidence is for HEAD 05324d988e3ae6398240ad27fd1fa87f44652f7d only; V0.28.1 remains open for final integrated acceptance."
 }

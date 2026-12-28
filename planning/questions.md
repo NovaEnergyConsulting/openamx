@@ -1,5 +1,13 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0167 Builder Closeout (2026-12-28)
+
+- All Sprint 0167 questions are resolved by the amended mock boundary and
+  the current-HEAD native Graph evidence. No S167-specific Architect
+  decision remains open.
+- V0.28.1 still requires its separately planned final integrated acceptance
+  matrix; do not treat Sprint 0167's focused suites as version closeout.
+
 ## Sprint 0167 Architect Replan (2026-12-28)
 
 - **Resolved:** Include the Vite workflow mock in the Builder-owned area for
