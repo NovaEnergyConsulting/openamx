@@ -54,6 +54,11 @@ context, but V0.28 remains closed and its evidence is not rewritten.
 - **Release boundary:** This plan covers bug fixes and verification only.
   Version metadata changes, packaging, publication, deployment, distribution,
   certification, and platform-readiness claims remain separately controlled.
+- **Lead Developer closeout decision (2026-12-28):** V0.28.1 must remain open
+  until the historical Graph timeout is reproduced and attributed using the
+  affected executable/build and its source revision. Sprint 0167's passing
+  current-build native Graph test is not a substitute. If the historical
+  incident materials remain unavailable, the version stays open.
 
 ## Current Evidence Baseline
 
@@ -151,9 +156,11 @@ skipped across the six files. Neither result is overwritten by this plan.
 
 ## Sprint Sequence
 
-Sprints 0166 and 0167 are closed. Final integrated acceptance remains the
-next unassigned sprint; no final-acceptance sprint number is reserved until
-the evidence-backed scope is planned.
+Sprints 0166 and 0167 are closed. Sprint 0168 is assigned to full
+current-build integrated verification. It is explicitly non-closing while
+the historical Graph incident materials are unavailable. The final
+V0.28.1 closeout remains unassigned until the Graph incident is reproduced
+and attributed.
 
 ### Sprint 164: Reproduction, Product Contract, and Root-Cause Triage
 
@@ -249,21 +256,34 @@ the evidence-backed scope is planned.
   hashes, current package hash, and Graph operation timings. V0.28.1 remains
   open; no historical Graph cause or fix is claimed.
 
-### Final Integrated Acceptance and V0.28.1 Closeout
+### Sprint 0168: Current-Build Integrated Verification
 
-Assign the next available sprint number after the repair work; do not reserve
-a fixed final sprint number until the number of repair sprints is known.
+- Run the full root, desktop, and VS Code verification matrix, including the
+  native WebView2/CDP-gated tests, with zero failures and zero skips.
+- Record operation-level Graph evidence from a dedicated current-build
+  desktop instance and preserve the exact build identity and revision.
+- Append current issue dispositions without rewriting S160-S167 history.
+- The Lead Developer has only a current desktop-app instance available; the
+  historical executable/build, source revision, sanitized project,
+  timestamped app/WebView logs, and triggering action are unavailable.
+  Record the historical Graph incident as blocked. Do not infer its cause
+  from current-build evidence.
+- Sprint 0168 may close as a verification sprint if its acceptance passes.
+  It does not close V0.28.1, even if every current-build suite passes.
 
-- Verify every issue-ledger row is resolved with evidence and a passing
-  regression or an evidence-backed test-contract correction.
-- Run the full verification matrix from the specified working directories.
-  Require zero failures and zero skips, including the native WebView2/CDP
-  test. If any test fails, skips, or cannot reach its assertions, reopen
-  repair work and repeat integrated acceptance after correction.
-- Record visual/native reproduction evidence for Graph and affected desktop
-  UI flows. Preserve the exact historical S160-S166 results.
-- Close V0.28.1 only after all in-scope issues are fixed and every required
-  test passes. No release or distribution approval follows.
+### Historical Graph Incident and V0.28.1 Closeout
+
+- Do not start the historical reproduction until the affected
+  executable/build, exact source revision, sanitized incident project,
+  timestamped app and WebView logs, and triggering action are supplied.
+- Reproduce the incident on that identified build and attribute the timeout
+  to an operation and supported cause. A current-build success does not meet
+  this gate.
+- If reproduction confirms a product defect, plan a separate bounded repair
+  sprint with a focused regression, then repeat the full integrated matrix.
+- Close V0.28.1 only after the historical Graph gate and every other
+  in-scope issue are resolved, and the full required matrix passes with zero
+  failures and zero skips. No release or distribution approval follows.
 
 ## Relevant Files and Surfaces
 
@@ -364,6 +384,9 @@ without separate approval.
   logs, and exact executable plus source revision. Sprint 167 does not wait
   on those unavailable inputs; it tests the current build and states the
   evidence boundary explicitly.
+- **Confirmed closeout gate:** The Lead Developer requires the historical
+  Graph timeout to be reproduced and attributed before V0.28.1 can close.
+  The current desktop instance can support integrated verification only.
 - **Assumption:** No new feature or persistence/RPC contract is intended;
   change existing behavior only where evidence confirms a defect.
 

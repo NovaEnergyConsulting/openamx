@@ -19,3 +19,18 @@ remains closed.
 Only the chart-data-table assertion has a supported S165 test-contract
 correction boundary. The other six rows remain blocked or unresolved, and no
 application or test implementation change is authorized by Sprint 0164.
+
+## Current Dispositions After Sprint 0167
+
+This addendum records later evidence without rewriting the S164 observations
+above.
+
+| Symptom | Current disposition |
+| --- | --- |
+| Diagram playback runtime status | Sprint 0167's isolated focused test passed 1/0/0. No current product defect was reproduced; this does not establish the cause of the earlier observation. |
+| Help topic inventory | Sprint 0167 aligned the expected inventory to all 18 current topics; focused tests passed 2/0/0. |
+| Chart data table | S165/S166 corrected the test contract/frame boundary; the focused test passed 1/0/0. No renderer change was made. |
+| Export format | Sprint 0167 set HTML as the confirmed default; the focused UI test passed 1/0/0. |
+| V0.13 editor focus | Sprint 0167 implemented the confirmed Tab-to-editor behavior; the focused UI test passed 1/0/0. |
+| V0.27 signature help | Sprint 0167 supplied the existing signature-help response in the Vite test mock and dismissed autocomplete before cursor placement; the focused UI test passed 1/0/0. Native service code was unchanged. |
+| Graph RPC timeout | Sprint 0167's native Graph test passed on current committed application revision `05324d988e3ae6398240ad27fd1fa87f44652f7d`. The historical timeout remains unattributed. The Lead Developer requires historical reproduction and attribution before V0.28.1 close; the affected build, project, logs, revision, and triggering action are unavailable. **Blocking.** |

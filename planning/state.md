@@ -1,5 +1,16 @@
 # Planning State
 
+## Sprint 0168 Architect Pack (2026-12-28)
+
+- Assigned Sprint 0168 to current-build integrated verification across root,
+  desktop, and VS Code, including the native WebView2/CDP Graph path.
+- The Lead Developer requires the historical Graph timeout to be reproduced
+  and attributed before V0.28.1 can close. Only a current desktop-app
+  instance is available; the historical executable/build, revision,
+  sanitized project, timestamped logs, and triggering action are unavailable.
+- Sprint 0168 is non-closing for V0.28.1. Current-build verification may
+  close the sprint, but the historical Graph incident remains a hard blocker.
+
 ## Sprint 0167 Builder Closeout (2026-12-28)
 
 - Closed Sprint 0167 after the Vite mock returned signature help using the

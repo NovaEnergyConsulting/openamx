@@ -1,5 +1,5 @@
 {
-  "phase": "sprint-closed",
-  "sprint": "167",
-  "note": "Sprint 0167 closed with focused UI/Graph acceptance and desktop/root validation passing. Current native Graph evidence is for HEAD 05324d988e3ae6398240ad27fd1fa87f44652f7d only; V0.28.1 remains open for final integrated acceptance."
+  "phase": "apply-pack",
+  "sprint": "168",
+  "note": "Sprint 0168 pack assigned for current-build integrated verification. V0.28.1 remains open until the historical Graph timeout is reproduced and attributed; current-build evidence is not a substitute."
 }

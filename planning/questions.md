@@ -1,5 +1,19 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0168 Architect Pack (2026-12-28)
+
+- **Blocking external input:** The historical Graph executable/build, exact
+  source revision, sanitized incident project, timestamped app/WebView logs,
+  and triggering action are unavailable. The Lead Developer has only a
+  current desktop-app instance. V0.28.1 cannot close until the historical
+  incident is reproduced and attributed; do not treat the current instance
+  as a substitute.
+- For Sprint 0168's current-build matrix, the Lead Developer must start a
+  disposable package with an isolated profile and localhost-only CDP endpoint
+  at `http://127.0.0.1:9239`, then provide/confirm the matching build folder.
+  If the endpoint or package cannot be made available, the native UI matrix
+  is blocked, not skipped.
+
 ## Sprint 0167 Builder Closeout (2026-12-28)
 
 - All Sprint 0167 questions are resolved by the amended mock boundary and

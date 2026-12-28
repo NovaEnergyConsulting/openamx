@@ -1,5 +1,17 @@
 # Planning Decisions
 
+## Sprint 0168 Architect Pack (2026-12-28)
+
+- Keep V0.28.1 open until the historical Graph timeout is reproduced and
+  attributed using the affected executable/build, source revision, sanitized
+  project, timestamped app/WebView logs, and triggering action.
+- A current desktop-app instance and Sprint 0167's current-build Graph pass
+  can support current integrated verification only; neither satisfies the
+  historical incident gate.
+- Sprint 0168 may close as a current-build verification sprint after its
+  matrix passes, but it must not close V0.28.1 or make release/readiness
+  claims.
+
 ## Sprint 0167 Builder Closeout (2026-12-28)
 
 - Supply the Vite workflow harness's `TextAnalysis.signatureHelp` using the
