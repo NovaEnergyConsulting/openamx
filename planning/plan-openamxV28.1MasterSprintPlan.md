@@ -66,7 +66,7 @@ showing the current disposition:
 | Chart data table | S165/166 focused chart-security test passes 1/0/0 after the test explicitly enables `showTable` and uses a dedicated sandboxed frame. | Resolved as a test-contract/test-frame correction; no renderer change. Preserve as history and do not reopen. |
 | Export format | S164 observed PDF because the workflow reset its initial selection to PDF. | Lead Developer confirmed HTML is the intended default; preserve other selectable formats. |
 | V0.13 editor focus | S164 observed the editor was not focused after the outline-toggle/Tab sequence. | Lead Developer confirmed the source editor is the intended focus target. |
-| V0.27 signature help | S164 observed `.editor-signature-help` absent for the second `an.add` argument. | Lead Developer confirmed signature help should appear there; trace the native analysis-to-editor path and fix the demonstrated cause. |
+| V0.27 signature help | S164 observed `.editor-signature-help` absent for the second `an.add` argument. Sprint 0167's focused run showed the Vite workflow mock omits `TextAnalysis.signatureHelp`; the native desktop service constructs it. | Amend Sprint 0167 to supply the established response in the Vite test mock for the tested second argument, preserving the UI assertions and native service tests. Do not alter product signature-help code unless a post-mock failure demonstrates a separate cause. |
 | Graph RPC timeout | S162/S163 could not identify the operation or incident build; the Lead Developer has no incident fixture/log bundle available. | Sprint 167 must verify the current build through native RPC using a synthetic temporary project, measure each Graph operation, and fix any reproduced current-build defect. Do not misattribute results to an unknown historical executable. |
 
 The V0.28 full UI run reported 78 passed, 6 failed, and 1 skipped. Preserve
@@ -87,8 +87,10 @@ skipped across the six files. Neither result is overwritten by this plan.
   `getProjectGraphState`, rendering, and `setProjectGraphState` using
   native runtime evidence.
 - Add the narrowest regression at the existing test home for a confirmed
-  defect. Preserve useful integration coverage; do not convert a UI failure
-  into a mock-only pass when the reported issue is in the native app.
+  defect. The signature-help UI check uses a Vite workflow mock, so its
+  fixture response verifies editor presentation only; retain native service
+  contract coverage and do not represent the mock-backed UI result as native
+  service proof.
 - Group repair work by demonstrated ownership and shared files. Help Center
   and export work may be independent if their confirmed changes do not
   overlap. The V0.13 focus and signature-help tracks both touch the editor
@@ -205,6 +207,12 @@ evidence-backed work is complete.
   appear for the tested second `an.add` argument. Diagnose the diagram
   playback-status mismatch after safely routing every test-generated output
   to a unique Sprint 167 directory.
+- The paused signature-help test exercises the Vite workflow harness. Its
+  `analyzeBufferText` omits the `signatureHelp` field, while the native
+  service supplies that field. Sprint 0167 owns a narrowly scoped mock
+  response for the tested second argument; preserve all UI assertions and
+  native service coverage. Do not change product code solely to address the
+  mock omission.
 - Build the current checkout into a Sprint 167-specific Electrobun build
   folder and exercise the actual native WebView2 RPC bridge with a synthetic
   project created in the OS temporary directory. Capture the executable
@@ -216,10 +224,18 @@ evidence-backed work is complete.
   that cause. If it does not reproduce, record the current-build native pass
   and its exact limits; do not claim to have repaired or identified the
   unknown historical executable.
+- The recorded native Graph pass ran with `HEAD` at the S0167 pack commit
+  while Sprint 0167 changes were in the working tree. Rebuild and rerun the
+  native Graph test from the current committed `HEAD` into fresh, previously
+  absent `build\sprint0167-native-final` and
+  `test-results\sprint0167-graph-native-current` paths. Record the exact
+  revision and package identity; retain rather than overwrite the earlier
+  outputs.
 - Keep the related App/editor changes serial because they share integration
   files. Use one-worker focused tests and a distinct, previously absent
-  Playwright output directory for each run. Preserve all S112 and prior-sprint
-  artifacts.
+  Playwright output directory for each new run. Use title filters without a
+  Windows file selector; the first diagram invocation with a backslash file
+  selector was not discovered. Preserve all S112 and prior-sprint artifacts.
 - Do not close V0.28.1 in Sprint 167. Final integrated acceptance still
   requires the full verification matrix, zero failures, and zero skips.
 
@@ -267,6 +283,7 @@ a fixed final sprint number until the number of repair sprints is known.
 - Editor focus and signature help:
   [v13-language-editor.pw.ts](../desktop-app/tests/ui/v13-language-editor.pw.ts),
   [v27-native-api-editor.pw.ts](../desktop-app/tests/ui/v27-native-api-editor.pw.ts),
+  [workflow mockRpc.ts](../desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts),
   [CodeEditor.vue](../desktop-app/src/mainview/CodeEditor.vue), and
   [App.vue](../desktop-app/src/mainview/App.vue).
 - Graph RPC:

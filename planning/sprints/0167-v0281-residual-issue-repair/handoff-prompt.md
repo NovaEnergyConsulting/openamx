@@ -1,9 +1,11 @@
-# Sprint 0167 Builder Handoff: V0.28.1 Residual UI and Graph Repair
+# Sprint 0167 Replanned Builder Handoff: V0.28.1 Residual UI and Graph Repair
 
-You are the Builder for OpenAMX Sprint 0167. Work only from this sprint
-folder and the current V0.28.1 master plan. Sprint 0167 addresses the five
-open S164 UI symptoms and verifies the current native Graph path; it does not
-reopen the completed chart-table correction or close V0.28.1.
+You are resuming OpenAMX Sprint 0167 after the Architect's evidence-based
+replan. Work only from this sprint folder and the current V0.28.1 master
+plan. The remaining work is the signature-help Vite mock response, an exact
+current-revision native Graph verification run, and the deferred desktop/root
+validation. Previously passing focused UI outcomes remain valid evidence.
+Do not reopen the completed chart-table correction or close V0.28.1.
 
 ## Read First
 
@@ -18,6 +20,7 @@ reopen the completed chart-table correction or close V0.28.1.
 - `planning/sprints/0167-v0281-residual-issue-repair/requirements.md`
 - `planning/sprints/0167-v0281-residual-issue-repair/blueprint.md`
 - `planning/sprints/0167-v0281-residual-issue-repair/acceptance.md`
+- `desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts`
 - S164 `issue-ledger.md` and `builder-evidence.md`
 - S165 and S166 `builder-evidence.md`
 - The five focused UI tests and Graph source/test files named in
@@ -27,52 +30,55 @@ reopen the completed chart-table correction or close V0.28.1.
 
 ## Task Contract
 
-- **objective:** Resolve the five remaining UI symptoms against the
-  Lead-Developer-confirmed behavior contracts and establish native
-  current-build evidence for the Graph load/state RPC flow, correcting any
-  cause demonstrated by those tests.
-- **owns:** After a fresh explicit code gate for each proposed edit, change
-  only the residual-specific UI/editor/Graph areas listed in `blueprint.md`;
-  route diagram-test writes to unique Sprint 0167 output paths; add the
-  native Graph regression; run the focused tests/build/type checks; create
-  `builder-evidence.md`; and update Sprint 0167 closeout entries in the
-  planning ledgers, briefing, status, and V0.28.1 master plan.
+- **objective:** Complete Sprint 0167 by supplying the missing
+  signature-help test-mock response, proving native Graph behavior on the
+  exact current revision, and finishing the deferred validation.
+- **owns:** After a fresh explicit code gate, change
+  `desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts` only to
+  return the existing signature-help response for the tested `an.add`
+  second-argument cursor. Run the focused signature-help UI test, rebuild
+  and rerun native Graph using the unique paths in `blueprint.md`, run the
+  deferred desktop/root checks, then update Sprint 0167 evidence and
+  closeout records. Other product/test changes require a separate fresh
+  code gate after new evidence.
 - **must_not:** Reopen the resolved chart-table/preview-image test; change
-  the confirmed Help/Export/focus/signature-help contracts; weaken/remove
-  assertions; modify unrelated features or prior-sprint artifacts; restore,
-  clean, or overwrite existing outputs; use a mock/service-only test as
-  native Graph proof; claim an unknown historical executable was fixed;
-  close V0.28.1 or imply release/readiness authority.
-- **acceptance:** Meet every criterion in `acceptance.md`. All five focused
-  UI rows pass 1/0/0. The native Graph regression proves the current
-  Sprint 0167 build's real RPC/UI round trip with recorded operation timings;
-  any reproduced defect has a gated correction and passing regression.
-- **verification:** From `desktop-app`, run each affected Playwright test
-  separately with one worker and a distinct, absent output path:
+  the confirmed Help/Export/focus/signature-help contracts or weaken UI
+  assertions; change the native signature-help service or CodeEditor solely
+  to address the mock omission; modify unrelated features or prior-sprint
+  artifacts; restore, clean, or overwrite existing outputs; reuse the
+  earlier native build/test output folders; claim an unknown historical
+  executable was fixed; close V0.28.1 or imply release/readiness authority.
+- **acceptance:** Meet every criterion in `acceptance.md`. Preserve the
+  passing prior focused evidence, and get the signature-help UI rerun to
+  pass 1/0/0 with the expected active `x2` parameter. The rebuilt native
+  Graph regression proves the current committed revision's real RPC/UI
+  round trip with recorded operation timings. Complete the deferred desktop
+  and root checks; any new product defect needs a separate evidence-based
+  gate.
+- **verification:** From `desktop-app`, rerun signature-help with one worker,
+  an exact title filter, and a distinct output path absent before the run:
 
   ```powershell
-  bun run test:ui --workers=1 --grep "AMXD009, AMXD010 and AMXD011 clear only the failed diagram and recover without stale geometry" --output test-results\sprint0167-diagram-diagnosis tests\ui\diagram-playback.pw.ts
-  bun run test:ui --workers=1 --output test-results\sprint0167-help tests\ui\help-center.pw.ts
-  bun run test:ui --workers=1 --output test-results\sprint0167-export tests\ui\shell-components.pw.ts
-  bun run test:ui --workers=1 --output test-results\sprint0167-focus tests\ui\v13-language-editor.pw.ts
-  bun run test:ui --workers=1 --output test-results\sprint0167-signature-help tests\ui\v27-native-api-editor.pw.ts
+  bun run test:ui --workers=1 --grep "desktop CodeMirror presents native completions and every active signature overload" --output test-results\sprint0167-signature-help-acceptance
   ```
 
-  Build the native test target with a unique output folder:
+  Confirm `build\sprint0167-native-final` is absent, then build the native
+  test target from current `HEAD`:
 
   ```powershell
-  $env:OPENAMX_ELECTROBUN_BUILD_FOLDER = 'build\sprint0167-native'
+  $env:OPENAMX_ELECTROBUN_BUILD_FOLDER = 'build\sprint0167-native-final'
   bun run build
   ```
 
   With that test-only package running and its WebView2 endpoint assigned to
-  `OPENAMX_NATIVE_CDP_URL`, run from `desktop-app`:
+  `OPENAMX_NATIVE_CDP_URL`, confirm the graph test output path is absent and
+  run from `desktop-app`:
 
   ```powershell
-  bun run test:ui --workers=1 --output test-results\sprint0167-graph-native tests\ui\project-graph-native.pw.ts
+  bun run test:ui --workers=1 --grep "native Graph RPC loads, saves, and restores graph state" --output test-results\sprint0167-graph-native-current
   ```
 
-  Run `bun run typecheck`, `bun run test`, and `bun run build:web` from
+  Then run `bun run typecheck`, `bun run test`, and `bun run build:web` from
   `desktop-app`; run `bun run build`, `bun run test`, `git diff --check`, and
   `git status --short --untracked-files=all` from the repository root.
   After any correction, use a new absent test output directory.
@@ -87,23 +93,26 @@ gate before changing anything.
 
 ## Native Graph Evidence Gate
 
-Build the package from the current checked-out source using the unique
-`OPENAMX_ELECTROBUN_BUILD_FOLDER`. Connect only to that test package through
-its test-only WebView2 CDP endpoint. The new Graph test must fail clearly if
-the endpoint is absent; do not skip it. Use only a synthetic project created
-by the test under the OS temporary directory. Capture revision, package
-identity, each Graph RPC operation/result/duration, and UI save/reload
-evidence. A pass proves the exact current build, not an unknown historical
-executable.
+Build the package from current committed `HEAD` using the unique
+`OPENAMX_ELECTROBUN_BUILD_FOLDER=build\sprint0167-native-final`; confirm the
+folder is absent before building. Connect only to that test package through
+its test-only WebView2 CDP endpoint. The Graph test must fail clearly if the
+endpoint is absent; do not skip it. Use only a synthetic project created by
+the test under the OS temporary directory. Capture current revision,
+worktree status, package identity, each Graph RPC operation/result/duration,
+and UI save/reload evidence. Use the new absent
+`test-results\sprint0167-graph-native-current` output path. A pass proves
+the exact current build, not an unknown historical executable.
 
 ## Test Output and Artifact Gates
 
-Before each focused run, verify its requested `test-results/sprint0167-*`
-directory is absent. If present, stop and request a different approved path.
-Do not replace or clean the shared Playwright result directory. For the
-diagram run, snapshot both protected Sprint 112 output hashes before and
-after, and stop on any unexpected change. Do not run `git restore` or delete
-any artifact.
+Before each new focused run, verify its requested
+`test-results/sprint0167-*` directory is absent. If present, stop and request
+a different path. Do not replace or clean the shared Playwright result
+directory, and do not reuse earlier S0167 outputs. Do not rerun the diagram
+test unless another change affects it; if it is rerun, snapshot both
+protected Sprint 112 output hashes before and after. Do not run `git restore`
+or delete any artifact.
 
 ## Closeout
 

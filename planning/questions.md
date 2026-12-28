@@ -1,5 +1,17 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0167 Architect Replan (2026-12-28)
+
+- **Resolved:** Include the Vite workflow mock in the Builder-owned area for
+  a focused `signatureHelp` response matching the existing native contract.
+  The mock-backed UI test verifies editor presentation only; native service
+  verification remains required.
+- **Remaining execution gates:** Rerun the signature-help UI case into a new
+  absent output directory; rebuild and rerun native Graph against current
+  committed `HEAD` with fresh outputs; then finish the deferred desktop/root
+  validation. If the UI case still fails after the mock correction, preserve
+  cursor/response evidence and request a new scope gate rather than guessing.
+
 ## Sprint 0167 Builder Pause (2026-12-28)
 
 - Architect: should the next Sprint 0167 plan amendment include

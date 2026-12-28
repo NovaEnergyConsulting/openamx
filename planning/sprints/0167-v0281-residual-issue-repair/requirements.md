@@ -26,6 +26,8 @@ test-contract correction completed in Sprints 0165-0166.
   `desktop-app/tests/ui/shell-components.pw.ts`,
   `desktop-app/tests/ui/v13-language-editor.pw.ts`, and
   `desktop-app/tests/ui/v27-native-api-editor.pw.ts`
+- Signature-help UI test harness:
+  `desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts`
 - Graph service/UI path:
   `desktop-app/src/shared/rpc.ts`,
   `desktop-app/src/bun/index.ts`,
@@ -48,6 +50,10 @@ test-contract correction completed in Sprints 0165-0166.
   source editor.
 - Signature help is shown for `an.add` at its second argument in an
   executable AMX block.
+- The Vite workflow harness used by the signature-help UI test must return a
+  `TextAnalysis.signatureHelp` response consistent with the existing native
+  signature-help contract; this test-fixture response verifies CodeEditor
+  presentation and does not replace native service coverage.
 - The diagram test may route all generated outputs to a unique Sprint 0167
   location and run once for diagnosis. Existing artifacts are not to be
   overwritten or restored.
@@ -69,14 +75,24 @@ test-contract correction completed in Sprints 0165-0166.
   formats, and update Help Center copy to say HTML is the initial default.
 - Make the confirmed outline/Tab sequence focus the source editor, with a
   focused UI regression.
-- Diagnose and correct the confirmed signature-help expectation at the
-  second `an.add` argument. Trace cursor offset, `analyzeBuffer` response,
-  and CodeEditor presentation before selecting a fix.
+- Complete the signature-help UI verification boundary. The paused run
+  established that the Vite workflow mock's `analyzeBufferText` omits
+  `signatureHelp`, while the native desktop service constructs that field.
+  Add a narrowly scoped mock response for the tested second `an.add`
+  argument, conforming to the existing `TextAnalysis.signatureHelp`
+  contract. Preserve the UI assertions and native service implementation.
+  If the focused UI test still fails after the mock change, collect the
+  cursor/response evidence and stop for a fresh code gate before expanding
+  scope.
 - Add a native Graph UI/RPC regression that uses a synthetic temporary
   project and the current Sprint 0167 build. Cover graph load, saved-state
   load, state save, and persistence/reload; record operation-level timing and
-  result/error evidence. Fix a native defect only after its cause is
-  demonstrated.
+  result/error evidence. The paused run records `1743908273c495159550efd02d452705b923170d`
+  as `HEAD`, but its build used the in-progress Sprint 0167 working tree;
+  rebuild and rerun the Graph regression from the current committed `HEAD`
+  using new, absent build and test-output paths so the final result is
+  attributable to an exact revision. Fix a native defect only after its
+  cause is demonstrated.
 - Run the focused affected UI tests, relevant desktop type/build checks, and
   desktop unit/RPC tests. Record evidence and update only Sprint 0167 closeout
   entries plus the V0.28.1 master plan.
@@ -87,6 +103,8 @@ test-contract correction completed in Sprints 0165-0166.
   test already passes 1/0/0 without a renderer change.
 - Changing the Help catalog to 17 entries, changing Export's confirmed HTML
   default, or changing the confirmed editor focus/signature-help behavior.
+- Changing the native signature-help service or CodeEditor behavior solely
+  to address the proven omission in the Vite test mock.
 - Inferring a Graph timeout cause from the old screenshot, mock harness,
   service-only tests, or current source inspection.
 - Claiming a fix to an unidentified historical executable. A passing native
@@ -109,11 +127,12 @@ test-contract correction completed in Sprints 0165-0166.
   compare the two protected Sprint 112 outputs before/after the run; stop and
   report unexpected changes.
 - Build the native test target with
-  `OPENAMX_ELECTROBUN_BUILD_FOLDER=build/sprint0167-native` so this sprint
-  does not replace a prior stable package. Use a test-only WebView2 CDP
-  endpoint and a project created by the test under the OS temporary
-  directory. The native Graph test must fail clearly if the endpoint is
-  unavailable; it must not silently skip.
+  `OPENAMX_ELECTROBUN_BUILD_FOLDER=build\sprint0167-native-final`, after
+  confirming that path is absent, so this sprint does not replace the prior
+  package. Use a test-only WebView2 CDP endpoint and a project created by the
+  test under the OS temporary directory. The native Graph test must fail
+  clearly if the endpoint is unavailable; it must not silently skip. Use a
+  new absent Playwright output path for this current-revision run.
 - Test the UI files serially with one worker. Keep App/editor-integrated
   changes serial; do not parallelize files sharing those surfaces.
 - Preserve unrelated worktree changes. Do not restore or clean test output.
@@ -131,3 +150,12 @@ test-contract correction completed in Sprints 0165-0166.
 - Sprint 0164 did not inventory the shared Playwright results directory.
   Sprint 0167 uses a new output directory per focused test invocation and
   stops if a requested path already exists.
+- The signature-help UI regression runs through the Vite workflow harness.
+  The harness omitted the `signatureHelp` field even though the native
+  service implements it; Sprint 0167 now owns only the test-mock response
+  needed to verify the existing editor presentation contract. The UI test
+  remains paired with native service tests.
+- The previous Graph pass was built while `HEAD` still named the Sprint 0167
+  pack commit and the implementation existed in the working tree. Rebuild
+  and rerun against the current committed revision with fresh output paths
+  before using it as final Sprint 0167 Graph evidence.

@@ -52,22 +52,29 @@
    actual focus order and the editor's focus API; implement the smallest
    accessible focus correction so the source editor receives focus. Keep the
    existing focus assertion and add no unrelated keyboard changes.
-4. **Signature help:** capture the cursor offset for the second `an.add`
-   argument, the result from `analyzeBuffer`, and the editor's rendered
-   signature-help state. Reuse the existing service contract checks where
-   possible. Correct only the directly evidenced gap; preserve overload and
-   active-parameter assertions.
+4. **Signature help:** the paused run established that the Vite workflow
+   mock's `analyzeBufferText` omits `TextAnalysis.signatureHelp`; the real
+   desktop service already constructs that response. Add a narrowly scoped
+   mock response for the tested second `an.add` argument, matching the
+   existing signature/overload and active-parameter contract. Preserve all
+   UI assertions and do not change the native service or CodeEditor to fix a
+   test-fixture omission. Rerun the focused UI test with a new absent output
+   path. If it still fails, record the cursor offset and mock response, then
+   stop for a fresh file-by-file code gate before expanding scope.
 5. Coordinate source edits to `App.vue` and editor integration serially.
    Present distinct code gates for diagnosis and correction whenever a
    diagnostic result changes the proposed file list.
 
 ### Stage 4: Exercise the Current Native Graph Path
 
-1. Build from the exact checked-out source using the unique
-   `OPENAMX_ELECTROBUN_BUILD_FOLDER=build\sprint0167-native` output. Record
-   the revision and the executable/package metadata. Start the test-only
-   Windows WebView2 package with CDP enabled, following the established
-   native test precedent; do not connect to an unrelated running app.
+1. The earlier native pass used the in-progress Sprint 0167 working tree
+   while `HEAD` was `1743908273c495159550efd02d452705b923170d`; the sprint
+   changes are now committed. Rebuild from the current committed `HEAD` using
+   the fresh, absent
+   `OPENAMX_ELECTROBUN_BUILD_FOLDER=build\sprint0167-native-final` output.
+   Record `git rev-parse HEAD`, worktree status, and executable/package
+   metadata. Start only that test package with a test-only Windows WebView2
+   CDP endpoint, following the established native test precedent.
 2. Add `desktop-app/tests/ui/project-graph-native.pw.ts`. It must fail (not
    skip) if `OPENAMX_NATIVE_CDP_URL` is missing or the `views://mainview/`
    page is unavailable. Use `chromium.connectOverCDP`, locate the real
@@ -90,17 +97,21 @@
 
 ### Stage 5: Verify and Close
 
-1. Run each focused UI test with one worker and its own absent
-   Sprint 0167 output directory. Rerun an affected test after a correction
-   only after the relevant code gate and with a different absent output
-   directory.
-2. Run desktop `typecheck`, desktop unit/RPC tests, desktop web build, and
+1. Retain the passing focused evidence already recorded for diagram, Help,
+   Export, focus, and the prior native Graph pass. Do not reuse or overwrite
+   their outputs. Run the signature-help UI test after the mock correction
+   with a new absent output path. If any other source surface changes, rerun
+   its focused test with another new absent path.
+2. Rebuild and rerun native Graph on current `HEAD` as described in Stage 4,
+   using new absent build and Playwright output paths. Do not reuse
+   `build\sprint0167-native` or `test-results\sprint0167-graph-native`.
+3. Run desktop `typecheck`, desktop unit/RPC tests, desktop web build, and
    root build/tests. Do not run the full UI/theme/VS Code matrix here; retain
    it for final integrated acceptance.
-3. Run `git diff --check`; inspect final worktree status and the changed-file
+4. Run `git diff --check`; inspect final worktree status and the changed-file
    list. Confirm protected Sprint 112 hashes are unchanged and no generated
    output overwrote earlier evidence.
-4. Create `builder-evidence.md`. Update only the Sprint 0167 entries in
+5. Create `builder-evidence.md`. Update only the Sprint 0167 entries in
    `planning/state.md`, `planning/decisions.md`, `planning/questions.md`,
    `planning/STATUS.json`, and `planning/ARCHITECT_BRIEFING.md`. Update the
    master plan's issue statuses with exact evidence; do not rewrite S160-S166
@@ -119,6 +130,8 @@ Potential source/test files are limited to the confirmed residual surfaces:
 - `desktop-app/src/mainview/CodeEditor.vue`
 - `desktop-app/tests/ui/v13-language-editor.pw.ts`
 - `desktop-app/tests/ui/v27-native-api-editor.pw.ts`
+- `desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts` (test-only
+  signature-help response for the established UI contract)
 - `desktop-app/tests/ui/project-graph-native.pw.ts` (new)
 - Graph source only if a native failure demonstrates the cause:
   `desktop-app/src/shared/rpc.ts`,
@@ -138,30 +151,29 @@ generated file may be changed.
 
 ## Verification Commands
 
-Run each Playwright command from `desktop-app`, one at a time, after confirming
-its output path does not exist:
+From `desktop-app`, rerun the signature-help UI test after the mock change.
+Use the exact title filter without a Windows file selector; the earlier
+backslash selector caused Playwright to report `No tests found`. Confirm the
+new output path is absent first:
 
 ```powershell
-bun run test:ui --workers=1 --grep "AMXD009, AMXD010 and AMXD011 clear only the failed diagram and recover without stale geometry" --output test-results\sprint0167-diagram-diagnosis tests\ui\diagram-playback.pw.ts
-bun run test:ui --workers=1 --output test-results\sprint0167-help tests\ui\help-center.pw.ts
-bun run test:ui --workers=1 --output test-results\sprint0167-export tests\ui\shell-components.pw.ts
-bun run test:ui --workers=1 --output test-results\sprint0167-focus tests\ui\v13-language-editor.pw.ts
-bun run test:ui --workers=1 --output test-results\sprint0167-signature-help tests\ui\v27-native-api-editor.pw.ts
+bun run test:ui --workers=1 --grep "desktop CodeMirror presents native completions and every active signature overload" --output test-results\sprint0167-signature-help-acceptance
 ```
 
-From `desktop-app`, build the current native package into the unique build
-folder:
+From `desktop-app`, after confirming the build folder is absent, build the
+current native package:
 
 ```powershell
-$env:OPENAMX_ELECTROBUN_BUILD_FOLDER = 'build/sprint0167-native'
+$env:OPENAMX_ELECTROBUN_BUILD_FOLDER = 'build\sprint0167-native-final'
 bun run build
 ```
 
 With that exact test-only package running and its WebView2 CDP endpoint in
-`OPENAMX_NATIVE_CDP_URL`, run the native graph regression from `desktop-app`:
+`OPENAMX_NATIVE_CDP_URL`, confirm the test output path is absent, then run
+the native graph regression from `desktop-app`:
 
 ```powershell
-bun run test:ui --workers=1 --output test-results\sprint0167-graph-native tests\ui\project-graph-native.pw.ts
+bun run test:ui --workers=1 --grep "native Graph RPC loads, saves, and restores graph state" --output test-results\sprint0167-graph-native-current
 ```
 
 After any correction, use a new absent output directory, for example

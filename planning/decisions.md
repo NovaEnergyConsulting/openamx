@@ -1,5 +1,20 @@
 # Planning Decisions
 
+## Sprint 0167 Architect Replan (2026-12-28)
+
+- Include `desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts` in
+  Sprint 0167 ownership only to supply the established `signatureHelp`
+  response for the focused `an.add` second-argument UI case. Treat this as a
+  test-fixture boundary correction; do not modify the native signature-help
+  service or CodeEditor solely to resolve the mock omission.
+- Preserve the earlier Graph run but do not use its recorded base revision as
+  final exact-current-revision evidence. Rebuild and rerun the native Graph
+  regression from current committed `HEAD` in new, absent output locations.
+- Use Playwright title filters without Windows file selectors for new focused
+  runs; retain every earlier test result and output directory.
+- Keep Sprint 0167 and V0.28.1 open until the signature UI rerun, current
+  revision Graph rerun, and deferred desktop/root verification are complete.
+
 ## Sprint 0167 Builder Pause (2026-12-28)
 
 - Keep the Vite workflow harness's signature-help omission unresolved until

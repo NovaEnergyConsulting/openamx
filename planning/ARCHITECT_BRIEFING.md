@@ -1,3 +1,67 @@
+# ARCHITECT REPLAN — Sprint 0167 Signature-Help Harness and Current-Build Verification (2026-12-28)
+
+## Where things stand
+
+Sprint 0167 has focused passes for diagram status, Help, Export, editor
+focus, and native Graph. Its signature-help UI failure is explained by a
+missing `signatureHelp` field in the Vite workflow test mock, not by evidence
+of a native service defect. The plan now gives the Builder narrow ownership
+of that fixture response and requires a fresh native Graph run against the
+current committed revision; the sprint and V0.28.1 remain open.
+
+## Executive summary
+
+**Business outcome**: Partial. The approved UI contracts and the prior
+current-build Graph round trip passed, but the signature-help UI rerun and
+deferred integrated checks remain outstanding.
+
+**Current focus**: Resume Sprint 0167 with the Vite mock correction, repeat
+native Graph verification on exact current `HEAD`, and complete desktop/root
+validation.
+
+**What is proven**: Diagram 1/0/0, Help 2/0/0, Export 1/0/0, editor focus
+1/0/0, and the prior native Graph test 1/0/0 are documented in the Builder
+evidence. The signature UI failure is traced to the Vite mock omitting the
+response field that the native service already creates.
+
+**What is not live**: The mock-backed signature-help UI test has not passed;
+desktop unit/RPC tests and root build/tests remain deferred; the prior Graph
+package result is not yet rerun from the exact committed `HEAD`; and the
+historical Graph executable remains unidentified.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Diagram, Help, Export, and editor focus rows | passed | Focused Builder runs: 1/0/0, 2/0/0, 1/0/0, and 1/0/0. |
+| Prior current-build Graph path | passed | Native WebView2/RPC load, save, and restore passed 1/0/0; a current-`HEAD` rerun is still required for final provenance. |
+| Signature-help UI acceptance | attention | Vite workflow mock omitted `TextAnalysis.signatureHelp`; amended scope now includes a fixture response and a fresh focused rerun. |
+| Integrated validation and Sprint 0167 closeout | attention | Desktop unit/RPC and root build/test commands remain unrun; V0.28.1 stays open. |
+
+## Plan corrections
+
+The original Sprint 0167 handoff omitted
+`desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts`, even though
+the failing editor UI test receives analysis through that Vite mock. The
+plan now scopes only the missing test response, keeps native service
+verification, and prohibits product-code changes based solely on the mock
+omission. The earlier native run recorded the pack commit as `HEAD` while
+Sprint 0167 changes were in the working tree; the Builder must rerun Graph
+against the current committed revision and use new, absent output folders.
+The first diagram invocation also used a Windows backslash file selector
+that Playwright did not discover, so remaining focused commands use title
+filters without file selectors. Earlier outputs remain preserved.
+
+## Recommended next Architect action
+
+**Do**: Hand the amended Sprint 0167 pack to the Builder for a fresh code
+gate on the single Vite mock file, then require the signature test, exact
+current-revision native Graph run, and deferred desktop/root checks.
+**Owner**: Builder, with Lead Developer approval at the code gate.
+**Decision**: Include only the test-harness response needed to exercise the
+existing signature-help contract. Keep Sprint 0167 and V0.28.1 open until
+the remaining acceptance evidence is complete.
+
 ## Where things stand
 
 The Help, Export, outline-focus, diagram-status, and current-build Graph

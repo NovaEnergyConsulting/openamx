@@ -1,5 +1,21 @@
 # Planning State
 
+## Sprint 0167 Architect Replan (2026-12-28)
+
+- Reviewed the Builder's pause evidence. The focused signature-help UI test
+  runs through the Vite workflow harness, whose `analyzeBufferText` omits
+  `TextAnalysis.signatureHelp`; the native desktop service already constructs
+  this response. Sprint 0167 now explicitly owns the test-only mock response
+  for the existing `an.add` second-argument UI contract.
+- The earlier native Graph result recorded pack commit
+  `1743908273c495159550efd02d452705b923170d` as `HEAD` while implementation
+  changes were in the working tree. The current committed revision is
+  `cdbec3d15707a5c7bb5fcdd7b493a44a1956825b`; rebuild and rerun native Graph
+  on that exact revision into new, absent build/test-output paths.
+- Preserve the prior passing focused UI outcomes and all diagnostic outputs.
+  Signature-help acceptance and deferred desktop/root validation remain
+  incomplete. Sprint 0167 and V0.28.1 remain open pending Builder execution.
+
 ## Sprint 0167 Builder Pause (2026-12-28)
 
 - Implemented the approved diagram output isolation, Help/Export behavior,
