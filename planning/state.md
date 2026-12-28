@@ -1,5 +1,19 @@
 # Planning State
 
+## Sprint 0167 Builder Pause (2026-12-28)
+
+- Implemented the approved diagram output isolation, Help/Export behavior,
+  outline focus correction, and native Graph regression. Focused tests for
+  those rows pass; the current-build native Graph RPC/UI round trip also
+  passed with a saved node position restored after re-entering Graph view.
+- The signature-help UI test fails because its Vite workflow mock does not
+  return `signatureHelp`. The real desktop service contract covers the
+  expected result, but the implicated mock is outside Sprint 0167's
+  Builder-Owned Areas and remains unchanged.
+- The Lead Developer requested an Architect replan. Sprint 0167 is paused,
+  not closed; broad desktop/root validation remains deferred and V0.28.1
+  remains open.
+
 ## Sprint 0167 Architect Pack (2026-12-28)
 
 - Prepared Sprint 0167 to resolve the five remaining UI rows from the S164

@@ -1,5 +1,17 @@
 # Planning Decisions
 
+## Sprint 0167 Builder Pause (2026-12-28)
+
+- Keep the Vite workflow harness's signature-help omission unresolved until
+  the Architect updates Sprint 0167 scope or chooses another verification
+  boundary. Do not edit the out-of-pack `mockRpc.ts` from this Builder session.
+- Treat the passing native Graph test as evidence only for revision
+  `1743908273c495159550efd02d452705b923170d` and the isolated
+  `build\sprint0167-native` package. Do not attribute it to the unidentified
+  historical Graph executable.
+- Keep Sprint 0167 and V0.28.1 open; preserve S160-S166 evidence and all
+  isolated test outputs.
+
 ## Sprint 0167 Architect Pack (2026-12-28)
 
 - Keep all 18 Help Center topics, including `language-v0.27`.

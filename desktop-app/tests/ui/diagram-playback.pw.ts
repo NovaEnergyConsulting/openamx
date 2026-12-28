@@ -1,18 +1,20 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
-import { chromium, expect, test, type Page } from "@playwright/test";
+import { chromium, expect, test, type Page, type TestInfo } from "@playwright/test";
 
 const repositoryRoot = resolve(import.meta.dirname, "../../..");
-const artifactsDirectory = resolve(repositoryRoot, "planning/sprints/0112-v18-scene-serialization-render-compatibility/artifacts/ui");
-const rawArtifactsDirectory = resolve(repositoryRoot, "planning/sprints/0112-v18-scene-serialization-render-compatibility/artifacts/raw");
 const legacyArtifactsDirectory = resolve(repositoryRoot, "planning/sprints/0080-v13-interactive-html-desktop-preview/artifacts");
-mkdirSync(artifactsDirectory, { recursive: true });
 const grammarPath = resolve(repositoryRoot, "planning/sprints/0078-v13-diagram-contract-feasibility-gate/grammar-examples.md");
 const contract = readFileSync(grammarPath, "utf8").replace(/\r\n/g, "\n");
+
+function createTestOutputDirectory(testInfo: TestInfo, name: string): string {
+	const directory = testInfo.outputPath(name);
+	mkdirSync(directory, { recursive: true });
+	return directory;
+}
 
 function fixture(id: string): string {
 	const heading = contract.indexOf(`### ${id} —`);
@@ -177,8 +179,8 @@ async function localRequests(page: Page, action: () => Promise<void>): Promise<s
 	return attempted;
 }
 
-test("standalone local-file playback is paused, accessible, independent, responsive and offline", async ({ page }) => {
-	const directory = mkdtempSync(join(tmpdir(), "openamx-diagram-html-"));
+test("standalone local-file playback is paused, accessible, independent, responsive and offline", async ({ page }, testInfo) => {
+	const directory = createTestOutputDirectory(testInfo, "fixtures");
 	const browserErrors: string[] = [];
 	page.on("pageerror", error => browserErrors.push(error.message));
 	page.on("console", message => { if (message.type() === "error") browserErrors.push(message.text()); });
@@ -248,7 +250,7 @@ test("standalone local-file playback is paused, accessible, independent, respons
 		const bounds = await crank.locator("svg").boundingBox();
 		if (!bounds) throw new Error("Crank SVG has no visible bounds.");
 		expect(bounds.width / bounds.height).toBeCloseTo(1.6, 1);
-		await page.screenshot({ path: join(artifactsDirectory, "standalone-diagram-playback.png"), fullPage: true });
+		await page.screenshot({ path: testInfo.outputPath("standalone-diagram-playback.png"), fullPage: true });
 		await page.setViewportSize({ width: 420, height: 900 });
 		const resized = await crank.locator("svg").boundingBox();
 		if (!resized) throw new Error("Resized crank SVG has no visible bounds.");
@@ -279,8 +281,8 @@ test("standalone local-file playback is paused, accessible, independent, respons
 	}
 });
 
-test("AMXD009, AMXD010 and AMXD011 clear only the failed diagram and recover without stale geometry", async ({ page }) => {
-	const directory = mkdtempSync(join(tmpdir(), "openamx-diagram-errors-"));
+test("AMXD009, AMXD010 and AMXD011 clear only the failed diagram and recover without stale geometry", async ({ page }, testInfo) => {
+	const directory = createTestOutputDirectory(testInfo, "fixtures");
 	const browserErrors: string[] = [];
 	page.on("pageerror", error => browserErrors.push(error.message));
 	page.on("console", message => { if (message.type() === "error") browserErrors.push(message.text()); });
@@ -317,7 +319,7 @@ test("AMXD009, AMXD010 and AMXD011 clear only the failed diagram and recover wit
 			});
 			await expect(diagrams.nth(1).locator('[data-diagram-element="independentPoint"]')).toHaveAttribute("cx", "25");
 			if (item.id === "D-NEG-24") {
-				await page.screenshot({ path: join(artifactsDirectory, "standalone-diagram-frame-error.png"), fullPage: true });
+				await page.screenshot({ path: testInfo.outputPath("standalone-diagram-frame-error.png"), fullPage: true });
 			}
 			await failed.getByRole("button", { name: /Reset/ }).click();
 			await expect(alert).toBeHidden();
@@ -329,10 +331,10 @@ test("AMXD009, AMXD010 and AMXD011 clear only the failed diagram and recover wit
 	}
 });
 
-test("generated composition matches in-process frames in standalone browser playback", async ({ page }) => {
+test("generated composition matches in-process frames in standalone browser playback", async ({ page }, testInfo) => {
 	const htmlPath = resolve(repositoryRoot, "planning/sprints/0112-v18-scene-serialization-render-compatibility/artifacts/outputs/64-cap-composition-v2.html");
 	const evidencePath = resolve(repositoryRoot, "planning/sprints/0112-v18-scene-serialization-render-compatibility/artifacts/raw/production-composition-v2.json");
-	const browserEvidencePath = join(rawArtifactsDirectory, "production-browser-measurements-v2.json");
+	const browserEvidencePath = testInfo.outputPath("production-browser-measurements-v2.json");
 	const evidence = JSON.parse(readFileSync(evidencePath, "utf8")) as CompositionEvidence;
 	const browserErrors: string[] = [];
 	page.on("pageerror", error => browserErrors.push(error.message));
@@ -408,10 +410,10 @@ test("generated composition matches in-process frames in standalone browser play
 		staticExports: evidence.staticExports
 	};
 	writeFileSync(browserEvidencePath, `${JSON.stringify(browserEvidence, null, 2)}\n`, "utf8");
-	await page.screenshot({ path: join(artifactsDirectory, "64-cap-composition-v2.png"), fullPage: true });
+	await page.screenshot({ path: testInfo.outputPath("64-cap-composition-v2.png"), fullPage: true });
 	console.log(JSON.stringify(browserEvidence));
 
-	const corruptHtmlPath = resolve(repositoryRoot, "planning/sprints/0112-v18-scene-serialization-render-compatibility/artifacts/outputs/64-cap-composition-corrupt-v2.html");
+	const corruptHtmlPath = testInfo.outputPath("64-cap-composition-corrupt-v2.html");
 	const unsupportedEnvelope = gzipSync(Buffer.from(JSON.stringify({ version: 99 }), "utf8")).toString("base64");
 	const corruptHtml = readFileSync(htmlPath, "utf8").replace(
 		/(<script type="application\/json" data-diagram-model data-encoding="gzip-base64">)[^<]+/,
@@ -433,8 +435,8 @@ test("generated composition matches in-process frames in standalone browser play
 	expect(browserErrors).toEqual([]);
 });
 
-test("repeated loop emissions retain all models and stay within measured preview resource limits", async ({ page }) => {
-	const directory = mkdtempSync(join(tmpdir(), "openamx-diagram-resource-"));
+test("repeated loop emissions retain all models and stay within measured preview resource limits", async ({ page }, testInfo) => {
+	const directory = createTestOutputDirectory(testInfo, "fixtures");
 	try {
 		createRenderedFixtures(directory);
 		const htmlPath = join(directory, "stress.html");
@@ -495,8 +497,8 @@ test("repeated loop emissions retain all models and stay within measured preview
 	}
 });
 
-test("desktop preview bridge reports frame diagnostics in the active token-bound lifecycle", async ({ page }) => {
-	const directory = mkdtempSync(join(tmpdir(), "openamx-diagram-desktop-bridge-"));
+test("desktop preview bridge reports frame diagnostics in the active token-bound lifecycle", async ({ page }, testInfo) => {
+	const directory = createTestOutputDirectory(testInfo, "fixtures");
 	try {
 		createRenderedFixtures(directory);
 		await page.goto("/");
@@ -532,7 +534,7 @@ test("desktop preview bridge reports frame diagnostics in the active token-bound
 		await page.getByRole("button", { name: "Details" }).click();
 		await expect(page.locator(".runtime-details [role=alert]")).toContainText("AMXD011");
 		await expect(page.locator(".runtime-details [role=alert]")).toContainText(":14:8");
-		await page.screenshot({ path: join(artifactsDirectory, "desktop-preview-harness-diagram-error.png"), fullPage: true });
+		await page.screenshot({ path: testInfo.outputPath("desktop-preview-harness-diagram-error.png"), fullPage: true });
 		await frame.locator("[data-openamx-diagram]").nth(0).getByRole("button", { name: /Reset/ }).click();
 		await expect(page.locator(".runtime-details [role=alert]")).toHaveCount(0);
 	} finally {
@@ -540,10 +542,10 @@ test("desktop preview bridge reports frame diagnostics in the active token-bound
 	}
 });
 
-test("stable packaged desktop preview runs diagrams in its sandboxed WebView2 host", async () => {
+test("stable packaged desktop preview runs diagrams in its sandboxed WebView2 host", async ({}, testInfo) => {
 	test.skip(!process.env.OPENAMX_NATIVE_CDP_URL, "Requires a running stable package with a test-only WebView2 CDP endpoint.");
 	const cdpUrl = process.env.OPENAMX_NATIVE_CDP_URL!;
-	const directory = mkdtempSync(join(tmpdir(), "openamx-diagram-native-package-"));
+	const directory = createTestOutputDirectory(testInfo, "native-package");
 	const project = join(directory, "project");
 	const projectState = join(project, ".openamx");
 	const reportPath = join(project, "report.amx");
@@ -631,7 +633,7 @@ ${repeatedElements}
 		});
 		await expect(frame.locator("[data-openamx-diagram]").nth(1).locator('[data-diagram-element="independentPoint"]')).toHaveAttribute("cx", "25");
 		await frame.locator("[data-openamx-diagram]").nth(0).getByRole("alert").scrollIntoViewIfNeeded();
-		await page.screenshot({ path: join(artifactsDirectory, "desktop-preview-native-package.png"), fullPage: true });
+		await page.screenshot({ path: testInfo.outputPath("desktop-preview-native-package.png"), fullPage: true });
 		await frame.locator("[data-openamx-diagram]").nth(0).getByRole("button", { name: /Reset/ }).click();
 		await expect(page.locator(".runtime-status").last()).not.toContainText("AMXD011");
 
@@ -692,7 +694,7 @@ ${repeatedElements}
 			incrementalHeapBytes
 		}));
 		await resourceFrame.locator("[data-openamx-diagram]").first().scrollIntoViewIfNeeded();
-		await page.screenshot({ path: join(artifactsDirectory, "desktop-preview-native-repeated-emissions.png"), fullPage: true });
+		await page.screenshot({ path: testInfo.outputPath("desktop-preview-native-repeated-emissions.png"), fullPage: true });
 		await cdp.detach();
 	} finally {
 		rmSync(directory, { recursive: true, force: true });

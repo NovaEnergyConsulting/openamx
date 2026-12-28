@@ -301,6 +301,11 @@ function replaceText(text: string) {
 }
 
 function focus() { editor?.focus(); }
+function focusEditorOnForwardTab(event: KeyboardEvent) {
+	if (event.shiftKey) return;
+	event.preventDefault();
+	focus();
+}
 function openSearch() { if (editor) { editor.focus(); openSearchPanel(editor); } }
 
 function selectLocation(line: number, column: number) {
@@ -383,7 +388,7 @@ onUnmounted(() => { editor?.destroy(); editor = undefined; });
 	<div v-if="path.endsWith('.amx')" class="editor-tools">
 		<button class="editor-outline-toggle" type="button"
 			:aria-expanded="outlineOpen" aria-controls="openamx-document-outline"
-			@click="outlineOpen = !outlineOpen">{{ outlineOpen ? "Hide outline" : "Show outline" }}</button>
+			@click="outlineOpen = !outlineOpen" @keydown.tab="focusEditorOnForwardTab">{{ outlineOpen ? "Hide outline" : "Show outline" }}</button>
 		<button class="editor-outline-toggle" type="button"
 			:aria-expanded="workspaceSymbolsOpen" aria-controls="openamx-workspace-symbols"
 			@click="workspaceSymbolsOpen = !workspaceSymbolsOpen">Workspace symbols</button>

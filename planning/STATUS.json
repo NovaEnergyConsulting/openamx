@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
+  "phase": "awaiting-approval",
   "sprint": "167",
-  "note": "Sprint 0167 Architect Pack: resolve the five remaining S164 UI symptoms against confirmed behavior decisions and verify the current native Graph RPC path with a synthetic temporary project. Preserve S160-S166 evidence; do not claim an unknown historical Graph executable was fixed."
+  "note": "Sprint 0167 is paused at the Lead Developer's request, awaiting Architect replan for the signature-help Vite harness boundary. The native Graph path passed only on the exact current build; Sprint 0167 and V0.28.1 remain open."
 }

@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 const expectedTopicIds = [
-	"getting-started", "starters", "language", "language-v0.12", "language-v0.13", "language-v0.14", "language-v0.16", "language-v0.9", "documents",
+	"getting-started", "starters", "language", "language-v0.12", "language-v0.13", "language-v0.14", "language-v0.16", "language-v0.27", "language-v0.9", "documents",
 	"project-explorer", "commands", "workbench-layout", "data", "preview-export", "recovery", "diagnostics", "release-notes"
 ];
 const expectedSearchTerms = [
@@ -11,6 +11,7 @@ const expectedSearchTerms = [
 	["language-v0.13", "language v0.13 diagram animated animation time canvas crank slider battery resistor line rectangle circle text arrow playback scrub loop AMXD PDF DOCX accessibility offline"],
 	["language-v0.14", "language v0.14 is type check structural record enum list optional nullable measurement dimension PI E sin cos tan asin acos atan sinh cosh tanh asinh acosh atanh ln log exp len trim left right format Unicode code points locale grouping percent currency AMXSL001 AMXSL002 AMXSL003 AMXSL004 AMXSL005 AMXSL006"],
 	["language-v0.16", "language v0.16 function body function bodies statements braced expression body return AMXF4001 AMXF4002 AMX3002 AMX3006 lexical local scope parameter list copy deep nested array loop fallback"],
+	["language-v0.27", "language v0.27 numerical API native an array matrix broadcasting dtype measurement Complex FFT random Generator seeded transpiler TypeScript allclose"],
 	["language-v0.12", "language v0.12 record inheritance extends override effective fields enum enumeration primitive values braced if expression statement return AMX3011 AMX3021"],
 	["language-v0.9", "v0.9 migration record constructor equals = colon annotation string escape interpolation list index dimension unit measurement conversion JSON CSV"],
 	["documents", "active tab import source editor save intelligence rename"],

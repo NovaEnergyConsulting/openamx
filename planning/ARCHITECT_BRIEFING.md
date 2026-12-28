@@ -1,5 +1,203 @@
 ## Where things stand
 
+The Help, Export, outline-focus, diagram-status, and current-build Graph
+checks now pass in focused runs. The signature-help UI check still fails
+because its Vite test harness does not provide signature-help data, and that
+harness is outside the current sprint ownership. Work is paused for an
+Architect replan; Sprint 0167 and V0.28.1 remain open.
+
+## Executive summary
+
+**Business outcome**: Partial. The confirmed Help/Export/focus behaviors and
+the current native Graph state round trip are verified; signature-help UI
+acceptance is blocked at the harness boundary.
+
+**Current focus**: Await an Architect scope replan before touching the
+out-of-pack Vite RPC mock. Resume remaining desktop/root validation afterward.
+
+**What is proven**: The diagram lifecycle test passed 1/0/0 with protected
+Sprint 112 outputs unchanged; Help passed 2/0/0; Export passed 1/0/0; focus
+passed 1/0/0; and native Graph passed 1/0/0 on the exact Sprint 0167 build.
+
+**What is not live**: The signature-help UI regression remains failing, the
+broader desktop/root suites were deferred, and no result identifies or fixes
+the unknown historical Graph executable. Sprint 0167 is not closed.
+
+## Readiness signals
+
+| Signal | Status | Evidence |
+| --- | --- | --- |
+| Approved diagram, Help, Export, and focus rows | passed | Final focused runs: 1/0/0, 2/0/0, 1/0/0, and 1/0/0 respectively. |
+| Current native Graph path | passed | Real WebView2/RPC test loaded two nodes, saved a drag, and restored it after re-entering Graph view. |
+| Signature-help UI expectation | attention | The Vite mock's `analyzeBufferText` returns no `signatureHelp`; its source is outside the current Builder-Owned Areas. |
+| Integrated validation and sprint closeout | attention | Desktop/root unit suites and root build/tests remain unrun pending the requested replan. |
+
+## Current status
+
+Sprint 0167 is paused at the Lead Developer's request, awaiting Architect
+replanning of the signature-help test boundary. Approved edits and focused
+evidence are retained; the out-of-pack mock is unchanged. V0.28.1 remains
+open, and no roadmap/master-plan completion row was changed.
+
+## Since last sprint
+
+The diagram test now routes generated files to its per-test output folder.
+Help expects all 18 topics, Export starts with HTML, and forward Tab from the
+outline toggle focuses the source editor. A new native Graph test passes on
+the current isolated package. Signature-help investigation traced the
+failure to the Vite mock, not the native service response path.
+
+## Architecture / file map
+
+- `desktop-app/tests/ui/diagram-playback.pw.ts`: all generated test outputs
+  are isolated under Playwright `testInfo.outputPath()`.
+- `desktop-app/tests/ui/help-center.pw.ts` and
+  `desktop-app/src/mainview/components/help-content.json`: 18-topic catalog
+  contract and HTML-default Help copy.
+- `desktop-app/src/mainview/App.vue` and
+  `desktop-app/tests/ui/shell-components.pw.ts`: HTML export default,
+  `.html` filename, and focused assertion.
+- `desktop-app/src/mainview/CodeEditor.vue`: forward-Tab focus from outline
+  toggle to CodeMirror.
+- `desktop-app/tests/ui/project-graph-native.pw.ts`: native WebView2/RPC
+  Graph load, save, and restore regression.
+- `planning/sprints/0167-v0281-residual-issue-repair/builder-evidence.md`:
+  partial evidence and pause boundary.
+
+## Decisions
+
+- Leave `desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts`
+  unchanged until the Architect updates sprint ownership or selects another
+  explicit verification route.
+- Treat Graph evidence as current-build-only for revision
+  `1743908273c495159550efd02d452705b923170d`; do not attribute it to the
+  unidentified historical executable.
+- Preserve all S160-S166 records and outputs. Do not close Sprint 0167 or
+  V0.28.1.
+
+## Risks / watch-items
+
+- Signature-help UI acceptance is not met; the actual numeric cursor offset
+  was not logged during the failed Vite-harness run.
+- The root and desktop unit/RPC suites have not been run in this paused
+  session. The native build included `build:web`, but the standalone command
+  remains deferred.
+- The passing native Graph run proves only this checkout/package and its
+  synthetic project; it does not identify the historical timeout cause.
+- The first diagram invocation used a Windows backslash file selector that
+  Playwright did not discover. The title-filtered retry passed; preserve both
+  output directories.
+
+## Open questions for the Architect
+
+- Should the next sprint amendment include the Vite harness mock so it
+  returns the established signature-help response, or move this UI check to
+  a native verification boundary?
+- What exact regression and acceptance command should be used after that
+  boundary is replanned?
+
+## Validation / test status
+
+**Tests:** 6 passing, 1 failing.
+
+The latest focused outcomes are diagram 1/0/0, Help 2/0/0, Export 1/0/0,
+focus 1/0/0, native Graph 1/0/0, and signature help 0/1/0. An earlier focus
+diagnosis failed before the approved correction; the final focus run passed.
+The first diagram command discovered no tests and was retried with an exact
+title filter. Broader desktop/root validation was deferred at the Lead
+Developer's request.
+
+## Evidence
+
+- Initial revision and branch: `1743908273c495159550efd02d452705b923170d`,
+  `feat/create-V0.28`; starting worktree was clean.
+- From `desktop-app`, exact focused commands (one worker; each output path
+  absent before the run):
+
+  ```powershell
+  bun run test:ui --workers=1 --grep "AMXD009, AMXD010 and AMXD011 clear only the failed diagram and recover without stale geometry" --output test-results\sprint0167-diagram-diagnosis tests\ui\diagram-playback.pw.ts
+  bun run test:ui --workers=1 --grep "AMXD009, AMXD010 and AMXD011 clear only the failed diagram and recover without stale geometry" --output test-results\sprint0167-diagram-diagnosis-retry1
+  bun run test:ui --workers=1 --grep "bundled help keeps stable topics|help frame stays viewport-bounded" --output test-results\sprint0167-help
+  bun run test:ui --workers=1 --grep "runtime panel preserves details, job, output and bottom-only layout" --output test-results\sprint0167-export
+  bun run test:ui --workers=1 --grep "desktop CodeMirror exposes V0.13 diagram language services and outline" --output test-results\sprint0167-focus-diagnosis
+  bun run test:ui --workers=1 --grep "desktop CodeMirror exposes V0.13 diagram language services and outline" --output test-results\sprint0167-focus-acceptance
+  bun run test:ui --workers=1 --grep "desktop CodeMirror presents native completions and every active signature overload" --output test-results\sprint0167-signature-diagnosis
+  $env:OPENAMX_ELECTROBUN_BUILD_FOLDER = 'build\sprint0167-native'
+  $env:OPENAMX_NATIVE_CDP_URL = 'http://127.0.0.1:9238'
+  bun run test:ui --workers=1 --grep "native Graph RPC loads, saves, and restores graph state" --output test-results\sprint0167-graph-native
+  bun run typecheck
+  $env:OPENAMX_ELECTROBUN_BUILD_FOLDER = 'build\sprint0167-native'
+  bun run build
+  ```
+
+- `bun run typecheck` -> exit 0. Native `bun run build` -> exit 0; Vite
+  emitted its existing large-chunk advisory. Package version `0.27.0`;
+  `OpenAMX Desktop-Setup.tar.zst` SHA-256
+  `669492BB3980053FAB740CE0F73BA491C516BAE462DE1F21EE6D0867E1CE5AE1`.
+- Diagram retry command, from `desktop-app`:
+  `bun run test:ui --workers=1 --grep "AMXD009, AMXD010 and AMXD011 clear only the failed diagram and recover without stale geometry" --output test-results\sprint0167-diagram-diagnosis-retry1`
+  -> exit 0; 1 passed, 0 failed, 0 skipped. The earlier
+  `test-results\sprint0167-diagram-diagnosis` invocation exited 1 with
+  `No tests found`; it is preserved and was not reused.
+- Help command with `--grep "bundled help keeps stable topics|help frame stays viewport-bounded"` and output
+  `test-results\sprint0167-help` -> exit 0; 2 passed, 0 failed, 0 skipped.
+- Export command with `--grep "runtime panel preserves details, job, output and bottom-only layout"` and output
+  `test-results\sprint0167-export` -> exit 0; 1 passed, 0 failed, 0 skipped.
+- Focus diagnosis in `test-results\sprint0167-focus-diagnosis` -> exit 1;
+  0 passed, 1 failed, 0 skipped at the source-editor focus assertion.
+  After the approved correction, the same title-filtered test in
+  `test-results\sprint0167-focus-acceptance` -> exit 0; 1 passed, 0 failed,
+  0 skipped.
+- Signature-help diagnosis command with
+  `--grep "desktop CodeMirror presents native completions and every active signature overload"` and output
+  `test-results\sprint0167-signature-diagnosis` -> exit 1; 0 passed,
+  1 failed, 0 skipped because `.editor-signature-help` was absent.
+- Native command from `desktop-app`, with
+  `OPENAMX_ELECTROBUN_BUILD_FOLDER=build\sprint0167-native` and
+  `OPENAMX_NATIVE_CDP_URL=http://127.0.0.1:9238`, using
+  `--grep "native Graph RPC loads, saves, and restores graph state"` and
+  output `test-results\sprint0167-graph-native` -> exit 0; 1 passed,
+  0 failed, 0 skipped. `graph-rpc-evidence.json` records:
+  `getProjectGraph` 66.7 ms; initial `getProjectGraphState` 6.4 ms;
+  post-drag state polls 13.2, 12.9, and 4.5 ms; `setProjectGraphState`
+  13.4 ms; reloaded state 9.4 ms. All returned `ok: true`; two nodes rendered,
+  issues were empty, and `file:secondary.amx` restored at `(343, 42)`.
+- Both protected Sprint 112 hashes were unchanged before/after diagram run:
+  `production-browser-measurements-v2.json` =
+  `448E6CB1D8EB5EC72097B280F4552128867AC29F2C9514C1C6ED6F51AFD30C14`;
+  `standalone-diagram-frame-error.png` =
+  `7C43E8DF4D4D4A1835606064FD8B7A415F3547165F1AC4C0E9CB8D63BEFD66EF`.
+- `git diff --check` -> exit 0. The native package process was stopped;
+  only the isolated test profile and the empty failed extraction directory
+  were removed. Test-result directories and the unique build package remain.
+- Not run: desktop `bun run test`, standalone `bun run build:web`, root
+  `bun run build`, root `bun run test`, and the full remaining UI acceptance.
+
+## Plan corrections
+
+The handoff omitted the Vite workflow harness's `mockRpc.ts` from
+Builder-Owned Areas. The existing UI test uses that mock, and its
+`analyzeBufferText` does not return `signatureHelp` for cursor analysis, so
+the accepted UI behavior cannot be demonstrated by the current harness.
+The Architect must amend the boundary or choose another verification route;
+the Builder did not add an out-of-pack edit. Also, Playwright did not discover
+the diagram file when passed as a Windows backslash selector; an exact title
+filter discovered and passed the intended test.
+
+## Recommended next Architect action
+
+**Do**: Replan Sprint 0167's signature-help verification boundary, then
+provide a new Builder-ready scope and verification command.
+**Owner**: Architect, with Lead Developer approval.
+**Decision**: Keep the mock unchanged until the amendment is written; retain
+the current evidence and leave Sprint 0167/V0.28.1 open.
+
+---
+
+## Sprint 0167 Architect Pack Snapshot (2026-12-28)
+
+## Where things stand
+
 The chart-security check is now green after correcting its test setup and
 preview-frame boundary; no renderer change was needed. Five earlier UI
 symptoms remain, and the reported Graph timeout has no incident files or

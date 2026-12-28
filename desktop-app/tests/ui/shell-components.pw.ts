@@ -50,7 +50,10 @@ test("runtime panel preserves details, job, output and bottom-only layout", asyn
 	await expect(cancel).toHaveCount(0);
 
 	await page.getByRole("button", { name: "Export active document" }).click();
-	await page.getByRole("dialog", { name: "Export" }).getByRole("button", { name: /Choose destination/ }).click();
+	const exportDialog = page.getByRole("dialog", { name: "Export" });
+	await expect(exportDialog.getByLabel("Format")).toHaveValue("html");
+	await expect(exportDialog.getByLabel("File name")).toHaveValue("report.html");
+	await exportDialog.getByRole("button", { name: /Choose destination/ }).click();
 	await expect(page.locator(".runtime-drawer .export-status")).toContainText("Saved report.html");
 	await page.getByRole("button", { name: "Open exported file" }).click();
 	await expect(page.locator(".runtime-drawer .runtime-status").first()).toContainText("Opened report.html");

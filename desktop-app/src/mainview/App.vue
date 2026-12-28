@@ -1818,9 +1818,9 @@ async function openExportWorkflow() {
 	exportDialogError.value = "";
 	exportOutputs.value = [];
 	exportOutputsTruncated.value = false;
-	exportFormat.value = "pdf";
+	exportFormat.value = "html";
 	exportBinding.value = "";
-	exportFileName.value = `${label(document.value) ?? 'report'}.pdf`;
+	exportFileName.value = `${label(document.value) ?? 'report'}.html`;
 	try {
 		const discovered = await executeJob("discover-outputs");
 		if (document.value?.path !== path || document.value.revision !== revision) return;

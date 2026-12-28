@@ -1,5 +1,16 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0167 Builder Pause (2026-12-28)
+
+- Architect: should the next Sprint 0167 plan amendment include
+  `desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts` so the Vite
+  editor harness can return the existing signature-help contract, or should
+  the UI expectation be verified through a different explicitly scoped
+  native boundary? The Builder did not change this out-of-pack file.
+- After replanning, rerun the focused signature-help test with a new,
+  previously absent output path, then resume the remaining desktop/root
+  verification before any sprint closeout.
+
 ## Sprint 0167 Architect Pack (2026-12-28)
 
 - No product-behavior decision is open for the five UI residuals: the Lead
