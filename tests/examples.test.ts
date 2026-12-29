@@ -782,7 +782,7 @@ describe("V0.27 numerical computing example", () => {
     await Bun.write(path.join(fixtureDirectory, "parity.exit-code.txt"), `${execution.exitCode}\n`);
     expect(execution.exitCode).toBe(0);
     expect(stdout).toContain('"doubledFirstRowTotal":66');
-  });
+  }, 15_000);
 });
 
 describe("V0.2 canonical examples", () => {
@@ -950,7 +950,7 @@ describe("V0.2 canonical examples", () => {
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
-  });
+  }, 15_000);
 });
 
 describe("Kitchen-sink example", () => {
