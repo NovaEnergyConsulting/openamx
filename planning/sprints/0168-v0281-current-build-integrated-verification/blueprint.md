@@ -1,5 +1,9 @@
 # Sprint 0168 Blueprint: V0.28.1 Current-Build Integrated Verification
 
+> Archived: The Lead Developer closed Sprint 0168 and V0.28.1 on
+> 2026-12-29, waiving the remaining matrix and historical incident gates.
+> Do not execute this original blueprint or carry its unmet steps forward.
+
 ## Approach
 
 1. Read the current V0.28.1 master plan, Sprint 0167 evidence, and the
@@ -36,11 +40,9 @@
    failure requiring an explicit report; do not restore or clean the files.
 9. Append the current dispositions and Sprint 0168 evidence to planning
    records while preserving all historical S160-S167 outcomes.
-10. Record the historical Graph evidence gate as blocked: the Lead Developer
-    has no affected historical executable/build, source revision, sanitized
-    incident project, timestamped app/WebView logs, or triggering action.
-    Do not try to infer the historical cause from the current instance.
-    Regardless of current-suite results, V0.28.1 remains open.
+10. Preserve the historical Graph and integrated-matrix evidence as recorded.
+    The final Lead Developer decision waives these gates for this cycle;
+    unrun verification is not claimed as passed.
 
 ## Files to Update
 
@@ -93,11 +95,7 @@ bun run test
 
 ## Outcome Rules
 
-- If the full matrix passes with zero failures and zero skips, close Sprint
-  0168 as a current-build verification sprint, but keep V0.28.1 open.
-- If a test fails, skips, does not reach assertions, or cannot start, record
-  the exact evidence and leave the matrix incomplete. Do not repair or weaken
-  tests in this sprint.
-- If the historical Graph incident materials remain unavailable, preserve
-  that external blocker in the issue ledger and questions. Do not mark the
-  Graph incident resolved or close V0.28.1.
+The original completion rules above were superseded by the Lead Developer's
+2026-12-29 closeout disposition. Sprint 0168 and V0.28.1 are closed with the
+remaining matrix and historical reproduction waived. Preserve the evidence
+boundary and do not represent unrun checks as passing.

@@ -1,51 +1,45 @@
-# Sprint 0168 Builder Blocked Briefing
+# V0.28.1 Closeout Briefing
 
 ## Where things stand
 
-The stable desktop package built, but its launcher still fails with an
-installer error after two tries. A separately authorized fix gave graph
-construction and preview invalidation targeted 15-second RPC budgets; the
-reopened dev app now shows the Graph canvas and Runtime `SUCCESS` for the
-project. Focused checks pass, but Sprint 0168's full integrated matrix and
-the historical Graph incident gate remain open.
+The Lead Developer closed the V0.28.1 development cycle on 2026-12-29 after
+personally verifying that all fixes work as expected. The current-dev Graph
+timeout repair and focused checks are recorded; the full integrated matrix
+and historical Graph reproduction were not run and were explicitly waived
+for this cycle. These unrun checks are not reported as passing and are not
+carry-forward blockers.
 
 ## Executive summary
 
-**Business outcome**: The current dev Graph timeout is resolved for the
-opened project by extending only the two slow/queued Graph-transition RPC
-requests.
+**Business outcome**: All V0.28.1 fixes were accepted by the Lead Developer
+after personal verification. The version development cycle is closed.
 
-**Current focus**: Resolve the stable-package launch prerequisite, then run
-the full Sprint 0168 integrated matrix.
+**Current focus**: None for V0.28.1. Future-version planning is independent.
 
-**What is proven**: The stable package build passed at revision
-`f8720a6a90e2c93f9c88b45b162dfd7bf1b814df`. The generated app launcher and
-Setup stub have the same SHA-256; matching installer sidecars were
-hash-verified. Two focused Graph UI tests, desktop typecheck, desktop
-unit/RPC tests, and desktop web build pass. The relaunched dev app renders the
-Graph canvas and reports Runtime `SUCCESS`.
+**What is proven**: The Lead Developer attests that all fixes work as
+expected. Sprint 0168's focused Graph UI tests passed 2/0/0; desktop
+typecheck, unit/RPC tests (9/0), and web build passed. The relaunched dev app
+rendered Graph and Runtime `SUCCESS`.
 
-**What is not live**: The native Graph test, full UI/theme/desktop/root/VS
-Code matrix, and historical Graph timeout reproduction were not run. The
-historical timeout remains unattributed.
+**What is not live**: The full integrated UI/theme/root/VS Code matrix and
+historical Graph reproduction were not run. The historical cause remains
+unattributed; the Lead Developer waived these items for V0.28.1 closeout.
+No release or distribution approval follows.
 
 ## Readiness signals
 
 | Signal | Status | Evidence |
 | --- | --- | --- |
-| Sprint 0168 stable package build | passed | Desktop `bun run build` exited 0 at the exact current revision. |
-| Stable package launch and CDP endpoint | attention | The stable launcher returned the installer-incomplete message twice; the dev app did not expose port 9239 or demonstrate profile isolation. |
-| Current dev Graph behavior | passed | Graph canvas renders and Runtime reports `SUCCESS`; no timeout text after scoped request-budget changes. |
-| Current-build integrated matrix | attention | No suite ran; the matrix is incomplete, not passed or skipped. |
-| Historical Graph incident gate | attention | Original executable/build, revision, project, logs, and triggering action remain unavailable. |
+| Lead Developer behavior acceptance | passed | Lead Developer personally verified all V0.28.1 fixes and accepted the cycle. |
+| Focused automated checks | passed | Sprint 0168 focused Graph UI 2/0/0 and desktop unit/RPC 9/0; typecheck and web build passed. |
+| Full integrated matrix | attention | Not run; explicitly waived for this cycle and not represented as passed. |
+| Historical Graph reproduction | attention | Not run; explicitly waived for this cycle; cause remains unattributed. |
 
 ## Current status
 
-The separately approved Graph timeout repair is implemented and verified,
-but Sprint 0168 is not closed: the stable package/CDP matrix remains
-incomplete. `planning/STATUS.json` is `building`, sprint 168. No
-`planning/ROADMAP.md` exists; the V0.28.1 master plan records the remaining
-launch and historical-incident blockers. V0.28.1 remains open.
+Sprint 0168 and V0.28.1 are closed by explicit Lead Developer acceptance.
+The full matrix and historical Graph reproduction were waived; no test-pass
+claim is made for unrun suites. Release and distribution remain separate.
 
 ## Since last sprint
 
@@ -83,38 +77,29 @@ algorithm remain unchanged.
 ## Decisions
 
 - The root `bun run run:app` app is a dev build and is not the stable
-  package/CDP verification target.
+  package/CDP verification target; its earlier launch results remain
+  historical evidence only.
 - Before the second targeted request budget was added, the Graph canvas
   loaded but Runtime still showed a timeout. Extending
   `invalidatePreviewTargets` cleared the visible Runtime timeout in the
   relaunched dev app. Exact handler durations were not measured.
-- The historical Graph executable, source revision, sanitized project,
-  timestamped logs, and triggering action remain unavailable.
-- Keep Sprint 0168 incomplete until the exact stable package can be started
-  with a disposable profile and CDP bound to `127.0.0.1:9239`.
-- Keep V0.28.1 open until its historical Graph timeout is reproduced and
-  attributed using the original incident evidence.
+- The Lead Developer identified the archived V0.27.0 stable package as the
+  affected historical build, but its incident project, logs, and trigger
+  remain unavailable. Historical attribution was waived for this cycle.
+- The Lead Developer waived Sprint 0168's remaining stable-package matrix
+  and closed the sprint/version on 2026-12-29. These are not carry-forward
+  requirements.
 
 ## Risks / watch-items
 
-- The generated Setup stub and app launcher are byte-identical, and neither
-  launch attempt produced a usable app or CDP endpoint.
-- The added `.installer` directory did not resolve the reported error; do
-  not make more package changes without an agreed procedure.
-- Current-build Graph behavior is unknown for Sprint 0168; Sprint 0167's
-  pass remains evidence only for its recorded build and revision.
-- The historical Graph incident is an external blocker; current package
-  behavior cannot replace the missing incident evidence.
+- The historical Graph cause remains unattributed, and the integrated matrix
+  remains unrun. Both are accepted, non-blocking residuals for this closed
+  cycle; do not treat them as current V0.28.1 work.
 
 ## Open questions for the Architect
 
-- What supported package-assembly or direct-launch procedure runs this exact
-  stable Windows package in an isolated profile without replacing or
-  attaching to the normal installation?
-- Which exact command/configuration exposes the test-only WebView2/CDP
-  endpoint at `127.0.0.1:9239` for that package?
-- Should Sprint 0168 resume with that procedure, or should the launch
-  prerequisite receive a separate bounded sprint?
+None for V0.28.1. The Lead Developer explicitly closed the cycle with the
+remaining verification and historical-attribution items waived.
 
 ## Validation / test status
 
@@ -192,13 +177,25 @@ one-second timeout. Targeted 15-second budgets resolved the visible timeout
 without changing the global default. Exact handler durations remain
 unmeasured, and no historical Graph cause was established.
 
+Architect follow-up (2026-12-29): read-only package inspection found the Setup
+bootstrap and payload, but no verified isolated direct-launch procedure.
+`chromiumFlags` is documented for CEF, not the Windows native WebView2
+renderer; no project-configured WebView2 CDP/user-data path was verified.
+The Lead Developer confirmed the archived `releases/0.27.0/windows-x64`
+stable Windows package is the affected historical build. Its manifest source
+commit is `e5bbf78d6622f040e200aae37c815f6a896103eb` and its installer hash
+matches the manifest; release evidence says manual install/launch was not
+performed. The sanitized incident project, timestamped app/WebView logs, and
+triggering action remain unavailable, so historical reproduction and
+attribution were not performed. The Lead Developer's 2026-12-29 decision
+waives these items for this cycle; no new suite or launch attempt was made.
+
 ## Recommended next Architect action
 
-**Do**: Define a safe launch procedure for the exact Sprint 0168 stable
-package, then run its full integrated matrix.
+**Do**: Begin future-version planning independently; do not reopen V0.28.1
+for its waived residuals.
 
 **Owner**: Architect and Lead Developer.
 
-**Decision**: Preserve the current-dev fix and failed stable-launch evidence.
-Keep V0.28.1 open until the full matrix and historical Graph incident gate
-are satisfied.
+**Decision**: V0.28.1 development cycle is closed by Lead Developer
+acceptance. Unrun tests remain unrun; no release authority is implied.

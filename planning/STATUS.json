@@ -1,5 +1,5 @@
 {
-  "phase": "building",
+  "phase": "sprint-closed",
   "sprint": "168",
-  "note": "The separately authorized Graph-timeout repair is implemented and verified in the relaunched dev app: getProjectGraph and preview invalidation use targeted 15-second budgets; the global 1-second default is unchanged. Focused UI tests, desktop typecheck/unit-RPC tests, and web build pass. Sprint 0168 full matrix and historical Graph incident gate remain open."
+  "note": "Sprint 0168 and V0.28.1 development are closed by explicit Lead Developer acceptance. All fixes were personally verified. The full integrated matrix and historical Graph reproduction were waived; unrun checks are not claimed as passing. No release or distribution approval follows."
 }

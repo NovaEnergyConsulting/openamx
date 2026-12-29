@@ -1,10 +1,19 @@
 # Sprint 0168 Requirements: V0.28.1 Current-Build Integrated Verification
 
-## Goal
+## Original Goal (Historical)
 
 Run the complete current-build verification matrix for V0.28.1, including the
-native WebView2 Graph path, and record the historical Graph incident as an
-unresolved closeout blocker. Sprint 0168 is not authorized to close V0.28.1.
+native WebView2 Graph path, and record the historical Graph incident's then
+unresolved status. This was the original sprint scope and has been superseded
+by the final Lead Developer closeout disposition below.
+
+## Final Closeout Disposition (2026-12-29)
+
+The Lead Developer personally verified that all V0.28.1 fixes work as
+expected and accepted closure of Sprint 0168 and V0.28.1. The remaining
+integrated matrix and historical Graph reproduction/attribution requirements
+were explicitly waived for this cycle. Unrun checks are not reported as
+passing; no release or distribution approval follows.
 
 ## Inputs
 
@@ -12,8 +21,8 @@ unresolved closeout blocker. Sprint 0168 is not authorized to close V0.28.1.
 - `planning/ARCHITECT_BRIEFING.md` and Sprint 0167
   `builder-evidence.md`
 - Sprint 0164 `issue-ledger.md`, with its historical observations preserved
-- Lead Developer decision: V0.28.1 stays open until the historical Graph
-  timeout is reproduced and attributed.
+- The Lead Developer's 2026-12-28 closeout decision is superseded by the
+  explicit 2026-12-29 acceptance and waiver.
 - Lead Developer has only a current desktop-app instance available. The
   historical executable/build, source revision, sanitized project,
   timestamped app/WebView logs, and triggering action are unavailable.
@@ -46,7 +55,7 @@ unresolved closeout blocker. Sprint 0168 is not authorized to close V0.28.1.
   timeout without its exact affected executable/build, revision, project,
   logs, and triggering action.
 - Product, test, fixture, harness, or assertion changes.
-- Closing V0.28.1, release preparation, version changes, or readiness claims.
+- Release preparation, version changes, or distribution/readiness claims.
 - Reopening the chart-table correction or any Sprint 0167 contract decision.
 - Cleaning, restoring, or overwriting pre-existing outputs or artifacts.
 
@@ -64,5 +73,5 @@ unresolved closeout blocker. Sprint 0168 is not authorized to close V0.28.1.
 - Do not edit source or test files. If verification identifies a defect,
   preserve evidence and request a separate Architect scope and Builder code
   gate.
-- Even if every current-build suite passes, keep V0.28.1 open until the
-  historical Graph timeout is reproduced and attributed.
+- The original matrix and historical incident conditions are waived for this
+  cycle; preserve the evidence boundary and do not claim unrun checks passed.

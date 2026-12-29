@@ -10,17 +10,17 @@ preview frame boundary; the focused test now passes 1/0/0 without product
 renderer changes. Five UI symptoms remain: diagram playback status, Help topic
 inventory, export default, editor focus, and signature help were the S164
 baseline. Sprint 0167's focused UI checks now pass for all five, and the
-current native Graph path passes on the exact current committed revision.
-The historical Graph RPC timeout remains unattributed to a request or build.
-V0.28.1's separate final integrated acceptance is still required.
+current dev Graph path works after the targeted timeout repair. The Lead
+Developer personally verified that all V0.28.1 fixes work as expected and
+closed the development cycle on 2026-12-29.
 
 Use an evidence-first sequence: reproduce and classify every recorded
 symptom, confirm the intended product behavior, repair the demonstrated
 causes with focused regressions, and continue through as many repair sprints
-as necessary. Close V0.28.1 only when every confirmed issue in scope is
-resolved and the full repository test matrix completes with zero failures
-and zero skips. A blocked reproduction or an unresolved test failure keeps
-the work open; it is not a successful disposition.
+as necessary. The original full-matrix and historical Graph reproduction
+gates were explicitly waived by the Lead Developer for this cycle. Their
+non-execution remains accurately recorded; the waiver does not claim those
+checks passed or authorize release activities.
 
 The user's request in this planning session is the V0.28.1 feature brief. No
 separate V0.28.1 brief was found in the planning directory. The V0.28 plan,
@@ -32,9 +32,10 @@ context, but V0.28 remains closed and its evidence is not rewritten.
 - **Version and scope:** Target V0.28.1. Cover all seven recorded symptoms
   below and any additional reproducible UI defects found while investigating
   those symptoms and running the required test matrix.
-- **Test completion:** Run all repository test scripts, including the root,
-  desktop unit/RPC, desktop UI and theme, and VS Code suites. Acceptance
-  requires zero failures and zero skips.
+- **Original test target:** Run all repository test scripts, including the
+  root, desktop unit/RPC, desktop UI and theme, and VS Code suites. The Lead
+  Developer waived the remaining integrated matrix as a V0.28.1 closeout
+  condition on 2026-12-29; unrun suites are not represented as passing.
 - **Test integrity:** Keep tests strong. Fix implementation behavior to the
   confirmed contract. Change an assertion only when independent evidence
   establishes that the product contract changed; do not weaken or remove
@@ -45,20 +46,17 @@ context, but V0.28 remains closed and its evidence is not rewritten.
   `an.add` at its second argument in an executable block. The diagram test
   may be changed to route generated artifacts to a unique Sprint 167 output
   location before one diagnostic run.
-- **Graph evidence approach:** No incident fixture, logs, or target executable
-  is available. Do not wait for those materials: build and test the current
-  checkout using a synthetic project in an OS temporary directory and the
-  actual native WebView2/RPC path. This establishes current-build behavior;
-  it must not be presented as a root cause or repair of an unidentified
-  historical executable unless the timeout is reproduced there.
+- **Graph closeout:** The Lead Developer waived historical timeout
+  reproduction/attribution as a V0.28.1 closeout condition on 2026-12-29.
+  The historical cause remains unattributed and is not carried forward as an
+  active V0.28.1 item.
 - **Release boundary:** This plan covers bug fixes and verification only.
   Version metadata changes, packaging, publication, deployment, distribution,
   certification, and platform-readiness claims remain separately controlled.
-- **Lead Developer closeout decision (2026-12-28):** V0.28.1 must remain open
-  until the historical Graph timeout is reproduced and attributed using the
-  affected executable/build and its source revision. Sprint 0167's passing
-  current-build native Graph test is not a substitute. If the historical
-  incident materials remain unavailable, the version stays open.
+- **Superseded Lead Developer closeout decision (2026-12-28):** The earlier
+  requirement to reproduce and attribute the historical Graph timeout was
+  superseded by the Lead Developer's explicit closeout decision on
+  2026-12-29.
 
 ## Current Evidence Baseline
 
@@ -156,11 +154,10 @@ skipped across the six files. Neither result is overwritten by this plan.
 
 ## Sprint Sequence
 
-Sprints 0166 and 0167 are closed. Sprint 0168 is assigned to full
-current-build integrated verification. It is explicitly non-closing while
-the historical Graph incident materials are unavailable. The final
-V0.28.1 closeout remains unassigned until the Graph incident is reproduced
-and attributed.
+Sprints 0166-0168 and the V0.28.1 development cycle are closed. Sprint 0168's
+original full-matrix plan was not completed; the Lead Developer accepted the
+fixes and waived the remaining matrix and historical incident gates. No
+further V0.28.1 execution is planned.
 
 ### Sprint 164: Reproduction, Product Contract, and Root-Cause Triage
 
@@ -246,40 +243,42 @@ and attributed.
   Playwright output directory for each new run. Use title filters without a
   Windows file selector; the first diagram invocation with a backslash file
   selector was not discovered. Preserve all S112 and prior-sprint artifacts.
-- Do not close V0.28.1 in Sprint 167. Final integrated acceptance still
-  requires the full verification matrix, zero failures, and zero skips.
+- At Sprint 0167 closeout, final integrated acceptance was still pending;
+  the Lead Developer later waived that matrix and closed V0.28.1.
 - **Sprint 0167 Builder closeout (2026-12-28):** all five focused UI rows
   passed, the native Graph UI/RPC round trip passed on current HEAD, desktop
   typecheck/unit/RPC/build checks passed, and root build/tests passed
   (876/0). The final integrated UI/theme/VS Code matrix was not run here.
   `builder-evidence.md` records exact commands, output folders, protected
-  hashes, current package hash, and Graph operation timings. V0.28.1 remains
-  open; no historical Graph cause or fix is claimed.
+  hashes, current package hash, and Graph operation timings. V0.28.1 remained
+  open at that point; later closure does not claim a historical Graph cause.
 
 ### Sprint 0168: Current-Build Integrated Verification
+
+The following records the original verification scope and its evidence. Its
+open-gate language is superseded by the final Lead Developer disposition
+below; the sprint and version are closed.
 
 - Run the full root, desktop, and VS Code verification matrix, including the
   native WebView2/CDP-gated tests, with zero failures and zero skips.
 - Record operation-level Graph evidence from a dedicated current-build
   desktop instance and preserve the exact build identity and revision.
 - Append current issue dispositions without rewriting S160-S167 history.
-- The Lead Developer has only a current desktop-app instance available; the
-  historical executable/build, source revision, sanitized project,
-  timestamped app/WebView logs, and triggering action are unavailable.
-  Record the historical Graph incident as blocked. Do not infer its cause
-  from current-build evidence.
-- Sprint 0168 may close as a verification sprint if its acceptance passes.
-  It does not close V0.28.1, even if every current-build suite passes.
+- At the time of sprint execution, historical project/log/action evidence
+  was unavailable; the incident cause remains unattributed. This is now an
+  accepted residual, not an active gate.
+- The Lead Developer closed Sprint 0168 and V0.28.1 by explicit acceptance
+  on 2026-12-29, waiving the remaining matrix and historical reproduction
+  conditions. Unrun checks are not claimed as passing.
 
-#### Sprint 0168 Builder status (2026-12-28)
+#### Sprint 0168 Builder status at stop (historical, 2026-12-28)
 
 The current stable Windows package build passed, but the exact package could
 not be launched in the required isolated setup. Two launch attempts returned
 the installer-incomplete message, including one after staging the matching
 metadata and archive under `.installer`. The CDP endpoint and full verification
-matrix remain unrun; Sprint 0168 is incomplete and requires an Architect/Lead
-Developer replan of the launch/package-assembly procedure. Do not substitute
-the development `run` script or treat the build as integrated acceptance.
+matrix remained unrun at Builder stop. The Lead Developer later waived the
+remaining matrix conditions for closeout.
 
 The Lead Developer later authorized root `bun run run:app` for exploration
 only. It built and opened the current V0.27.0 dev app, but the profile was not
@@ -300,9 +299,9 @@ historical executable.
 On 2026-12-28 the Lead Developer explicitly authorized a bounded dev-app
 repair beyond Sprint 0168's original no-code scope: pass a 15,000 ms
 per-request budget only to `getProjectGraph`, preserve the global default and
-other RPC budgets, and add a focused workflow-harness assertion. This current
-dev timeout remains distinct from the historical incident and does not close
-V0.28.1.
+other RPC budgets, and add a focused workflow-harness assertion. At that
+time, the current dev timeout remained distinct from the historical incident;
+the later closeout decision accepted the fixes without historical attribution.
 
 The first rebuilt dev app rendered Graph but still showed a Runtime timeout.
 Source tracing found preview-target invalidation also used the shared
@@ -311,22 +310,33 @@ code gate, that cleanup request received the same targeted 15,000 ms budget.
 The Lead Developer relaunched the default dev app; the project graph canvas
 is visible and Runtime reports `SUCCESS`. Focused UI (2/0/0), desktop
 typecheck, desktop unit/RPC tests (9/0, 116 expectations), and web build all
-pass. The stable-package/full-matrix and historical incident gates remain
-open.
+pass. The remaining stable-package/full-matrix and historical incident gates
+were later waived by the final closeout decision.
+
+#### Architect follow-up (2026-12-29)
+
+A read-only inspection of the Sprint 0168 stable output found the Setup
+bootstrap and its payload, but no verified direct application launch path
+that avoids installation into the normal profile. The project's
+`chromiumFlags` documentation applies to CEF; the Windows app uses the native
+renderer, and no verified WebView2 CDP/isolated-user-data launch path was
+found in the project configuration. This remains historical package
+investigation, not an active V0.28.1 task.
+
+The Lead Developer confirmed that the archived
+`releases/0.27.0/windows-x64` stable Windows package is the affected
+historical build. Its manifest records source commit
+`e5bbf78d6622f040e200aae37c815f6a896103eb`; the installer SHA-256 matches
+the manifest. The Lead Developer later waived the historical reproduction
+and current full-matrix gates as conditions for closing this cycle.
 
 ### Historical Graph Incident and V0.28.1 Closeout
 
-- Do not start the historical reproduction until the affected
-  executable/build, exact source revision, sanitized incident project,
-  timestamped app and WebView logs, and triggering action are supplied.
-- Reproduce the incident on that identified build and attribute the timeout
-  to an operation and supported cause. A current-build success does not meet
-  this gate.
-- If reproduction confirms a product defect, plan a separate bounded repair
-  sprint with a focused regression, then repeat the full integrated matrix.
-- Close V0.28.1 only after the historical Graph gate and every other
-  in-scope issue are resolved, and the full required matrix passes with zero
-  failures and zero skips. No release or distribution approval follows.
+The Lead Developer's final disposition (2026-12-29) is to close V0.28.1 based
+on personal verification that all fixes work as expected. The historical
+Graph cause remains unattributed and the full integrated matrix was not run;
+both were explicitly waived and are not active carry-forward items. This
+development-cycle closure does not approve a release or distribution.
 
 ## Relevant Files and Surfaces
 
@@ -393,11 +403,10 @@ in the current package manifests.
 | Repository root | `git diff --check` | Whitespace validation for implementation and evidence changes. |
 
 Focused tests should also be run from their owning package during repair sprints;
-the full matrix above is mandatory for integrated acceptance. Provide
-`OPENAMX_NATIVE_CDP_URL` and the matching test executable/runtime required by
-the native test. A Playwright skip, blocked startup, missing assertion, or
-unavailable native endpoint is not a pass under the confirmed zero-skip
-gate.
+The full matrix above was the original integrated-acceptance target and was
+waived by the Lead Developer for V0.28.1 closeout. Preserve actual run
+results; do not treat an unavailable endpoint, skipped test, or unrun suite
+as a pass.
 
 Before UI runs, inventory the two known S112 test-written paths:
 
@@ -412,8 +421,10 @@ without separate approval.
 
 - **Confirmed:** V0.28.1 covers all seven recorded symptoms plus additional
   reproducible UI defects found during the scoped investigation/test sweep.
-- **Confirmed:** Completion requires all repository test scripts to pass with
-  zero failures and zero skips.
+- **Superseded for V0.28.1 closeout:** The original target required all
+  repository test scripts to pass with zero failures and zero skips. The
+  Lead Developer explicitly waived the remaining matrix on 2026-12-29;
+  unrun tests remain recorded as unrun.
 - **Confirmed:** Tests are not weakened. An assertion may change only when
   independent evidence confirms the intended contract and equivalent or
   stronger coverage remains.
@@ -422,26 +433,19 @@ without separate approval.
 - **Assumption:** “Additional defects” means defects demonstrated in the
   scoped investigations or required full test matrix, not a general
   open-ended audit of unrelated product areas.
-- **Dependency:** The Graph fix cannot be responsibly attributed to the
-  historical incident without its sanitized project, timestamped runtime
-  logs, and exact executable plus source revision. Sprint 167 does not wait
-  on those unavailable inputs; it tests the current build and states the
-  evidence boundary explicitly.
-- **Confirmed closeout gate:** The Lead Developer requires the historical
-  Graph timeout to be reproduced and attributed before V0.28.1 can close.
-  The current desktop instance can support integrated verification only.
+- **Superseded closeout condition:** Historical Graph reproduction and
+  attribution were waived by the Lead Developer for V0.28.1 on 2026-12-29.
 - **Assumption:** No new feature or persistence/RPC contract is intended;
   change existing behavior only where evidence confirms a defect.
 
 ## Further Considerations
 
-- The optional native WebView2/CDP test was skipped in earlier evidence when
-  `OPENAMX_NATIVE_CDP_URL` was unset. The strict zero-skip acceptance gate
-  therefore needs an operator-provided test runtime, endpoint, and matching
-  executable before final acceptance.
+- The full native WebView2/CDP matrix was not run in Sprint 0168 and was
+  explicitly waived for V0.28.1 closeout. Preserve that distinction in
+  evidence; it is not a future-version prerequisite.
 - Some current failures may be stale expectations rather than product defects;
   the Help topic inventory is one example requiring contract adjudication.
   Preserve that distinction in the issue ledger and never infer correctness
   from a green test alone.
-- The Graph timeout may involve an executable other than the current source
-  build. Verify provenance before attributing it to V0.28 or V0.28.1.
+- Historical Graph attribution is not a carry-forward requirement for this
+  closed cycle; any new investigation requires a separate approved scope.

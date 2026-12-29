@@ -33,7 +33,7 @@ above.
 | Export format | Sprint 0167 set HTML as the confirmed default; the focused UI test passed 1/0/0. |
 | V0.13 editor focus | Sprint 0167 implemented the confirmed Tab-to-editor behavior; the focused UI test passed 1/0/0. |
 | V0.27 signature help | Sprint 0167 supplied the existing signature-help response in the Vite test mock and dismissed autocomplete before cursor placement; the focused UI test passed 1/0/0. Native service code was unchanged. |
-| Graph RPC timeout | Sprint 0167's native Graph test passed on current committed application revision `05324d988e3ae6398240ad27fd1fa87f44652f7d`. The historical timeout remains unattributed. The Lead Developer requires historical reproduction and attribution before V0.28.1 close; the affected build, project, logs, revision, and triggering action are unavailable. **Blocking.** |
+| Graph RPC timeout | Sprint 0167's native Graph test passed on current committed application revision `05324d988e3ae6398240ad27fd1fa87f44652f7d`. The historical timeout remains unattributed. The Lead Developer later waived historical reproduction and attribution as a V0.28.1 closeout condition on 2026-12-29. **Accepted residual; non-blocking for this closed cycle.** |
 
 ## Sprint 0168 Current Disposition (2026-12-28)
 
@@ -41,8 +41,8 @@ The current stable package was built, but its exact app launcher did not start
 after two attempts; the second followed staging the matching installer
 metadata/archive under `.installer`. The CDP endpoint was unavailable, so no
 current-build Graph operation or integrated test suite ran. This is not
-evidence about the historical timeout and does not change its blocking,
-unattributed status. Preserve the S164/S167 observations above.
+evidence about the historical timeout. Preserve the S164/S167 observations
+above; the Lead Developer later waived these gaps for V0.28.1 closeout.
 
 The later exploratory `run:app` dev launch opened the current app at V0.27.0,
 but did not provide the required isolated profile or CDP endpoint. No Graph
@@ -62,7 +62,7 @@ evidence only; it neither attributes nor reproduces the historical incident.
 After the separately authorized current-dev repair, the Lead Developer
 reopened the default dev build on the same project. The Graph canvas loaded,
 and the Runtime drawer reported `SUCCESS` with no timeout text. The fix gives
-`getProjectGraph` and `invalidatePreviewTargets` targeted 15,000 ms request
+``getProjectGraph` and `invalidatePreviewTargets` targeted 15,000 ms request
 budgets while preserving the 1,000 ms global default. This is a verified
 current-dev outcome only; the historical incident remains unattributed and
-blocking.
+was accepted as a non-blocking residual at V0.28.1 closeout.

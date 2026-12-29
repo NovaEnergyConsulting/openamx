@@ -1,5 +1,31 @@
 # Planning Decisions
 
+## V0.28.1 Development Cycle Closeout (2026-12-29)
+
+- The Lead Developer's statement, “I have personnaly verified that all the
+  fixes work as expected,” is the final acceptance for this development cycle.
+- Close V0.28.1 and Sprint 0168 by explicit Lead Developer disposition. This
+  supersedes the 2026-12-28 decisions requiring the full integrated matrix
+  and historical Graph reproduction/attribution before closeout.
+- Those checks were not run and are not claimed as passed. Treat them as
+  accepted residuals, not active V0.28.1 blockers or carry-forward work.
+- This closes development only; it does not authorize release or
+  distribution.
+- Dated Sprint 0167/0168 directives below preserve decisions as of their
+  dates; any earlier instruction to keep V0.28.1 open is superseded.
+
+## Sprint 0168 Historical Build Identification (2026-12-29)
+
+- Treat `releases/0.27.0/windows-x64` as the affected historical stable
+  Windows package, per the Lead Developer's confirmation. Its manifest
+  identifies source commit `e5bbf78d6622f040e200aae37c815f6a896103eb`; the
+  installer hash matches the manifest.
+- The sanitized project, timestamped app/WebView logs, and triggering action
+  remain unavailable, and the historical cause is not inferred. These
+  unverified items were waived as V0.28.1 closeout conditions.
+- `bun run run:app` is a development launch and cannot substitute for the
+  exact stable-package matrix or demonstrate isolated-profile/CDP acceptance.
+
 ## Sprint 0168 Lead Developer Repair Authorization (2026-12-28)
 
 - Apply a 15,000 ms timeout only to the `getProjectGraph` request, which
@@ -10,7 +36,7 @@
   server/transport duration remains unmeasured.
 - Treat this as a separately authorized repair beyond Sprint 0168's original
   no-code scope. It does not resolve or reproduce the historical Graph
-  timeout and does not close V0.28.1.
+  timeout; the Lead Developer later accepted the fixes and closed V0.28.1.
 
 ## Sprint 0168 Preview Invalidation Follow-up (2026-12-28)
 
@@ -29,9 +55,10 @@
   its Graph canvas and Runtime `SUCCESS`, without RPC-timeout text.
 - Keep the shared 1,000 ms default unchanged. This verifies only the current
   dev app; it neither attributes the historical Graph timeout nor completes
-  Sprint 0168's full integrated matrix.
+  Sprint 0168's full integrated matrix. Both gaps were later waived for
+  V0.28.1 closeout.
 
-## Sprint 0168 Builder Blocker (2026-12-28)
+## Sprint 0168 Builder Blocker (Historical; superseded 2026-12-29)
 
 - Do not substitute the root `run:app` script for Sprint 0168's stable
   package: it delegates to the desktop `run` script, which builds and launches
@@ -49,21 +76,21 @@
 - Stop after two failed PowerShell/Bun invocations of the read-only handler
   timing diagnostic. They failed before execution and did not access project
   contents; the Architect must provide a reliable bounded diagnostic method.
-- Keep Sprint 0168 incomplete until the Architect and Lead Developer confirm
-  a safe, reproducible launch/package-assembly path for the exact build with
-  an isolated profile and loopback-only CDP. Do not close V0.28.1.
+- At Builder stop, the stable-package launch path was unresolved. The Lead
+  Developer later waived the remaining matrix and closed Sprint 0168 and
+  V0.28.1.
 
-## Sprint 0168 Architect Pack (2026-12-28)
+## Sprint 0168 Architect Pack (Historical; superseded 2026-12-29)
 
-- Keep V0.28.1 open until the historical Graph timeout is reproduced and
-  attributed using the affected executable/build, source revision, sanitized
-  project, timestamped app/WebView logs, and triggering action.
+- The original pack required historical Graph reproduction and attribution
+  using the affected build and incident materials. The Lead Developer later
+  waived that condition for V0.28.1 closeout.
 - A current desktop-app instance and Sprint 0167's current-build Graph pass
   can support current integrated verification only; neither satisfies the
   historical incident gate.
-- Sprint 0168 may close as a current-build verification sprint after its
-  matrix passes, but it must not close V0.28.1 or make release/readiness
-  claims.
+- The original pack did not authorize a version close or release claim. The
+  later explicit Lead Developer decision closed development only; it still
+  does not authorize release or distribution.
 
 ## Sprint 0167 Builder Closeout (2026-12-28)
 
@@ -76,8 +103,8 @@
   `05324d988e3ae6398240ad27fd1fa87f44652f7d` and its isolated
   `build\\sprint0167-native-final` package. Do not attribute it to the
   unidentified historical executable.
-- Close Sprint 0167, but keep V0.28.1 open until its separate final
-  integrated acceptance is complete.
+- Sprint 0167 closed while V0.28.1's separate matrix remained planned; that
+  matrix was later waived by the Lead Developer for final closeout.
 
 ## Sprint 0167 Architect Replan (2026-12-28)
 
@@ -91,8 +118,8 @@
   regression from current committed `HEAD` in new, absent output locations.
 - Use Playwright title filters without Windows file selectors for new focused
   runs; retain every earlier test result and output directory.
-- Keep Sprint 0167 and V0.28.1 open until the signature UI rerun, current
-  revision Graph rerun, and deferred desktop/root verification are complete.
+- At that replan point those runs remained pending; the later V0.28.1
+  closeout waived the remaining integrated matrix.
 
 ## Sprint 0167 Builder Pause (2026-12-28)
 

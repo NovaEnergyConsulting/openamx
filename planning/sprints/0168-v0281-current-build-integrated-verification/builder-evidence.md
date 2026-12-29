@@ -1,13 +1,22 @@
 # Sprint 0168 Builder Evidence
 
+## Lead Developer Closeout Disposition (2026-12-29)
+
+The Lead Developer stated, “I have personnaly verified that all the fixes
+work as expected,” and accepted closure of Sprint 0168 and the V0.28.1
+development cycle. The remaining integrated matrix and historical Graph
+reproduction/attribution were waived as closeout conditions. This decision
+does not claim the unrun suites passed or that the historical cause was
+identified.
+
 ## Outcome
 
-The separately authorized Graph-timeout repair is implemented and verified
-in the current dev app. Graph view now loads the user's project and the Runtime
-drawer reports `SUCCESS`, rather than an RPC timeout. The formal Sprint 0168
-integrated matrix remains incomplete: the stable Windows package launcher
-failed twice with the installer-incomplete error, and no localhost CDP
-endpoint was available. No project files were changed. V0.28.1 remains open.
+The separately authorized Graph-timeout repair was implemented and verified
+in the current dev app. At the time of this report, the integrated matrix was
+incomplete: the stable Windows package launcher failed twice and no localhost
+CDP endpoint was available. The Lead Developer later closed the sprint and
+version with the explicit waiver above. No project files were changed by the
+verification work.
 
 ## Source and package identity
 
@@ -237,11 +246,11 @@ Sprint 0168 dev exploration output remains separate.
 
 ## Historical Graph incident
 
-No native Graph operation ran in Sprint 0168. The affected historical
-executable/build, source revision, sanitized project, timestamped app/WebView
-logs, and triggering action remain unavailable. The current package startup
-failure neither reproduces nor attributes the historical Graph timeout.
-V0.28.1 cannot close.
+No historical Graph reproduction ran in Sprint 0168. The Lead Developer
+identified the archived V0.27.0 stable package as the affected build, but the
+sanitized project, timestamped app/WebView logs, and triggering action were
+unavailable. The cause remains unattributed and was explicitly waived as a
+V0.28.1 closeout condition.
 
 ## Plan corrections
 
@@ -254,9 +263,8 @@ preview-target invalidation resolved the visible timeout in the reopened
 project. The handler duration remains unmeasured, and the historical Graph
 incident remains unattributed.
 
-## Recommended next action
+## Final disposition
 
-Have the Architect and Lead Developer define a safe launch procedure for the
-exact stable package with the required loopback-only CDP endpoint, then run
-the still-pending integrated matrix. Keep V0.28.1 open until the historical
-Graph incident is separately reproduced and attributed.
+No further V0.28.1 action is planned. Preserve this evidence as historical
+context; the waived matrix and incident attribution are not carry-forward
+items. No release or distribution decision is implied.

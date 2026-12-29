@@ -1,5 +1,34 @@
 # Planning State
 
+## V0.28.1 Development Cycle Closeout (2026-12-29)
+
+- The Lead Developer personally verified that all V0.28.1 fixes work as
+  expected and closed the development cycle.
+- The Lead Developer explicitly waived Sprint 0168's full integrated matrix
+  and historical Graph reproduction/attribution as closeout conditions.
+  Unrun suites and the unattributed historical cause remain unverified; they
+  are accepted residuals, not active blockers or future-version carry-forwards.
+- Recorded automated evidence remains 11 passing / 0 failing for the focused
+  Graph UI and desktop unit/RPC tests; desktop typecheck and web build passed.
+  No full-matrix pass is claimed. No release or distribution approval follows.
+- The dated Sprint 0167/0168 entries below are historical and do not represent
+  current blockers or future-version carry-forward work.
+
+## Sprint 0168 Historical Build Identification (2026-12-29)
+
+- The Lead Developer confirmed that the archived
+  `releases/0.27.0/windows-x64` stable Windows package is the affected
+  historical build. Its manifest records source commit
+  `e5bbf78d6622f040e200aae37c815f6a896103eb`; its installer SHA-256 matches
+  the manifest.
+- The release evidence records manual install/launch as not performed. The
+  sanitized incident project, timestamped app/WebView logs, and triggering
+  action remain unavailable; do not claim historical reproduction or
+  attribution until they are supplied.
+- `bun run run:app` launches the dev build, not the stable package. Prior
+  evidence showed it did not provide an isolated profile or CDP on
+  `127.0.0.1:9239`, so the integrated matrix remains blocked.
+
 ## Sprint 0168 Lead Developer Repair Authorization (2026-12-28)
 
 - After the current dev app visibly timed out on Graph RPC for the opened
@@ -22,10 +51,10 @@
 - The Lead Developer relaunched the default dev app and reopened the project.
   The Graph canvas rendered and Runtime reported `SUCCESS` /
   `Analysis completed for the current buffer.` No RPC-timeout text remained.
-- This verifies the current dev app only. Sprint 0168's full integrated
-  matrix, stable package launch, and historical incident gate remain open.
+- At that time this verified the current dev app only and the integrated
+  matrix/historical gate remained open; both were later waived at closeout.
 
-## Sprint 0168 Builder Blocker (2026-12-28)
+## Sprint 0168 Builder Blocker (Historical; superseded 2026-12-29)
 
 - Built the current committed revision into the unique stable Windows test
   package. The package build passed, but its app launcher returned
@@ -34,10 +63,9 @@
 - The localhost CDP endpoint was never made available. No UI, theme, desktop
   unit/RPC, root, or VS Code test suite ran; Sprint 0168 is blocked and
   incomplete. No source or test file was changed.
-- Keep V0.28.1 open. The historical Graph executable/build, revision,
-  sanitized project, timestamped logs, and triggering action remain
-  unavailable, so its required reproduction and attribution are still
-  blocked.
+- At Builder stop, the historical project/log/action evidence remained
+  unavailable. The Lead Developer later waived reproduction/attribution as a
+  closeout condition.
 - The Lead Developer authorized `bun run run:app` for exploration only. It
   launched a dev build from the current checkout in
   `build\\sprint0168-dev-exploration` and opened the Welcome screen at
@@ -61,12 +89,9 @@
 
 - Assigned Sprint 0168 to current-build integrated verification across root,
   desktop, and VS Code, including the native WebView2/CDP Graph path.
-- The Lead Developer requires the historical Graph timeout to be reproduced
-  and attributed before V0.28.1 can close. Only a current desktop-app
-  instance is available; the historical executable/build, revision,
-  sanitized project, timestamped logs, and triggering action are unavailable.
-- Sprint 0168 is non-closing for V0.28.1. Current-build verification may
-  close the sprint, but the historical Graph incident remains a hard blocker.
+- At pack time, historical Graph reproduction/attribution and the integrated
+  matrix were required. The Lead Developer waived both conditions and closed
+  V0.28.1 on 2026-12-29.
 
 ## Sprint 0167 Builder Closeout (2026-12-28)
 
@@ -81,7 +106,8 @@
 - The native Graph result is for committed HEAD
   `05324d988e3ae6398240ad27fd1fa87f44652f7d` and
   `build\\sprint0167-native-final` only. The unknown historical incident
-  remains unattributed. V0.28.1 stays open for final integrated acceptance.
+  remained unattributed at that point. The Lead Developer later waived
+  further attribution and closed V0.28.1.
 
 ## Sprint 0167 Architect Replan (2026-12-28)
 
@@ -97,7 +123,8 @@
   on that exact revision into new, absent build/test-output paths.
 - Preserve the prior passing focused UI outcomes and all diagnostic outputs.
   Signature-help acceptance and deferred desktop/root validation remain
-  incomplete. Sprint 0167 and V0.28.1 remain open pending Builder execution.
+  incomplete at that point; V0.28.1 was later closed by Lead Developer
+  acceptance.
 
 ## Sprint 0167 Builder Pause (2026-12-28)
 
@@ -128,7 +155,7 @@
   Graph RPC against the current build; no incident files are available.
 - The historical Graph executable remains unidentified. Sprint 0167 must
   report the exact current build and avoid claiming an older executable was
-  fixed. V0.28.1 remains open pending its final integrated acceptance.
+  fixed. The Lead Developer later waived historical attribution for V0.28.1.
 
 ## Sprint 0166 Builder Closeout (2026-12-28)
 

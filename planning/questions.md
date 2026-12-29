@@ -1,5 +1,14 @@
 # Planning Questions (Sprint 002)
 
+## V0.28.1 Closeout (Resolved 2026-12-29)
+
+- No open Architect questions remain for V0.28.1. The Lead Developer
+  personally verified all fixes and closed the development cycle.
+- The full integrated matrix and historical Graph reproduction/attribution
+  were explicitly waived. Their non-execution is recorded honestly; these
+  are not active blockers or carry-forward requirements.
+- No release or distribution decision is implied by this closeout.
+
 ## Sprint 0168 Graph Repair Gate (2026-12-28)
 
 - **Resolved by Lead Developer:** Proceed with a separate bounded repair.
@@ -13,55 +22,24 @@
 - **Resolved for current dev app:** after targeted 15,000 ms budgets for
   graph generation and preview-target invalidation, the reopened project
   shows the Graph canvas and Runtime `SUCCESS`, with no RPC-timeout text.
-- **Still open:** stable-package launch procedure, complete integrated
-  acceptance matrix, and historical Graph timeout reproduction/attribution.
+- **Closeout:** the Lead Developer later waived the remaining stable-package
+  matrix and historical attribution gates for V0.28.1 on 2026-12-29.
 
-## Sprint 0168 Builder Blocker (2026-12-28)
+## Sprint 0168 Closeout Disposition (2026-12-29)
 
-- **Replan required:** What supported launch or packaging procedure starts the
-  exact stable package from `build\\sprint0168-native` with a disposable
-  profile and CDP bound to `127.0.0.1:9239`, without replacing or attaching to
-  the normal desktop installation? The app launcher returned the installer
-  incomplete error both before and after the matching `.installer` metadata
-  and archive were staged. No test endpoint or matrix result is available.
-- The root `bun run run:app` script exists, but delegates to the desktop
-  `bun run run` development build. Can the Architect confirm whether Sprint
-  0168 should remain gated on the exact stable package, or be replanned for a
-  separate development-app investigation?
-- The authorized exploratory dev app opened with a recent-project list, and
-  CDP port `127.0.0.1:9239` was unavailable. What supported method provides
-  an isolated profile and the required CDP endpoint for the exact stable
-  package?
-- The relaunched dev app now visibly times out on `D:\\Programming\\ptdt` in
-  Graph view. The bundled RPC default is 1,000 ms, while Graph requests use
-  that default and server-side graph building enumerates and parses project
-  files. Two read-only timing attempts failed before execution; exact handler
-  duration remains unknown. The Lead Developer then approved a bounded
-  per-request timeout repair, which now passes in the reopened dev app.
-  Revisit measurement only if the current-dev timeout recurs; do not infer
-  historical incident attribution from this result.
-
-## Sprint 0168 Architect Pack (2026-12-28)
-
-- **Blocking external input:** The historical Graph executable/build, exact
-  source revision, sanitized incident project, timestamped app/WebView logs,
-  and triggering action are unavailable. The Lead Developer has only a
-  current desktop-app instance. V0.28.1 cannot close until the historical
-  incident is reproduced and attributed; do not treat the current instance
-  as a substitute.
-- For Sprint 0168's current-build matrix, the Lead Developer must start a
-  disposable package with an isolated profile and localhost-only CDP endpoint
-  at `http://127.0.0.1:9239`, then provide/confirm the matching build folder.
-  If the endpoint or package cannot be made available, the native UI matrix
-  is blocked, not skipped.
+Sprint 0168 and V0.28.1 are closed by the Lead Developer's explicit
+acceptance. The stable-package matrix and historical incident reproduction
+were waived; their earlier investigation remains historical evidence only.
+Do not reopen these questions or carry them into future-version planning.
 
 ## Sprint 0167 Builder Closeout (2026-12-28)
 
 - All Sprint 0167 questions are resolved by the amended mock boundary and
   the current-HEAD native Graph evidence. No S167-specific Architect
   decision remains open.
-- V0.28.1 still requires its separately planned final integrated acceptance
-  matrix; do not treat Sprint 0167's focused suites as version closeout.
+- At that point the separate final integrated acceptance remained planned;
+  the Lead Developer later waived that matrix and closed V0.28.1 on
+  2026-12-29.
 
 ## Sprint 0167 Architect Replan (2026-12-28)
 
