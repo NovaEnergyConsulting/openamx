@@ -19,6 +19,7 @@
   ],
   "main": "./dist/extension.js",
   "dependencies": {
+    "@vscode/vsce": "^4.1.1",
     "vscode-languageclient": "12.0.0"
   },
   "contributes": {
@@ -61,7 +62,6 @@
     "@types/node": "^22.20.5",
     "@types/vscode": "^1.140.0",
     "@vscode/test-electron": "^2.5.2",
-    "@vscode/vsce": "^3.9.2",
     "esbuild": "^0.25.12",
     "mocha": "^10.8.2",
     "typescript": "^5.9.3",
