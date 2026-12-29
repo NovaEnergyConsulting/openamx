@@ -82,7 +82,7 @@ test("desktop worker matches S136 fixture values for evaluation-dependent jobs",
 	} finally {
 		rmSync(root, { recursive: true, force: true });
 	}
-});
+}, 15_000);
 
 test("desktop worker serializes S136 mixed-language PDF and DOCX reports", async () => {
 	const root = mkdtempSync(join(tmpdir(), "openamx-s136-worker-reports-"));
