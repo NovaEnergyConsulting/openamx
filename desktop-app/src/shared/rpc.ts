@@ -60,7 +60,9 @@ export interface ProjectGraphState {
 	positions: Record<string, ProjectGraphPosition>;
 	viewport: ProjectGraphViewport;
 }
-export interface TrashItem { id: string; path: string; kind: ProjectFileKind; }
+export interface TrashItem { id: string; path: string; itemType: "file" | "folder"; kind: ProjectFileKind | "folder"; }
+export interface ProjectItemBatchRequest { paths: string[]; destinationFolder: string; }
+export interface ProjectItemOperationResult { state: WorkbenchState; warnings?: string[]; }
 export interface RecoveryItem { path: string; kind: "amx" | "csv" | "json" | "css"; }
 export interface OpenDocument { path: string; kind: DocumentKind; text: string; diskHash: string; dirty: boolean; conflict: boolean; revision: number; external?: boolean; label?: string; inputName?: string; dataFormat?: "json" | "csv"; }
 export interface TabState { path: string; kind: DocumentKind; dirty: boolean; conflict: boolean; revision: number; label?: string; }
@@ -231,6 +233,10 @@ export interface DesktopRPCClient {
 		duplicateProjectFile(params: { source: string; destination: string }): Promise<DesktopRPCResponse<{ document: OpenDocument; state: WorkbenchState }>>;
 		moveProjectFile(params: { source: string; destination: string }): Promise<DesktopRPCResponse<{ state: WorkbenchState }>>;
 		deleteProjectFile(params: { path: string; confirmOutboundImports?: boolean }): Promise<DesktopRPCResponse<{ state: WorkbenchState }>>;
+		renameProjectItem(params: { path: string; name: string }): Promise<DesktopRPCResponse<ProjectItemOperationResult>>;
+		copyProjectItems(params: ProjectItemBatchRequest): Promise<DesktopRPCResponse<ProjectItemOperationResult>>;
+		moveProjectItems(params: ProjectItemBatchRequest): Promise<DesktopRPCResponse<ProjectItemOperationResult>>;
+		trashProjectItems(params: { paths: string[]; confirmOutboundImports?: boolean }): Promise<DesktopRPCResponse<ProjectItemOperationResult>>;
 		openProjectItem(params: { path: string; action: "open" | "reveal" }): Promise<DesktopRPCResponse<{ opened: boolean }>>;
 		listTrash(): Promise<DesktopRPCResponse<{ items: TrashItem[] }>>;
 		restoreTrash(params: { id: string }): Promise<DesktopRPCResponse<{ state: WorkbenchState }>>;
@@ -319,6 +325,10 @@ export type DesktopRPCSchema = {
 			duplicateProjectFile: { params: { source: string; destination: string }; response: DesktopRPCResponse<{ document: OpenDocument; state: WorkbenchState }> };
 			moveProjectFile: { params: { source: string; destination: string }; response: DesktopRPCResponse<{ state: WorkbenchState }> };
 			deleteProjectFile: { params: { path: string; confirmOutboundImports?: boolean }; response: DesktopRPCResponse<{ state: WorkbenchState }> };
+			renameProjectItem: { params: { path: string; name: string }; response: DesktopRPCResponse<ProjectItemOperationResult> };
+			copyProjectItems: { params: ProjectItemBatchRequest; response: DesktopRPCResponse<ProjectItemOperationResult> };
+			moveProjectItems: { params: ProjectItemBatchRequest; response: DesktopRPCResponse<ProjectItemOperationResult> };
+			trashProjectItems: { params: { paths: string[]; confirmOutboundImports?: boolean }; response: DesktopRPCResponse<ProjectItemOperationResult> };
 			openProjectItem: { params: { path: string; action: "open" | "reveal" }; response: DesktopRPCResponse<{ opened: boolean }> };
 			listTrash: { params: Record<string, never>; response: DesktopRPCResponse<{ items: TrashItem[] }> };
 			restoreTrash: { params: { id: string }; response: DesktopRPCResponse<{ state: WorkbenchState }> };

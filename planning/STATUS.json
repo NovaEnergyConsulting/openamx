@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
-  "sprint": "170",
-  "note": "Sprint 0170 V0.29.0 pack is prepared. Builder implementation is hard-gated on Sprint 0169's accepted filesystem/RPC contract and evidence; if it differs from the plan, stop for an Architect replan. Sprint 0168/V0.28.1 remains closed; its waived checks are not carried forward. No release or distribution approval follows."
+  "phase": "sprint-closed",
+  "sprint": "169",
+  "note": "Sprint 0169 implementation and verification were accepted by the Lead Developer on 2026-12-31; the service/RPC contract and Builder evidence are accepted. Sprint 0170 may use the contract after its own Builder code gate. Sprint 0168/V0.28.1 remains closed; its waived checks are not carried forward. No release or distribution approval follows."
 }

@@ -1,5 +1,30 @@
 # Planning Decisions
 
+## Sprint 0169 Builder Contract Acceptance (2026-12-31)
+
+- The additive RPCs are `renameProjectItem`, `copyProjectItems`,
+  `moveProjectItems`, and `trashProjectItems`; existing single-file RPC
+  signatures remain available. An empty `destinationFolder` denotes the
+  project root. The full request/result and legacy Trash compatibility rules
+  are recorded in `service-rpc-contract.md`.
+- Project-item batches accept at most 100 input paths, normalize duplicate
+  and ancestor/descendant selections, and reject collisions before mutation.
+  Recursive snapshots and the move/trash AMX import scan each reject above
+  10,000 entries rather than truncating.
+- The Lead Developer accepted the implementation and contract on 2026-12-31.
+  Sprint 0170 may use the contract but still requires its own file-by-file
+  Builder code gate before source, test, or package-script edits.
+
+## Sprint 0169 Architect Pack (2026-12-31)
+
+- Keep current Explorer RPC callers compatible while adding the typed
+  project-item service foundation; defer UI integration to Sprint 0170.
+- Recursive operations cover complete folder subtrees and preserve symlinks
+  without following them. Any necessary operational limit must be explicit,
+  fail before mutation, and never silently truncate a subtree.
+- Require a durable `service-rpc-contract.md` and Builder evidence, accepted
+  by the Lead Developer, before Sprint 0170 implementation can begin.
+
 ## Sprint 0170 Architect Pack (2026-12-31)
 
 - Prepare Sprint 0170 before Sprint 0169 is closed, but do not begin

@@ -1,201 +1,120 @@
-# V0.28.1 Closeout Briefing
+# Architect Briefing — Sprint 0169
 
 ## Where things stand
 
-The Lead Developer closed the V0.28.1 development cycle on 2026-12-29 after
-personally verifying that all fixes work as expected. The current-dev Graph
-timeout repair and focused checks are recorded; the full integrated matrix
-and historical Graph reproduction were not run and were explicitly waived
-for this cycle. These unrun checks are not reported as passing and are not
-carry-forward blockers.
+The desktop now has a tested service for renaming, copying, moving, and safely recovering project files and folders. The Lead Developer accepted the service contract and implementation, and the automated checks pass. Sprint 0170 may use this contract after its own Builder approval gate; no release is authorized.
 
 ## Executive summary
 
-**Business outcome**: All V0.28.1 fixes were accepted by the Lead Developer
-after personal verification. The version development cycle is closed.
+**Business outcome**: A typed desktop service/RPC foundation is implemented for project-item operations, including complete folder handling, AMX import safeguards, and directory-aware Trash.
 
-**Current focus**: None for V0.28.1. Future-version planning is independent.
+**Current focus**: Begin Sprint 0170 planning and implementation only after its own Builder code gate.
 
-**What is proven**: The Lead Developer attests that all fixes work as
-expected. Sprint 0168's focused Graph UI tests passed 2/0/0; desktop
-typecheck, unit/RPC tests (9/0), and web build passed. The relaunched dev app
-rendered Graph and Runtime `SUCCESS`.
+**What is proven**: Five focused project-item tests pass; the desktop suite reports 14 passing and 0 failing; typecheck and the desktop web build pass. Legacy file Trash entries remain listable and restorable.
 
-**What is not live**: The full integrated UI/theme/root/VS Code matrix and
-historical Graph reproduction were not run. The historical cause remains
-unattributed; the Lead Developer waived these items for V0.28.1 closeout.
-No release or distribution approval follows.
+**What is not live**: Explorer UI integration belongs to Sprint 0170 and has not started. The real desktop UI, native host behavior, packaging, release, and distribution were not verified or authorized.
 
 ## Readiness signals
 
 | Signal | Status | Evidence |
 | --- | --- | --- |
-| Lead Developer behavior acceptance | passed | Lead Developer personally verified all V0.28.1 fixes and accepted the cycle. |
-| Focused automated checks | passed | Sprint 0168 focused Graph UI 2/0/0 and desktop unit/RPC 9/0; typecheck and web build passed. |
-| Full integrated matrix | attention | Not run; explicitly waived for this cycle and not represented as passed. |
-| Historical Graph reproduction | attention | Not run; explicitly waived for this cycle; cause remains unattributed. |
+| Approved implementation code gate | passed | Lead Developer approved the file-by-file implementation plan before source/test/package-script edits. |
+| Automated verification | passed | Focused service tests, desktop test/RPC suite, typecheck, and web build all pass. |
+| Contract and implementation acceptance | passed | Lead Developer accepted the service/RPC contract and implementation on 2026-12-31. |
+| Sprint 0170 contract dependency | passed | Sprint 0170 may use the accepted contract, subject to its own code gate. |
+| UI/native/release verification | attention | Not in Sprint 0169 scope and not performed. |
 
 ## Current status
 
-Sprint 0168 and V0.28.1 are closed by explicit Lead Developer acceptance.
-The full matrix and historical Graph reproduction were waived; no test-pass
-claim is made for unrun suites. Release and distribution remain separate.
+Sprint 0169 implementation and automated verification were accepted by the
+Lead Developer on 2026-12-31. `planning/STATUS.json` records
+`sprint-closed` for Sprint 0169. This closes development only; no release or
+distribution approval follows.
 
 ## Since last sprint
 
-The Builder produced the Sprint 0168 stable Windows package from current
-HEAD. The app launcher returned the installer-incomplete error twice.
-Separately, the Lead Developer authorized a bounded dev-app repair: targeted
-15,000 ms budgets for graph construction and preview-target invalidation,
-plus harness assertions. The reopened project now loads Graph without the
-Runtime timeout. The global one-second RPC default and graph-building
-algorithm remain unchanged.
+V0.28.1 and Sprint 0168 remain closed with their accepted residuals unchanged.
+Sprint 0169 adds the V0.29.0 filesystem/RPC foundation and focused temporary
+project tests. Existing Explorer calls remain available, while UI integration
+is deferred to Sprint 0170 and remains hard-gated on this contract.
 
 ## Architecture / file map
 
-- `desktop-app\build\sprint0168-native\stable-win-x64`: generated stable
-  package, version `0.27.0`, app hash `408q7lblom7n`.
-- `desktop-app\build\sprint0168-native\stable-win-x64\.installer`: matching
-  metadata/archive sidecars staged for one retry; the folder is in the
-  ignored generated build output.
-- `planning\sprints\0168-v0281-current-build-integrated-verification\builder-evidence.md`:
-  exact build identity, launch attempts, hashes, and unrun matrix.
-- `planning\sprints\0164-v0281-reproduction-contract-root-cause-triage\issue-ledger.md`:
-  append-only Sprint 0168 current disposition.
-- `desktop-app\.hutch\devkit\api\shared\rpc.ts`: generated RPC client default
-  request timeout is 1,000 ms.
-- `desktop-app\src\mainview\components\ProjectGraphView.vue` and
-  `desktop-app\src\bun\desktopService.ts`: Graph client call and server
-  handler path being considered for a bounded latency diagnostic.
-- `desktop-app\src\mainview\App.vue`: per-request preview-target invalidation
-  budget while the Graph transition removes the preview frame.
-- `desktop-app\spikes\sprint042-workflow-harness\src\mockRpc.ts` and
-  `desktop-app\tests\ui\document-graph-view.pw.ts`: harness records and tests
-  both per-request budgets.
-- No graph algorithm, global timeout, or user project content changed.
+- `desktop-app/src/shared/rpc.ts`: additive project-item request/result and
+  Trash item types.
+- `desktop-app/src/bun/desktopService.ts`: validation, staging, filesystem
+  operations, import rewriting, document-state updates, rollback reporting,
+  and directory-aware Trash.
+- `desktop-app/src/bun/projectItemOperations.test.ts`: focused temporary
+  project regressions; registered in `desktop-app/package.json`.
+- `planning/sprints/0169-v0290-project-item-filesystem-rpc-foundation/service-rpc-contract.md`:
+  Builder draft for Sprint 0170; acceptance is pending.
+- `planning/sprints/0169-v0290-project-item-filesystem-rpc-foundation/builder-evidence.md`:
+  code-gate, file list, validation outcomes, and residuals.
 
 ## Decisions
 
-- The root `bun run run:app` app is a dev build and is not the stable
-  package/CDP verification target; its earlier launch results remain
-  historical evidence only.
-- Before the second targeted request budget was added, the Graph canvas
-  loaded but Runtime still showed a timeout. Extending
-  `invalidatePreviewTargets` cleared the visible Runtime timeout in the
-  relaunched dev app. Exact handler durations were not measured.
-- The Lead Developer identified the archived V0.27.0 stable package as the
-  affected historical build, but its incident project, logs, and trigger
-  remain unavailable. Historical attribution was waived for this cycle.
-- The Lead Developer waived Sprint 0168's remaining stable-package matrix
-  and closed the sprint/version on 2026-12-29. These are not carry-forward
-  requirements.
+- Keep the current single-file RPC signatures; add `renameProjectItem`,
+  `copyProjectItems`, `moveProjectItems`, and `trashProjectItems`.
+- Use the empty string as the explicit project-root destination. Normalize
+  duplicate and ancestor/descendant selections before batch execution.
+- Reject over-limit operations before mutation: at most 100 input paths and
+  10,000 entries per recursive operation or AMX import scan.
+- Preserve legacy Trash metadata, including existing Windows-native path
+  separators. New folder entries identify themselves as folders.
+- The exact operation types and error contract are in the Builder draft and
+  are not accepted until the Lead Developer records acceptance.
 
 ## Risks / watch-items
 
-- The historical Graph cause remains unattributed, and the integrated matrix
-  remains unrun. Both are accepted, non-blocking residuals for this closed
-  cycle; do not treat them as current V0.28.1 work.
+- A forced mid-commit filesystem failure was not injected. Tests verify that
+  invalid and colliding batches make no partial changes; rollback and
+  explicit rollback-error paths are implemented but remain unexercised by a
+  commit-failure injection test. The Lead Developer accepted this visible
+  residual.
+- Sprint 0170 must preserve the accepted contract. If implementation
+  evidence requires changing it, stop for Architect review.
+- The production build reports a non-fatal large-chunk advisory. No UI,
+  native-host, packaging, or platform-readiness claim is made.
 
 ## Open questions for the Architect
 
-None for V0.28.1. The Lead Developer explicitly closed the cycle with the
-remaining verification and historical-attribution items waived.
+No open product-behavior question remains for Sprint 0169. If Sprint 0170
+implementation evidence requires changing the accepted service contract, the
+Architect should replan before the UI is adapted.
 
 ## Validation / test status
 
-**Tests:** 11 passing, 0 failing.
+**Tests:** 14 passing, 0 failing.
 
-This is 2 focused Graph UI checks and 9 desktop unit tests. Desktop typecheck,
-RPC contract checks, and web build also passed. The full UI/theme/root/VS
-Code matrix against the stable package remains unrun; the two integrated
-Sprint 0168 Playwright output folders remain unused.
+- Focused project-item test file: 5 passing, 0 failing; 103 expectations.
+- Desktop test command: 14 passing, 0 failing; 219 expectations across 3 Bun
+  test files. The RPC contract-check script also completed successfully.
+- Typecheck and desktop web build passed. The build's >500 kB chunk advisory
+  was non-fatal.
 
 ## Evidence
 
-- Exact source revision: `f8720a6a90e2c93f9c88b45b162dfd7bf1b814df`;
-  branch `feat/create-V0.28`; Windows; Bun `1.4.5`; Node `v24.13.1`.
-- From repository root, an initial
-  `$env:OPENAMX_ELECTROBUN_BUILD_FOLDER = 'build\sprint0168-native'; bun run build`
-  exited 0 but ran the root build. It is not counted as the desktop package
-  build.
-- From `desktop-app`,
-  `$env:OPENAMX_ELECTROBUN_BUILD_FOLDER = 'build\sprint0168-native'; bun run build`
-  exited 0. Vite transformed 4,130 modules; its large-chunk advisory was
-  non-fatal; Electrobun reported the stable Windows build complete.
-- From the repository root,
-  `$env:OPENAMX_ELECTROBUN_BUILD_FOLDER = 'build\sprint0168-dev-exploration'; bun run run:app`
-  built the dev bundle into
-  `desktop-app\build\sprint0168-dev-exploration\dev-win-x64` and opened
-  `OpenAMX - V0.27.0`. The Welcome screen showed a populated recent-project
-  list; no project was opened. `Test-NetConnection 127.0.0.1 -Port 9239`
-  reported `TcpTestSucceeded=False`. This is exploratory only, not acceptance.
-- After the dev command rebuilt the disposable root `dist`, root
-  `bun run build` exited 0 and restored the root package build output.
-- After the Lead Developer relaunched the dev app, the UI showed
-  `RPC request timed out.` in both Graph and Runtime for `D:\Programming\ptdt`;
-  the explorer showed 16 folders and 38 files. No project document content
-  was read.
-- Source inspection found `DEFAULT_MAX_REQUEST_TIME = 1000` in the generated
-  Electrobun RPC client. The Graph call and preview-target invalidation used
-  that default during a Graph transition.
-- Focused tests passed for the 15,000 ms Graph request and preview invalidation
-  options; desktop typecheck/unit-RPC tests and web build passed. On the
-  Lead-Developer-relaunched default dev app, the Project graph canvas rendered
-  and Runtime showed `SUCCESS`; no timeout text remained.
-- Two attempted read-only timing invocations exited 1 before executing:
-  PowerShell/Bun removed embedded quotes from the `bun -e` JavaScript, which
-  then failed parsing with `Expected string but found "."`. No project files
-  were read. The Builder stopped under the two-attempt rule.
-- Package archive
-  `desktop-app\build\sprint0168-native\stable-win-x64\OpenAMX Desktop-Setup.tar.zst`
-  SHA-256:
-  `F3657607912963AF2F79166AC89B871D62E23A293D247092292AF159BF9FE9A1`.
-  Package app hash: `408q7lblom7n`. Package version: `0.27.0`.
-- The Lead Developer reported this error from the exact app launcher:
-  “The installer package is incomplete. Download it again and keep its
-  .installer folder beside Setup.” After staging matching metadata/archive
-  sidecars and verifying their hashes, the same error was reported. No
-  further launch attempt was made.
-- Before the build, the native build folder and both Sprint 0168
-  `test-results` folders were absent. The UI and theme result folders remain
-  absent.
-- Protected Sprint 112 SHA-256 hashes are unchanged:
-  - `production-browser-measurements-v2.json`:
-    `448E6CB1D8EB5EC72097B280F4552128867AC29F2C9514C1C6ED6F51AFD30C14`
-  - `standalone-diagram-frame-error.png`:
-    `7C43E8DF4D4D4A1835606064FD8B7A415F3547165F1AC4C0E9CB8D63BEFD66EF`
-- No UI/theme/typecheck/unit/RPC/root/VS Code test command ran. `git
-  diff --check` is recorded after this planning update.
+The exact commands, working directories, exit/results, counts, environment,
+resolved validation findings, and residuals are recorded in this sprint's
+[`builder-evidence.md`](sprints/0169-v0290-project-item-filesystem-rpc-foundation/builder-evidence.md).
+The evidence's root `git diff --check` command was rerun after the briefing
+and evidence edits.
 
 ## Plan corrections
 
-The blueprint did not identify the supported launch/package-assembly
-procedure needed to run the generated stable package with an isolated profile
-and CDP. Staging the matching `.installer` sidecars did not resolve the
-reported error. The dev observation exposed two Graph-transition requests using the shared
-one-second timeout. Targeted 15-second budgets resolved the visible timeout
-without changing the global default. Exact handler durations remain
-unmeasured, and no historical Graph cause was established.
-
-Architect follow-up (2026-12-29): read-only package inspection found the Setup
-bootstrap and payload, but no verified isolated direct-launch procedure.
-`chromiumFlags` is documented for CEF, not the Windows native WebView2
-renderer; no project-configured WebView2 CDP/user-data path was verified.
-The Lead Developer confirmed the archived `releases/0.27.0/windows-x64`
-stable Windows package is the affected historical build. Its manifest source
-commit is `e5bbf78d6622f040e200aae37c815f6a896103eb` and its installer hash
-matches the manifest; release evidence says manual install/launch was not
-performed. The sanitized incident project, timestamped app/WebView logs, and
-triggering action remain unavailable, so historical reproduction and
-attribution were not performed. The Lead Developer's 2026-12-29 decision
-waives these items for this cycle; no new suite or launch attempt was made.
+The plan required legacy Trash compatibility but did not name the existing
+Windows-native path separators. The existing RPC regression exposed that
+detail; the Builder preserved the stored path format without migration. No
+scope or acceptance criterion changed.
 
 ## Recommended next Architect action
 
-**Do**: Begin future-version planning independently; do not reopen V0.28.1
-for its waived residuals.
+**Do**: Start Sprint 0170 using the accepted Sprint 0169 contract, and present
+its own file-by-file Builder code gate before implementation.
 
 **Owner**: Architect and Lead Developer.
 
-**Decision**: V0.28.1 development cycle is closed by Lead Developer
-acceptance. Unrun tests remain unrun; no release authority is implied.
+**Decision**: Sprint 0169 is accepted and closed; Sprint 0170's service
+contract dependency is satisfied. The Sprint 0170 code gate and release
+boundary remain in force.

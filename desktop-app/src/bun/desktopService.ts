@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { closeSync, existsSync, fchmodSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { closeSync, cpSync, existsSync, fchmodSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readlinkSync, readSync, readdirSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { AmxError, type AmxDiagnostic } from "../../../src/diagnostics/errors";
@@ -43,9 +43,104 @@ const MAX_DATA_TEXT = 20_000_000;
 const MAX_HTML = 8_000_000;
 const MAX_FILES = 5000;
 const MAX_FOLDERS = 5000;
+const MAX_PROJECT_ITEM_BATCH = 100;
+const MAX_PROJECT_ITEM_ENTRIES = 10_000;
+const MAX_PROJECT_IMPORT_SCAN_ENTRIES = 10_000;
 const IGNORED = new Set(["node_modules", "build", "dist", "artifacts", "generated", "out"]);
 const REPORT_SETTING_KEYS: ReportSettingKey[] = ["organization", "logo", "logoAlt", "stylesheet", "accent", "author", "status", "classification", "footer", "sourceVisible", "imageWidth"];
 const PREVIEW_LOCAL_EXTENSIONS = new Set([".pdf", ".png", ".jpg", ".jpeg", ".txt", ".csv", ".json"]);
+
+interface ProjectItemSnapshotEntry {
+	path: string;
+	type: "file" | "folder" | "symlink";
+	dev: number;
+	ino: number;
+	mode: number;
+	size: number;
+	mtimeMs: number;
+	digest?: string;
+	linkTarget?: string;
+}
+
+interface ProjectItemBudget { entries: number; }
+
+class ProjectItemOperationFailure extends Error {
+	constructor(readonly code: string, message: string) { super(message); }
+}
+
+function normalizedProjectItemPath(path: string, allowRoot = false): string {
+	if (typeof path !== "string" || path.length > 1024 || path.includes("\\") || path.startsWith("/") || /[\u0000-\u001f\u007f]/u.test(path))
+		throw new Error("Project-item paths must be bounded, normalized relative paths.");
+	if (allowRoot && path === "") return "";
+	const parts = path.split("/");
+	if (parts.some(part => !part || part === "." || part === ".." || part.startsWith(".") || part.includes(":") || IGNORED.has(part)))
+		throw new Error("Project-item path contains an unsupported segment.");
+	return path;
+}
+
+function fileDigest(path: string): string {
+	const descriptor = openSync(path, "r");
+	try {
+		const digest = createHash("sha256");
+		const chunk = Buffer.allocUnsafe(64 * 1024);
+		let position = 0;
+		while (true) {
+			const length = readSync(descriptor, chunk, 0, chunk.length, position);
+			if (!length) break;
+			digest.update(chunk.subarray(0, length));
+			position += length;
+		}
+		return digest.digest("hex");
+	} finally { closeSync(descriptor); }
+}
+
+function pathEntryExists(path: string): boolean {
+	try { lstatSync(path); return true; }
+	catch (error) {
+		if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+		throw error;
+	}
+}
+
+function collectProjectItemSnapshot(path: string, budget: ProjectItemBudget): ProjectItemSnapshotEntry[] {
+	const entries: ProjectItemSnapshotEntry[] = [];
+	function visit(candidate: string): void {
+		const metadata = lstatSync(candidate);
+		budget.entries++;
+		if (budget.entries > MAX_PROJECT_ITEM_ENTRIES) throw new Error(`Project-item operation exceeds the ${MAX_PROJECT_ITEM_ENTRIES}-entry limit.`);
+		const entry: ProjectItemSnapshotEntry = {
+			path: candidate,
+			type: metadata.isSymbolicLink() ? "symlink" : metadata.isDirectory() ? "folder" : metadata.isFile() ? "file" : "folder",
+			dev: Number(metadata.dev), ino: Number(metadata.ino), mode: metadata.mode & 0o777,
+			size: metadata.size, mtimeMs: metadata.mtimeMs
+		};
+		if (!metadata.isSymbolicLink() && !metadata.isDirectory() && !metadata.isFile()) throw new Error(`Unsupported filesystem entry: ${candidate}`);
+		if (metadata.isSymbolicLink()) entry.linkTarget = readlinkSync(candidate);
+		if (metadata.isFile()) entry.digest = fileDigest(candidate);
+		entries.push(entry);
+		if (metadata.isDirectory()) {
+			for (const child of readdirSync(candidate)) visit(join(candidate, child));
+		}
+	}
+	visit(path);
+	return entries;
+}
+
+function projectItemSnapshotMatches(entries: readonly ProjectItemSnapshotEntry[]): boolean {
+	for (const expected of entries) {
+		try {
+			const current = lstatSync(expected.path);
+			if (Number(current.dev) !== expected.dev || Number(current.ino) !== expected.ino || (current.mode & 0o777) !== expected.mode
+				|| current.size !== expected.size || current.mtimeMs !== expected.mtimeMs) return false;
+			if (expected.type === "symlink") {
+				if (!current.isSymbolicLink() || readlinkSync(expected.path) !== expected.linkTarget) return false;
+			} else if (expected.type === "folder") {
+				if (!current.isDirectory()) return false;
+			} else if (!current.isFile() || fileDigest(expected.path) !== expected.digest) return false;
+		} catch { return false; }
+	}
+	return true;
+}
 
 function hash(text: string): string {
 	return createHash("sha256").update(text).digest("hex");
@@ -1148,12 +1243,19 @@ export function createDesktopService(
 		const payloadPath = join(directory, "payload");
 		if (!existsSync(metadataPath) || !existsSync(payloadPath) || lstatSync(directory).isSymbolicLink() || lstatSync(metadataPath).isSymbolicLink() || lstatSync(payloadPath).isSymbolicLink())
 			throw new Error("Trash item is unavailable.");
-		const metadata: unknown = JSON.parse(readFileSync(metadataPath, "utf8"));
+		const metadataContents = readFileSync(metadataPath, "utf8");
+		const metadata: unknown = JSON.parse(metadataContents);
 		if (!metadata || typeof metadata !== "object" || typeof (metadata as { path?: unknown }).path !== "string") throw new Error("Trash metadata is invalid.");
 		const path = (metadata as { path: string }).path;
-		const kind = documentKind(path);
-		if (!kind || path.startsWith(".") || path.split(/[\\/]/).some(part => !part || part === "." || part === ".." || part.startsWith(".") || IGNORED.has(part))) throw new Error("Trash metadata path is invalid.");
-		return { id, path, kind, directory, payloadPath };
+		const rawItemType = (metadata as { itemType?: unknown }).itemType;
+		const itemType = rawItemType === undefined ? "file" : rawItemType;
+		const kind = itemType === "folder" ? "folder" : documentKind(path);
+		if ((itemType !== "file" && itemType !== "folder") || !kind) throw new Error("Trash metadata item type is invalid.");
+		const parts = path.split(/[\\/]/);
+		if (!path || path.length > 1024 || path.startsWith("/") || path.startsWith("\\") || /^[A-Za-z]:/.test(path)
+			|| /[\u0000-\u001f\u007f]/u.test(path) || parts.some(part => !part || part === "." || part === ".." || part.startsWith(".") || part.includes(":") || IGNORED.has(part)))
+			throw new Error("Trash metadata path is invalid.");
+		return { id, path, kind, itemType, directory, metadataPath, metadataContents, payloadPath };
 	}
 
 	function createTarget(root: string, path: string): string {
@@ -1296,6 +1398,551 @@ export function createDesktopService(
 		}
 		if (!statSync(candidate).isFile() || realpathSync(candidate) !== candidate) throw new Error("Selected project file is unavailable.");
 		return relativePath.split(sep).join("/");
+	}
+
+	function projectItemForPath(root: string, path: string): { path: string; absolutePath: string; itemType: "file" | "folder" } {
+		const normalized = normalizedProjectItemPath(path);
+		const absolutePath = resolve(root, ...normalized.split("/"));
+		if (!allowedDirectory(root, dirname(absolutePath))) throw new Error("Project-item parent must be a visible contained folder.");
+		const metadata = lstatSync(absolutePath);
+		if (metadata.isSymbolicLink()) throw new Error("A symlink cannot be selected as a project item.");
+		if (metadata.isDirectory() && allowedDirectory(root, absolutePath)) return { path: normalized, absolutePath, itemType: "folder" };
+		if (metadata.isFile() && documentKind(absolutePath) && allowedFile(root, absolutePath)) return { path: normalized, absolutePath, itemType: "file" };
+		throw new Error("Only visible project files and folders can be operated on.");
+	}
+
+	function pathIsWithinItem(itemPath: string, candidate: string): boolean {
+		const relativePath = relative(itemPath, candidate);
+		return relativePath === "" || (relativePath !== ".." && !relativePath.startsWith(`..${sep}`) && !relativePath.startsWith(sep));
+	}
+
+	function normalizeProjectItemPaths(paths: string[]): string[] {
+		if (!Array.isArray(paths) || paths.length < 1 || paths.length > MAX_PROJECT_ITEM_BATCH)
+			throw new Error(`A batch must contain between 1 and ${MAX_PROJECT_ITEM_BATCH} project items.`);
+		const unique = [...new Set(paths.map(path => normalizedProjectItemPath(path)))];
+		return unique.filter(path => !unique.some(parent => path !== parent && path.startsWith(`${parent}/`)));
+	}
+
+	function containedRegularAmxPath(root: string, candidate: string): boolean {
+		const path = relative(root, candidate);
+		if (!path || path === ".." || path.startsWith(`..${sep}`) || path.startsWith(sep)) return false;
+		let current = root;
+		const parts = path.split(sep);
+		for (let index = 0; index < parts.length; index++) {
+			current = join(current, parts[index]!);
+			try {
+				const metadata = lstatSync(current);
+				if (metadata.isSymbolicLink()) return false;
+				if (index < parts.length - 1 && !metadata.isDirectory()) return false;
+				if (index === parts.length - 1 && (!metadata.isFile() || extname(current) !== ".amx")) return false;
+			} catch { return false; }
+		}
+		return true;
+	}
+
+	function projectAmxFiles(root: string, excludedDirectories: readonly string[] = []): string[] {
+		const files: string[] = [];
+		let scanned = 0;
+		const isExcluded = (candidate: string) => excludedDirectories.some(directory => {
+			const relativePath = relative(directory, candidate);
+			return relativePath === "" || (relativePath !== ".." && !relativePath.startsWith(`..${sep}`) && !relativePath.startsWith(sep));
+		});
+		function visit(directory: string, projectRoot = false): void {
+			for (const entry of readdirSync(directory, { withFileTypes: true })) {
+				if (projectRoot && (entry.name === ".openamx" || entry.name === ".git" || IGNORED.has(entry.name))) continue;
+				const candidate = join(directory, entry.name);
+				if (isExcluded(candidate)) continue;
+				scanned++;
+				if (scanned > MAX_PROJECT_IMPORT_SCAN_ENTRIES)
+					throw new Error(`AMX import preflight exceeds the ${MAX_PROJECT_IMPORT_SCAN_ENTRIES}-entry project scan limit.`);
+				if (entry.isSymbolicLink()) continue;
+				if (entry.isDirectory()) visit(candidate);
+				else if (entry.isFile() && extname(entry.name) === ".amx") files.push(candidate);
+			}
+		}
+		visit(root, true);
+		return files;
+	}
+
+	function rewriteProjectAmxText(
+		root: string,
+		text: string,
+		importer: string,
+		nextImporter: string,
+		targetPaths: ReadonlyMap<string, string>,
+		requireEveryTarget: boolean
+	): string {
+		const parsed = parseDocumentText(text);
+		const replacements: Array<{ offset: number; oldPath: string; newPath: string }> = [];
+		const offsetAt = (line: number, column: number) => {
+			if (!Number.isSafeInteger(line) || line < 1 || !Number.isSafeInteger(column) || column < 1) throw new Error("An import has no usable source location.");
+			let offset = 0;
+			for (let currentLine = 1; currentLine < line; currentLine++) {
+				const newline = text.indexOf("\n", offset);
+				if (newline < 0) throw new Error("An import source location is outside its document.");
+				offset = newline + 1;
+			}
+			return offset + column - 1;
+		};
+		const relativeImport = (target: string) => {
+			const projectPath = relative(root, target);
+			if (!projectPath || projectPath === ".." || projectPath.startsWith(`..${sep}`) || projectPath.startsWith(sep))
+				throw new Error("The operation would require an AMX import outside the active project.");
+			let value = relative(dirname(nextImporter), target).split(sep).join("/");
+			if (!value.startsWith(".")) value = `./${value}`;
+			if (!value.endsWith(".amx") || /["\0\r\n]/.test(value)) throw new Error("The operation would require an unsupported AMX import path.");
+			return value;
+		};
+		for (const node of parsed.nodes) {
+			if (node.type !== "executableCodeBlock") continue;
+			for (const statement of node.statements) {
+				if (statement.type !== "importDeclaration") continue;
+				const candidate = resolve(dirname(importer), statement.path);
+				const relativeTarget = relative(root, candidate);
+				const isContained = relativeTarget !== ".." && !relativeTarget.startsWith(`..${sep}`) && !relativeTarget.startsWith(sep);
+				if (!isContained || !pathEntryExists(candidate)) {
+					if (requireEveryTarget) throw new Error(`Cannot safely preserve AMX import '${statement.path}'.`);
+					continue;
+				}
+				const canonical = realpathSync(candidate);
+				const mappedTarget = targetPaths.get(canonical);
+				if (!mappedTarget && !requireEveryTarget) continue;
+				if (!containedRegularAmxPath(root, candidate) || canonical !== candidate)
+					throw new Error(`Cannot safely rewrite AMX import '${statement.path}' through a symlink or unsupported target.`);
+				const newPath = relativeImport(mappedTarget ?? candidate);
+				if (newPath !== statement.path) {
+					if (!statement.pathSource) throw new Error("Cannot safely rewrite an import without a source location.");
+					replacements.push({
+						offset: offsetAt(statement.pathSource.line, statement.pathSource.column),
+						oldPath: statement.path,
+						newPath
+					});
+				}
+			}
+		}
+		replacements.sort((left, right) => right.offset - left.offset);
+		let updated = text;
+		for (const replacement of replacements) {
+			if (updated.slice(replacement.offset, replacement.offset + replacement.oldPath.length) !== replacement.oldPath)
+				throw new Error("An AMX import changed during operation preflight.");
+			updated = updated.slice(0, replacement.offset) + replacement.newPath + updated.slice(replacement.offset + replacement.oldPath.length);
+		}
+		return updated;
+	}
+
+	type ProjectItemTransferPlan = {
+		sourcePath: string;
+		sourceRelativePath: string;
+		targetPath: string;
+		targetRelativePath: string;
+		itemType: "file" | "folder";
+	};
+
+	function makeProjectItemTransferPlans(paths: string[], destinationFolder: string): ProjectItemTransferPlan[] {
+		const root = requireRoot();
+		const normalizedDestination = normalizedProjectItemPath(destinationFolder, true);
+		const targetFolder = normalizedDestination ? resolve(root, ...normalizedDestination.split("/")) : root;
+		if (!allowedDirectory(root, targetFolder)) throw new Error("Destination must be an existing visible project folder.");
+		return normalizeProjectItemPaths(paths).map(path => {
+			const item = projectItemForPath(root, path);
+			if (item.itemType === "folder" && pathIsWithinItem(item.absolutePath, targetFolder))
+				throw new Error("A folder cannot be copied or moved into itself or one of its descendants.");
+			const targetPath = join(targetFolder, basename(item.absolutePath));
+			const targetRelativePath = relative(root, targetPath).split(sep).join("/");
+			if (!targetRelativePath || targetRelativePath === ".." || targetRelativePath.startsWith("../"))
+				throw new Error("Destination must remain inside the active project.");
+			return { sourcePath: item.absolutePath, sourceRelativePath: item.path, targetPath, targetRelativePath, itemType: item.itemType };
+		});
+	}
+
+	async function transferProjectItems(
+		mode: "copy" | "move",
+		plans: ProjectItemTransferPlan[]
+	): Promise<DesktopRPCResponse<{ state: WorkbenchState; warnings?: string[] }>> {
+		const root = requireRoot();
+		let stageRoot: string | undefined;
+		const temporaryImportFiles: string[] = [];
+		const sourceBackups: Array<{ sourcePath: string; backupPath: string }> = [];
+		const installedTargets: Array<{ targetPath: string; stagedPath: string }> = [];
+		const importerBackups: Array<{ path: string; backupPath: string; temporaryPath: string; installed: boolean }> = [];
+		const warnings: string[] = [];
+		let commitStarted = false;
+		try {
+			if (!plans.length || plans.length > MAX_PROJECT_ITEM_BATCH) throw new Error(`A batch must contain between 1 and ${MAX_PROJECT_ITEM_BATCH} project items.`);
+			const targets = new Set<string>();
+			for (const plan of plans) {
+				const targetKey = process.platform === "win32" ? plan.targetPath.toLowerCase() : plan.targetPath;
+				if (targets.has(targetKey)) throw new ProjectItemOperationFailure("DESKTOP_ITEM_COLLISION", `More than one selected item has the destination name '${basename(plan.targetPath)}'.`);
+				targets.add(targetKey);
+				if (pathEntryExists(plan.targetPath)) throw new ProjectItemOperationFailure("DESKTOP_ITEM_COLLISION", `Destination already exists: ${plan.targetRelativePath}.`);
+			}
+
+			refreshConflicts();
+			const budget = { entries: 0 };
+			const snapshots = new Map<string, ProjectItemSnapshotEntry[]>();
+			const sourceEntries: Array<{ plan: ProjectItemTransferPlan; entry: ProjectItemSnapshotEntry; stagedPath: string }> = [];
+			for (const plan of plans) {
+				const current = projectItemForPath(root, plan.sourceRelativePath);
+				if (current.absolutePath !== plan.sourcePath || current.itemType !== plan.itemType)
+					throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `Project item changed during preflight: ${plan.sourceRelativePath}.`);
+				const entries = collectProjectItemSnapshot(plan.sourcePath, budget);
+				snapshots.set(plan.sourcePath, entries);
+				for (const entry of entries) {
+					if (entry.type === "file") {
+						const tab = tabs.get(entry.path);
+						if (tab?.conflict) throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `Resolve the disk conflict in ${relative(root, entry.path)} before this operation.`);
+						if (tab?.dirty) throw new Error(`Save or resolve ${relative(root, entry.path)} before this operation.`);
+					}
+					sourceEntries.push({ plan, entry, stagedPath: "" });
+				}
+			}
+
+			const targetPaths = new Map<string, string>();
+			const selectedAmxPaths = new Set<string>();
+			for (const { plan, entry } of sourceEntries) {
+				if (entry.type !== "file" || extname(entry.path) !== ".amx") continue;
+				selectedAmxPaths.add(entry.path);
+				targetPaths.set(entry.path, mode === "move" ? join(plan.targetPath, relative(plan.sourcePath, entry.path)) : entry.path);
+			}
+
+			const rewrittenSources = new Map<string, string>();
+			for (const { plan, entry } of sourceEntries) {
+				if (entry.type !== "file" || extname(entry.path) !== ".amx") continue;
+				const bytes = readFileSync(entry.path);
+				if (createHash("sha256").update(bytes).digest("hex") !== entry.digest)
+					throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `An AMX file changed during preflight: ${relative(root, entry.path)}.`);
+				const text = bytes.toString("utf8");
+				if (text.length > MAX_TEXT) throw new Error(`AMX document exceeds the ${MAX_TEXT}-character operation limit.`);
+				const targetImporter = join(plan.targetPath, relative(plan.sourcePath, entry.path));
+				rewrittenSources.set(entry.path, rewriteProjectAmxText(root, text, entry.path, targetImporter, targetPaths, true));
+			}
+
+			const rewrittenImporters = new Map<string, { text: string; snapshot: ProjectItemSnapshotEntry[]; mode: number; tab?: SessionDocument; temporaryPath?: string }>();
+			const importScanSnapshots = new Map<string, ProjectItemSnapshotEntry[]>();
+			if (mode === "move" && selectedAmxPaths.size) {
+				const importers = projectAmxFiles(root);
+				for (const importer of importers) {
+					const importerSnapshot = collectProjectItemSnapshot(importer, { entries: 0 });
+					importScanSnapshots.set(importer, importerSnapshot);
+					if (selectedAmxPaths.has(importer)) continue;
+					const bytes = readFileSync(importer);
+					const diskText = bytes.toString("utf8");
+					if (diskText.length > MAX_TEXT) throw new Error(`AMX document exceeds the ${MAX_TEXT}-character operation limit: ${relative(root, importer)}.`);
+					const tab = tabs.get(importer);
+					const text = tab?.text ?? diskText;
+					const updated = rewriteProjectAmxText(root, text, importer, importer, targetPaths, false);
+					if (updated === text) continue;
+					if (tab?.conflict) throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `Resolve the disk conflict in ${relative(root, importer)} before moving imported modules.`);
+					if (tab?.dirty) throw new Error(`Save or resolve ${relative(root, importer)} before moving imported modules.`);
+					if (tab && hash(diskText) !== tab.diskHash)
+						throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `An importing AMX file changed on disk: ${relative(root, importer)}.`);
+					const snapshot = collectProjectItemSnapshot(importer, { entries: 0 });
+					if (snapshot.length !== 1 || snapshot[0]!.digest !== createHash("sha256").update(bytes).digest("hex"))
+						throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `An importing AMX file changed during preflight: ${relative(root, importer)}.`);
+					rewrittenImporters.set(importer, { text: updated, snapshot: importerSnapshot, mode: statSync(importer).mode & 0o777, tab });
+				}
+			}
+
+			const destinationFolder = dirname(plans[0]!.targetPath);
+			if (!allowedDirectory(root, destinationFolder)) throw new Error("Destination folder changed during preflight.");
+			for (const plan of plans) {
+				const parent = dirname(plan.targetPath);
+				if (parent !== destinationFolder || pathEntryExists(plan.targetPath))
+					throw new ProjectItemOperationFailure("DESKTOP_ITEM_COLLISION", `Destination is unavailable: ${plan.targetRelativePath}.`);
+			}
+
+			stageRoot = join(destinationFolder, `.openamx-item-stage-${randomUUID()}`);
+			mkdirSync(stageRoot, { mode: 0o700 });
+			for (const plan of plans) {
+				const stagedPath = join(stageRoot, basename(plan.targetPath));
+				cpSync(plan.sourcePath, stagedPath, { recursive: true, dereference: false, verbatimSymlinks: true, force: false, errorOnExist: true, preserveTimestamps: true });
+				for (const { plan: sourcePlan, entry } of sourceEntries) {
+					if (sourcePlan !== plan || entry.type !== "file") continue;
+					const rewritten = rewrittenSources.get(entry.path);
+					if (rewritten === undefined) continue;
+					const stagedFile = join(stagedPath, relative(plan.sourcePath, entry.path));
+					writeFileSync(stagedFile, rewritten, "utf8");
+				}
+			}
+			for (const [path, update] of rewrittenImporters) {
+				const temporaryPath = join(dirname(path), `.${basename(path)}.${randomUUID()}.tmp`);
+				writeFileSync(temporaryPath, update.text, { encoding: "utf8", mode: update.mode, flag: "wx" });
+				temporaryImportFiles.push(temporaryPath);
+				update.temporaryPath = temporaryPath;
+			}
+
+			for (const [sourcePath, entries] of snapshots) {
+				if (!projectItemSnapshotMatches(entries))
+					throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `A selected project item changed during staging: ${relative(root, sourcePath)}.`);
+			}
+			for (const [path, update] of rewrittenImporters) {
+				if (!projectItemSnapshotMatches(update.snapshot) || (update.tab && hash(readFileSync(path, "utf8")) !== update.tab.diskHash))
+					throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `An importing AMX file changed during staging: ${relative(root, path)}.`);
+			}
+			if (importScanSnapshots.size) {
+				const currentImporters = projectAmxFiles(root, stageRoot ? [stageRoot] : []);
+				if (currentImporters.length !== importScanSnapshots.size || currentImporters.some(path => !importScanSnapshots.has(path)))
+					throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", "The AMX project inventory changed during operation preflight; no files were changed.");
+				for (const [path, snapshot] of importScanSnapshots) {
+					if (!projectItemSnapshotMatches(snapshot))
+						throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `An AMX file changed during operation preflight: ${relative(root, path)}.`);
+				}
+			}
+			if (!allowedDirectory(root, destinationFolder)) throw new Error("Destination folder changed during staging.");
+			for (const plan of plans) {
+				if (pathEntryExists(plan.targetPath)) throw new ProjectItemOperationFailure("DESKTOP_ITEM_COLLISION", `Destination already exists: ${plan.targetRelativePath}.`);
+			}
+
+			commitStarted = true;
+			if (mode === "move") {
+				for (const plan of plans) {
+					if (!projectItemSnapshotMatches(snapshots.get(plan.sourcePath)!))
+						throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `A selected project item changed before commit: ${plan.sourceRelativePath}.`);
+					const backupPath = join(dirname(plan.sourcePath), `.${basename(plan.sourcePath)}.${randomUUID()}.openamx-backup`);
+					renameSync(plan.sourcePath, backupPath);
+					sourceBackups.push({ sourcePath: plan.sourcePath, backupPath });
+				}
+			}
+			for (const plan of plans) {
+				if (pathEntryExists(plan.targetPath)) throw new ProjectItemOperationFailure("DESKTOP_ITEM_COLLISION", `Destination already exists: ${plan.targetRelativePath}.`);
+				const stagedPath = join(stageRoot, basename(plan.targetPath));
+				renameSync(stagedPath, plan.targetPath);
+				installedTargets.push({ targetPath: plan.targetPath, stagedPath });
+			}
+			for (const [path, update] of rewrittenImporters) {
+				if (!projectItemSnapshotMatches(update.snapshot))
+					throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `An importing AMX file changed before commit: ${relative(root, path)}.`);
+				const backupPath = join(dirname(path), `.${basename(path)}.${randomUUID()}.openamx-backup`);
+				const item = { path, backupPath, temporaryPath: update.temporaryPath!, installed: false };
+				renameSync(path, backupPath);
+				importerBackups.push(item);
+				renameSync(item.temporaryPath, path);
+				item.installed = true;
+			}
+
+			if (mode === "move") {
+				const movingTabs = [...tabs.values()].filter(tab => plans.some(plan => pathIsWithinItem(plan.sourcePath, tab.path)));
+				for (const tab of movingTabs) {
+					const oldPath = tab.path;
+					const plan = plans.find(candidate => pathIsWithinItem(candidate.sourcePath, oldPath))!;
+					const newPath = join(plan.targetPath, relative(plan.sourcePath, oldPath));
+					cancelAutosave(oldPath);
+					tabs.delete(oldPath);
+					const updatedText = rewrittenSources.get(oldPath);
+					if (updatedText !== undefined) {
+						tab.text = updatedText;
+						tab.diskHash = hash(updatedText);
+						tab.dirty = false;
+						tab.conflict = false;
+						tab.revision++;
+					}
+					const sequence = editSequences.get(oldPath);
+					if (sequence !== undefined) { editSequences.delete(oldPath); editSequences.set(newPath, sequence); }
+					tab.path = newPath;
+					tabs.set(newPath, tab);
+				}
+				for (const [path, update] of rewrittenImporters) {
+					if (update.tab) {
+						update.tab.text = update.text;
+						update.tab.diskHash = hash(update.text);
+						update.tab.dirty = false;
+						update.tab.conflict = false;
+						update.tab.revision++;
+					}
+				}
+			}
+
+			generation++;
+			invalidateStaleJobs();
+			record();
+			persistRecovery();
+			for (const { backupPath } of sourceBackups) {
+				try { rmSync(backupPath, { recursive: true, force: false }); }
+				catch { warnings.push(`Operation completed, but the temporary backup '${relative(root, backupPath)}' could not be removed.`); }
+			}
+			for (const item of importerBackups) {
+				try { unlinkSync(item.backupPath); }
+				catch { warnings.push(`Operation completed, but the temporary backup '${relative(root, item.backupPath)}' could not be removed.`); }
+			}
+			try { rmSync(stageRoot, { recursive: true, force: true }); stageRoot = undefined; }
+			catch { warnings.push("Operation completed, but its temporary staging directory could not be removed."); }
+			return { ok: true, state: state(), ...(warnings.length ? { warnings } : {}) };
+		} catch (error) {
+			const rollbackErrors: string[] = [];
+			if (commitStarted) {
+				for (const item of [...importerBackups].reverse()) {
+					try {
+						if (item.installed && existsSync(item.path)) unlinkSync(item.path);
+						if (existsSync(item.backupPath)) renameSync(item.backupPath, item.path);
+					} catch { rollbackErrors.push(relative(root, item.path)); }
+				}
+				for (const item of [...installedTargets].reverse()) {
+					try { if (existsSync(item.targetPath)) renameSync(item.targetPath, item.stagedPath); }
+					catch { rollbackErrors.push(relative(root, item.targetPath)); }
+				}
+				for (const item of [...sourceBackups].reverse()) {
+					try { if (existsSync(item.backupPath)) renameSync(item.backupPath, item.sourcePath); }
+					catch { rollbackErrors.push(relative(root, item.sourcePath)); }
+				}
+			}
+			for (const path of temporaryImportFiles) {
+				try { if (existsSync(path)) unlinkSync(path); }
+				catch { rollbackErrors.push(relative(root, path)); }
+			}
+			if (stageRoot && existsSync(stageRoot)) {
+				try { rmSync(stageRoot, { recursive: true, force: false }); }
+				catch { rollbackErrors.push(relative(root, stageRoot)); }
+			}
+			if (rollbackErrors.length)
+				return errorResult({ code: "DESKTOP_ROLLBACK_FAILED", message: `Project-item operation failed; rollback or temporary-file cleanup needs attention for: ${rollbackErrors.join(", ")}.` });
+			if (error instanceof ProjectItemOperationFailure) return errorResult({ code: error.code, message: error.message });
+			return errorResult(projectError(error instanceof Error ? error.message : String(error)));
+		}
+	}
+
+	async function trashProjectItems(
+		paths: string[],
+		confirmOutboundImports: boolean
+	): Promise<DesktopRPCResponse<{ state: WorkbenchState }>> {
+		const root = requireRoot();
+		const createdTrashEntries: Array<{ sourcePath: string; trashDirectory: string; payloadPath: string; moved: boolean }> = [];
+		try {
+			const normalized = normalizeProjectItemPaths(paths);
+			refreshConflicts();
+			const budget = { entries: 0 };
+			const snapshots = new Map<string, ProjectItemSnapshotEntry[]>();
+			const sourceItems = normalized.map(path => {
+				const item = projectItemForPath(root, path);
+				const entries = collectProjectItemSnapshot(item.absolutePath, budget);
+				snapshots.set(item.absolutePath, entries);
+				for (const entry of entries) {
+					if (entry.type !== "file") continue;
+					const tab = tabs.get(entry.path);
+					if (tab?.conflict) throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `Resolve the disk conflict in ${relative(root, entry.path)} before moving it to Trash.`);
+					if (tab?.dirty) throw new Error(`Save or resolve ${relative(root, entry.path)} before moving it to Trash.`);
+				}
+				return { ...item, entries };
+			});
+			const sourceAmxFiles = new Set<string>();
+			for (const item of sourceItems) for (const entry of item.entries) {
+				if (entry.type === "file" && extname(entry.path) === ".amx") sourceAmxFiles.add(entry.path);
+			}
+
+			const importScanSnapshots = new Map<string, ProjectItemSnapshotEntry[]>();
+			const importers = sourceAmxFiles.size ? projectAmxFiles(root) : [];
+			for (const importer of importers) {
+				const snapshot = collectProjectItemSnapshot(importer, { entries: 0 });
+				importScanSnapshots.set(importer, snapshot);
+			}
+
+			const importedBy: string[] = [];
+			const outbound = new Set<string>();
+			for (const importer of importers) {
+				const bytes = readFileSync(importer);
+				const diskText = bytes.toString("utf8");
+				if (diskText.length > MAX_TEXT) throw new Error(`AMX document exceeds the ${MAX_TEXT}-character operation limit: ${relative(root, importer)}.`);
+				const tab = tabs.get(importer);
+				const text = tab?.text ?? diskText;
+				for (const node of parseDocumentText(text).nodes) {
+					if (node.type !== "executableCodeBlock") continue;
+					for (const statement of node.statements) {
+						if (statement.type !== "importDeclaration") continue;
+						const candidate = resolve(dirname(importer), statement.path);
+						const insideSelected = sourceItems.some(item => pathIsWithinItem(item.absolutePath, candidate));
+						const targetIsAmx = sourceAmxFiles.has(candidate) || (pathEntryExists(candidate) && realpathSync(candidate) !== candidate && sourceAmxFiles.has(realpathSync(candidate)));
+						if (sourceAmxFiles.has(candidate) || targetIsAmx) {
+							if (!pathIsWithinItem(sourceItems.find(item => pathIsWithinItem(item.absolutePath, candidate))?.absolutePath ?? candidate, importer))
+								importedBy.push(relative(root, importer));
+						} else if (sourceAmxFiles.has(importer) && !insideSelected) outbound.add(statement.path);
+					}
+				}
+			}
+			if (importedBy.length) {
+				const uniqueImporters = [...new Set(importedBy)].sort();
+				return errorResult({
+					code: "DESKTOP_IMPORT_DEPENDENCY",
+					message: `Cannot move selected project items to Trash because they are imported by: ${uniqueImporters.join(", ")}.`
+				});
+			}
+			if (outbound.size && confirmOutboundImports !== true)
+				return errorResult({
+					code: "DESKTOP_CONFIRMATION_REQUIRED",
+					message: `Selected project items import ${[...outbound].sort().join(", ")}. Move them to Trash anyway? This may affect dependent documents.`
+				});
+
+			if (sourceAmxFiles.size) {
+				const currentImporters = projectAmxFiles(root);
+				if (currentImporters.length !== importScanSnapshots.size || currentImporters.some(path => !importScanSnapshots.has(path)))
+					throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", "The AMX project inventory changed during Trash preflight; no files were changed.");
+				for (const [path, snapshot] of importScanSnapshots) {
+					if (!projectItemSnapshotMatches(snapshot))
+						throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `An AMX file changed during Trash preflight: ${relative(root, path)}.`);
+				}
+			}
+			for (const [path, snapshot] of snapshots) {
+				if (!projectItemSnapshotMatches(snapshot))
+					throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `A selected project item changed during Trash preflight: ${relative(root, path)}.`);
+			}
+
+			const trash = ensureTrashRoot(root);
+			for (const item of sourceItems) {
+				const id = randomUUID();
+				const trashDirectory = join(trash, id);
+				mkdirSync(trashDirectory, { mode: 0o700 });
+				const entry = { sourcePath: item.absolutePath, trashDirectory, payloadPath: join(trashDirectory, "payload"), moved: false };
+				createdTrashEntries.push(entry);
+				const metadata = {
+					path: item.path,
+					deletedAt: Date.now(),
+					itemType: item.itemType,
+					kind: item.itemType === "folder" ? "folder" : documentKind(item.absolutePath)
+				};
+				writeFileSync(join(trashDirectory, "metadata.json"), JSON.stringify(metadata), { encoding: "utf8", mode: 0o600, flag: "wx" });
+			}
+
+			for (const item of sourceItems) {
+				if (!projectItemSnapshotMatches(snapshots.get(item.absolutePath)!))
+					throw new ProjectItemOperationFailure("DESKTOP_CONFLICT", `A selected project item changed before Trash commit: ${item.path}.`);
+			}
+			for (const entry of createdTrashEntries) {
+				renameSync(entry.sourcePath, entry.payloadPath);
+				entry.moved = true;
+			}
+
+			for (const tab of [...tabs.values()]) {
+				const item = sourceItems.find(source => pathIsWithinItem(source.absolutePath, tab.path));
+				if (!item) continue;
+				cancelAutosave(tab.path);
+				tabs.delete(tab.path);
+				editSequences.delete(tab.path);
+				if (current === tab) current = undefined;
+			}
+			if (!current) current = tabs.values().next().value;
+			generation++;
+			invalidateStaleJobs();
+			record();
+			persistRecovery();
+			return { ok: true, state: state() };
+		} catch (error) {
+			const rollbackErrors: string[] = [];
+			for (const entry of [...createdTrashEntries].reverse()) {
+				let canRemoveTrashEntry = !entry.moved;
+				try {
+					if (entry.moved && pathEntryExists(entry.payloadPath)) {
+						renameSync(entry.payloadPath, entry.sourcePath);
+						canRemoveTrashEntry = true;
+					} else if (entry.moved) rollbackErrors.push(relative(root, entry.sourcePath));
+				} catch { rollbackErrors.push(relative(root, entry.sourcePath)); }
+				if (canRemoveTrashEntry) {
+					try { if (pathEntryExists(entry.trashDirectory)) rmSync(entry.trashDirectory, { recursive: true, force: false }); }
+					catch { rollbackErrors.push(relative(root, entry.trashDirectory)); }
+				}
+			}
+			if (rollbackErrors.length)
+				return errorResult({ code: "DESKTOP_ROLLBACK_FAILED", message: `Trash operation failed; rollback needs attention for: ${rollbackErrors.join(", ")}.` });
+			if (error instanceof ProjectItemOperationFailure) return errorResult({ code: error.code, message: error.message });
+			return errorResult(projectError(error instanceof Error ? error.message : String(error)));
+		}
 	}
 
 	const service = {
@@ -2440,6 +3087,38 @@ export function createDesktopService(
 					return { ok: true, state: state() };
 				} catch (error) { return errorResult<{ state: WorkbenchState }>(projectError(error instanceof Error ? error.message : String(error))); }
 			},
+			async renameProjectItem({ path, name }: { path: string; name: string }) {
+				try {
+					const root = requireRoot();
+					const item = projectItemForPath(root, path);
+					if (typeof name !== "string" || name.length > 255 || name.includes("/") || name.includes("\\") || /[\u0000-\u001f\u007f]/u.test(name))
+						throw new Error("Rename requires a bounded basename only.");
+					normalizedProjectItemPath(name);
+					if (item.itemType === "file" && extname(name) !== extname(item.absolutePath))
+						throw new Error("A file rename must preserve its extension.");
+					if (basename(item.absolutePath) === name) return { ok: true, state: state() };
+					const targetPath = join(dirname(item.absolutePath), name);
+					const targetRelativePath = relative(root, targetPath).split(sep).join("/");
+					return await transferProjectItems("move", [{
+						sourcePath: item.absolutePath,
+						sourceRelativePath: item.path,
+						targetPath,
+						targetRelativePath,
+						itemType: item.itemType
+					}]);
+				} catch (error) { return errorResult(projectError(error instanceof Error ? error.message : String(error))); }
+			},
+			async copyProjectItems({ paths, destinationFolder }: { paths: string[]; destinationFolder: string }) {
+				try { return await transferProjectItems("copy", makeProjectItemTransferPlans(paths, destinationFolder)); }
+				catch (error) { return errorResult(projectError(error instanceof Error ? error.message : String(error))); }
+			},
+			async moveProjectItems({ paths, destinationFolder }: { paths: string[]; destinationFolder: string }) {
+				try { return await transferProjectItems("move", makeProjectItemTransferPlans(paths, destinationFolder)); }
+				catch (error) { return errorResult(projectError(error instanceof Error ? error.message : String(error))); }
+			},
+			async trashProjectItems({ paths, confirmOutboundImports = false }: { paths: string[]; confirmOutboundImports?: boolean }) {
+				return trashProjectItems(paths, confirmOutboundImports === true);
+			},
 			async listTrash() {
 				try {
 					const root = trashRoot();
@@ -2447,7 +3126,7 @@ export function createDesktopService(
 					if (lstatSync(root).isSymbolicLink()) throw new Error("Trash directory is invalid.");
 					const items = readdirSync(root, { withFileTypes: true }).flatMap(entry => {
 						if (!entry.isDirectory() || entry.isSymbolicLink()) return [];
-						try { const item = trashItem(entry.name); return [{ id: item.id, path: item.path, kind: item.kind }]; }
+						try { const item = trashItem(entry.name); return [{ id: item.id, path: item.path, itemType: item.itemType, kind: item.kind }]; }
 						catch { return []; }
 					});
 					return { ok: true, items: items.sort((left, right) => left.path.localeCompare(right.path)) };
@@ -2458,19 +3137,31 @@ export function createDesktopService(
 					const item = trashItem(id);
 					const root = requireRoot();
 					const destination = resolve(root, item.path);
-					if (existsSync(destination) || !allowedDirectory(root, dirname(destination))) throw new Error("Restore destination is unavailable or collides with an existing file.");
-					if (!lstatSync(item.payloadPath).isFile()) throw new Error("Only regular files can be restored.");
+					if (pathEntryExists(destination) || !allowedDirectory(root, dirname(destination)))
+						throw new ProjectItemOperationFailure("DESKTOP_ITEM_COLLISION", "Restore destination is unavailable or collides with an existing project item.");
+					const payload = lstatSync(item.payloadPath);
+					if (payload.isSymbolicLink() || (item.itemType === "file" && !payload.isFile()) || (item.itemType === "folder" && !payload.isDirectory()))
+						throw new Error("Trash payload does not match its recorded item type.");
 					renameSync(item.payloadPath, destination);
-					try { rmSync(item.directory, { recursive: true, force: true }); }
+					try { rmSync(item.directory, { recursive: true, force: false }); }
 					catch (error) {
-						try { renameSync(destination, item.payloadPath); }
-						catch { throw new Error("Restore failed and rollback could not return the file to Trash."); }
+						try {
+							if (!pathEntryExists(item.directory)) mkdirSync(item.directory, { mode: 0o700 });
+							if (!pathEntryExists(item.metadataPath))
+								writeFileSync(item.metadataPath, item.metadataContents, { encoding: "utf8", mode: 0o600, flag: "wx" });
+							renameSync(destination, item.payloadPath);
+						} catch { throw new ProjectItemOperationFailure("DESKTOP_ROLLBACK_FAILED", "Restore failed and rollback could not return the item and metadata to Trash."); }
 						throw error;
 					}
 					generation++;
 					invalidateStaleJobs();
+					record();
+					persistRecovery();
 					return { ok: true, state: state() };
-				} catch (error) { return errorResult<{ state: WorkbenchState }>(projectError(error instanceof Error ? error.message : String(error))); }
+				} catch (error) {
+					if (error instanceof ProjectItemOperationFailure) return errorResult({ code: error.code, message: error.message });
+					return errorResult<{ state: WorkbenchState }>(projectError(error instanceof Error ? error.message : String(error)));
+				}
 			},
 			async emptyTrash() {
 				try {

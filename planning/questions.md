@@ -1,5 +1,22 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0169 Builder Handoff (Resolved 2026-12-31)
+
+- The Lead Developer accepted the final service/RPC contract and Builder
+  evidence; Sprint 0169 is closed and Sprint 0170's contract dependency is
+  satisfied.
+- No additional product-behavior decision arose during implementation. If
+  Sprint 0170 implementation requires changing the accepted contract, stop
+  and return it for Architect review rather than adapting the UI silently.
+
+## Sprint 0169 Architect Pack (2026-12-31)
+
+- No product decision blocks Sprint 0169 preparation. If implementation needs
+  an operational limit for recursive work, document its exact behavior and
+  reject before mutation; never silently omit subtree contents.
+- Sprint 0170 remains gated on Lead Developer acceptance of Sprint 0169's
+  final service/RPC contract and Builder evidence.
+
 ## Sprint 0170 Architect Pack (2026-12-31)
 
 - No additional selection-behavior decision remains open: the Lead Developer

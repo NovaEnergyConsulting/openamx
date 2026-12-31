@@ -1,5 +1,29 @@
 # Planning State
 
+## Sprint 0169 Builder Closeout (2026-12-31)
+
+- The Lead Developer approved the file-by-file Builder code gate in this
+  session. Sprint 0169 now has additive project-item service/RPC operations,
+  focused temporary-project regressions, and a Builder-drafted
+  `service-rpc-contract.md`; the current Explorer UI was not changed.
+- Focused tests, the desktop unit/RPC suite, typecheck, and desktop web build
+  pass. Exact commands, counts, environment, and the resolved legacy Trash
+  compatibility regression are in this sprint's `builder-evidence.md`.
+- On 2026-12-31, the Lead Developer accepted the contract and implementation,
+  with the unverified commit-failure injection residual recorded in the
+  evidence. Sprint 0169 is closed; Sprint 0170 may begin against the accepted
+  contract after its own Builder code gate. No release or distribution
+  approval follows.
+
+## Sprint 0169 Architect Pack Prepared (2026-12-31)
+
+- Prepared the V0.29.0 project-item filesystem and RPC foundation pack. Sprint
+  0169 is the first sprint in this version sequence; Sprint 0168/V0.28.1's
+  waived residuals remain closed and are not carried forward.
+- Sprint 0169 is service/RPC and focused regression work only; the current
+  Explorer UI remains unchanged. Its accepted service/RPC contract and
+  Builder evidence are hard prerequisites for Sprint 0170 implementation.
+
 ## Sprint 0170 Architect Pack Prepared (2026-12-31)
 
 - Prepared the V0.29.0 Explorer selection, clipboard, and item-actions pack.
