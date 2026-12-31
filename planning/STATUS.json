@@ -1,5 +1,5 @@
 {
-  "phase": "sprint-closed",
-  "sprint": "170",
-  "note": "Sprint 0170 Builder implementation is complete against Sprint 0169's accepted contract. The 13-case Explorer workflow suite, 14 desktop tests, typecheck, web build, and diff check passed; the Lead Developer reported Windows standard/narrow visual review, native Reveal, and OS clipboard checks passed. The outbound-import warning is handled in the same dialog with a second explicit confirmation if required. Sprint 0168/V0.28.1 remains closed; no release or distribution approval follows."
+  "phase": "apply-pack",
+  "sprint": "171",
+  "note": "Sprint 0171 Architect pack is prepared for integrated desktop acceptance and conditional V0.29.0 development-cycle closeout. The accepted Sprint 0169 contract and completed Sprint 0170 implementation are baselines; verify all automated and direct-host evidence, including the same-dialog outbound-import warning flow. Do not silently waive regressions or imply release, distribution, packaging, certification, or untested-platform approval."
 }

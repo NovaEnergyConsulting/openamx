@@ -1,5 +1,17 @@
 # Planning State
 
+## Sprint 0171 Architect Pack Prepared (2026-12-31)
+
+- Prepared the integrated desktop acceptance and V0.29.0 development-cycle
+  closeout pack. Sprint 0169's accepted service/RPC contract and Sprint 0170's
+  Explorer implementation are the baselines; Sprint 0171 authorizes
+  verification and records, not application or test changes.
+- The pack makes Sprint 0170's outbound-import warning resolution an explicit
+  acceptance check: one dialog remains open, the exact service warning is
+  shown, and a second explicit confirmation is required only when returned.
+- Do not close V0.29.0 with an undispositioned regression. No release,
+  distribution, packaging, or platform-certification approval follows.
+
 ## Sprint 0170 Builder Closeout (2026-12-31)
 
 - Implemented the approved Explorer selection, rename, batch move/copy, cut,

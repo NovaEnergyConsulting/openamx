@@ -1,5 +1,16 @@
 # Planning Decisions
 
+## Sprint 0171 Architect Pack (2026-12-31)
+
+- Keep Sprint 0171 limited to integrated acceptance, evidence, and conditional
+  development-cycle closeout; defects requiring implementation go to a later
+  sprint unless the Product Owner explicitly changes scope.
+- Carry Sprint 0170's accepted delete-warning behavior into an observable
+  acceptance gate: use the same dialog, show the returned warning, and require
+  a second explicit confirmation before retrying only when the service asks.
+- Do not close V0.29.0 with known regressions lacking explicit Product Owner
+  disposition. This sprint does not authorize a release or distribution.
+
 ## Sprint 0170 Builder Implementation (2026-12-31)
 
 - Keep Sprint 0169's accepted project-item service/RPC contract unchanged.

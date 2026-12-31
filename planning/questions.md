@@ -1,5 +1,17 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0171 Architect Pack (Resolved 2026-12-31)
+
+- No new product-behavior decision blocks Sprint 0171. Sprint 0169's contract
+  and Sprint 0170's behavior are accepted inputs; this sprint verifies them
+  without changing them.
+- The outbound-import warning timing was resolved in Sprint 0170. Sprint 0171
+  must verify the same-dialog, second-explicit-confirmation flow rather than
+  treating the earlier implementation report as integrated evidence.
+- If a regression or missing evidence prevents closeout, record it and leave
+  the development-cycle closeout open; follow-up work belongs after Sprint
+  0171 unless the Product Owner explicitly dispositions the finding.
+
 ## Sprint 0170 Builder Closeout (Resolved 2026-12-31)
 
 - No product-behavior question remains open. The Lead Developer resolved the
