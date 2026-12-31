@@ -26,6 +26,10 @@ See the [S0168 closeout](sprints/0168-v0281-current-build-integrated-verificatio
   range selection. Applicable context and keyboard commands operate on the
   whole selection. A context click on an unselected item selects that item;
   clicking an item already in the selection keeps the group selected.
+- **Selection edge cases (Lead Developer confirmed 2026-12-31):** Batch
+  filesystem operations reduce a selection containing both a folder and its
+  descendant to the top-level selected subtree. Selection survives folder
+  collapse; changing search clears items filtered out of the selection.
 - **Drag and drop:** Move selected files and folders within the current
   project. Folder moves reorganize the actual project directory structure.
 - **Clipboard:** Cut, copy, and paste use an internal, same-project item
@@ -202,6 +206,10 @@ service semantics.
   with focused success, cancel, failure, and no-partial-mutation cases.
 
 Depends on Sprint 0169's accepted service/RPC contract.
+The Sprint 0170 pack may be prepared in advance, but implementation must not
+start until Sprint 0169's accepted contract and evidence are recorded. If the
+accepted service/RPC contract differs from this plan, stop for an Architect
+replan rather than adapting the UI to provisional semantics.
 
 ### Sprint 0171: Integrated Desktop Acceptance and V0.29.0 Closeout
 
@@ -313,10 +321,10 @@ Acceptance cases:
   are as stated above.
 - Assumption: the project-root tree item can receive a drop and be a paste
   destination, but cannot itself be renamed, moved, or deleted.
-- Assumption: if selection contains both a folder and one of its descendants,
-  group filesystem operations collapse that set to its top-level selected
-  subtree to avoid duplicate work. Validate this rule in S0169 before
-  implementation if product expectations differ.
+- Confirmed by the Lead Developer on 2026-12-31: batch filesystem operations
+  collapse selected ancestor/descendant overlaps to top-level subtrees;
+  selection remains through collapse and filtered-out items are cleared when
+  search changes.
 - Assumption: the internal clipboard is transient and cleared when the active
   project changes; it is not persisted across app restarts.
 - Assumption: existing desktop platform support is retained without adding
@@ -337,7 +345,7 @@ Acceptance cases:
 - No clipboard abstraction was found in the desktop renderer. Confirm
   `navigator.clipboard.writeText()` availability in the actual native renderer
   before choosing a minimal native bridge.
-- Selecting an ancestor folder and one of its descendants, and retaining
-  selection when search or collapse hides an item, need explicit, tested
-  handling. The defaults above are implementation recommendations, not
-  additional Product Owner decisions.
+- Test the confirmed ancestor/descendant batch normalization and selection
+  behavior across collapse and search filtering. The project-root drop target
+  and transient, project-scoped internal clipboard remain the assumptions
+  already marked above; do not extend them without Lead Developer direction.

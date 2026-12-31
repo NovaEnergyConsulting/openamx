@@ -1,5 +1,5 @@
 {
-  "phase": "sprint-closed",
-  "sprint": "168",
-  "note": "Sprint 0168 and V0.28.1 development are closed by explicit Lead Developer acceptance. All fixes were personally verified. The full integrated matrix and historical Graph reproduction were waived; unrun checks are not claimed as passing. No release or distribution approval follows."
+  "phase": "apply-pack",
+  "sprint": "170",
+  "note": "Sprint 0170 V0.29.0 pack is prepared. Builder implementation is hard-gated on Sprint 0169's accepted filesystem/RPC contract and evidence; if it differs from the plan, stop for an Architect replan. Sprint 0168/V0.28.1 remains closed; its waived checks are not carried forward. No release or distribution approval follows."
 }

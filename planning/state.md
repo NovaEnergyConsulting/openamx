@@ -1,5 +1,18 @@
 # Planning State
 
+## Sprint 0170 Architect Pack Prepared (2026-12-31)
+
+- Prepared the V0.29.0 Explorer selection, clipboard, and item-actions pack.
+  Sprint 0168/V0.28.1 remains closed; its waived verification residuals are
+  not reopened or carried into this work.
+- Sprint 0170 implementation is hard-gated on Sprint 0169's accepted
+  filesystem/RPC contract and recorded evidence. The pack is not approval to
+  edit source or tests.
+- The Lead Developer confirmed that overlapping ancestor/descendant
+  selections normalize to top-level subtrees for batch filesystem operations,
+  selections survive folder collapse, and search-filtered items are removed
+  from the selection.
+
 ## V0.28.1 Development Cycle Closeout (2026-12-29)
 
 - The Lead Developer personally verified that all V0.28.1 fixes work as

@@ -1,5 +1,18 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0170 Architect Pack (2026-12-31)
+
+- No additional selection-behavior decision remains open: the Lead Developer
+  confirmed ancestor/descendant normalization for batch filesystem operations,
+  selection retention across collapse, and clearing filtered-out selections
+  when search changes.
+- Sprint 0170 cannot start until Sprint 0169's accepted filesystem/RPC
+  contract and evidence exist. If they are unavailable or conflict with this
+  pack, stop and request an Architect replan.
+- The project-root drop target and transient, project-scoped internal
+  clipboard are explicitly carried as assumptions from the V0.29.0 master
+  plan; do not broaden or silently change them.
+
 ## V0.28.1 Closeout (Resolved 2026-12-29)
 
 - No open Architect questions remain for V0.28.1. The Lead Developer

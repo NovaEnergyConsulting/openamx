@@ -1,5 +1,20 @@
 # Planning Decisions
 
+## Sprint 0170 Architect Pack (2026-12-31)
+
+- Prepare Sprint 0170 before Sprint 0169 is closed, but do not begin
+  implementation until Sprint 0169's accepted filesystem/RPC contract and
+  evidence are recorded. If that contract differs from the V0.29.0 plan,
+  stop for an Architect replan.
+- For batch filesystem operations, reduce a selection containing both a
+  folder and its descendant to the top-level selected subtree.
+- Preserve selection when folders collapse. When search changes, clear
+  selected items filtered out of the visible results.
+- Preserve the V0.29.0 master-plan assumptions that the project-root row is
+  a drop/paste target but is not mutable, and the internal clipboard is
+  project-scoped, cleared on project switch, and not persisted across app
+  restarts.
+
 ## V0.28.1 Development Cycle Closeout (2026-12-29)
 
 - The Lead Developer's statement, “I have personnaly verified that all the
