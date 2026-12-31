@@ -1,5 +1,19 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0171 Builder Outcome (Open, 2026-12-31)
+
+- The full UI suite has four failing UI assertions/timeouts plus one native
+  Graph test blocked by missing `OPENAMX_NATIVE_CDP_URL`; one test was
+  skipped. No Product Owner disposition is recorded.
+- Native Windows Reveal failed for the listed nested item
+  `acceptance-folder\source.amx` with “Project item is no longer listed,”
+  while root-file Reveal succeeded. Decide follow-up after Sprint 0171 or
+  explicitly disposition this finding.
+- Real-host narrow-width review, keyboard selection, and the
+  outbound-import-warning flow remain unverified. The import fixture could
+  not be entered through the available editor automation. Complete these
+  checks before a future cycle-closeout decision.
+
 ## Sprint 0171 Architect Pack (Resolved 2026-12-31)
 
 - No new product-behavior decision blocks Sprint 0171. Sprint 0169's contract

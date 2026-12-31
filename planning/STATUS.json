@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
+  "phase": "building",
   "sprint": "171",
-  "note": "Sprint 0171 Architect pack is prepared for integrated desktop acceptance and conditional V0.29.0 development-cycle closeout. The accepted Sprint 0169 contract and completed Sprint 0170 implementation are baselines; verify all automated and direct-host evidence, including the same-dialog outbound-import warning flow. Do not silently waive regressions or imply release, distribution, packaging, certification, or untested-platform approval."
+  "note": "Sprint 0171 verification evidence is recorded at bb0e1bc8e1709edc08ce00a4ae9ab7c8ae19ade1, but acceptance and V0.29.0 closeout remain open. Full UI results: 89 passed, 5 failed, 1 skipped; native nested-item Reveal failed. Narrow-width, real-host keyboard selection, and native outbound-warning checks remain unverified. No application/test changes, silent waivers, or release/distribution approval."
 }

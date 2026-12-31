@@ -1,5 +1,18 @@
 # Planning Decisions
 
+## Sprint 0171 Builder Verification Outcome (2026-12-31)
+
+- Keep Sprint 0171 and the V0.29.0 development-cycle closeout open. Do not
+  waive the full UI failures or the direct nested-item Reveal failure without
+  explicit Product Owner disposition.
+- Do not repair application or test code in this verification-only sprint.
+  Record the nested Reveal regression and route repairs/follow-up after Sprint
+  0171; complete the unverified narrow-width, keyboard, and native warning
+  checks before a future closeout decision.
+- The Windows OS clipboard Copy Path check passed. Root-file Reveal passed,
+  but nested-item Reveal did not. Neither result generalizes beyond Windows.
+- No release, packaging, distribution, or certification is authorized.
+
 ## Sprint 0171 Architect Pack (2026-12-31)
 
 - Keep Sprint 0171 limited to integrated acceptance, evidence, and conditional

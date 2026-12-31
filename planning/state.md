@@ -1,5 +1,22 @@
 # Planning State
 
+## Sprint 0171 Builder Verification Outcome (2026-12-31)
+
+- Validation used current HEAD `bb0e1bc8e1709edc08ce00a4ae9ab7c8ae19ade1`
+  on Windows with Bun 1.4.5 and Node v24.13.1. The focused service and
+  Explorer suites, desktop Bun tests, typecheck, web build, and theme suite
+  passed; exact commands and results are in Sprint 0171's `builder-evidence.md`.
+- The full UI suite reported 89 passing, 5 failing, and 1 skipped. Four UI
+  tests failed; the native Graph test could not run without
+  `OPENAMX_NATIVE_CDP_URL`.
+- Direct Windows checks confirmed folder rename, drag/move, recoverable Trash
+  and restore, root-file Reveal, and the OS clipboard path. Reveal of a
+  listed nested file failed with “Project item is no longer listed.”
+- Narrow-width review, real-host keyboard selection, and native
+  outbound-import warning/re-confirmation remain unverified. No
+  application/test files were changed. Sprint 0171 and V0.29.0 remain open
+  pending disposition/follow-up; no release or distribution approval follows.
+
 ## Sprint 0171 Architect Pack Prepared (2026-12-31)
 
 - Prepared the integrated desktop acceptance and V0.29.0 development-cycle
