@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { CircleHelp, Database, Download, Eye, Pause, Play, RefreshCw, Settings, SlidersHorizontal } from "@lucide/vue";
 import packageMetadata from "../../package.json";
-import type { ActiveDocumentRequestIdentity, DataInputSchema, DataOutputSchema, DesktopExportAction, DesktopGraphPreview, DesktopJobOperation, DesktopJobStatus, DesktopOutputPathState, DesktopRPCClient, DesktopUpdaterRPCClient, DesktopUpdaterState, InputConfiguration, OpenDocument, ProjectFile, RecentProject, RecoveryItem, ReportSettingsSnapshot, ReportSettingsValues, RunSummary, TextAnalysis, TextDiagnostic, TrashItem, WorkbenchState } from "../shared/rpc";
+import type { ActiveDocumentRequestIdentity, DataInputSchema, DataOutputSchema, DesktopExportAction, DesktopGraphPreview, DesktopJobOperation, DesktopJobStatus, DesktopOutputPathState, DesktopRPCClient, DesktopUpdaterRPCClient, DesktopUpdaterState, InputConfiguration, OpenDocument, ProjectFile, ProjectItemOperationResult, RecentProject, RecoveryItem, ReportSettingsSnapshot, ReportSettingsValues, RunSummary, TextAnalysis, TextDiagnostic, TrashItem, WorkbenchState } from "../shared/rpc";
 import CodeEditor from "./CodeEditor.vue";
 import CommandPalette from "./components/CommandPalette.vue";
 import DataEditorPane from "./components/DataEditorPane.vue";
@@ -60,6 +60,7 @@ const previewWidth = ref(44);
 const requestedExplorerWidth = ref(220);
 const requestedPreviewWidth = ref(44);
 const workbenchPanelsElement = ref<HTMLElement | null>(null);
+const projectExplorerElement = ref<InstanceType<typeof ProjectExplorer> | null>(null);
 const workbenchPanelWidth = ref(0);
 const workbenchPanelTrackWidth = computed(() => Math.max(1, workbenchPanelWidth.value - 16));
 const panelLayoutRevision = ref(0);
@@ -134,6 +135,20 @@ const completedOutputId = ref("");
 const completedOutputName = ref("");
 const files = ref<ProjectFile[]>([]);
 const folders = ref<string[]>([]);
+const explorerClipboard = ref<{ projectRoot: string; mode: "copy" | "cut"; paths: string[] } | null>(null);
+const explorerClipboardPaths = computed(() => explorerClipboard.value?.projectRoot === projectRoot.value ? explorerClipboard.value.paths : []);
+const explorerClipboardMode = computed(() => explorerClipboard.value?.projectRoot === projectRoot.value ? explorerClipboard.value.mode : null);
+const deleteBusy = ref(false);
+const deleteWarning = ref("");
+const deleteError = ref("");
+const deleteCompletedRevision = ref(0);
+watch(projectRoot, (root, previous) => {
+	if (root === previous) return;
+	explorerClipboard.value = null;
+	deleteBusy.value = false;
+	deleteWarning.value = "";
+	deleteError.value = "";
+});
 const activeGraphDocumentPath = computed(() => {
 	if (!document.value || !["amx", "csv", "json", "css"].includes(document.value.kind)) return undefined;
 	const root = projectRoot.value.replaceAll("\\", "/").replace(/\/+$/, "");
@@ -1055,7 +1070,7 @@ const commands = computed<ShellCommand[]>(() => [
 	{ id: "project.new-css", label: "New CSS file", enabled: !!projectRoot.value, disabledReason: "Open a project first", run: () => createProjectFile("css") },
 	{ id: "project.new-folder", label: "New folder", enabled: !!projectRoot.value, disabledReason: "Open a project first", run: createProjectFolder },
 	{ id: "project.duplicate-file", label: "Duplicate active file", enabled: !!document.value && ["amx", "csv", "json", "css"].includes(document.value.kind), disabledReason: "Open an editable project file first", run: duplicateProjectFile },
-	{ id: "project.move-file", label: "Move or rename active file", enabled: !!document.value && ["amx", "csv", "json", "css"].includes(document.value.kind), disabledReason: "Open an editable project file first", run: moveActiveProjectFile },
+	{ id: "project.rename-file", label: "Rename active file", enabled: !!document.value && ["amx", "csv", "json", "css"].includes(document.value.kind), disabledReason: "Open an editable project file first", run: () => projectExplorerElement.value?.beginRenameActive() },
 	{ id: "file.open", label: "Open file", shortcut: "Ctrl/Cmd+Shift+O", enabled: !!projectRoot.value, disabledReason: "Open a project first", run: () => openDocument() },
 	{ id: "tab.next", label: "Next tab", shortcut: "Ctrl/Cmd+Alt+Right", enabled: workbench.value.tabs.length > 1, disabledReason: "Open another tab first", run: () => cycleTab(1) },
 	{ id: "tab.previous", label: "Previous tab", shortcut: "Ctrl/Cmd+Alt+Left", enabled: workbench.value.tabs.length > 1, disabledReason: "Open another tab first", run: () => cycleTab(-1) },
@@ -1490,34 +1505,6 @@ async function duplicateProjectFile(source = document.value?.path) {
 	status.value = listingError ?? `Created ${destination}.`;
 }
 
-async function moveActiveProjectFile() {
-	await pendingEdit;
-	const active = document.value;
-	if (!active || !["amx", "csv", "json", "css"].includes(active.kind)) return;
-	const name = projectFileName(active.path);
-	const destination = window.prompt("Move or rename to project-relative path", name)?.trim();
-	if (destination) await runMoveProjectFile(active.path, destination);
-}
-
-async function moveProjectFileFromExplorer(source: string) {
-	const destination = window.prompt("Move or rename to project-relative path", source)?.trim();
-	if (destination) await runMoveProjectFile(source, destination);
-}
-
-async function runMoveProjectFile(source: string, destination: string) {
-	await pendingEdit;
-	const request = ++navigationRequest;
-	const projectGeneration = workbench.value.generation;
-	const result = await props.rpc.request.moveProjectFile({ source, destination });
-	if (request !== navigationRequest || workbench.value.generation !== projectGeneration) {
-		await loadProject();
-		return;
-	}
-	if (!result.ok) { status.value = result.error.message; return; }
-	const listingError = await reconcileProjectFileOperation(result.state);
-	status.value = listingError ?? `Moved ${projectFileName(source)} to ${destination}.`;
-}
-
 async function reconcileProjectFileOperation(state: WorkbenchState) {
 	workbench.value = state;
 	const listingError = await loadProject();
@@ -1532,15 +1519,192 @@ async function reconcileProjectFileOperation(state: WorkbenchState) {
 	return listingError;
 }
 
-async function deleteProjectFile(path: string) {
-	let result = await props.rpc.request.deleteProjectFile({ path, confirmOutboundImports: false });
-	if (!result.ok && result.error.code === "DESKTOP_CONFIRMATION_REQUIRED") {
-		if (!window.confirm(result.error.message)) { status.value = "Delete cancelled."; return; }
-		result = await props.rpc.request.deleteProjectFile({ path, confirmOutboundImports: true });
-	}
-	if (!result.ok) { status.value = result.error.message; return; }
+function canonicalProjectItemPath(path: string): string {
+	const normalized = path.replaceAll("\\", "/").replace(/^(?:\.\/)+/, "").replace(/\/+$/, "");
+	return normalized === "." ? "" : normalized;
+}
+
+function normalizedOperationPaths(paths: string[]): string[] {
+	const unique = [...new Set(paths.map(canonicalProjectItemPath).filter(Boolean))];
+	return unique.filter(path => !unique.some(parent => path !== parent && path.startsWith(`${parent}/`)));
+}
+
+function projectItemStatus(successMessage: string, warnings: string[] | undefined, listingError?: string): string {
+	return [listingError, listingError ? undefined : successMessage, ...(warnings ?? [])]
+		.filter((message): message is string => !!message)
+		.join(" ");
+}
+
+async function completeProjectItemOperation(result: ProjectItemOperationResult, successMessage: string) {
 	const listingError = await reconcileProjectFileOperation(result.state);
-	status.value = listingError ?? `Moved ${path} to Trash.`;
+	status.value = projectItemStatus(successMessage, result.warnings, listingError);
+}
+
+function setExplorerClipboard(paths: string[], mode: "copy" | "cut") {
+	const normalized = normalizedOperationPaths(paths);
+	if (!normalized.length) return;
+	explorerClipboard.value = { projectRoot: projectRoot.value, mode, paths: normalized };
+	status.value = `${mode === "cut" ? "Cut" : "Copied"} ${normalized.length} project item${normalized.length === 1 ? "" : "s"} to the internal clipboard.`;
+}
+
+async function pasteExplorerItems(destinationFolder: string) {
+	const clipboard = explorerClipboard.value;
+	if (!clipboard || clipboard.projectRoot !== projectRoot.value) {
+		status.value = "The internal clipboard is empty for this project.";
+		return;
+	}
+	const paths = normalizedOperationPaths(clipboard.paths);
+	if (!paths.length) {
+		status.value = "The internal clipboard contains no project items.";
+		return;
+	}
+	await pendingEdit;
+	if (projectRoot.value !== clipboard.projectRoot || explorerClipboard.value !== clipboard) return;
+	const request = ++navigationRequest;
+	const projectGeneration = workbench.value.generation;
+	const normalizedDestination = canonicalProjectItemPath(destinationFolder);
+	try {
+		const result = clipboard.mode === "cut"
+			? await props.rpc.request.moveProjectItems({ paths, destinationFolder: normalizedDestination })
+			: await props.rpc.request.copyProjectItems({ paths, destinationFolder: normalizedDestination });
+		if (projectRoot.value !== clipboard.projectRoot) {
+			await loadProject();
+			return;
+		}
+		if (!result.ok) { status.value = result.error.message; return; }
+		if (clipboard.mode === "cut" && explorerClipboard.value === clipboard) explorerClipboard.value = null;
+		const successMessage = `${clipboard.mode === "cut" ? "Moved" : "Copied"} ${paths.length} project item${paths.length === 1 ? "" : "s"}.`;
+		if (request !== navigationRequest || workbench.value.generation !== projectGeneration) {
+			const listingError = await loadProject();
+			status.value = projectItemStatus(successMessage, result.warnings, listingError);
+			return;
+		}
+		const listingError = await reconcileProjectFileOperation(result.state);
+		status.value = projectItemStatus(successMessage, result.warnings, listingError);
+	}
+	catch (error) {
+		if (request !== navigationRequest || projectRoot.value !== clipboard.projectRoot) return;
+		status.value = error instanceof Error ? error.message : "Project-item paste failed.";
+	}
+}
+
+async function renameExplorerItem(path: string, name: string) {
+	await pendingEdit;
+	try {
+		const result = await props.rpc.request.renameProjectItem({ path: canonicalProjectItemPath(path), name });
+		if (!result.ok) { status.value = result.error.message; return; }
+		await completeProjectItemOperation(result, `Renamed ${projectFileName(path)}.`);
+	}
+	catch (error) {
+		status.value = error instanceof Error ? error.message : "Project-item rename failed.";
+	}
+}
+
+async function moveExplorerItems(paths: string[], destinationFolder: string) {
+	const normalizedPaths = normalizedOperationPaths(paths);
+	if (!normalizedPaths.length) return;
+	await pendingEdit;
+	try {
+		const result = await props.rpc.request.moveProjectItems({
+			paths: normalizedPaths,
+			destinationFolder: canonicalProjectItemPath(destinationFolder)
+		});
+		if (!result.ok) { status.value = result.error.message; return; }
+		await completeProjectItemOperation(result, `Moved ${normalizedPaths.length} project item${normalizedPaths.length === 1 ? "" : "s"}.`);
+	}
+	catch (error) {
+		status.value = error instanceof Error ? error.message : "Project-item move failed.";
+	}
+}
+
+function resetDeleteFeedback() {
+	deleteWarning.value = "";
+	deleteError.value = "";
+	deleteBusy.value = false;
+}
+
+async function deleteExplorerItems(paths: string[], confirmOutboundImports: boolean) {
+	const normalizedPaths = normalizedOperationPaths(paths);
+	if (!normalizedPaths.length) return;
+	deleteBusy.value = true;
+	deleteError.value = "";
+	if (!confirmOutboundImports) deleteWarning.value = "";
+	try {
+		const result = await props.rpc.request.trashProjectItems({
+			paths: normalizedPaths,
+			...(confirmOutboundImports ? { confirmOutboundImports: true } : {})
+		});
+		if (!result.ok) {
+			deleteBusy.value = false;
+			if (!confirmOutboundImports && result.error.code === "DESKTOP_CONFIRMATION_REQUIRED") {
+				deleteWarning.value = result.error.message;
+				return;
+			}
+			deleteError.value = result.error.message;
+			status.value = result.error.message;
+			return;
+		}
+		const listingError = await reconcileProjectFileOperation(result.state);
+		deleteBusy.value = false;
+		deleteWarning.value = "";
+		deleteCompletedRevision.value++;
+		status.value = projectItemStatus(
+			`Moved ${normalizedPaths.length} project item${normalizedPaths.length === 1 ? "" : "s"} to Trash.`,
+			result.warnings,
+			listingError
+		);
+	}
+	catch (error) {
+		deleteBusy.value = false;
+		deleteError.value = error instanceof Error ? error.message : "Project-item deletion failed.";
+		status.value = deleteError.value;
+	}
+}
+
+async function revealExplorerItems(paths: string[]) {
+	const errors: string[] = [];
+	for (const path of paths) {
+		try {
+			const result = await props.rpc.request.openProjectItem({ path: canonicalProjectItemPath(path), action: "reveal" });
+			if (!result.ok) errors.push(`${path}: ${result.error.message}`);
+			else if (!result.opened) errors.push(`${path}: The host did not reveal this item.`);
+		}
+		catch (error) {
+			errors.push(`${path}: ${error instanceof Error ? error.message : "The host reveal request failed."}`);
+		}
+	}
+	status.value = errors.length ? errors.join(" ") : `Revealed ${paths.length} project item${paths.length === 1 ? "" : "s"}.`;
+}
+
+function absoluteProjectItemPath(path: string): string {
+	const root = projectRoot.value;
+	const normalized = canonicalProjectItemPath(path);
+	if (!root) return "";
+	if (!normalized) return root;
+	const separator = root.includes("\\") || /^[A-Za-z]:/.test(root) ? "\\" : "/";
+	const base = root.replace(/[\\/]+$/, "");
+	return `${base}${separator}${normalized.replaceAll("/", separator)}`;
+}
+
+async function copyExplorerPaths(paths: string[]) {
+	if (!paths.length) return;
+	const absolutePaths = paths.map(absoluteProjectItemPath);
+	if (absolutePaths.some(path => !path)) {
+		status.value = "Cannot copy paths because there is no active project.";
+		return;
+	}
+	const clipboard = navigator.clipboard;
+	if (!clipboard || typeof clipboard.writeText !== "function") {
+		status.value = "Clipboard access is unavailable in this desktop session.";
+		return;
+	}
+	try {
+		await clipboard.writeText(absolutePaths.join("\n"));
+		status.value = `Copied ${absolutePaths.length} absolute project path${absolutePaths.length === 1 ? "" : "s"} to the OS clipboard.`;
+	}
+	catch (error) {
+		status.value = error instanceof Error ? error.message : "Unable to write project paths to the OS clipboard.";
+	}
 }
 
 async function openTrash() {
@@ -1914,12 +2078,19 @@ async function openExportedOutput(action: DesktopExportAction) {
 			>
 			<ResizablePanel id="explorer-panel" class="workbench-explorer-panel" :default-size="explorerCollapsed ? collapsedExplorerPercent : defaultExplorerPercent" :min-size="explorerCollapsed ? collapsedExplorerPercent : minimumExplorerPercent" :max-size="explorerCollapsed ? collapsedExplorerPercent : maximumExplorerPercent" size-unit="%">
 			<ProjectExplorer
+				ref="projectExplorerElement"
 				:files="files"
 				:folders="folders"
 				:workbench="workbench"
 				:graph-mode="graphMode"
 				:collapsed="explorerCollapsed"
 				:can-move-active="!!document && ['amx', 'csv', 'json', 'css'].includes(document.kind)"
+				:clipboard-paths="explorerClipboardPaths"
+				:clipboard-mode="explorerClipboardMode"
+				:delete-busy="deleteBusy"
+				:delete-warning="deleteWarning"
+				:delete-error="deleteError"
+				:delete-completed-revision="deleteCompletedRevision"
 				@open="openExplorerFile"
 				@toggle-graph-view="toggleGraphMode"
 				@toggle-explorer-collapsed="setExplorerCollapsed"
@@ -1927,13 +2098,17 @@ async function openExportedOutput(action: DesktopExportAction) {
 				@create-folder="createProjectFolder"
 				@duplicate-active="duplicateProjectFile"
 				@duplicate-file="duplicateProjectFile($event)"
-				@move-active="moveActiveProjectFile"
-				@move-file="moveProjectFileFromExplorer"
-				@move-to-folder="runMoveProjectFile"
+				@rename-project-item="renameExplorerItem"
+				@cut-items="setExplorerClipboard($event, 'cut')"
+				@copy-items="setExplorerClipboard($event, 'copy')"
+				@paste-items="pasteExplorerItems"
+				@move-items="moveExplorerItems"
+				@delete-items="deleteExplorerItems"
+				@delete-dialog-opened="resetDeleteFeedback"
+				@reveal-project-items="revealExplorerItems"
+				@copy-project-paths="copyExplorerPaths"
 				@invalid-drop="status = $event"
-				@delete-file="deleteProjectFile"
 				@open-native-project-item="openProjectItem($event, 'open')"
-				@reveal-project-item="openProjectItem($event, 'reveal')"
 				@pick-open="openDocument()"
 				@manage-trash="openTrash"
 			/>

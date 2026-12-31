@@ -1,5 +1,24 @@
 # Planning State
 
+## Sprint 0170 Builder Closeout (2026-12-31)
+
+- Implemented the approved Explorer selection, rename, batch move/copy, cut,
+  paste, Trash, Reveal, and Copy Path workflows using Sprint 0169's accepted
+  service/RPC contract. The contract and filesystem service were unchanged.
+- The focused Explorer workflow suite reports 13 passing, 0 failing; desktop
+  unit/RPC tests report 14 passing, 0 failing; typecheck and web build pass.
+  The Lead Developer also reported that standard/narrow visual review, native
+  Reveal, and OS clipboard Copy Path worked on Windows.
+- The browser clipboard API worked in the reported desktop check, so no
+  native clipboard bridge was needed. Exact commands, outputs, and residuals
+  are in Sprint 0170's `builder-evidence.md`.
+- The outbound-import warning timing was resolved by keeping the same delete
+  dialog open and requiring a second explicit confirmation only if the
+  accepted service returns `DESKTOP_CONFIRMATION_REQUIRED`.
+- Sprint 0170 is closed for Builder implementation. The accepted Sprint 0169
+  commit-failure injection residual remains visible; no release or
+  distribution approval follows.
+
 ## Sprint 0169 Builder Closeout (2026-12-31)
 
 - The Lead Developer approved the file-by-file Builder code gate in this

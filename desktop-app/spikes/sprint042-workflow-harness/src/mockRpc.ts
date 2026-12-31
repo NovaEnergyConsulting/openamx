@@ -7,7 +7,7 @@ import { editorSymbolFacts } from "../../../../src/editor/symbols";
 import { formatAmxDocument } from "../../../../src/formatter/formatAmx";
 import { parseDocumentText } from "../../../../src/parser/parseDocument";
 import { checkDocument } from "../../../../src/typechecker/checkDocument";
-import type { DesktopRPCClient, DesktopUpdaterRPCClient, DesktopUpdaterState, DesktopUpdaterApplyResult, DesktopRequestOptions, DesktopJobIdentity, DesktopJobSnapshot, DesktopJobResult, OpenDocument, ProjectGraph, ProjectGraphState, TextAnalysis, TextDiagnostic, WorkbenchState } from "../../../src/shared/rpc";
+import type { DesktopRPCClient, DesktopUpdaterRPCClient, DesktopUpdaterState, DesktopUpdaterApplyResult, DesktopRequestOptions, DesktopJobIdentity, DesktopJobSnapshot, DesktopJobResult, OpenDocument, ProjectFile, ProjectGraph, ProjectGraphState, TextAnalysis, TextDiagnostic, WorkbenchState } from "../../../src/shared/rpc";
 
 const fixtureScenario = new URLSearchParams(window.location.search).get("scenario") ?? "";
 const updateAvailableScenarios = new Set(["update-available", "startup-delayed", "download-pending", "download-failure", "apply-cancel", "apply-save", "apply-discard", "apply-failure-retry", "apply-save-failure-retry", "apply-pending"]);
@@ -67,10 +67,11 @@ let graphExplorerCollapsed = false;
 let graphExplorerWidth = 220;
 let graphPreviewWidth = 44;
 let lastOpenedPath = "";
-const explorerCalls: Array<{ operation: string; source?: string; destination?: string; path?: string; action?: "open" | "reveal"; confirmOutboundImports?: boolean; kind?: string }> = [];
-let mockTrashItems: Array<{ id: string; path: string; kind: "amx" | "csv" | "json" | "css" }> = [];
+const explorerCalls: Array<{ operation: string; source?: string; destination?: string; paths?: string[]; destinationFolder?: string; path?: string; name?: string; action?: "open" | "reveal"; confirmOutboundImports?: boolean; kind?: string }> = [];
+let mockTrashItems: Array<{ id: string; path: string; itemType: "file" | "folder"; kind: ProjectFile["kind"] | "folder" }> = [];
 const rejectedTrashRestores = new Set<string>();
 const workflowFolders = new Set<string>();
+const workflowRemovedFolders = new Set<string>();
 const workflowRemovedFiles = new Set<string>();
 let inputSettingsKey = "[]";
 let nextJobId = 0;
@@ -78,13 +79,25 @@ let selectedId = 0;
 let initialFailureUsed = false;
 let committingPolls = 0;
 const jobs = new Map<number, DesktopJobSnapshot>();
-const createdFiles = new Map<string, { kind: "amx" | "csv" | "json" | "css"; text: string }>();
+const createdFiles = new Map<string, { kind: ProjectFile["kind"]; text: string }>();
 export const failNextPreview = ref(false);
 
-function kindForPath(path: string): "amx" | "csv" | "json" | "css" {
+const workflowBaseFiles: ProjectFile[] = [
+	{ path: "report.amx", kind: "amx" },
+	{ path: "data.csv", kind: "csv" },
+	{ path: "libraries\\asset-management.amx", kind: "amx" },
+	{ path: "reports\\preview.html", kind: "html-output" },
+	{ path: "reports\\preview.pdf", kind: "pdf-output" },
+	{ path: "reports\\preview.docx", kind: "docx-output" }
+];
+
+function kindForPath(path: string): ProjectFile["kind"] {
 	if (path.endsWith(".css")) return "css";
 	if (path.endsWith(".csv")) return "csv";
 	if (path.endsWith(".json")) return "json";
+	if (path.endsWith(".html")) return "html-output";
+	if (path.endsWith(".pdf")) return "pdf-output";
+	if (path.endsWith(".docx")) return "docx-output";
 	return "amx";
 }
 
@@ -119,6 +132,61 @@ function workflowRelativePath(path: string): string {
 
 function workflowListedPath(path: string): string {
 	return workflowRelativePath(path).replaceAll("/", "\\");
+}
+
+function workflowCurrentFiles(): ProjectFile[] {
+	const base = workflowBaseFiles
+		.map(file => ({ ...file, path: workflowRelativePath(file.path) }))
+		.filter(file => !workflowRemovedFiles.has(file.path));
+	const created = [...createdFiles].map(([path, file]) => ({ path: workflowRelativePath(path), kind: file.kind }))
+		.filter(file => !workflowRemovedFiles.has(file.path));
+	return [...base, ...created];
+}
+
+function workflowCurrentFolders(): string[] {
+	return ["libraries", "reports", ...workflowFolders]
+		.map(workflowRelativePath)
+		.filter(path => !workflowRemovedFolders.has(path));
+}
+
+function pathContains(parent: string, path: string): boolean {
+	return path === parent || path.startsWith(`${parent}/`);
+}
+
+function workflowDestinationPath(folder: string, name: string): string {
+	return folder ? `${folder}/${name}` : name;
+}
+
+function removeWorkflowSubtree(path: string) {
+	for (const file of workflowCurrentFiles()) {
+		if (pathContains(path, file.path)) workflowRemovedFiles.add(file.path);
+	}
+	for (const folder of workflowCurrentFolders()) {
+		if (pathContains(path, folder)) workflowRemovedFolders.add(folder);
+	}
+}
+
+function installWorkflowSubtree(source: string, destination: string) {
+	const files = workflowCurrentFiles().filter(file => pathContains(source, file.path));
+	const folders = workflowCurrentFolders().filter(folder => pathContains(source, folder));
+	if (folders.length || !files.some(file => file.path === source)) workflowFolders.add(destination);
+	for (const folder of folders) {
+		if (folder === source) continue;
+		workflowFolders.add(`${destination}/${folder.slice(source.length + 1)}`);
+	}
+	for (const file of files) {
+		const suffix = file.path === source ? "" : file.path.slice(source.length + 1);
+		const target = suffix ? `${destination}/${suffix}` : destination;
+		createdFiles.set(`${projectRoot}/${target}`, {
+			kind: file.kind,
+			text: sourceForPath(`${projectRoot}/${file.path}`)
+		});
+	}
+}
+
+function workflowDestinationExists(path: string, exceptPaths: string[] = []): boolean {
+	if (workflowCurrentFiles().some(file => file.path === path && !exceptPaths.includes(file.path))) return true;
+	return workflowCurrentFolders().includes(path) && !exceptPaths.includes(path);
 }
 
 function analyzeSingleDocument(document: ReturnType<typeof parseDocumentText>, file: string): EditorModuleAnalysis {
@@ -369,6 +437,7 @@ const request = {
 		if (projectExplorerWorkflowFixture) {
 			createdFiles.clear();
 			workflowFolders.clear();
+			workflowRemovedFolders.clear();
 			workflowRemovedFiles.clear();
 			mockTrashItems = [];
 			explorerCalls.length = 0;
@@ -399,19 +468,10 @@ const request = {
 			};
 		}
 		if (projectExplorerWorkflowFixture) {
-			const baseFiles = [
-				{ path: "report.amx", kind: "amx" as const },
-				{ path: "data.csv", kind: "csv" as const },
-				{ path: "libraries\\asset-management.amx", kind: "amx" as const },
-				{ path: "reports\\preview.html", kind: "html-output" as const }
-			];
 			return {
 				ok: true as const,
-				files: [
-					...baseFiles.filter(file => !workflowRemovedFiles.has(workflowRelativePath(file.path))),
-				...[...createdFiles].filter(([path]) => !workflowRemovedFiles.has(workflowRelativePath(path))).map(([path, file]) => ({ path: workflowListedPath(path), kind: file.kind }))
-				],
-				folders: ["libraries", "reports", ...workflowFolders].map(workflowListedPath)
+				files: workflowCurrentFiles().map(file => ({ ...file, path: workflowListedPath(file.path) })),
+				folders: workflowCurrentFolders().map(workflowListedPath)
 			};
 		}
 		if (projectGraphViewFixture) {
@@ -532,10 +592,102 @@ const request = {
 		generation++;
 		return { ok: true as const, state: state() };
 	},
+	async renameProjectItem({ path, name }: { path: string; name: string }) {
+		explorerCalls.push({ operation: "renameProjectItem", path, name });
+		const source = workflowRelativePath(path);
+		if (projectExplorerWorkflowFixture && name.includes("collision")) return { ok: false as const, error: { code: "DESKTOP_ITEM_COLLISION", message: "Simulated project-item destination collision." } };
+		if (projectExplorerWorkflowFixture && name.includes("reject")) return { ok: false as const, error: { code: "DESKTOP_PROJECT", message: "Simulated project-item rename rejection." } };
+		const destination = workflowDestinationPath(source.includes("/") ? source.slice(0, source.lastIndexOf("/")) : "", name);
+		if (projectExplorerWorkflowFixture && workflowDestinationExists(destination, [source])) {
+			return { ok: false as const, error: { code: "DESKTOP_ITEM_COLLISION", message: "Simulated project-item destination collision." } };
+		}
+		if (projectExplorerWorkflowFixture) {
+			const wasActive = activePath === `${projectRoot}/${source}` || activePath.startsWith(`${projectRoot}/${source}/`);
+			installWorkflowSubtree(source, destination);
+			removeWorkflowSubtree(source);
+			if (wasActive) activePath = `${projectRoot}/${destination}${activePath.slice(`${projectRoot}/${source}`.length)}`;
+		}
+		generation++;
+		const warnings = name.includes("warning") ? ["Simulated operation warning."] : undefined;
+		return { ok: true as const, state: state(), ...(warnings ? { warnings } : {}) };
+	},
+	async copyProjectItems({ paths, destinationFolder }: { paths: string[]; destinationFolder: string }) {
+		explorerCalls.push({ operation: "copyProjectItems", paths: [...paths], destinationFolder });
+		if (projectExplorerWorkflowFixture && (destinationFolder.includes("collision") || paths.some(path => path.includes("reject")))) {
+			return { ok: false as const, error: { code: "DESKTOP_ITEM_COLLISION", message: "Simulated batch copy rejection." } };
+		}
+		const sources = paths.map(workflowRelativePath);
+		const destinations = sources.map(path => workflowDestinationPath(destinationFolder, path.split("/").pop() ?? path));
+		if (projectExplorerWorkflowFixture && (new Set(destinations).size !== destinations.length || destinations.some(path => workflowDestinationExists(path)))) {
+			return { ok: false as const, error: { code: "DESKTOP_ITEM_COLLISION", message: "Simulated batch copy collision." } };
+		}
+		if (projectExplorerWorkflowFixture) {
+			for (let index = 0; index < sources.length; index++) installWorkflowSubtree(sources[index], destinations[index]);
+		}
+		generation++;
+		const warnings = destinationFolder === "reports" ? ["Simulated operation warning."] : undefined;
+		return { ok: true as const, state: state(), ...(warnings ? { warnings } : {}) };
+	},
+	async moveProjectItems({ paths, destinationFolder }: { paths: string[]; destinationFolder: string }) {
+		explorerCalls.push({ operation: "moveProjectItems", paths: [...paths], destinationFolder });
+		if (projectExplorerWorkflowFixture && (destinationFolder.includes("collision") || paths.some(path => path.includes("reject")))) {
+			return { ok: false as const, error: { code: "DESKTOP_ITEM_COLLISION", message: "Simulated batch move rejection." } };
+		}
+		const sources = paths.map(workflowRelativePath);
+		const destinations = sources.map(path => workflowDestinationPath(destinationFolder, path.split("/").pop() ?? path));
+		if (projectExplorerWorkflowFixture && (
+			new Set(destinations).size !== destinations.length
+			|| destinations.some((path, index) => pathContains(sources[index], path) || workflowDestinationExists(path, sources))
+		)) {
+			return { ok: false as const, error: { code: "DESKTOP_ITEM_COLLISION", message: "Simulated batch move collision." } };
+		}
+		if (projectExplorerWorkflowFixture) {
+			for (let index = 0; index < sources.length; index++) installWorkflowSubtree(sources[index], destinations[index]);
+			for (const source of sources) removeWorkflowSubtree(source);
+			if (activePath.startsWith(`${projectRoot}/`)) {
+				const activeRelativePath = workflowRelativePath(activePath);
+				const selectedIndex = sources.findIndex(source => pathContains(source, activeRelativePath));
+				if (selectedIndex >= 0) {
+					const suffix = activeRelativePath === sources[selectedIndex] ? "" : `/${activeRelativePath.slice(sources[selectedIndex].length + 1)}`;
+					activePath = `${projectRoot}/${destinations[selectedIndex]}${suffix}`;
+				}
+			}
+		}
+		generation++;
+		return { ok: true as const, state: state() };
+	},
+	async trashProjectItems({ paths, confirmOutboundImports = false }: { paths: string[]; confirmOutboundImports?: boolean }) {
+		explorerCalls.push({ operation: "trashProjectItems", paths: [...paths], confirmOutboundImports });
+		if (paths.some(path => path.includes("inbound-blocked"))) {
+			return { ok: false as const, error: { code: "DESKTOP_IMPORT_DEPENDENCY", message: "An AMX document still imports this item." } };
+		}
+		if (paths.includes("report.amx") && !confirmOutboundImports) {
+			return { ok: false as const, error: { code: "DESKTOP_CONFIRMATION_REQUIRED", message: "Outbound AMX imports may refer to report.amx. Confirm to move it to Trash." } };
+		}
+		if (projectExplorerWorkflowFixture && paths.some(path => path.includes("reject"))) {
+			return { ok: false as const, error: { code: "DESKTOP_PROJECT", message: "Simulated batch Trash rejection." } };
+		}
+		if (projectExplorerWorkflowFixture) {
+			const sources = paths.map(workflowRelativePath);
+			for (const source of sources) {
+				const folder = workflowCurrentFolders().includes(source);
+				mockTrashItems = [...mockTrashItems, {
+					id: `trash-${mockTrashItems.length + 1}`,
+					path: source,
+					itemType: folder ? "folder" : "file",
+					kind: folder ? "folder" : kindForPath(source)
+				}];
+				if (activePath === `${projectRoot}/${source}` || activePath.startsWith(`${projectRoot}/${source}/`)) hasActiveDocument = false;
+				removeWorkflowSubtree(source);
+			}
+		}
+		generation++;
+		return { ok: true as const, state: state() };
+	},
 	async deleteProjectFile({ path, confirmOutboundImports = false }: { path: string; confirmOutboundImports?: boolean }) {
 		explorerCalls.push({ operation: "deleteProjectFile", path, confirmOutboundImports });
 		if (path === "report.amx" && !confirmOutboundImports) return { ok: false as const, error: { code: "DESKTOP_CONFIRMATION_REQUIRED", message: "Confirm AMX import impact." } };
-		mockTrashItems = [...mockTrashItems, { id: `trash-${mockTrashItems.length + 1}`, path, kind: kindForPath(path) }];
+		mockTrashItems = [...mockTrashItems, { id: `trash-${mockTrashItems.length + 1}`, path, itemType: "file", kind: kindForPath(path) }];
 		if (projectExplorerWorkflowFixture) {
 			workflowRemovedFiles.add(workflowRelativePath(path));
 			if (activePath === `${projectRoot}/${workflowRelativePath(path)}`) hasActiveDocument = false;
@@ -550,7 +702,15 @@ const request = {
 			rejectedTrashRestores.add(id);
 			return { ok: false as const, error: { code: "RESTORE_REJECTED", message: "Simulated restore rejection." } };
 		}
-		if (projectExplorerWorkflowFixture && item) workflowRemovedFiles.delete(workflowRelativePath(item.path));
+		if (projectExplorerWorkflowFixture && item) {
+			const restoredPath = workflowRelativePath(item.path);
+			for (const path of [...workflowRemovedFiles]) {
+				if (pathContains(restoredPath, path)) workflowRemovedFiles.delete(path);
+			}
+			for (const path of [...workflowRemovedFolders]) {
+				if (pathContains(restoredPath, path)) workflowRemovedFolders.delete(path);
+			}
+		}
 		mockTrashItems = mockTrashItems.filter(item => item.id !== id);
 		return { ok: true as const, state: state() };
 	},

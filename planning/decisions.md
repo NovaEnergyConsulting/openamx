@@ -1,5 +1,20 @@
 # Planning Decisions
 
+## Sprint 0170 Builder Implementation (2026-12-31)
+
+- Keep Sprint 0169's accepted project-item service/RPC contract unchanged.
+  All mutation item paths are canonical project-relative `/` paths, and the
+  project-root destination is the empty string.
+- For delete, show one in-app dialog before the first Trash request. If the
+  service returns `DESKTOP_CONFIRMATION_REQUIRED`, keep that same dialog open
+  with its exact warning and require a second explicit confirmation before
+  retrying; do not open a second dialog or bypass the service warning.
+- Keep the internal cut/copy clipboard same-project and transient. Failed
+  cut/paste retains cut state; successful cut/paste clears it; project
+  changes clear the clipboard.
+- The actual Windows desktop renderer successfully used the browser clipboard
+  API for Copy Path, so no native clipboard bridge was added.
+
 ## Sprint 0169 Builder Contract Acceptance (2026-12-31)
 
 - The additive RPCs are `renameProjectItem`, `copyProjectItems`,

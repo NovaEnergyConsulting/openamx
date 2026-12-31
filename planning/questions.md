@@ -1,5 +1,16 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0170 Builder Closeout (Resolved 2026-12-31)
+
+- No product-behavior question remains open. The Lead Developer resolved the
+  outbound-warning interaction as one persistent in-app dialog with a second
+  explicit confirmation only when the accepted service returns the warning.
+- The Lead Developer reported the Windows standard/narrow visual review,
+  native Reveal, and absolute-path OS clipboard check as passing. No native
+  clipboard bridge was required.
+- Sprint 0171 remains the planned integrated desktop acceptance and V0.29.0
+  closeout. Sprint 0170 does not authorize release or distribution.
+
 ## Sprint 0169 Builder Handoff (Resolved 2026-12-31)
 
 - The Lead Developer accepted the final service/RPC contract and Builder

@@ -134,16 +134,18 @@
     {
       "id": "project-explorer",
       "title": "Project explorer and file workflows",
-      "summary": "Find, navigate, manage project files, and explore project relationships.",
-      "terms": "project explorer search folders files create AMX CSV JSON CSS duplicate move rename drag drop context menu Trash restore reveal graph view node relationships imports exports inputs outputs minimize collapse restore",
+      "summary": "Select and manage project files and folders, recover deleted items, and explore project relationships.",
+      "terms": "project explorer search folders files create AMX CSV JSON CSS duplicate move rename drag drop multi-select selection keyboard cut copy paste clipboard context menu Trash restore reveal copy path graph view node relationships imports exports inputs outputs minimize collapse restore",
       "steps": [
-        "Folders appear in an expandable tree and start expanded. Click a folder or use the tree arrow keys to expand or collapse it. Search matches project paths without regard to case, reveals matching items and their ancestors, and restores the previous expansion state when cleared; counts always show the whole project.",
+        "Folders appear in an expandable tree and start expanded. Click a folder or use the tree arrow keys to expand or collapse it. Search matches project paths without regard to case and reveals matching items and their ancestors; selections remain when folders collapse, while items filtered out by a changed search are removed from the selection.",
         "The compact icon toolbar provides Graph view and Project Files actions. Choose Graph view to explore document relationships. Select an editable file node, or focus it and press Enter/Space, to open that document. Generated HTML, PDF, and DOCX nodes open externally; endpoint nodes are informational.",
         "Use the toolbar's Minimize project explorer control to collapse the tree to a rail. Graph view and Project Files remain available there; choose Expand project explorer to restore the tree.",
         "Create AMX, CSV, JSON, or CSS files in the project, and create empty folders. File actions are available from the Project menu and applicable file or folder context menus.",
-        "Duplicate, rename, move, or drag eligible files to a folder. File moves preserve AMX imports where required; invalid destinations and collisions do not overwrite project files.",
-        "Delete moves files to Trash. Restore returns a file to its original location when the parent still exists and the destination is available. Empty Trash requires confirmation.",
-        "Folder duplicate, rename/move, tree drag-and-drop, delete, and restore are not available in V0.17. Drag-and-drop moves eligible files only."
+        "Click an item to select it. Ctrl/Cmd-click toggles items, and Shift-click selects the visible range. Right-click an unselected item to select only it; right-click an item in the current selection to keep the group. The tree keeps keyboard navigation and exposes selected rows to assistive technology.",
+        "Drag selected files or folders onto a folder or the project root to move them. Rename a file or folder from its context menu; file extensions are preserved. Batch moves and copies reject collisions without partial changes and update affected open documents.",
+        "Cut, copy, and paste selected items with Ctrl/Cmd+X, Ctrl/Cmd+C, Ctrl/Cmd+V or the context menus. This temporary clipboard works only within the active project and is not the operating-system file clipboard. Paste targets the focused selected folder, the parent of a focused selected file, or the project root when no item is selected.",
+        "Delete moves selected files or folders and their complete folder contents to recoverable Trash after confirmation. AMX import protections remain active; if outbound importers need confirmation, the same dialog shows the warning before the second confirmation. Restore returns an item to its recorded location when its parent exists and the destination is available. Empty Trash remains a separate permanent-delete action.",
+        "Reveal requests the system file manager for every selected item. Copy Path writes absolute host paths, one per line, to the operating-system clipboard. Generated HTML, PDF, and DOCX files retain their external-open behavior. The project root can receive drops and paste, but cannot be renamed, moved, or deleted."
       ]
     },
     {

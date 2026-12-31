@@ -1,11 +1,28 @@
 import { expect, test } from "@playwright/test";
 
-type ExplorerCall = { operation: string; source?: string; destination?: string; path?: string; action?: "open" | "reveal"; confirmOutboundImports?: boolean };
+type ExplorerCall = {
+	operation: string;
+	source?: string;
+	destination?: string;
+	paths?: string[];
+	destinationFolder?: string;
+	path?: string;
+	name?: string;
+	action?: "open" | "reveal";
+	confirmOutboundImports?: boolean;
+};
 type ExplorerHarnessWindow = Window & {
 	__openamxHarnessSnapshot: () => { explorerCalls: ExplorerCall[]; activePath: string | null };
+	__openamxCopiedPaths?: string;
 };
 
 async function openWorkflowFixture(page: import("@playwright/test").Page) {
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, "clipboard", {
+			configurable: true,
+			value: { writeText: async (text: string) => { (window as ExplorerHarnessWindow).__openamxCopiedPaths = text; } }
+		});
+	});
 	await page.goto("/?scenario=project-explorer-workflows");
 	await page.getByRole("button", { name: "Open project" }).click();
 }
@@ -18,6 +35,10 @@ async function activePath(page: import("@playwright/test").Page): Promise<string
 	return page.evaluate(() => (window as ExplorerHarnessWindow).__openamxHarnessSnapshot().activePath);
 }
 
+async function copiedPaths(page: import("@playwright/test").Page): Promise<string | undefined> {
+	return page.evaluate(() => (window as ExplorerHarnessWindow).__openamxCopiedPaths);
+}
+
 async function acceptPrompt(page: import("@playwright/test").Page, action: () => Promise<void>, value: string) {
 	const dialogHandled = page.waitForEvent("dialog").then(dialog => dialog.accept(value));
 	await action();
@@ -28,14 +49,14 @@ test("explorer counts, menus, and project-scoped native actions", async ({ page 
 	await openWorkflowFixture(page);
 	const explorer = page.locator(".explorer");
 	const count = explorer.locator(".section-heading span").nth(1);
-	await expect(count).toHaveText("2/4");
-	await expect(count).toHaveAttribute("aria-label", "2 folders, 4 files");
+	await expect(count).toHaveText("2/6");
+	await expect(count).toHaveAttribute("aria-label", "2 folders, 6 files");
 
 	const search = explorer.getByRole("textbox", { name: "Search project files" });
 	await search.fill("preview");
 	await expect(explorer.getByRole("treeitem", { name: "reports, folder actions" })).toBeVisible();
 	await expect(explorer.locator(".file").filter({ hasText: "preview.html" })).toBeVisible();
-	await expect(count).toHaveText("2/4");
+	await expect(count).toHaveText("2/6");
 	await search.fill("");
 
 	await explorer.getByRole("button", { name: "Project Files" }).click();
@@ -51,7 +72,7 @@ test("explorer counts, menus, and project-scoped native actions", async ({ page 
 	await report.click({ button: "right" });
 	const reportMenu = page.getByRole("menu", { name: "report.amx actions" });
 	await expect(reportMenu.getByRole("menuitem", { name: "Duplicate" })).toBeVisible();
-	await expect(reportMenu.getByRole("menuitem", { name: "Delete to Trash" })).toBeVisible();
+	await expect(reportMenu.getByRole("menuitem", { name: "Delete selection to Trash" })).toBeVisible();
 	await page.keyboard.press("Escape");
 	await report.focus();
 	await page.keyboard.press("Shift+F10");
@@ -64,11 +85,11 @@ test("explorer counts, menus, and project-scoped native actions", async ({ page 
 	await folder.click({ button: "right" });
 	const folderMenu = page.getByRole("menu", { name: "libraries actions" });
 	await expect(folderMenu.getByRole("menuitem", { name: "New AMX file" })).toBeVisible();
-	await expect(folderMenu.getByRole("menuitem", { name: "Reveal in system file manager" })).toBeVisible();
+	await expect(folderMenu.getByRole("menuitem", { name: "Reveal selection" })).toBeVisible();
 	await expect(folderMenu.getByRole("menuitem", { name: "Duplicate" })).toHaveCount(0);
-	await expect(folderMenu.getByRole("menuitem", { name: "Rename / Move" })).toHaveCount(0);
-	await expect(folderMenu.getByRole("menuitem", { name: "Delete to Trash" })).toHaveCount(0);
-	await folderMenu.getByRole("menuitem", { name: "Reveal in system file manager" }).click();
+	await expect(folderMenu.getByRole("menuitem", { name: "Rename" })).toHaveCount(1);
+	await expect(folderMenu.getByRole("menuitem", { name: "Delete selection to Trash" })).toHaveCount(1);
+	await folderMenu.getByRole("menuitem", { name: "Reveal selection" }).click();
 	await expect.poll(async () => (await explorerCalls(page)).at(-1)).toEqual({ operation: "openProjectItem", path: "libraries", action: "reveal" });
 
 	const output = explorer.locator(".file").filter({ hasText: "preview.html" });
@@ -78,6 +99,18 @@ test("explorer counts, menus, and project-scoped native actions", async ({ page 
 	await expect(outputMenu.getByRole("menuitem", { name: "Duplicate" })).toHaveCount(0);
 	await outputMenu.getByRole("menuitem", { name: "Open externally" }).click();
 	await expect.poll(async () => (await explorerCalls(page)).at(-1)).toEqual({ operation: "openProjectItem", path: "reports\\preview.html", action: "open" });
+	for (const extension of ["pdf", "docx"]) {
+		const generated = explorer.locator(".file").filter({ hasText: `preview.${extension}` });
+		await generated.click({ button: "right" });
+		const generatedMenu = page.getByRole("menu", { name: `reports\\preview.${extension} actions` });
+		await expect(generatedMenu.getByRole("menuitem", { name: "Open externally" })).toBeVisible();
+		await generatedMenu.getByRole("menuitem", { name: "Open externally" }).click();
+		await expect.poll(async () => (await explorerCalls(page)).at(-1)).toEqual({
+			operation: "openProjectItem",
+			path: `reports\\preview.${extension}`,
+			action: "open"
+		});
+	}
 });
 
 test("explorer tree expansion, search restoration, toolbar, and collapsed rail", async ({ page }) => {
@@ -108,7 +141,7 @@ test("explorer tree expansion, search restoration, toolbar, and collapsed rail",
 	await expect(reports).toHaveAttribute("aria-expanded", "true");
 	await expect(preview).toBeVisible();
 	await expect(libraries).toHaveCount(0);
-	await expect(explorer.locator(".section-heading span").nth(1)).toHaveText("2/4");
+	await expect(explorer.locator(".section-heading span").nth(1)).toHaveText("2/6");
 	await search.fill("");
 	await expect(reports).toHaveAttribute("aria-expanded", "false");
 	await expect(preview).toBeHidden();
@@ -185,20 +218,45 @@ test("create, duplicate, and move menu actions reconcile success and failure", a
 	await expect(explorer.locator(".file").filter({ hasText: "reject-copy.amx" })).toHaveCount(0);
 	await expect.poll(() => activePath(page)).toMatch(/\/report-copy\.amx$/);
 
-	await report.click({ button: "right" });
-	await acceptPrompt(page, () => page.getByRole("menu", { name: "report.amx actions" }).getByRole("menuitem", { name: "Rename / Move" }).click(), "libraries/renamed.amx");
+	const activeCopy = explorer.locator(".file").filter({ hasText: "report-copy.amx" });
+	await activeCopy.click({ button: "right" });
+	await page.getByRole("menu", { name: "report-copy.amx actions" }).getByRole("menuitem", { name: "Rename" }).click();
+	const renameInput = page.locator(".explorer-inline-rename");
+	await renameInput.fill("renamed");
+	await renameInput.press("Enter");
 	await expect(explorer.locator(".file").filter({ hasText: "renamed.amx" })).toBeVisible();
-	await expect(report).toHaveCount(0);
-	await expect.poll(() => activePath(page)).toMatch(/\/libraries\/renamed\.amx$/);
-
+	await expect(explorer.locator(".file").filter({ hasText: "report-copy.amx" })).toHaveCount(0);
+	await expect.poll(() => activePath(page)).toMatch(/\/renamed\.amx$/);
 	const renamed = explorer.locator(".file").filter({ hasText: "renamed.amx" });
 	await renamed.click({ button: "right" });
-	await acceptPrompt(page, () => page.getByRole("menu", { name: "libraries\\renamed.amx actions" }).getByRole("menuitem", { name: "Rename / Move" }).click(), "reports/collision.amx");
-	await expect(page.locator("body")).toContainText("Simulated destination collision.");
+	await page.getByRole("menu", { name: "renamed.amx actions" }).getByRole("menuitem", { name: "Rename" }).click();
+	await renameInput.fill("collision");
+	await renameInput.press("Enter");
+	await expect(page.locator("body")).toContainText("Simulated project-item destination collision.");
 	await expect(renamed).toBeVisible();
 	await expect(explorer.locator(".file").filter({ hasText: "collision.amx" })).toHaveCount(0);
-	await expect.poll(() => activePath(page)).toMatch(/\/libraries\/renamed\.amx$/);
-	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "moveProjectFile")).toHaveLength(2);
+	await expect.poll(() => activePath(page)).toMatch(/\/renamed\.amx$/);
+	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "renameProjectItem")).toEqual([
+		{ operation: "renameProjectItem", path: "report-copy.amx", name: "renamed.amx" },
+		{ operation: "renameProjectItem", path: "renamed.amx", name: "collision.amx" }
+	]);
+});
+
+test("folder rename preserves its subtree and uses the typed project-item operation", async ({ page }) => {
+	await openWorkflowFixture(page);
+	const explorer = page.locator(".explorer");
+	const libraries = explorer.getByRole("treeitem", { name: "libraries, folder actions" });
+	await libraries.click({ button: "right" });
+	await page.getByRole("menu", { name: "libraries actions" }).getByRole("menuitem", { name: "Rename" }).click();
+	const renameInput = page.locator(".explorer-inline-rename");
+	await renameInput.fill("shared");
+	await renameInput.press("Enter");
+	await expect(explorer.getByRole("treeitem", { name: "shared, folder actions" })).toBeVisible();
+	await expect(explorer.getByRole("treeitem", { name: "libraries, folder actions" })).toHaveCount(0);
+	await expect(explorer.locator(".file").filter({ hasText: "asset-management.amx" })).toBeVisible();
+	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "renameProjectItem")).toEqual([
+		{ operation: "renameProjectItem", path: "libraries", name: "shared" }
+	]);
 });
 
 test("file drop shares move RPC and invalid file drops do not mutate", async ({ page }) => {
@@ -209,32 +267,39 @@ test("file drop shares move RPC and invalid file drops do not mutate", async ({ 
 	const folder = explorer.getByRole("treeitem", { name: "libraries, folder actions" });
 
 	await report.dragTo(otherFile);
-	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "moveProjectFile")).toHaveLength(0);
-	await expect(page.getByText("Drop a project file onto a folder, not another file.")).toBeVisible();
+	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "moveProjectItems")).toHaveLength(0);
+	await expect(page.getByText("Drop project items onto a folder.")).toBeVisible();
 
 	await report.dragTo(folder);
-	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "moveProjectFile")).toHaveLength(1);
-	await expect.poll(async () => (await explorerCalls(page)).at(-1)).toEqual({ operation: "moveProjectFile", source: "report.amx", destination: "libraries/report.amx" });
+	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "moveProjectItems")).toHaveLength(1);
+	await expect.poll(async () => (await explorerCalls(page)).at(-1)).toEqual({ operation: "moveProjectItems", paths: ["report.amx"], destinationFolder: "libraries" });
 });
 
-test("file delete requires impact confirmation and Trash stays recoverable", async ({ page }) => {
+test("batch delete confirms once, presents outbound impact in-dialog, and Trash stays recoverable", async ({ page }) => {
 	await openWorkflowFixture(page);
 	const explorer = page.locator(".explorer");
 	const report = explorer.locator(".file").filter({ hasText: "report.amx" });
-	page.once("dialog", dialog => dialog.dismiss());
 	await report.click({ button: "right" });
-	await page.getByRole("menuitem", { name: "Delete to Trash" }).click();
-	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "deleteProjectFile")).toEqual([
-		{ operation: "deleteProjectFile", path: "report.amx", confirmOutboundImports: false }
-	]);
+	await page.getByRole("menu", { name: "report.amx actions" }).getByRole("menuitem", { name: "Delete selection to Trash" }).click();
+	const confirmation = page.getByRole("dialog", { name: "Move selected items to Trash?" });
+	await expect(confirmation.getByText("report.amx")).toBeVisible();
+	await confirmation.getByRole("button", { name: "Cancel" }).click();
+	await expect(report).toBeVisible();
+	expect((await explorerCalls(page)).filter(call => call.operation === "trashProjectItems")).toHaveLength(0);
 
-	page.once("dialog", dialog => dialog.accept());
 	await report.click({ button: "right" });
-	await page.getByRole("menuitem", { name: "Delete to Trash" }).click();
-	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "deleteProjectFile")).toEqual([
-		{ operation: "deleteProjectFile", path: "report.amx", confirmOutboundImports: false },
-		{ operation: "deleteProjectFile", path: "report.amx", confirmOutboundImports: false },
-		{ operation: "deleteProjectFile", path: "report.amx", confirmOutboundImports: true }
+	await page.getByRole("menu", { name: "report.amx actions" }).getByRole("menuitem", { name: "Delete selection to Trash" }).click();
+	await page.getByRole("dialog", { name: "Move selected items to Trash?" }).getByRole("button", { name: "Move to Trash" }).click();
+	await expect(confirmation.getByRole("alert")).toHaveText("Outbound AMX imports may refer to report.amx. Confirm to move it to Trash.");
+	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "trashProjectItems")).toEqual([
+		{ operation: "trashProjectItems", paths: ["report.amx"], confirmOutboundImports: false }
+	]);
+	await confirmation.getByRole("button", { name: "Confirm import impact and move to Trash" }).click();
+	await expect(confirmation).toHaveCount(0);
+	await expect(report).toHaveCount(0);
+	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "trashProjectItems")).toEqual([
+		{ operation: "trashProjectItems", paths: ["report.amx"], confirmOutboundImports: false },
+		{ operation: "trashProjectItems", paths: ["report.amx"], confirmOutboundImports: true }
 	]);
 
 	await explorer.getByRole("button", { name: "Project Files" }).click();
@@ -257,7 +322,8 @@ test("Trash restore reconciles successful and rejected items", async ({ page }) 
 	const explorer = page.locator(".explorer");
 	const data = explorer.locator(".file").filter({ hasText: "data.csv" });
 	await data.click({ button: "right" });
-	await page.getByRole("menu", { name: "data.csv actions" }).getByRole("menuitem", { name: "Delete to Trash" }).click();
+	await page.getByRole("menu", { name: "data.csv actions" }).getByRole("menuitem", { name: "Delete selection to Trash" }).click();
+	await page.getByRole("dialog", { name: "Move selected items to Trash?" }).getByRole("button", { name: "Move to Trash" }).click();
 	await expect(data).toHaveCount(0);
 
 	const projectActions = explorer.getByRole("button", { name: "Project Files" });
@@ -267,7 +333,8 @@ test("Trash restore reconciles successful and rejected items", async ({ page }) 
 	await expect(explorer.locator(".file").filter({ hasText: "restore-fail.csv" })).toBeVisible();
 	const failFile = explorer.locator(".file").filter({ hasText: "restore-fail.csv" });
 	await failFile.click({ button: "right" });
-	await page.getByRole("menu", { name: "restore-fail.csv actions" }).getByRole("menuitem", { name: "Delete to Trash" }).click();
+	await page.getByRole("menu", { name: "restore-fail.csv actions" }).getByRole("menuitem", { name: "Delete selection to Trash" }).click();
+	await page.getByRole("dialog", { name: "Move selected items to Trash?" }).getByRole("button", { name: "Move to Trash" }).click();
 	await expect(failFile).toHaveCount(0);
 
 	await projectActions.click();
@@ -288,4 +355,207 @@ test("Trash restore reconciles successful and rejected items", async ({ page }) 
 	await failedRestoreItem.getByRole("button", { name: "Restore" }).click();
 	await expect(explorer.locator(".file").filter({ hasText: "restore-fail.csv" })).toBeVisible();
 	await expect(failedRestoreItem).toHaveCount(0);
+});
+
+test("tree selection supports modifier ranges, context targets, collapse retention, and search clearing", async ({ page }) => {
+	await openWorkflowFixture(page);
+	const explorer = page.locator(".explorer");
+	const tree = explorer.getByRole("tree", { name: "Project files" });
+	const report = explorer.locator(".file").filter({ hasText: "report.amx" });
+	const data = explorer.locator(".file").filter({ hasText: "data.csv" });
+	const asset = explorer.locator(".file").filter({ hasText: "asset-management.amx" });
+	const libraries = explorer.getByRole("treeitem", { name: "libraries, folder actions" });
+	const reports = explorer.getByRole("treeitem", { name: "reports, folder actions" });
+	const preview = explorer.locator(".file").filter({ hasText: "preview.html" });
+	await expect(tree).toHaveAttribute("aria-multiselectable", "true");
+
+	await report.click();
+	await data.click({ modifiers: ["Control"] });
+	await expect(report).toHaveAttribute("aria-selected", "true");
+	await expect(data).toHaveAttribute("aria-selected", "true");
+	await preview.click({ modifiers: ["Shift"] });
+	await expect(preview).toHaveAttribute("aria-selected", "true");
+	await expect(data).toHaveAttribute("aria-selected", "true");
+	await expect(explorer.locator(".file").filter({ hasText: "preview.pdf" })).toHaveAttribute("aria-selected", "true");
+	await expect(explorer.locator(".file").filter({ hasText: "preview.docx" })).toHaveAttribute("aria-selected", "false");
+	await expect(reports).toHaveAttribute("aria-selected", "false");
+	await expect(report).toHaveAttribute("aria-selected", "false");
+
+	await data.click();
+	await report.click({ modifiers: ["Control"] });
+	await report.click({ button: "right" });
+	await expect(report).toHaveAttribute("aria-selected", "true");
+	await expect(data).toHaveAttribute("aria-selected", "true");
+	await page.keyboard.press("Escape");
+	await preview.click({ button: "right" });
+	await expect(preview).toHaveAttribute("aria-selected", "true");
+	await expect(report).toHaveAttribute("aria-selected", "false");
+	await page.keyboard.press("Escape");
+
+	await asset.click();
+	await libraries.click({ modifiers: ["Control"] });
+	await expect(libraries).toHaveAttribute("aria-expanded", "false");
+	await expect(asset).toHaveCount(0);
+	await libraries.click({ modifiers: ["Control"] });
+	await expect(asset).toHaveAttribute("aria-selected", "true");
+	await explorer.getByRole("textbox", { name: "Search project files" }).fill("report.amx");
+	await expect(asset).toHaveCount(0);
+	await explorer.getByRole("textbox", { name: "Search project files" }).fill("");
+	await expect(asset).toHaveAttribute("aria-selected", "false");
+});
+
+test("paste preserves clipboard sources and targets a focused folder or file parent", async ({ page }) => {
+	await openWorkflowFixture(page);
+	const explorer = page.locator(".explorer");
+	const report = explorer.locator(".file").filter({ hasText: "report.amx" });
+	const data = explorer.locator(".file").filter({ hasText: "data.csv" });
+	const asset = explorer.locator(".file").filter({ hasText: "asset-management.amx" });
+	const reports = explorer.getByRole("treeitem", { name: "reports, folder actions" });
+
+	await report.last().click();
+	await data.click({ modifiers: ["Control"] });
+	await page.keyboard.press("Control+c");
+	await reports.click({ button: "right" });
+	await page.getByRole("menu", { name: "reports actions" }).getByRole("menuitem", { name: "Paste" }).click();
+	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "copyProjectItems").at(-1)).toEqual({
+		operation: "copyProjectItems",
+		paths: ["report.amx", "data.csv"],
+		destinationFolder: "reports"
+	});
+	await expect(page.locator("body")).toContainText("Simulated operation warning.");
+
+	await report.last().click();
+	await page.keyboard.press("Control+c");
+	await asset.click({ button: "right" });
+	await page.getByRole("menu", { name: /asset-management\.amx actions/ }).getByRole("menuitem", { name: "Paste" }).click();
+	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "copyProjectItems").at(-1)).toEqual({
+		operation: "copyProjectItems",
+		paths: ["report.amx"],
+		destinationFolder: "libraries"
+	});
+	await expect(explorer.locator(".file").filter({ hasText: "report.amx" })).toHaveCount(3);
+});
+
+test("failed cut paste retains clipboard state and root paste uses the empty destination", async ({ page }) => {
+	await openWorkflowFixture(page);
+	const explorer = page.locator(".explorer");
+	const asset = explorer.locator(".file").filter({ hasText: "asset-management.amx" }).first();
+	const reports = explorer.getByRole("treeitem", { name: "reports, folder actions" });
+	const root = explorer.getByRole("treeitem", { name: "Root Folder" });
+
+	await asset.click();
+	await page.keyboard.press("Control+c");
+	await reports.click({ button: "right" });
+	await page.getByRole("menu", { name: "reports actions" }).getByRole("menuitem", { name: "Paste" }).click();
+	await expect(explorer.locator(".file").filter({ hasText: "asset-management.amx" })).toHaveCount(2);
+
+	await asset.click({ button: "right" });
+	await page.getByRole("menu", { name: /asset-management\.amx actions/ }).getByRole("menuitem", { name: "Cut selection" }).click();
+	await reports.click({ button: "right" });
+	await page.getByRole("menu", { name: "reports actions" }).getByRole("menuitem", { name: "Paste" }).click();
+	await expect(page.locator("body")).toContainText("Simulated batch move collision.");
+	await expect(asset).toBeVisible();
+	await expect(asset).toHaveClass(/cut-item/);
+
+	await root.click({ button: "right" });
+	await page.getByRole("menu", { name: ". actions" }).getByRole("menuitem", { name: "Paste" }).click();
+	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "moveProjectItems").at(-1)).toEqual({
+		operation: "moveProjectItems",
+		paths: ["libraries/asset-management.amx"],
+		destinationFolder: ""
+	});
+	await expect(explorer.locator(".file").filter({ hasText: "asset-management.amx" })).toHaveCount(2);
+	await expect(explorer.locator(".cut-item")).toHaveCount(0);
+});
+
+test("multi-item and generated-output drag use canonical batch moves", async ({ page }) => {
+	await openWorkflowFixture(page);
+	const explorer = page.locator(".explorer");
+	const report = explorer.locator(".file").filter({ hasText: "report.amx" });
+	const data = explorer.locator(".file").filter({ hasText: "data.csv" });
+	const reports = explorer.getByRole("treeitem", { name: "reports, folder actions" });
+	await report.click();
+	await data.click({ modifiers: ["Control"] });
+	await report.dragTo(reports);
+	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "moveProjectItems").at(-1)).toEqual({
+		operation: "moveProjectItems",
+		paths: ["report.amx", "data.csv"],
+		destinationFolder: "reports"
+	});
+	await expect(explorer.locator(".file").filter({ hasText: "report.amx" })).toHaveCount(1);
+
+	const preview = explorer.locator(".file").filter({ hasText: "preview.html" });
+	const libraries = explorer.getByRole("treeitem", { name: "libraries, folder actions" });
+	await preview.dragTo(libraries);
+	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "moveProjectItems").at(-1)).toEqual({
+		operation: "moveProjectItems",
+		paths: ["reports/preview.html"],
+		destinationFolder: "libraries"
+	});
+	await expect(explorer.locator(".file").filter({ hasText: "preview.html" })).toBeVisible();
+	for (const extension of ["pdf", "docx"]) {
+		const generated = explorer.locator(".file").filter({ hasText: `preview.${extension}` });
+		await generated.dragTo(libraries);
+		await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "moveProjectItems").at(-1)).toEqual({
+			operation: "moveProjectItems",
+			paths: [`reports/preview.${extension}`],
+			destinationFolder: "libraries"
+		});
+	}
+	await libraries.dragTo(reports);
+	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "moveProjectItems").at(-1)).toEqual({
+		operation: "moveProjectItems",
+		paths: ["libraries"],
+		destinationFolder: "reports"
+	});
+	await expect(explorer.getByRole("treeitem", { name: "reports/libraries, folder actions" })).toBeVisible();
+});
+
+test("folder delete names recursive scope and uses batch Trash", async ({ page }) => {
+	await openWorkflowFixture(page);
+	const explorer = page.locator(".explorer");
+	const libraries = explorer.getByRole("treeitem", { name: "libraries, folder actions" });
+	const asset = explorer.locator(".file").filter({ hasText: "asset-management.amx" });
+	await asset.click();
+	await libraries.click({ modifiers: ["Control"] });
+	await libraries.click({ button: "right" });
+	await page.getByRole("menu", { name: "libraries actions" }).getByRole("menuitem", { name: "Delete selection to Trash" }).click();
+	const confirmation = page.getByRole("dialog", { name: "Move selected items to Trash?" });
+	await expect(confirmation.getByText("libraries")).toBeVisible();
+	await expect(confirmation.getByText("(folder and all contents)")).toBeVisible();
+	await confirmation.getByRole("button", { name: "Move to Trash" }).click();
+	await expect(confirmation).toHaveCount(0);
+	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "trashProjectItems")).toEqual([
+		{ operation: "trashProjectItems", paths: ["libraries"], confirmOutboundImports: false }
+	]);
+	await expect(explorer.getByRole("treeitem", { name: "libraries, folder actions" })).toHaveCount(0);
+});
+
+test("Reveal handles every selection and Copy Path reports clipboard outcomes", async ({ page }) => {
+	await openWorkflowFixture(page);
+	const explorer = page.locator(".explorer");
+	const report = explorer.locator(".file").filter({ hasText: "report.amx" });
+	const asset = explorer.locator(".file").filter({ hasText: "asset-management.amx" });
+	await report.click();
+	await asset.click({ modifiers: ["Control"] });
+	await report.click({ button: "right" });
+	await page.getByRole("menu", { name: "report.amx actions" }).getByRole("menuitem", { name: "Reveal selection" }).click();
+	await expect.poll(async () => (await explorerCalls(page)).filter(call => call.operation === "openProjectItem")).toEqual([
+		{ operation: "openProjectItem", path: "report.amx", action: "reveal" },
+		{ operation: "openProjectItem", path: "libraries/asset-management.amx", action: "reveal" }
+	]);
+
+	await report.click({ button: "right" });
+	await page.getByRole("menu", { name: "report.amx actions" }).getByRole("menuitem", { name: "Copy Path" }).click();
+	await expect.poll(() => copiedPaths(page)).toBe("/sprint042-browser-fixture/report.amx\n/sprint042-browser-fixture/libraries/asset-management.amx");
+
+	await page.evaluate(() => {
+		Object.defineProperty(navigator, "clipboard", {
+			configurable: true,
+			value: { writeText: async () => { throw new Error("Clipboard denied by test."); } }
+		});
+	});
+	await report.click({ button: "right" });
+	await page.getByRole("menu", { name: "report.amx actions" }).getByRole("menuitem", { name: "Copy Path" }).click();
+	await expect(page.locator("body")).toContainText("Clipboard denied by test.");
 });

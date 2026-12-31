@@ -211,6 +211,9 @@ input { min-width: 0; padding: 9px 10px; font: 12px "DM Mono", monospace; }
 .explorer-tree { display: grid; min-width: 0; gap: 1px; margin: 0; padding: 0; list-style: none; }
 .explorer-tree [role="treeitem"] { min-width: 0; outline: 0; cursor: default; }
 .explorer-tree [role="treeitem"]:focus-visible { outline: 2px solid var(--shell-focus); outline-offset: -2px; }
+.explorer-tree [role="treeitem"][aria-selected="true"] > .explorer-tree-row { background: var(--shell-selection); }
+.explorer-tree [role="treeitem"][aria-current="page"] > .explorer-tree-row { box-shadow: inset 2px 0 var(--shell-link); font-weight: 700; }
+.explorer-tree .cut-item { opacity: 0.55; }
 .explorer-tree .explorer-tree-row { display: flex; min-width: 0; min-height: 28px; align-items: center; gap: 5px; padding-top: 3px; padding-right: 5px; padding-bottom: 3px; }
 .explorer-tree .folder .explorer-tree-row { overflow-wrap: anywhere; }
 .explorer-tree .folder[aria-expanded="true"] .explorer-tree-row,
@@ -222,6 +225,7 @@ input { min-width: 0; padding: 9px 10px; font: 12px "DM Mono", monospace; }
 .explorer-tree .explorer-tree-icon { flex: none; color: var(--shell-accent); }
 .explorer-tree .explorer-tree-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .explorer-tree .file small { flex: none; color: var(--shell-muted); font-size: 9px; }
+.explorer-inline-rename { width: 100%; min-width: 0; border: 1px solid var(--shell-focus); border-radius: 2px; padding: 2px 4px; background: var(--shell-surface); color: var(--shell-ink); font: inherit; }
 .explorer-minimized { display: flex; align-items: center; overflow: visible; padding: 6px; }
 .explorer-rail { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 6px; }
 .explorer-rail-control { display: grid; width: 34px; min-width: 34px; min-height: 34px; place-items: center; border-color: var(--shell-line); padding: 4px; background: transparent; color: var(--shell-ink); font-size: 10px; }
@@ -258,7 +262,17 @@ input { min-width: 0; padding: 9px 10px; font: 12px "DM Mono", monospace; }
 .explorer-menu button { min-width: 0; min-height: 30px; padding: 5px 8px; border: 0; border-radius: 2px; background: transparent; color: var(--shell-ink); text-align: left; font-size: 11px; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
 .explorer-menu button:hover, .explorer-menu button:focus-visible { background: var(--shell-selection); outline: none; }
 .explorer-menu button:disabled { color: var(--shell-muted); cursor: not-allowed; }
+.explorer-menu-divider { height: 1px; margin: 3px 4px; background: var(--shell-line); }
 .explorer-submenu { position: absolute; top: 0; left: calc(100% + 4px); display: grid; min-width: 150px; gap: 2px; padding: 4px; border: 1px solid var(--shell-line); border-radius: 4px; background: var(--shell-raised); box-shadow: 0 8px 24px #0003; }
+.explorer-delete-backdrop { position: fixed; z-index: 140; inset: 0; display: grid; place-items: center; overflow: auto; padding: 16px; background: var(--shell-overlay); }
+.explorer-delete-dialog { width: min(440px, 100%); max-height: calc(100vh - 32px); overflow: auto; border: 1px solid var(--shell-line); border-radius: 6px; padding: 18px; background: var(--shell-raised); color: var(--shell-ink); box-shadow: 0 12px 36px var(--shell-shadow); }
+.explorer-delete-dialog h2 { margin: 0 0 8px; font: 600 15px "DM Sans", sans-serif; }
+.explorer-delete-dialog p { margin: 7px 0; color: var(--shell-muted); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.explorer-delete-items { max-height: 24vh; overflow: auto; margin: 10px 0; padding-left: 22px; font: 11px "DM Mono", monospace; }
+.explorer-delete-items li { padding: 3px 0; overflow-wrap: anywhere; }
+.explorer-delete-warning, .explorer-delete-error { color: var(--shell-danger) !important; }
+.explorer-delete-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.explorer-delete-actions button { min-height: 32px; padding: 6px 10px; }
 .section-heading { display: flex; min-width: 0; flex: 1; justify-content: space-between; gap: 6px; margin: 0; color: var(--shell-muted); font: 10px "DM Mono", monospace; }
 .section-heading button { margin: -5px 0; }
 .resizable-handle { position: relative; z-index: 2; width: 8px; min-width: 8px; flex: 0 0 8px; cursor: col-resize; outline: 0; touch-action: none; }
