@@ -1,5 +1,19 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0172 Builder Handoff (Open, 2027-01-01)
+
+- The active-document rename test still observes `duplicate.amx` after the
+  inline rename attempt. What should the Architect investigate next in the
+  harness or test interaction? The Builder stopped after two focused attempts.
+- The Vite-harness diagram test does not surface AMXD011, while the native
+  Windows preview does. Should this be replanned as a harness lifecycle issue
+  or separately dispositioned?
+- A current approved native Graph CDP endpoint/build is unavailable. Who can
+  provide that host, or should the native evidence remain blocked?
+- Narrow-width and keyboard checks remain unverified. The direct outbound
+  warning/re-confirmation test was not performed after the destructive test
+  approval was declined.
+
 ## Sprint 0172 Architect Pack (Open, 2026-12-31)
 
 - The causes of the four UI assertion/timeout failures and nested-item Reveal

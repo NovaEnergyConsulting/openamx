@@ -796,9 +796,12 @@ console.log("Sprint 105 delete/restore/empty Trash safeguards preserve files on 
 
 const nativeProjectRoot = mkdtempSync(join(tmpdir(), "openamx-native-project-item-"));
 mkdirSync(join(nativeProjectRoot, "assets"));
+mkdirSync(join(nativeProjectRoot, "nested"));
 const nativeOutput = join(nativeProjectRoot, "report.html");
+const nestedNativeFile = join(nativeProjectRoot, "nested", "source.amx");
 writeFileSync(nativeOutput, "<html>output</html>\n");
 writeFileSync(join(nativeProjectRoot, "report.amx"), "```amx\nlet value: Number = 1\n```\n");
+writeFileSync(nestedNativeFile, "```amx\nlet value: Number = 2\n```\n");
 symlinkSync(nativeOutput, join(nativeProjectRoot, "alias.html"));
 const nativeCalls: Array<{ action: string; path: string }> = [];
 const nativeItemService = createDesktopService(undefined, {
@@ -813,6 +816,7 @@ assert.ok(nativeListing.files.some(file => file.path === "report.html" && file.k
 assert.ok(!nativeListing.files.some(file => file.path === "alias.html"));
 assert.deepEqual(await nativeItemService.request.openProjectItem({ path: "report.html", action: "open" }), { ok: true, opened: true });
 assert.deepEqual(await nativeItemService.request.openProjectItem({ path: "assets", action: "reveal" }), { ok: true, opened: true });
+assert.deepEqual(await nativeItemService.request.openProjectItem({ path: "nested/source.amx", action: "reveal" }), { ok: true, opened: true });
 const nativeCallsBeforeRejects = nativeCalls.length;
 assert.equal((await nativeItemService.request.openProjectItem({ path: nativeOutput, action: "reveal" })).ok, false);
 assert.equal((await nativeItemService.request.openProjectItem({ path: "../report.html", action: "open" })).ok, false);
@@ -821,7 +825,11 @@ assert.equal((await nativeItemService.request.openProjectItem({ path: "alias.htm
 unlinkSync(nativeOutput);
 assert.equal((await nativeItemService.request.openProjectItem({ path: "report.html", action: "open" })).ok, false);
 assert.equal(nativeCalls.length, nativeCallsBeforeRejects);
-assert.deepEqual(nativeCalls, [{ action: "open", path: nativeOutput }, { action: "reveal", path: join(nativeProjectRoot, "assets") }]);
+assert.deepEqual(nativeCalls, [
+	{ action: "open", path: nativeOutput },
+	{ action: "reveal", path: join(nativeProjectRoot, "assets") },
+	{ action: "reveal", path: nestedNativeFile }
+]);
 console.log("Sprint 105 native project-item operations accept only revalidated listed targets");
 
 const root = mkdtempSync(join(tmpdir(), "openamx-desktop-"));

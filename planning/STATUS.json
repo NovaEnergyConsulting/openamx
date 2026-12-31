@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
+  "phase": "building",
   "sprint": "172",
-  "note": "Sprint 0172 pack prepared to investigate and narrowly repair Sprint 0171 acceptance residuals. A separate explicit Builder code gate is required before source/test edits. V0.29.0 remains open; no release/distribution approval."
+  "note": "Sprint 0172 implementation halted after two unsuccessful focused repairs to the active-document rename test; replan required. Nested Reveal RPC regression passes, but direct native retest and remaining acceptance evidence are open. V0.29.0 remains open; no release/distribution approval."
 }

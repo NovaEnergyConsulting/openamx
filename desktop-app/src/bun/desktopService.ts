@@ -2758,8 +2758,8 @@ export function createDesktopService(
 						throw new Error("Project item path is invalid.");
 					const listing = await service.request.listProjectFiles();
 					if (!listing.ok) throw new Error(listing.error.message);
-					const file = listing.files.find(item => item.path === path);
-					const folder = listing.folders.includes(path);
+					const file = listing.files.find(item => item.path.replaceAll("\\", "/") === path);
+					const folder = listing.folders.some(itemPath => itemPath.replaceAll("\\", "/") === path);
 					if (!file && !folder) throw new Error("Project item is no longer listed.");
 					if (action === "open" && (!file || !["html-output", "pdf-output", "docx-output"].includes(file.kind)))
 						throw new Error("Only listed generated outputs can be opened externally.");

@@ -1,5 +1,19 @@
 # Planning Decisions
 
+## Sprint 0172 Builder Stop Outcome (2027-01-01)
+
+- Preserve the nested Reveal service fix and its passing RPC regression; it
+  changes only path comparison and leaves containment/symlink checks intact.
+- Stop after two focused attempts failed to make the active-document rename
+  regression pass. Do not make a third attempt without an Architect replan.
+- Keep the diagram Vite-harness failure and native Graph check visible. The
+  native app reported AMXD011, but that does not convert the harness failure
+  into a pass; the Graph test remains blocked by absent endpoint/build
+  configuration.
+- Keep V0.29.0 open. Narrow width, keyboard selection, and native outbound
+  import warning/re-confirmation have no completed evidence; the outbound
+  destructive test was declined.
+
 ## Sprint 0172 Architect Pack (2026-12-31)
 
 - Investigate all five full-UI failure rows individually, including the

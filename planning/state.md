@@ -1,5 +1,26 @@
 # Planning State
 
+## Sprint 0172 Builder Stop Outcome (Open, 2027-01-01)
+
+- Validation used HEAD `bd09eec6b257de7ae088eb03cf60e4c89040ab3c` on Windows
+  with Bun 1.4.5 and Node v24.13.1. The desktop host identified as
+  `OpenAMX - V0.28.1`; its embedded Bun was 1.4.4.
+- The approved service change normalizes listed Windows separators during
+  `openProjectItem` lookup. The nested Reveal RPC regression passes as part of
+  `bun run test`; root Reveal, unsafe-path, and symlink checks remain.
+- The command-palette and Help focused tests pass after aligning their
+  expectations with current labels/content. The active-document rename test
+  still fails after two focused repair attempts; implementation stopped for
+  Architect replan per the Builder stop rule.
+- The native host confirmed root Reveal and AMXD011 reporting; nested Reveal
+  failed before the patch and has not been retested on a rebuilt app. Narrow
+  width and keyboard selection remain unverified. The outbound-warning test
+  was not completed after the Lead Developer declined the required
+  destructive-test approval. Native Graph prerequisites were absent.
+- Sprint 0172 remains open pending replan and remaining evidence. V0.29.0
+  remains open; no release, distribution, packaging, or certification is
+  authorized.
+
 ## Sprint 0172 Architect Pack Prepared (2026-12-31)
 
 - Prepared a follow-up to investigate and repair only evidenced Sprint 0171

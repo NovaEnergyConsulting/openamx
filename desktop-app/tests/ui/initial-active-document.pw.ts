@@ -173,7 +173,7 @@ test("late analysis and cancelled preview cannot replace a newer active document
 	expect(facts.jobRequests.filter(request => request.operation === "run")[0]!.identity.canonicalActiveUri.endsWith("/second.amx")).toBe(true);
 });
 
-test("create, duplicate, and move operations initialize each resulting AMX document once", async ({ page }) => {
+test("create, duplicate, and rename operations initialize each resulting AMX document once", async ({ page }) => {
 	await openProject(page);
 	await expectInitializedIdentity(page, "/sprint042-browser-fixture/report.amx", "3");
 	await page.locator(".explorer").getByRole("button", { name: "Project Files" }).click();
@@ -191,13 +191,15 @@ test("create, duplicate, and move operations initialize each resulting AMX docum
 	await expect(page.locator(".preview-pane .state").last()).toHaveText("success");
 
 	await page.locator(".explorer").getByRole("button", { name: "Project Files" }).click();
-	page.once("dialog", dialog => dialog.accept("moved.amx"));
-	await page.getByRole("menu", { name: "Project Files" }).getByRole("menuitem", { name: "Rename / Move active file" }).click();
-	await expect.poll(async () => (await snapshot(page)).activePath).toBe("/sprint042-browser-fixture/moved.amx");
+	await page.getByRole("menu", { name: "Project Files" }).getByRole("menuitem", { name: "Rename active file" }).click();
+	const rename = page.getByRole("textbox", { name: "Rename duplicate.amx" });
+	await rename.fill("renamed");
+	await rename.press("Enter");
+	await expect.poll(async () => (await snapshot(page)).activePath).toBe("/sprint042-browser-fixture/renamed.amx");
 	await expect(page.locator(".preview-pane .state").last()).toHaveText("success");
 
 	const facts = await snapshot(page);
-	for (const fileName of ["created.amx", "duplicate.amx", "moved.amx"]) {
+	for (const fileName of ["created.amx", "duplicate.amx", "renamed.amx"]) {
 		const path = `/sprint042-browser-fixture/${fileName}`;
 		expect(facts.analysisRequests.filter(request => request.path === path && !request.cursorOffsetProvided)).toHaveLength(1);
 		expect(facts.jobRequests.filter(request => request.operation === "preview" && request.identity.canonicalActiveUri === `file://${path}`)).toHaveLength(1);

@@ -33,7 +33,7 @@ test("palette filters, navigates enabled commands, and runs the selected command
 
 	await search.fill("active");
 	const duplicate = palette.getByRole("button", { name: /Duplicate active file/ });
-	const move = palette.getByRole("button", { name: /Move or rename active file/ });
+	const rename = palette.getByRole("button", { name: /Rename active file/ });
 	const save = palette.getByRole("button", { name: /Save active tab/ });
 	const format = palette.getByRole("button", { name: /Format active tab/ });
 	const run = palette.getByRole("button", { name: /Run active document/ });
@@ -50,7 +50,7 @@ test("palette filters, navigates enabled commands, and runs the selected command
 	const scrollPosition = await page.evaluate(() => window.scrollY);
 
 	await page.keyboard.press("ArrowDown");
-	await expect(move).toHaveAttribute("aria-pressed", "true");
+	await expect(rename).toHaveAttribute("aria-pressed", "true");
 	await page.keyboard.press("ArrowDown");
 	await expect(format).toHaveAttribute("aria-pressed", "true");
 	await page.keyboard.press("ArrowDown");
@@ -60,7 +60,7 @@ test("palette filters, navigates enabled commands, and runs the selected command
 	await page.keyboard.press("ArrowUp");
 	await expect(format).toHaveAttribute("aria-pressed", "true");
 	await page.keyboard.press("ArrowUp");
-	await expect(move).toHaveAttribute("aria-pressed", "true");
+	await expect(rename).toHaveAttribute("aria-pressed", "true");
 	await page.keyboard.press("ArrowUp");
 	await expect(duplicate).toHaveAttribute("aria-pressed", "true");
 	await page.keyboard.press("ArrowUp");

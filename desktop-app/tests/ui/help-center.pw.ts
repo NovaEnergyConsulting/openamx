@@ -15,7 +15,7 @@ const expectedSearchTerms = [
 	["language-v0.12", "language v0.12 record inheritance extends override effective fields enum enumeration primitive values braced if expression statement return AMX3011 AMX3021"],
 	["language-v0.9", "v0.9 migration record constructor equals = colon annotation string escape interpolation list index dimension unit measurement conversion JSON CSV"],
 	["documents", "active tab import source editor save intelligence rename"],
-	["project-explorer", "project explorer search folders files create AMX CSV JSON CSS duplicate move rename drag drop context menu Trash restore reveal"],
+	["project-explorer", "project explorer search folders files create AMX CSV JSON CSS duplicate move rename drag drop multi-select selection keyboard cut copy paste clipboard context menu Trash restore reveal copy path graph view node relationships imports exports inputs outputs minimize collapse restore"],
 	["commands", "commands command palette Ctrl Shift P Cmd keyboard search select up down enter return escape shortcut"],
 	["workbench-layout", "workbench layout resize splitter panels explorer editor context preview inputs runtime bottom run cancel progress details results diagnostics export focus"],
 	["data", "csv json external private mapping schema validation"],
@@ -65,8 +65,8 @@ test("bundled help keeps stable topics, local search, registry shortcuts, routin
 	await search.fill("project explorer");
 	const explorerTopic = page.locator(".help-topics [data-topic-id='project-explorer']");
 	await explorerTopic.click();
-	await expect(page.locator(".help-content")).toContainText("whole project");
-	await expect(page.locator(".help-content")).toContainText("Folder duplicate, rename/move");
+	await expect(page.locator(".help-content")).toContainText("project files and folders");
+	await expect(page.locator(".help-content")).toContainText("Drag selected files or folders onto a folder or the project root to move them. Rename a file or folder from its context menu");
 	await search.fill("command palette");
 	const commandsTopic = page.locator(".help-topics [data-topic-id='commands']");
 	await commandsTopic.click();
