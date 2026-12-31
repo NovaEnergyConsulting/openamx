@@ -38,7 +38,9 @@ See the [S0168 closeout](sprints/0168-v0281-current-build-integrated-verificatio
   transfer.
 - **Paste destination:** Paste into the selected folder; if a file is
   selected, paste into its parent; with no selection, paste into the project
-  root.
+  root. With a multi-item selection, the focused/primary selected item
+  determines the destination: a focused folder is the destination, while a
+  focused file's parent is the destination.
 - **Batch behavior:** If a multi-item copy or move contains an invalid or
   colliding destination, reject the batch without partial changes.
 - **Rename:** Rename inline in the tree and edit the basename only; preserve

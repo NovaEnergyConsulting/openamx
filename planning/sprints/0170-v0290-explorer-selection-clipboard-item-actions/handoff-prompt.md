@@ -95,6 +95,14 @@ before changing it.
 - The project-root row is a drop/paste target but cannot itself be renamed,
   moved, or deleted. The internal clipboard is project-scoped, cleared on
   project switch, and not persisted across restarts.
+- With multiple selected items, the focused/primary selected item determines
+  paste destination: a folder targets itself; a file targets its parent. Keep
+  the whole applicable selection as the clipboard source.
+- Normalize host-native relative paths to `/` before project-item mutation
+  RPC calls. Translate the Explorer root marker `.` to the contract's empty
+  destination string. For Copy Path, resolve against the active project root
+  and copy absolute host paths.
+- Surface successful-operation warnings in the workbench status.
 - Keep shortcuts scoped to Explorer focus. Do not intercept editor input.
 - Do not overwrite existing Playwright output. If the unique Sprint 0170
   output directory already exists, choose another new unique path and record

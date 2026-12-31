@@ -31,6 +31,9 @@
   implementation until Sprint 0169's accepted filesystem/RPC contract and
   evidence are recorded. If that contract differs from the V0.29.0 plan,
   stop for an Architect replan.
+- For paste with multiple selected items, the focused/primary selected item
+  determines the destination: a folder targets itself and a file targets its
+  parent. Keep the full applicable selection as the clipboard source.
 - For batch filesystem operations, reduce a selection containing both a
   folder and its descendant to the top-level selected subtree.
 - Preserve selection when folders collapse. When search changes, clear
@@ -39,6 +42,9 @@
   a drop/paste target but is not mutable, and the internal clipboard is
   project-scoped, cleared on project switch, and not persisted across app
   restarts.
+- Before calling project-item mutation RPCs, normalize listed relative paths
+  to `/` separators and map the Explorer root marker `.` to the contract's
+  empty-string destination. Surface successful-operation warnings.
 
 ## V0.28.1 Development Cycle Closeout (2026-12-29)
 

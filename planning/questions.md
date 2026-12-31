@@ -23,6 +23,10 @@
   confirmed ancestor/descendant normalization for batch filesystem operations,
   selection retention across collapse, and clearing filtered-out selections
   when search changes.
+- **Resolved 2026-12-31:** For paste with multiple selected items, use the
+  focused/primary selected item as destination context: a folder targets
+  itself and a file targets its parent. The complete applicable selection
+  remains the clipboard source.
 - Sprint 0170 cannot start until Sprint 0169's accepted filesystem/RPC
   contract and evidence exist. If they are unavailable or conflict with this
   pack, stop and request an Architect replan.

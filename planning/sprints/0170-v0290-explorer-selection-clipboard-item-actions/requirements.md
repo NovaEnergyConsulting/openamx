@@ -59,7 +59,11 @@ contract.
   top-level selected subtree. Selection survives folder collapse; search
   changes clear items filtered out of the visible results.
 - Paste into the selected folder; if a file is selected, paste into its
-  parent; with no selection, paste into the project root.
+  parent; with no selection, paste into the project root. With a multi-item
+  selection, use the focused/primary selected item as the destination context:
+  a focused folder is the destination, and a focused file's parent is the
+  destination. The focused item is not substituted for the clipboard source
+  selection.
 - Rename inline and edit the basename only; preserve the file extension. Use
   drag and drop for moves.
 - The internal clipboard is same-project only. Ctrl/Cmd+X, Ctrl/Cmd+C, and
@@ -74,6 +78,14 @@ contract.
 - Reveal and Copy Path operate on each selected item. Reveal requests the
   native reveal action for every selected item. Copy Path writes absolute host
   paths to the OS clipboard, one path per line.
+- The Explorer tree uses `.` for its project-root row, and the file listing
+  can contain host-native path separators. Before calling the new
+  project-item mutation RPCs, convert item paths to normalized
+  project-relative `/` paths and convert the root destination `.` to the
+  contract's empty string. Copy Path must instead resolve selected paths
+  against the active project's root and copy absolute host paths.
+- Surface any warnings returned by a successful project-item operation in
+  the workbench status; do not replace them with a success-only message.
 - Existing project-root and internal-clipboard assumptions from the master
   plan remain explicit: the root row can be a drop/paste target but cannot be
   renamed, moved, or deleted; the internal clipboard is cleared when the
@@ -123,6 +135,8 @@ contract.
 - Extend `desktop-app/tests/ui/project-explorer-workflows.pw.ts` and
   `desktop-app/spikes/sprint042-workflow-harness/src/mockRpc.ts` for success,
   cancel, failure, selection edge cases, and no-partial-mutation UI behavior.
+- Assert canonical RPC path encoding, root-destination encoding, focused-item
+  paste targeting, and successful-operation warnings in the workflow tests.
 - Add a focused host clipboard service test only if a native clipboard bridge
   is needed.
 - Update only the current Project Explorer Help Center entry with the new

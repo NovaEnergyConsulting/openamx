@@ -10,28 +10,37 @@
    flattened tree order for Shift ranges. Keep selections when folders
    collapse; on search changes, remove items no longer visible. Before batch
    filesystem operations, reduce ancestor/descendant overlaps to selected
-   top-level subtrees. Preserve normal tree navigation and context-menu focus.
+   top-level subtrees. For paste, use the focused/primary selected item as
+   destination context (folder itself or file's parent); no focused selection
+   means project root. Preserve normal tree navigation and context-menu focus.
 3. **Wire Explorer actions through the existing workbench boundary.** Route
    drag/drop, inline rename, cut/copy/paste, delete, Reveal, and Copy Path
    through typed component events and `App.vue`. Keep file access and native
-   actions in the desktop main process. Scope shortcuts to Explorer focus.
+   actions in the desktop main process. Before new project-item mutation RPCs,
+   normalize host-native relative paths to `/` separators and translate the
+   Explorer's root marker `.` to the contract's empty-string destination.
+   Scope shortcuts to Explorer focus.
 4. **Make multi-item state and failure behavior explicit.** Keep the internal
    clipboard scoped to the current project and clear it on project change.
    Keep cut entries after a failed paste and clear them only after success.
-   Surface RPC/host errors in the existing workbench status rather than
-   silently falling back.
+   Surface RPC/host errors and successful-operation warnings in the existing
+   workbench status rather than silently falling back.
 5. **Confirm deletes once.** Build a single in-app confirmation that names the
    affected top-level items and makes folder recursion clear. Include the
    accepted service's outbound-import warning in that same confirmation while
    retaining inbound dependency protection.
 6. **Implement Reveal and Copy Path.** Invoke native Reveal for each selected
    item. Copy absolute host paths, one per line, through the browser clipboard
-   when available. If unavailable, add the smallest typed native clipboard
-   bridge at the current RPC boundary, without a dependency; surface failures.
+   when available, resolving paths against the active project root. If
+   unavailable, add the smallest typed native clipboard bridge at the current
+   RPC boundary, without a dependency; surface failures.
 7. **Add focused regressions and user guidance.** Extend the existing Explorer
    workflow test and mock RPC for selection, operations, confirmation,
    clipboard, Reveal, cancel/failure, and no-partial-mutation cases. Update
-   only the current Explorer Help entry.
+   only the current Explorer Help entry. Assert Windows-style input paths are
+   normalized for mutation RPCs, root destinations use the empty-string
+   contract value, focused-item paste targeting is honored, and operation
+   warnings are visible.
 8. **Pause for the visual/native checkpoint.** Review standard and narrow
    workbench widths. Keep native Reveal and clipboard evidence distinct from
    mock-backed Playwright evidence. Record commands, counts, direct

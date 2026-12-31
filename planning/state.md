@@ -36,6 +36,11 @@
   selections normalize to top-level subtrees for batch filesystem operations,
   selections survive folder collapse, and search-filtered items are removed
   from the selection.
+- Pre-implementation review clarified paste targeting for multi-selection:
+  the focused/primary item determines the destination, while the complete
+  applicable selection remains the clipboard source. The pack also specifies
+  canonical `/`-separated mutation RPC paths, the empty-string root encoding,
+  and visible operation warnings.
 
 ## V0.28.1 Development Cycle Closeout (2026-12-29)
 

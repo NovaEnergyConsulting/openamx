@@ -1,5 +1,5 @@
 {
-  "phase": "sprint-closed",
-  "sprint": "169",
-  "note": "Sprint 0169 implementation and verification were accepted by the Lead Developer on 2026-12-31; the service/RPC contract and Builder evidence are accepted. Sprint 0170 may use the contract after its own Builder code gate. Sprint 0168/V0.28.1 remains closed; its waived checks are not carried forward. No release or distribution approval follows."
+  "phase": "apply-pack",
+  "sprint": "170",
+  "note": "Sprint 0170's pack was reviewed and amended on 2026-12-31: multi-selection paste targets the focused/primary item; mutation RPC paths are normalized to '/' and the root destination uses the empty string; successful-operation warnings are surfaced. Sprint 0169's service/RPC contract and Builder evidence are accepted. The Builder's own code gate is still mandatory. Sprint 0168/V0.28.1 remains closed; no release or distribution approval follows."
 }
