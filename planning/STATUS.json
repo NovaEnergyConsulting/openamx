@@ -1,5 +1,5 @@
 {
-  "phase": "building",
-  "sprint": "171",
-  "note": "Sprint 0171 verification evidence is recorded at bb0e1bc8e1709edc08ce00a4ae9ab7c8ae19ade1, but acceptance and V0.29.0 closeout remain open. Full UI results: 89 passed, 5 failed, 1 skipped; native nested-item Reveal failed. Narrow-width, real-host keyboard selection, and native outbound-warning checks remain unverified. No application/test changes, silent waivers, or release/distribution approval."
+  "phase": "apply-pack",
+  "sprint": "172",
+  "note": "Sprint 0172 pack prepared to investigate and narrowly repair Sprint 0171 acceptance residuals. A separate explicit Builder code gate is required before source/test edits. V0.29.0 remains open; no release/distribution approval."
 }

@@ -1,5 +1,17 @@
 # Planning State
 
+## Sprint 0172 Architect Pack Prepared (2026-12-31)
+
+- Prepared a follow-up to investigate and repair only evidenced Sprint 0171
+  acceptance residuals: four UI assertion/timeout failures, the native Graph
+  test's missing host prerequisite, nested-item Reveal, and three incomplete
+  direct Windows checks.
+- The pack requires individual reproduction and a separate, explicit
+  file-by-file Builder code gate before any source or test edits. It preserves
+  the accepted Sprint 0169/0170 contract and keeps V0.29.0 open unless its
+  acceptance evidence is complete or each remaining regression is explicitly
+  dispositioned. No release or distribution approval follows.
+
 ## Sprint 0171 Builder Verification Outcome (2026-12-31)
 
 - Validation used current HEAD `bb0e1bc8e1709edc08ce00a4ae9ab7c8ae19ade1`

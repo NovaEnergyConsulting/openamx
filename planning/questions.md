@@ -1,5 +1,20 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0172 Architect Pack (Open, 2026-12-31)
+
+- The causes of the four UI assertion/timeout failures and nested-item Reveal
+  have not yet been established. Reproduce each and compare it with the
+  applicable product behavior before proposing a repair.
+- The native Graph test requires both a current approved WebView2 CDP endpoint
+  and native build folder; availability is unknown. If either is unavailable,
+  preserve the test as blocked.
+- Narrow-width, real-host keyboard selection, and native
+  outbound-warning/re-confirmation checks remain open until directly
+  observed on the current Windows build.
+- If a UI failure proves unrelated to V0.29.0 or requires a behavior change,
+  obtain separate Product Owner disposition rather than expanding this
+  sprint's scope.
+
 ## Sprint 0171 Builder Outcome (Open, 2026-12-31)
 
 - The full UI suite has four failing UI assertions/timeouts plus one native

@@ -1,5 +1,19 @@
 # Planning Decisions
 
+## Sprint 0172 Architect Pack (2026-12-31)
+
+- Investigate all five full-UI failure rows individually, including the
+  missing native Graph endpoint/build prerequisite; do not treat environment
+  failure as a pass or modify the native test to bypass it.
+- Trace nested Reveal from the current Explorer request to the native service
+  and compare listed/requested path forms before assigning root cause.
+- Repair only demonstrated causes after separate Lead Developer approval of
+  the Builder's exact file-by-file code plan. Preserve Sprint 0169/0170
+  behavior and do not expand into unrelated residuals.
+- Complete remaining Windows checks when possible. Any blocked or
+  undispositioned acceptance item keeps V0.29.0 open; no release,
+  distribution, or certification is authorized.
+
 ## Sprint 0171 Builder Verification Outcome (2026-12-31)
 
 - Keep Sprint 0171 and the V0.29.0 development-cycle closeout open. Do not
