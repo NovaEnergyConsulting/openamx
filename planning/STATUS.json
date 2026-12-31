@@ -1,5 +1,5 @@
 {
-  "phase": "building",
-  "sprint": "172",
-  "note": "Sprint 0172 implementation halted after two unsuccessful focused repairs to the active-document rename test; replan required. Nested Reveal RPC regression passes, but direct native retest and remaining acceptance evidence are open. V0.29.0 remains open; no release/distribution approval."
+  "phase": "apply-pack",
+  "sprint": "173",
+  "note": "Sprint 0173 Architect pack prepared to repair the ordinary browser harness's active-document rename state transition and strengthen its regression. Sprint 0172 and V0.29.0 remain open; unrelated acceptance evidence is still outstanding. No release/distribution approval."
 }
