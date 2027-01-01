@@ -21,13 +21,15 @@ The tested Linux host was Omarchy 4.0.4, x86_64, kernel `7.2.5-3-omarchy`, with 
 
 Choose a stable `MAJOR.MINOR.PATCH` version explicitly authorized by the release owner. The root `package.json` is the version authority; preparation updates the root, desktop, and extension package manifests only. It does not commit, tag, or build. Review the exact changes and commit all approved release source before building:
 
+For a desktop release, regenerate the offline diagram runtime with the Bun version used for the release and include any resulting change to `src/renderer/diagramBrowserRuntime.ts` in the reviewed commit. `build:web` runs this generator, and Bun versions can emit different minified output.
+
 ```sh
 bun run release:prepare X.Y.Z
 git diff -- package.json desktop-app/package.json vscode-extension/package.json
 bun run release:check
 git diff --check
 git status --short
-git add package.json desktop-app/package.json vscode-extension/package.json
+git add package.json desktop-app/package.json vscode-extension/package.json src/renderer/diagramBrowserRuntime.ts docs/releasing.md
 git commit -m "Prepare OpenAMX X.Y.Z release"
 git status --short
 git rev-parse HEAD
@@ -44,6 +46,8 @@ bun run release:check
 bun run release:desktop
 bun run release:extension
 ```
+
+The desktop `build:web` command regenerates `src/renderer/diagramBrowserRuntime.ts`. `release:desktop` rejects a build that modifies this tracked source file in its clean worktree, so any generated change must be committed before release.
 
 `release:desktop` builds only the current host target from a detached clean sparse worktree containing the root files plus `desktop-app/`, `examples/`, and `src/`. `planning/` (including sprint evidence), root-level `tests/`, and unrelated top-level directories are not checked out; tracked files within the included build directories remain available. It inspects application identity/version, the embedded Bun runtime, worker and web resources, native `sharp` resources, installer, and Electrobun sidecars. `release:extension` packages and inspects one VSIX, including version, publisher, entrypoint, grammar, language configuration, license reference, and archive contents. The extension package is platform-neutral based on its JavaScript/JSON contents; that does not certify the desktop app on any additional platform.
 
