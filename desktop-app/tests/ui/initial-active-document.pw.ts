@@ -19,6 +19,7 @@ type HarnessSnapshot = {
 	jobRequests: Array<{ operation: string; identity: HarnessIdentity }>;
 	bufferWrites: Array<{ path: string; text: string }>;
 	previewCompletionLog: Array<{ identity: HarnessIdentity; status: string; currentPath: string | null }>;
+	explorerCalls: Array<{ operation: string; path?: string; name?: string }>;
 };
 
 const snapshot = (page: import("@playwright/test").Page) => page.evaluate(() =>
@@ -196,9 +197,14 @@ test("create, duplicate, and rename operations initialize each resulting AMX doc
 	await rename.fill("renamed");
 	await rename.press("Enter");
 	await expect.poll(async () => (await snapshot(page)).activePath).toBe("/sprint042-browser-fixture/renamed.amx");
-	await expect(page.locator(".preview-pane .state").last()).toHaveText("success");
+	const facts = await expectInitializedIdentity(page, "/sprint042-browser-fixture/renamed.amx", "unknown");
 
-	const facts = await snapshot(page);
+	const explorer = page.locator(".explorer");
+	await expect(explorer.getByRole("treeitem", { name: /duplicate\.amx/ })).toHaveCount(0);
+	await expect(explorer.getByRole("treeitem", { name: /renamed\.amx/ })).toBeVisible();
+	expect(facts.explorerCalls.filter(call => call.operation === "renameProjectItem")).toEqual([
+		{ operation: "renameProjectItem", path: "duplicate.amx", name: "renamed.amx" }
+	]);
 	for (const fileName of ["created.amx", "duplicate.amx", "renamed.amx"]) {
 		const path = `/sprint042-browser-fixture/${fileName}`;
 		expect(facts.analysisRequests.filter(request => request.path === path && !request.cursorOffsetProvided)).toHaveLength(1);

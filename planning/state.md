@@ -1,5 +1,25 @@
 # Planning State
 
+## Sprint 0173 Builder Closeout (2027-01-01)
+
+- On branch `feat/create-v0.29` at HEAD
+  `9e0016c33d9e496da0940024cf1bb3ca0659fd98`, the focused browser regression
+  reproduced the stale active path before changes. The ordinary harness fixture
+  also supplied absolute paths, contrary to the project-item RPC contract.
+- With separate Lead Developer approval, the ordinary fixture now lists
+  project-relative paths and resolves them to its absolute document identities.
+  Successful rename moves the created-file entry and updates the active path
+  when the renamed document is active. The workflow fixture's existing
+  subtree, collision, and rejection behavior remains intact.
+- The strengthened test verifies the exact relative rename request, old/new
+  Explorer listing, renamed active URI, one analysis and one preview, and no
+  automatic Run. The focused test, all seven active-document tests, all
+  thirteen Explorer workflow tests, desktop typecheck, and desktop unit/RPC
+  tests pass; exact commands and results are in Sprint 0173 `builder-evidence.md`.
+- Sprint 0173 is closed for this focused harness repair. Sprint 0172 and
+  V0.29.0 remain open for their separate acceptance residuals. No release,
+  packaging, distribution, or certification is authorized.
+
 ## Sprint 0172 Builder Stop Outcome (Open, 2027-01-01)
 
 - Validation used HEAD `bd09eec6b257de7ae088eb03cf60e4c89040ab3c` on Windows

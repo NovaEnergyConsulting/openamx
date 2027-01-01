@@ -1,5 +1,5 @@
 {
-  "phase": "apply-pack",
+  "phase": "sprint-closed",
   "sprint": "173",
-  "note": "Sprint 0173 Architect pack prepared to repair the ordinary browser harness's active-document rename state transition and strengthen its regression. Sprint 0172 and V0.29.0 remain open; unrelated acceptance evidence is still outstanding. No release/distribution approval."
+  "note": "Sprint 0173 active-document rename harness repair is verified and closed. Sprint 0172 and V0.29.0 remain open; unrelated acceptance evidence is still outstanding. No release/distribution approval."
 }

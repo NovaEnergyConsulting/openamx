@@ -1,5 +1,18 @@
 # Planning Decisions
 
+## Sprint 0173 Builder Closeout (2027-01-01)
+
+- Keep the ordinary browser fixture's project-item listing project-relative,
+  matching the accepted RPC contract. The mock resolves those paths to its
+  absolute document identity for document operations.
+- A successful ordinary-fixture rename moves the created-file entry to the
+  destination and changes `activePath` only when that item is active. Preserve
+  the Project Explorer workflow fixture's subtree, collision, and rejection
+  behavior.
+- Keep changes limited to the approved harness mock and active-document test.
+  Sprint 0172 and V0.29.0 remain open; no release, packaging, distribution, or
+  certification is authorized.
+
 ## Sprint 0172 Builder Stop Outcome (2027-01-01)
 
 - Preserve the nested Reveal service fix and its passing RPC regression; it

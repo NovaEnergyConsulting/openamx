@@ -1,5 +1,15 @@
 # Planning Questions (Sprint 002)
 
+## Sprint 0173 Builder Closeout (Resolved, 2027-01-01)
+
+- The ordinary fixture had returned absolute item paths, causing the inline
+  rename request to differ from the accepted project-relative RPC contract.
+  The harness fixture and regression now use the contract-shaped path, and
+  the active-document transition is verified.
+- No Sprint 0173 question remains open. Sprint 0172's diagram, native Graph,
+  nested Reveal retest, narrow-width, keyboard, and outbound-warning items
+  remain open below; this closeout does not disposition them.
+
 ## Sprint 0172 Builder Handoff (Open, 2027-01-01)
 
 - The active-document rename test still observes `duplicate.amx` after the

@@ -489,12 +489,12 @@ const request = {
 		return {
 			ok: true as const,
 			files: [
-				{ path: `${projectRoot}/report.amx`, kind: "amx" as const },
-				{ path: secondPath, kind: "amx" as const },
-				{ path: cssPath, kind: "css" as const },
-				{ path: csvPath, kind: "csv" as const },
-				{ path: jsonPath, kind: "json" as const },
-				...[...createdFiles].map(([path, file]) => ({ path, kind: file.kind }))
+				{ path: "report.amx", kind: "amx" as const },
+				{ path: "second.amx", kind: "amx" as const },
+				{ path: "styles.css", kind: "css" as const },
+				{ path: "data.csv", kind: "csv" as const },
+				{ path: "data.json", kind: "json" as const },
+				...[...createdFiles].map(([path, file]) => ({ path: workflowRelativePath(path), kind: file.kind }))
 			],
 			folders: []
 		};
@@ -606,6 +606,15 @@ const request = {
 			installWorkflowSubtree(source, destination);
 			removeWorkflowSubtree(source);
 			if (wasActive) activePath = `${projectRoot}/${destination}${activePath.slice(`${projectRoot}/${source}`.length)}`;
+		} else {
+			const sourcePath = `${projectRoot}/${source}`;
+			const destinationPath = `${projectRoot}/${destination}`;
+			const created = createdFiles.get(sourcePath);
+			if (created) {
+				createdFiles.delete(sourcePath);
+				createdFiles.set(destinationPath, created);
+			}
+			if (activePath === sourcePath) activePath = destinationPath;
 		}
 		generation++;
 		const warnings = name.includes("warning") ? ["Simulated operation warning."] : undefined;
@@ -761,11 +770,12 @@ const request = {
 	async readDocument() { return hasActiveDocument ? { ok: true as const, document: document() } : { ok: false as const, error: { code: "NO_ACTIVE_DOCUMENT", message: "No active document" } }; },
 	async formatBuffer() { return { ok: true as const, text: formatAmxDocument(currentText) }; },
 	async openDocument({ path }: { path: string }) {
-		const changedPath = path !== activePath;
-		const nextText = changedPath ? sourceForPath(path) : currentText;
-		activePath = path;
+		const documentPath = path.startsWith(`${projectRoot}/`) ? path : `${projectRoot}/${workflowRelativePath(path)}`;
+		const changedPath = documentPath !== activePath;
+		const nextText = changedPath ? sourceForPath(documentPath) : currentText;
+		activePath = documentPath;
 		hasActiveDocument = true;
-		lastOpenedPath = path;
+		lastOpenedPath = documentPath;
 		if (changedPath) documentRevision = 0;
 		currentText = nextText;
 		savedText = currentText;
